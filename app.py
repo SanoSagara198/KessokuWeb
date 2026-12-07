@@ -75,7 +75,7 @@ ROOT = Path(__file__).parent
 
 st.set_page_config(
     page_title="Kessoku Games — Battle Builds & Heist City",
-    page_icon="K",
+    page_icon=str(ROOT / "assets" / "brand" / "kssk_icon.png"),
     layout="wide",
     initial_sidebar_state="collapsed",
     menu_items={"About": "Kessoku Games — systemic Roblox worlds."},

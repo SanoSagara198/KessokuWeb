@@ -53,6 +53,7 @@ body,.stApp {{
 
 .k-topline{{position:sticky;top:.45rem;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 1rem;border:1px solid var(--line);border-radius:999px;margin-bottom:1rem;background:rgba(7,8,10,.72);backdrop-filter:blur(22px);box-shadow:0 12px 40px rgba(0,0,0,.22);}}
 .k-brand{{display:flex;align-items:center;gap:.85rem}}
+.k-logo{{height:42px;width:auto;display:block}}
 .k-mark{{width:34px;height:34px;border:1px solid rgba(255,255,255,.72);transform:rotate(45deg);display:grid;place-items:center}}
 .k-mark span{{transform:rotate(-45deg);font-weight:900;color:var(--theme-accent);}}
 .k-word{{font-size:.78rem;letter-spacing:.22em;font-weight:900}}
