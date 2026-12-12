@@ -1252,16 +1252,16 @@ def inspect_card_dialog(card_id: str) -> None:
           max-height:94dvh !important; overflow-y:auto !important; overflow-x:hidden !important;
         }}
         .aura-inspector-layout {{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); gap:clamp(20px, 3vw, 48px); width:100%; min-width:0;}}
-        .aura-inspector-card {{position:relative; width:min(calc(100% - 150px), 560px, max(180px, calc((100dvh - 190px) * 5 / 7))); min-width:0; margin:0 150px 0 auto;}}
+        .aura-inspector-card {{position:relative; width:min(100%, 560px, max(180px, calc((100dvh - 190px) * 5 / 7))); min-width:0; margin:0 auto;}}
         .aura-art-toggle {{position:absolute; width:1px; height:1px; opacity:0;}}
-        .aura-art-toggle-button {{display:table; position:absolute; z-index:30; left:calc(100% + 10px); bottom:0; white-space:nowrap; cursor:pointer; padding:10px 13px; border:1px solid #f2cc77; border-radius:9px; background:rgba(12,14,20,.92); color:#fff4d1; font:800 clamp(11px,1vw,15px) Montserrat,sans-serif; letter-spacing:.04em; box-shadow:0 3px 12px #0009;}}
+        .aura-art-toggle-button {{display:table; position:relative; z-index:30; margin-top:auto; align-self:flex-start; white-space:nowrap; cursor:pointer; padding:10px 13px; border:1px solid #f2cc77; border-radius:9px; background:rgba(12,14,20,.92); color:#fff4d1; font:800 clamp(11px,1vw,15px) Montserrat,sans-serif; letter-spacing:.04em; box-shadow:0 3px 12px #0009;}}
         .aura-art-toggle-button:hover {{background:#6a4b1c;}}
-        .aura-art-toggle:focus-visible ~ .aura-art-toggle-button {{outline:3px solid #fff; outline-offset:3px;}}
+        .aura-inspector-layout:has(.aura-art-toggle:focus-visible) .aura-art-toggle-button {{outline:3px solid #fff; outline-offset:3px;}}
         .aura-art-toggle:checked ~ .aura-card-wrap .aura-front > :not(.aura-art):not(.aura-art-placeholder):not(.aura-frame):not(.v8-gold-rim):not(.v8-inner-rim) {{display:none !important;}}
-        .aura-art-toggle-button .art-show-card, .aura-art-toggle:checked ~ .aura-art-toggle-button .art-show-full {{display:none;}}
-        .aura-art-toggle:checked ~ .aura-art-toggle-button .art-show-card {{display:inline;}}
+        .aura-art-toggle-button .art-show-card, .aura-inspector-layout:has(.aura-art-toggle:checked) .aura-art-toggle-button .art-show-full {{display:none;}}
+        .aura-inspector-layout:has(.aura-art-toggle:checked) .aura-art-toggle-button .art-show-card {{display:inline;}}
         .aura-inspector-card .aura-rules-content {{overflow-y:auto !important; scrollbar-width:thin; overscroll-behavior:contain;}}
-        .aura-inspector-details {{min-width:0; max-width:100%; overflow-wrap:anywhere; border-top:4px solid #F43F5E; padding-top:16px; color:#F5F3EE;}}
+        .aura-inspector-details {{display:flex; flex-direction:column; align-items:stretch; min-width:0; max-width:100%; overflow-wrap:anywhere; border-top:4px solid #F43F5E; padding-top:16px; color:#F5F3EE;}}
         .aura-inspector-details .inspector-chips {{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}}
         .aura-inspector-details .k-chip {{font-size:clamp(16px, 1.2vw, 19px) !important; padding:9px 14px !important;}}
         .aura-inspector-details .inspector-kicker {{font-size:clamp(16px, 1.2vw, 19px); font-weight:900; letter-spacing:.1em; color:#F43F5E;}}
@@ -1270,15 +1270,13 @@ def inspect_card_dialog(card_id: str) -> None:
         .aura-inspector-details .inspector-flavor {{font-size:clamp(21px, 1.7vw, 26px) !important; line-height:1.5; font-style:italic; color:#AEB7C2;}}
         @media (max-width: 700px) {{
           .aura-inspector-layout {{grid-template-columns:minmax(0, 1fr);}}
-          .aura-inspector-card {{width:min(calc(100% - 130px), 560px); margin:0 130px 0 auto;}}
-          .aura-art-toggle-button {{font-size:10px; padding:9px 8px;}}
+          .aura-art-toggle-button {{margin-top:16px;}}
         }}
         </style>
         <div class="aura-inspector-layout">
           <div class="aura-inspector-card">
             <input class="aura-art-toggle" type="checkbox" id="aura-show-full-art" aria-label="Show full art">
             {card}
-            <label class="aura-art-toggle-button" for="aura-show-full-art"><span class="art-show-full">SHOW FULL ART</span><span class="art-show-card">SHOW CARD</span></label>
           </div>
           <div class="aura-inspector-details">
             <div class="inspector-kicker">{html.escape(card_id)} &bull; {esc("card_type").upper()}</div>
@@ -1286,6 +1284,7 @@ def inspect_card_dialog(card_id: str) -> None:
             <div class="inspector-chips">{''.join(chips)}</div>
             {f'<p class="inspector-rules">{rules}</p>' if rules else ''}
             {f'<p class="inspector-flavor">{flavor}</p>' if flavor else ''}
+            <label class="aura-art-toggle-button" for="aura-show-full-art"><span class="art-show-full">SHOW FULL ART</span><span class="art-show-card">SHOW CARD</span></label>
           </div>
         </div>"""
     )
