@@ -17,7 +17,7 @@ def get_oauth_config() -> dict[str, str]:
     return {
         "client_id": sec.get("roblox_client_id", "4804387660956036838"),
         "client_secret": sec.get("roblox_client_secret", ""),
-        "redirect_uri": sec.get("roblox_redirect_uri", "http://localhost:8501/"),
+        "redirect_uri": sec.get("roblox_redirect_uri", "https://k-games.streamlit.app/"),
     }
 
 
