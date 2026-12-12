@@ -174,7 +174,7 @@ def _render_footer() -> None:
     _html(
         f"""
         <div class="k-footer">
-          <div>{mini_logo}<strong>KESSOKU GAMES</strong> &bull; Revenants &bull; Heist City &bull; Aura! TCG &bull; Myths &amp; Legends TCG &bull; @Sanosuke298 &amp; @UchihaGuts</div>
+          <div>{mini_logo}<strong>KESSOKU GAMES</strong></div>
           <div>
             <a href="?view=Privacy" target="_self" style="margin-right:16px;text-decoration:none;color:#9AA4B2;">PRIVACY</a>
             <a href="?view=Terms" target="_self" style="text-decoration:none;color:#9AA4B2;">TERMS</a>
