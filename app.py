@@ -472,13 +472,6 @@ def home_page() -> None:
         """
     )
 
-    # KESSOKU COMPANION SPOTLIGHT ON HOME
-    _render_section_head(
-        "CONNECTED EXPERIENCE",
-        "Kessoku Companion",
-        "One Roblox OAuth 2.0 sign-in syncs, caches, and unlocks legal live editing across all four Kessoku Games worlds.",
-    )
-    _render_revenants_companion_showcase("#F45338")
     # 4-GAME PORTFOLIO (2x2 BIG VISUAL CARDS)
     _render_section_head("", "OUR GAMES")
 
@@ -593,6 +586,14 @@ def home_page() -> None:
         )
         if st.button("Open Myths & Legends", key="home_tile_myth", width="stretch"):
             set_route("Myths & Legends")
+
+    # KESSOKU COMPANION SPOTLIGHT ON HOME
+    _render_section_head(
+        "CONNECTED EXPERIENCE",
+        "Kessoku Companion",
+        "One Roblox OAuth 2.0 sign-in syncs, caches, and unlocks legal live editing across all four Kessoku Games worlds.",
+    )
+    _render_revenants_companion_showcase("#F45338")
 
     # Studio Principles
     _render_section_head("KESSOKU GAMES", "Studio Principles", "Developing original Roblox experiences since 2022.")
