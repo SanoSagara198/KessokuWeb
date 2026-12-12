@@ -1254,11 +1254,21 @@ def inspect_card_dialog(card_id: str) -> None:
     st.html(
         f"""<style>
         [data-testid="stDialog"]:has(.aura-inspector-layout) > div:has([role="dialog"]) {{
-          width:min(94vw, 1500px) !important; max-width:calc(100% - 32px) !important;
+          width:min(calc(100vw - 104px), 1500px) !important; max-width:calc(100% - 104px) !important; overflow:visible !important;
         }}
         [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] {{
           width:100% !important; max-width:100% !important; box-sizing:border-box;
-          max-height:94dvh !important; overflow-y:auto !important; overflow-x:hidden !important;
+          max-height:none !important; overflow:visible !important;
+        }}
+        [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] > h2[slot="title"] {{
+          position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
+        }}
+        [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] > button[aria-label="Close"] {{
+          top:0; right:-48px; width:36px; height:36px; color:#F43F5E; background:transparent; z-index:2;
+        }}
+        [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] > button[aria-label="Close"] svg {{width:22px; height:22px;}}
+        [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] > h2[slot="title"] + div {{
+          max-height:calc(100dvh - 96px); overflow-y:auto; overflow-x:hidden;
         }}
         .aura-inspector-layout {{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); gap:clamp(20px, 3vw, 48px); width:100%; min-width:0;}}
         .aura-inspector-card {{position:relative; width:min(100%, 560px, max(180px, calc((100dvh - 190px) * 5 / 7))); min-width:0; margin:0 auto;}}
@@ -1281,6 +1291,8 @@ def inspect_card_dialog(card_id: str) -> None:
         .aura-inspector-details .inspector-rules {{font-size:clamp(24px, 2.1vw, 32px) !important; line-height:1.55 !important; white-space:normal;}}
         .aura-inspector-details .inspector-flavor {{font-size:clamp(21px, 1.7vw, 26px) !important; line-height:1.5; font-style:italic; color:#AEB7C2;}}
         @media (max-width: 700px) {{
+          [data-testid="stDialog"]:has(.aura-inspector-layout) > div:has([role="dialog"]) {{width:calc(100vw - 32px) !important; max-width:calc(100% - 32px) !important;}}
+          [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] > button[aria-label="Close"] {{top:-42px; right:0;}}
           .aura-inspector-layout {{grid-template-columns:minmax(0, 1fr);}}
           .aura-art-toggle-button {{margin-top:16px;}}
         }}
