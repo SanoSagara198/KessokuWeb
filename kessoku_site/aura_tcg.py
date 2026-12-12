@@ -1230,7 +1230,16 @@ def inspect_card_dialog(card_id: str) -> None:
     left, right = st.columns([1, 1.15], gap="large")
     with left:
         st.html(
-            '<div style="max-width:380px;margin:0 auto;">'
+            '''<style>
+            [data-testid="stDialog"]:has(.aura-inspector-details) [role="dialog"] {
+              width:min(94vw, 1500px) !important; max-width:1500px !important;
+            }
+            .aura-inspector-details .k-chip {font-size:15px !important; padding:8px 12px !important;}
+            .aura-inspector-details .inspector-kicker {font-size:15px; font-weight:900; letter-spacing:.12em; color:#F43F5E;}
+            .aura-inspector-details h2 {font-size:clamp(32px, 3vw, 48px) !important; line-height:1.1; margin:10px 0 18px;}
+            .aura-inspector-details .inspector-rules {font-size:clamp(21px, 1.8vw, 27px) !important; line-height:1.55 !important;}
+            .aura-inspector-details .inspector-flavor {font-size:clamp(19px, 1.5vw, 23px) !important; line-height:1.5; font-style:italic; color:#AEB7C2;}
+            </style><div style="max-width:560px;margin:0 auto;">'''
             + render_card_html(row, False, f"dlg_{card_id}", show_inspect=False)
             + "</div>"
         )
@@ -1250,12 +1259,12 @@ def inspect_card_dialog(card_id: str) -> None:
         rules = render_pips(esc("rules_text")).replace("\n", "<br>")
         flavor = esc("flavor_text")
         st.html(
-            f"""<div style="border-top:4px solid #F43F5E;padding-top:10px;color:#F5F3EE;">
-              <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#F43F5E;">{html.escape(card_id)} &bull; {esc("card_type").upper()}</div>
-              <h2 style="margin:6px 0 10px;font-size:28px;font-weight:950;">{esc("name")}</h2>
+            f"""<div class="aura-inspector-details" style="border-top:4px solid #F43F5E;padding-top:16px;color:#F5F3EE;">
+              <div class="inspector-kicker">{html.escape(card_id)} &bull; {esc("card_type").upper()}</div>
+              <h2>{esc("name")}</h2>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">{''.join(chips)}</div>
-              {f'<p style="font-size:15px;line-height:1.55;">{rules}</p>' if rules else ''}
-              {f'<p style="font-style:italic;color:#AEB7C2;font-size:14px;">{flavor}</p>' if flavor else ''}
+              {f'<p class="inspector-rules">{rules}</p>' if rules else ''}
+              {f'<p class="inspector-flavor">{flavor}</p>' if flavor else ''}
             </div>"""
         )
 
