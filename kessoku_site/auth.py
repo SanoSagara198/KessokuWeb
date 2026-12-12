@@ -10,6 +10,8 @@ import streamlit as st
 
 from kessoku_site.roblox_api import _get_secrets
 
+VALID_RETURN_VIEWS = {"Home", "Revenants", "Heist City", "Aura TCG", "Myths & Legends"}
+
 
 def get_oauth_config() -> dict[str, str]:
     """Retrieve OAuth 2.0 client config."""
@@ -21,16 +23,20 @@ def get_oauth_config() -> dict[str, str]:
     }
 
 
-def get_roblox_auth_url(redirect_uri: str | None = None) -> str:
-    """Generate the Roblox OAuth 2.0 authorization URL."""
+def get_roblox_auth_url(return_view: str | None = None, redirect_uri: str | None = None) -> str:
+    """Generate the Roblox OAuth 2.0 authorization URL, preserving the current game view in state."""
     cfg = get_oauth_config()
+    if not cfg["client_id"]:
+        return ""
     target_redirect = redirect_uri or cfg["redirect_uri"]
+    safe_view = return_view if return_view in VALID_RETURN_VIEWS else "Home"
+    state_token = f"kessoku_auth|{safe_view}"
     params = {
         "client_id": cfg["client_id"],
         "response_type": "code",
         "redirect_uri": target_redirect,
         "scope": "openid profile",
-        "state": "kessoku_auth_state",
+        "state": state_token,
     }
     return f"https://apis.roblox.com/oauth/v1/authorize?{urllib.parse.urlencode(params)}"
 
@@ -57,8 +63,12 @@ def exchange_code_for_token(code: str, redirect_uri: str | None = None) -> dict[
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
             return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="ignore")[:240]
+        st.session_state["auth_error"] = f"Roblox OAuth token exchange failed (HTTP {e.code}): {body}"
+        return None
     except Exception as e:
-        st.session_state["auth_error"] = str(e)
+        st.session_state["auth_error"] = f"Roblox OAuth connection failed: {e}"
         return None
 
 
@@ -72,7 +82,8 @@ def fetch_roblox_userinfo(access_token: str) -> dict[str, Any] | None:
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:
             return json.loads(resp.read().decode("utf-8"))
-    except Exception:
+    except Exception as e:
+        st.session_state["auth_error"] = f"Could not fetch Roblox user profile: {e}"
         return None
 
 
@@ -95,18 +106,33 @@ def fetch_avatar_headshot(user_id: str | int) -> str | None:
 
 
 def handle_oauth_flow() -> None:
-    """Inspect query parameters and handle OAuth 2.0 callback."""
+    """Inspect query parameters and handle OAuth 2.0 callback, restoring the origin game page."""
     if "roblox_user" not in st.session_state:
         st.session_state["roblox_user"] = None
 
-    # Check for OAuth callback code in query parameters
+    err_param = st.query_params.get("error")
+    if err_param:
+        desc = st.query_params.get("error_description", err_param)
+        st.session_state["auth_error"] = f"Roblox authorization declined or failed: {desc}"
+        for k in ("error", "error_description", "state"):
+            if k in st.query_params:
+                del st.query_params[k]
+        st.rerun()
+
     code = st.query_params.get("code")
     if code:
+        raw_state = str(st.query_params.get("state", ""))
+        return_view = None
+        if raw_state.startswith("kessoku_auth|"):
+            candidate = raw_state.split("|", 1)[1]
+            if candidate in VALID_RETURN_VIEWS:
+                return_view = candidate
+
         token_resp = exchange_code_for_token(code)
         if token_resp and "access_token" in token_resp:
             info = fetch_roblox_userinfo(token_resp["access_token"])
             if info:
-                user_id = str(info.get("sub", ""))
+                user_id = str(info.get("sub", "")).strip()
                 avatar_url = fetch_avatar_headshot(user_id) or info.get("picture")
                 st.session_state["roblox_user"] = {
                     "user_id": user_id,
@@ -115,16 +141,21 @@ def handle_oauth_flow() -> None:
                     "avatar_url": avatar_url,
                     "is_demo": False,
                 }
-        # Clear code from URL
+                st.session_state.pop("auth_error", None)
+                st.session_state.pop("kessoku_player_cache", None)
+
         if "code" in st.query_params:
             del st.query_params["code"]
         if "state" in st.query_params:
             del st.query_params["state"]
+        if return_view:
+            st.query_params["view"] = return_view
+            st.session_state["_nav_sync_target"] = return_view
         st.rerun()
 
 
-def login_as_demo() -> None:
-    """Sign in as verified developer demo account (User 2725352577)."""
+def login_as_demo(rerun: bool = True) -> None:
+    """Sign in as verified developer demo account (User 2725352577, read-only for DataStore writes)."""
     user_id = "2725352577"
     avatar = fetch_avatar_headshot(user_id)
     st.session_state["roblox_user"] = {
@@ -134,11 +165,15 @@ def login_as_demo() -> None:
         "avatar_url": avatar,
         "is_demo": True,
     }
-    st.rerun()
+    st.session_state.pop("auth_error", None)
+    st.session_state.pop("kessoku_player_cache", None)
+    if rerun:
+        st.rerun()
 
 
 def logout_user() -> None:
     """Clear user session and cached player profiles."""
     st.session_state["roblox_user"] = None
     st.session_state.pop("kessoku_player_cache", None)
+    st.session_state.pop("auth_error", None)
     st.rerun()

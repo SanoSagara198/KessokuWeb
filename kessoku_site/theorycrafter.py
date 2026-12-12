@@ -178,4 +178,4 @@ def render_loadout_theorycrafter(accent: str) -> None:
         st.markdown("##### Build Share Code")
         code = f"BB-{selected_op.name}-{sel_primary}-{sel_sec}-{sel_sp1}-{sel_sp2}".upper().replace(" ", "")
         st.code(code)
-        st.caption("Copy your battle build string to share with your squad or preserve for upcoming matches.")
+        st.caption("Copy your Kessoku Companion loadout string to share with your squad or preserve for upcoming matches.")

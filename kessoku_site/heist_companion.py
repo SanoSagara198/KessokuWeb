@@ -1,224 +1,335 @@
 from __future__ import annotations
 
-import streamlit as st
 from typing import Any
 
-from kessoku_site.roblox_api import get_cached_game_profile
+import streamlit as st
+
+from kessoku_site.auth import logout_user
+from kessoku_site.roblox_api import (
+    HEIST_LEGAL_ACCENTS,
+    HEIST_LEGAL_GANGS,
+    get_cached_game_profile,
+    save_heist_player_edits,
+)
 from kessoku_site.vehicles import HEIST_VEHICLES
 
 
 def render_heist_companion(user_info: dict[str, Any]) -> None:
-    """Render the Heist City: NewCity Syndicate Offline Companion Dashboard."""
+    """Render the Heist City Kessoku Companion with live PlayerProgress_v1 telemetry & editor."""
     raw_uid = str(user_info.get("user_id", "2725352577")).strip()
     user_id = raw_uid if raw_uid else "2725352577"
     username = user_info.get("username", "KessokuDev")
+    display_name = user_info.get("display_name", username)
+    avatar_url = user_info.get("avatar_url")
+    is_demo = bool(user_info.get("is_demo", False))
 
     profile_data, source = get_cached_game_profile("heist_city", user_id)
-    progress = profile_data.get("Progress", {})
-    skills = profile_data.get("Skills", {})
 
-    # Top Header
-    badge_color = "#FF764D" if source == "live" else "#FFB84D"
+    # Detect live PlayerProgress_v1 schema vs legacy snapshot schema
+    is_live_schema = isinstance(profile_data, dict) and ("profile" in profile_data or "money" in profile_data)
+
+    if is_live_schema:
+        prof = profile_data.get("profile", {}) if isinstance(profile_data.get("profile"), dict) else {}
+        ident = prof.get("identity", {}) if isinstance(prof.get("identity"), dict) else {}
+        occ = prof.get("occupation", {}) if isinstance(prof.get("occupation"), dict) else {}
+        rec = prof.get("record", {}) if isinstance(prof.get("record"), dict) else {}
+        veh = prof.get("vehicles", {}) if isinstance(prof.get("vehicles"), dict) else {}
+        settings_obj = prof.get("settings", {}) if isinstance(prof.get("settings"), dict) else {}
+        fines_obj = prof.get("trafficFines", {}) if isinstance(prof.get("trafficFines"), dict) else {}
+
+        money = int(profile_data.get("money", 0))
+        active_gang = str(profile_data.get("activeGang", "DARK_EYE")).upper()
+        dark_eye_rep = int(profile_data.get("darkEyeRep", 0))
+        blindsight_rep = int(profile_data.get("blindsightRep", 0))
+        obsessives_rep = int(profile_data.get("obsessivesRep", 0))
+        alias = str(ident.get("alias") or "").strip()
+        accent_name = str(ident.get("accent") or "gold")
+        highest_wanted = int(rec.get("highestWanted", 0))
+        total_earnings = int(rec.get("totalJobEarnings", occ.get("totalEarnings", 0)))
+        jobs_done = int(occ.get("completed", rec.get("courierCompleted", 0)))
+        current_occ = str(occ.get("current", "Freelancer"))
+        owned_vehicles_live = veh.get("owned", []) if isinstance(veh.get("owned"), list) else []
+        active_vehicle_id = str(veh.get("activeVehicleId") or "")
+        garage_slots = int(veh.get("garageSlots", max(2, len(owned_vehicles_live))))
+        unpaid_fines_count = int(fines_obj.get("count", 0))
+        fine_receipts = fines_obj.get("recentReceipts", []) if isinstance(fines_obj.get("recentReceipts"), list) else []
+    else:
+        progress = profile_data.get("Progress", {}) if isinstance(profile_data, dict) else {}
+        money = int(progress.get("Money", 0))
+        active_gang = str(progress.get("CurrentAlignment", "DARK_EYE")).upper()
+        rep = progress.get("Reputation", {})
+        dark_eye_rep = int(rep.get("Criminal", 0))
+        blindsight_rep = int(rep.get("Police", 0))
+        obsessives_rep = int(rep.get("Vigilante", 0))
+        alias = ""
+        accent_name = "gold"
+        highest_wanted = int(progress.get("WantedLevel", 0))
+        total_earnings = int(progress.get("BankBalance", 0))
+        jobs_done = len(progress.get("CompletedJobs", []))
+        current_occ = "Syndicate Runner"
+        owned_vehicles_live = [
+            {"id": v, "model": v, "class": "GARAGE", "condition": 100, "state": "stored", "storedLocation": "Main Garage", "value": 0}
+            for v in progress.get("VehiclesOwned", [])
+        ]
+        active_vehicle_id = str(progress.get("ActiveVehicle") or "")
+        garage_slots = max(2, len(owned_vehicles_live))
+        unpaid_fines_count = len(progress.get("TrafficFines", []))
+        fine_receipts = progress.get("TrafficFines", [])
+        settings_obj = {}
+        rec = {}
+        occ = {}
+
+    badge_color = "#76F3FF" if source == "live" else "#FFB84D"
     badge_label = "🟢 LIVE ROBLOX DATASTORE" if source == "live" else "⚡ VERIFIED PRODUCTION SNAPSHOT"
 
-    money = progress.get("Money", 450000)
-    bank = progress.get("BankBalance", 1850000)
-    dirty = progress.get("DirtyCash", 120000)
-    wanted = progress.get("WantedLevel", 2)
-    alignment = progress.get("CurrentAlignment", "criminal").upper()
-
-    st.markdown(
-        f"""
-        <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,118,77,0.3);border-radius:14px;padding:22px;margin-bottom:24px;">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
-                <div>
-                    <div style="display:flex;align-items:center;gap:10px;">
-                        <span style="font-size:24px;font-weight:900;color:#F4F2EB;">{username}</span>
-                        <span style="background:rgba(255,118,77,0.15);color:#FF764D;font-size:11px;font-weight:800;padding:3px 10px;border-radius:4px;border:1px solid #FF764D;">
-                            ALIGNMENT: {alignment}
-                        </span>
-                    </div>
-                    <div style="font-size:12px;color:#AEB4BC;margin-top:4px;font-family:monospace;">
-                        HEIST CITY &bull; LIVE PROFILE &bull; USER ID: {user_id}
-                    </div>
-                </div>
-                <div style="text-align:right;">
-                    <div style="font-size:10px;font-weight:800;color:{badge_color};letter-spacing:0.08em;margin-bottom:4px;">{badge_label}</div>
-                    <div style="font-size:18px;font-weight:900;color:#FF5252;">
-                        {'★' * wanted}{'☆' * (5 - wanted)} <span style="font-size:12px;color:#AEB4BC;font-weight:600;">({wanted}-STAR WANTED)</span>
-                    </div>
-                </div>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:12px;margin-top:18px;">
-                <div style="background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
-                    <div style="font-size:11px;color:#AEB4BC;font-weight:700;">ON-HAND WALLET</div>
-                    <div style="font-size:22px;font-weight:900;color:#76F3FF;margin-top:2px;">${money:,}</div>
-                    <div style="font-size:10px;color:#AEB4BC;">Liquid cash</div>
-                </div>
-                <div style="background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
-                    <div style="font-size:11px;color:#AEB4BC;font-weight:700;">SECURE BANK VAULT</div>
-                    <div style="font-size:22px;font-weight:900;color:#8CFFAA;margin-top:2px;">${bank:,}</div>
-                    <div style="font-size:10px;color:#AEB4BC;">Clean laundered funds</div>
-                </div>
-                <div style="background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
-                    <div style="font-size:11px;color:#AEB4BC;font-weight:700;">UNLAUNDERED CASH</div>
-                    <div style="font-size:22px;font-weight:900;color:#FFB84D;margin-top:2px;">${dirty:,}</div>
-                    <div style="font-size:10px;color:#AEB4BC;">Needs laundering drop</div>
-                </div>
-                <div style="background:rgba(255,255,255,0.02);padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);">
-                    <div style="font-size:11px;color:#AEB4BC;font-weight:700;">HEAT SIGNATURE</div>
-                    <div style="font-size:22px;font-weight:900;color:#FF764D;margin-top:2px;">{progress.get('HeatDecaySecondsRemaining', 24)}s</div>
-                    <div style="font-size:10px;color:#AEB4BC;">Decay window remaining</div>
-                </div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    avatar_html = (
+        f'<img src="{avatar_url}" style="width:58px;height:58px;border-radius:50%;border:2px solid #FFB84D;object-fit:cover;" alt="{username}"/>'
+        if avatar_url
+        else f'<div style="width:58px;height:58px;border-radius:50%;border:2px solid #FFB84D;display:grid;place-items:center;font-weight:900;color:#F5F3EE;background:rgba(255,255,255,0.06);">{username[:2].upper()}</div>'
     )
+
+    c1, c2 = st.columns([4, 1.1])
+    with c1:
+        st.markdown(
+            f"""
+            <div style="background:rgba(255,255,255,0.025);border:1px solid rgba(255,184,77,0.3);border-left:4px solid #FFB84D;border-radius:14px;padding:20px;margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                    <div style="display:flex;align-items:center;gap:14px;">
+                        {avatar_html}
+                        <div>
+                            <div style="font-size:10.5px;font-weight:900;letter-spacing:.14em;color:#FFB84D;">KESSOKU COMPANION &bull; HEIST CITY</div>
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                <span style="font-size:22px;font-weight:950;color:#F4F2EB;">{alias or display_name}</span>
+                                <span style="background:rgba(255,184,77,0.16);color:#FFB84D;font-size:11px;font-weight:800;padding:3px 10px;border-radius:6px;border:1px solid #FFB84D;">
+                                    GANG: {active_gang.replace('_', ' ')}
+                                </span>
+                            </div>
+                            <div style="font-size:12px;color:#AEB4BC;margin-top:4px;font-family:monospace;">
+                                @{username} &bull; ID {user_id} &bull; Accent: {accent_name.upper()} &bull; {current_occ}
+                            </div>
+                            <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+                                <span style="font-size:11px;font-weight:800;color:{badge_color};">{badge_label}</span>
+                                <span style="font-size:11px;color:#9AA4B2;font-weight:700;">&bull; SESSION CACHED</span>
+                                {'<span style="font-size:11px;color:#FFB84D;font-weight:800;">&bull; DEMO PREVIEW (READ-ONLY)</span>' if is_demo else '<span style="font-size:11px;color:#34D399;font-weight:800;">&bull; OAUTH VERIFIED &bull; EDITABLE</span>'}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:10px;color:#AEB4BC;font-weight:800;letter-spacing:.08em;">PEAK WANTED HEAT</div>
+                        <div style="font-size:18px;font-weight:900;color:#FF5252;">
+                            {'★' * min(5, highest_wanted)}{'☆' * max(0, 5 - highest_wanted)}
+                        </div>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:10px;margin-top:16px;">
+                    <div style="background:rgba(255,255,255,0.025);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+                        <div style="font-size:10.5px;color:#AEB4BC;font-weight:700;">CITY WALLET</div>
+                        <div style="font-size:22px;font-weight:950;color:#76F3FF;margin-top:2px;">${money:,}</div>
+                        <div style="font-size:10px;color:#AEB4BC;">Live cash balance</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.025);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+                        <div style="font-size:10.5px;color:#AEB4BC;font-weight:700;">JOB EARNINGS</div>
+                        <div style="font-size:22px;font-weight:950;color:#8CFFAA;margin-top:2px;">${total_earnings:,}</div>
+                        <div style="font-size:10px;color:#AEB4BC;">{jobs_done} completed jobs</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.025);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+                        <div style="font-size:10.5px;color:#AEB4BC;font-weight:700;">OWNED FLEET</div>
+                        <div style="font-size:22px;font-weight:950;color:#FFB84D;margin-top:2px;">{len(owned_vehicles_live)} / {garage_slots}</div>
+                        <div style="font-size:10px;color:#AEB4BC;">Garage slots used</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.025);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+                        <div style="font-size:10.5px;color:#AEB4BC;font-weight:700;">TRAFFIC FINES</div>
+                        <div style="font-size:22px;font-weight:950;color:#FF764D;margin-top:2px;">{unpaid_fines_count}</div>
+                        <div style="font-size:10px;color:#AEB4BC;">Active unpaid citations</div>
+                    </div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with c2:
+        if st.button("🔄 Refresh Sync", key=f"refresh_heist_{user_id}", width="stretch"):
+            get_cached_game_profile("heist_city", user_id, force_refresh=True)
+            st.rerun()
+        if st.button("Sign Out", key=f"logout_heist_{user_id}", width="stretch"):
+            logout_user()
 
     h_tabs = st.tabs(
         [
-            "🏢 Faction Standing & Treasury",
-            "🚗 Syndicate Garage",
-            "🧠 24-Skill Tree Allocation",
-            "📋 Heist Receipts & Contracts",
-            "🚀 Roblox Launch Portal",
+            "🏢 Gang Standing & Record",
+            "🚗 Owned Garage",
+            "✏️ Edit Profile & Garage",
+            "📋 Fine Receipts",
         ]
     )
 
-    # TAB 1: FACTION & REPUTATION
     with h_tabs[0]:
-        st.markdown("#### Faction Alignment & Underworld Standing")
-        st.caption("Consequence reputation tracked across the three dynamic urban factions.")
-        rep = progress.get("Reputation", {})
-        f_cols = st.columns(3)
-        with f_cols[0]:
-            st.metric("CRIMINAL REPUTATION", f"{rep.get('Criminal', 0):,} REP", "Underworld Kingpin Tier", border=True)
-        with f_cols[1]:
-            st.metric("POLICE TRUST INDEX", f"{rep.get('Police', 0):,} REP", "Undercover Suspicion", border=True)
-        with f_cols[2]:
-            st.metric("VIGILANTE STREET-CRED", f"{rep.get('Vigilante', 0):,} REP", "Independent Operative", border=True)
+        st.markdown("#### Gang Reputation & Career Record")
+        f1, f2, f3 = st.columns(3)
+        f1.metric("DARK EYE REP", f"{dark_eye_rep:,}", "Active" if active_gang == "DARK_EYE" else "Standby", border=True)
+        f2.metric("BLINDSIGHT REP", f"{blindsight_rep:,}", "Active" if active_gang == "BLINDSIGHT" else "Standby", border=True)
+        f3.metric("OBSESSIVES REP", f"{obsessives_rep:,}", "Active" if active_gang == "OBSESSIVES" else "Standby", border=True)
 
-        st.markdown("##### Active Citations & Traffic Ledger")
-        fines = progress.get("TrafficFines", [])
-        if fines:
-            for fine in fines:
+        if rec:
+            r1, r2, r3, r4 = st.columns(4)
+            r1.metric("COURIER JOBS", f"{int(rec.get('courierCompleted', 0))}", f"Rank {int(occ.get('courierRank', 1))}", border=True)
+            r2.metric("ERRANDS / RIDES", f"{int(rec.get('errandsCompleted', 0)) + int(rec.get('ridesCompleted', 0))}", "City contracts", border=True)
+            r3.metric("BUSTS", f"{int(rec.get('busts', 0))}", f"Peak Wanted: {highest_wanted}★", border=True)
+            r4.metric("BEST STREAK", f"{int(occ.get('bestStreak', 0))}", f"{int(rec.get('jobsFailed', 0))} failed", border=True)
+
+    with h_tabs[1]:
+        st.markdown("#### Owned Vehicles in Garage")
+        if owned_vehicles_live:
+            veh_lookup = {}
+            for v in HEIST_VEHICLES:
+                veh_lookup[v.name.lower()] = v
+                veh_lookup[v.id.lower()] = v
+            for v in owned_vehicles_live:
+                if not isinstance(v, dict):
+                    continue
+                vid = str(v.get("id", ""))
+                model = str(v.get("model", "Vehicle"))
+                vclass = str(v.get("class", "STREET"))
+                cond = int(v.get("condition", 100))
+                ins = str(v.get("insurance", "Basic"))
+                loc = str(v.get("storedLocation", "Garage"))
+                val = int(v.get("value", 0))
+                is_active = vid == active_vehicle_id
+                is_impounded = bool(v.get("impounded", False))
+                extra = veh_lookup.get(model.lower())
+                extra_txt = f" · {extra.max_speed} studs/s" if extra else ""
                 st.markdown(
                     f"""
-                    <div style="background:rgba(255,82,82,0.05);border:1px solid rgba(255,82,82,0.3);border-radius:8px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+                    <div style="background:rgba(255,255,255,0.03);border:1px solid {'#FFB84D' if is_active else 'rgba(255,255,255,0.1)'};border-radius:10px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                         <div>
-                            <strong style="color:#FF5252;">{fine.get('citation')}</strong>: {fine.get('violation')}
+                            <div style="font-size:15px;font-weight:900;color:#F4F2EB;">{model} <span style="font-size:11px;color:#FFB84D;">[{vclass}]</span></div>
+                            <div style="font-size:12px;color:#AEB4BC;">Condition: {cond}% &bull; Insurance: {ins} &bull; {loc}{extra_txt}</div>
                         </div>
                         <div style="text-align:right;">
-                            <span style="font-weight:900;color:#F4F2EB;">${fine.get('fine', 0):,}</span> &bull; <span style="color:#FF764D;font-weight:700;">{fine.get('status')}</span>
+                            <div style="font-size:13px;font-weight:900;color:#8CFFAA;">${val:,}</div>
+                            <div style="font-size:11px;font-weight:800;color:{'#FF5252' if is_impounded else ('#FFB84D' if is_active else '#9AA4B2')};">
+                                {'IMPOUNDED' if is_impounded else ('ACTIVE VEHICLE' if is_active else 'STORED')}
+                            </div>
                         </div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
         else:
-            st.info("No active citations recorded.")
+            st.info("No owned vehicles synced yet.")
 
-    # TAB 2: GARAGE
-    with h_tabs[1]:
-        st.markdown("#### Syndicate Fleet & Impound Ledger")
-        st.caption("Vehicles owned and tuned in NewCity.")
-        owned_names = progress.get("VehiclesOwned", [])
-        g_cols = st.columns(3)
-        for i, v_name in enumerate(owned_names):
-            # Find vehicle spec if available
-            spec = next((v for v in HEIST_VEHICLES if v.name == v_name), None)
-            role = spec.category if spec else "Personal Transport"
-            dur = f"{spec.grip} Grip" if spec else "Standard"
-            speed = f"{spec.max_speed} studs/s" if spec else "Standard"
-            seats = spec.seats if spec else 4
-
-            with g_cols[i % 3]:
-                st.markdown(
-                    f"""
-                    <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-left:3px solid #76F3FF;border-radius:8px;padding:14px;margin-bottom:12px;">
-                        <div style="font-size:15px;font-weight:800;color:#F4F2EB;">{v_name}</div>
-                        <div style="font-size:11px;color:#76F3FF;font-weight:700;margin-top:2px;">{role}</div>
-                        <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;color:#AEB4BC;">
-                            <div>Speed: <strong style="color:#F4F2EB;">{speed}</strong></div>
-                            <div>Armor: <strong style="color:#F4F2EB;">{dur}</strong></div>
-                            <div>Seats: <strong style="color:#F4F2EB;">{seats}</strong></div>
-                            <div>Status: <strong style="color:#8CFFAA;">Ready</strong></div>
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-    # TAB 3: SKILLS
     with h_tabs[2]:
-        st.markdown("#### 24-Skill Syndicate Progression")
-        st.caption("Progression across Hacking, Combat, Driving, and Intelligence.")
-        s_m1, s_m2, s_m3 = st.columns(3)
-        s_m1.metric("AVAILABLE SKILL POINTS", f"{skills.get('availablePoints', 0)} PTS", "Unallocated", border=True)
-        s_m2.metric("CURRENT SKILL XP", f"{skills.get('skillXP', 0):,} XP", "Toward Next Point", border=True)
-        s_m3.metric("LIFETIME POINTS EARNED", f"{skills.get('lifetimePointsEarned', 0)} PTS", "Career Mastery", border=True)
-
-        alloc = skills.get("allocatedSkills", {})
-        s_cols = st.columns(4)
-        categories = ("Hacking", "Combat", "Driving", "Intelligence")
-        cat_colors = {"Hacking": "#76F3FF", "Combat": "#FF5252", "Driving": "#FFB84D", "Intelligence": "#8CFFAA"}
-        for idx, cat in enumerate(categories):
-            cat_alloc = alloc.get(cat, {})
-            with s_cols[idx]:
-                st.markdown(
-                    f"""
-                    <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-top:3px solid {cat_colors[cat]};border-radius:8px;padding:14px;">
-                        <div style="font-size:14px;font-weight:900;color:{cat_colors[cat]};">{cat.upper()}</div>
-                        <div style="margin-top:10px;">
-                            {"".join(f'<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;"><span style="color:#AEB4BC;">{s_name}</span><strong style="color:#F4F2EB;">Tier {s_lvl}/3</strong></div>' for s_name, s_lvl in cat_alloc.items())}
-                        </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-    # TAB 4: CONTRACTS & RECEIPTS
-    with h_tabs[3]:
-        st.markdown("#### Bounded Heist Receipts & Payouts")
-        st.caption("Idempotent completed transaction history.")
-        jobs = progress.get("CompletedJobs", [])
-        for job in jobs:
-            st.markdown(
-                f"""
-                <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-left:4px solid #8CFFAA;border-radius:8px;padding:14px;margin-bottom:10px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <span style="font-size:14px;font-weight:800;color:#F4F2EB;">[{job.get('id')}] {job.get('title')}</span>
-                        <span style="font-size:16px;font-weight:900;color:#8CFFAA;">+${job.get('payout', 0):,}</span>
-                    </div>
-                    <div style="display:flex;justify-content:space-between;font-size:11px;color:#AEB4BC;margin-top:4px;">
-                        <span>Sector: {job.get('district')}</span>
-                        <span>Status: <strong style="color:#8CFFAA;">{job.get('status')}</strong></span>
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
+        st.markdown("#### Edit Heist City Profile & Garage (`PlayerProgress_v1`)")
+        if is_demo:
+            st.info(
+                "Demo Preview Mode — you can preview the legal-target editor below, but saving directly to "
+                "`PlayerProgress_v1` requires signing in with your official Roblox OAuth 2.0 account."
+            )
+        else:
+            st.caption(
+                "Only legal gang factions, owned non-impounded vehicles, identity settings, and client preferences "
+                "can be updated here."
             )
 
-    # TAB 5: ROBLOX LAUNCH PORTAL
-    with h_tabs[4]:
-        st.markdown("#### Direct Launch: Heist City on Roblox")
-        st.markdown(
-            f"""
-            <div style="background:rgba(255,118,77,0.04);border:1px solid rgba(255,118,77,0.3);border-radius:12px;padding:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
-                <div>
-                    <div style="font-size:20px;font-weight:900;color:#F4F2EB;">HEIST CITY &bull; UNDER DEVELOPMENT</div>
-                    <div style="font-size:13px;color:#AEB4BC;margin-top:4px;">
-                        Heist City is currently under active development.
+        eligible_vehicles = [
+            v for v in owned_vehicles_live
+            if isinstance(v, dict) and v.get("id") and not v.get("impounded", False)
+        ]
+
+        with st.form(key=f"heist_profile_edit_{user_id}"):
+            hc1, hc2, hc3 = st.columns(3)
+            with hc1:
+                new_alias = st.text_input("Street Alias (blank or 2–20 chars)", value=alias, max_chars=20)
+            with hc2:
+                accent_opts = list(HEIST_LEGAL_ACCENTS)
+                if accent_name.lower() not in accent_opts:
+                    accent_opts.insert(0, accent_name.lower())
+                new_accent = st.selectbox("Profile Accent", options=accent_opts, index=accent_opts.index(accent_name.lower()))
+            with hc3:
+                gang_opts = list(HEIST_LEGAL_GANGS)
+                cur_g = active_gang if active_gang in gang_opts else gang_opts[0]
+                new_gang = st.selectbox(
+                    "Active Gang Allegiance",
+                    options=gang_opts,
+                    index=gang_opts.index(cur_g),
+                    format_func=lambda g: g.replace("_", " ").title(),
+                )
+
+            new_active_vid = None
+            if eligible_vehicles:
+                v_ids = [str(v["id"]) for v in eligible_vehicles]
+                v_labels = {
+                    str(v["id"]): f"{v.get('model', 'Vehicle')} ({v.get('class', 'STREET')} • {v.get('condition', 100)}%)"
+                    for v in eligible_vehicles
+                }
+                v_idx = v_ids.index(active_vehicle_id) if active_vehicle_id in v_ids else 0
+                new_active_vid = st.selectbox(
+                    "Active Garage Vehicle (Owned & Non-Impounded)",
+                    options=v_ids,
+                    index=v_idx,
+                    format_func=lambda x: v_labels[x],
+                )
+
+            st.markdown("##### Driving & Visual Preferences")
+            sc1, sc2 = st.columns(2)
+            with sc1:
+                eff_vol = st.slider("Effects Volume", 0, 100, int(settings_obj.get("effectsVolume", 80)))
+            with sc2:
+                drive_sens = st.slider("Driving Mouse Sensitivity", 20, 200, int(settings_obj.get("drivingMouseSensitivity", 110)))
+
+            g1, g2, g3, g4 = st.columns(4)
+            with g1:
+                gfx_bloom = st.checkbox("Bloom", value=bool(settings_obj.get("graphicsBloom", True)))
+            with g2:
+                gfx_outlines = st.checkbox("Outlines", value=bool(settings_obj.get("graphicsOutlines", True)))
+            with g3:
+                gfx_lighting = st.checkbox("Enhanced Lighting", value=bool(settings_obj.get("graphicsLighting", True)))
+            with g4:
+                gfx_dof = st.checkbox("Depth of Field", value=bool(settings_obj.get("graphicsDepthOfField", True)))
+
+            submit_heist = st.form_submit_button(
+                "💾 Save Heist City Profile to Roblox DataStore",
+                disabled=is_demo,
+                width="stretch",
+            )
+            if submit_heist and not is_demo:
+                payload: dict[str, Any] = {
+                    "alias": new_alias,
+                    "accent": new_accent,
+                    "activeGang": new_gang,
+                    "effectsVolume": eff_vol,
+                    "drivingMouseSensitivity": drive_sens,
+                    "graphicsBloom": gfx_bloom,
+                    "graphicsOutlines": gfx_outlines,
+                    "graphicsLighting": gfx_lighting,
+                    "graphicsDepthOfField": gfx_dof,
+                }
+                if new_active_vid:
+                    payload["activeVehicleId"] = new_active_vid
+                ok, msg, _ = save_heist_player_edits(user_id, payload)
+                if ok:
+                    st.success(msg)
+                    st.rerun()
+                else:
+                    st.error(msg)
+
+    with h_tabs[3]:
+        st.markdown("#### Recent Traffic Fine Receipts")
+        if fine_receipts:
+            for item in fine_receipts[:10]:
+                if not isinstance(item, dict):
+                    continue
+                amount = int(item.get("amount", item.get("fine", 0)))
+                label = item.get("violation") or item.get("id") or item.get("citation") or "Citation"
+                status = item.get("status", "RECORDED")
+                st.markdown(
+                    f"""
+                    <div style="background:rgba(255,82,82,0.05);border:1px solid rgba(255,82,82,0.28);border-radius:8px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+                        <span style="color:#E2E8F0;font-size:12.5px;">{label}</span>
+                        <span style="font-weight:900;color:#FF764D;">${amount:,} &bull; {status}</span>
                     </div>
-                    <div style="font-size:12px;color:#D9DCE1;margin-top:8px;">
-                        Live police pursuit, traffic simulation, and syndicate crime network are being built.
-                    </div>
-                </div>
-                <div style="background:rgba(255,118,77,0.14);border:1px solid rgba(255,118,77,0.45);color:#FF764D;font-weight:900;font-size:13px;padding:12px 24px;border-radius:8px;letter-spacing:0.04em;">
-                    🚧 UNDER CONSTRUCTION
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+                    """,
+                    unsafe_allow_html=True,
+                )
+        else:
+            st.info("Clean record — no traffic fine receipts.")

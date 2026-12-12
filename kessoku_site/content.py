@@ -192,7 +192,7 @@ SUPER_MODES = (
             StoryBeat(code="02 / ENGAGE", title="Drill aim acquisition", description="Test target lock delay, moving spread penalty, and horizontal recoil climb against active targets."),
             StoryBeat(code="03 / EVADE", title="Master tactical dodge", description="Practice breaking incoming fire vectors and repositioning behind hard cover."),
             StoryBeat(code="04 / BENCHMARK", title="Measure damage curves", description="Observe exact damage falloff across distance studs to discover optimal engagement ranges."),
-            StoryBeat(code="05 / REFINE", title="Lock your battle build", description="Carry refined muscle memory and loadout synergies straight into the 5v5 PvP arena."),
+            StoryBeat(code="05 / REFINE", title="Lock your tactical loadout", description="Carry refined muscle memory and loadout synergies straight into the 5v5 PvP arena."),
         ),
         systems=(
             DetailBlock(

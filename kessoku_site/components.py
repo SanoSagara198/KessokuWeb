@@ -165,11 +165,11 @@ def topbar() -> None:
             <span>REVENANTS / 5V5 TACTICAL COMBAT</span>
             <span>HEIST CITY / 35-VEHICLE FLEET & NEWCITY ATLAS</span>
             <span>60HZ SERVER AUTHORITY / ZERO CLIENT HIT SPOOFING</span>
-            <span>OFFLINE COMPANION / LIVE ROBLOX DATASTORE</span>
+            <span>KESSOKU COMPANION / LIVE ROBLOX DATASTORE</span>
             <span>REVENANTS / 5V5 TACTICAL COMBAT</span>
             <span>HEIST CITY / 35-VEHICLE FLEET & NEWCITY ATLAS</span>
             <span>60HZ SERVER AUTHORITY / ZERO CLIENT HIT SPOOFING</span>
-            <span>OFFLINE COMPANION / LIVE ROBLOX DATASTORE</span>
+            <span>KESSOKU COMPANION / LIVE ROBLOX DATASTORE</span>
           </div>
         </div>
         """.replace("{logo}", _brand_logo_b64()),
