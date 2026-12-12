@@ -1,0 +1,964 @@
+from __future__ import annotations
+
+import base64
+import html
+import json
+import random
+import re
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+import plotly.graph_objects as go
+import streamlit as st
+
+ROOT = Path(__file__).parent / "myth_tcg_data"
+STATIC_DIR = ROOT / "static"
+
+DECK_SIZE = 20
+MAX_COPIES = 2
+OPENING_HAND = 5
+
+# Exact hex palette from ReplicatedStorage.CardRenderer.luau
+CIV_COLORS = {
+    "Mesopotamia": "#A76B35",
+    "Persia": "#37776D",
+    "Grecia": "#3E78B8",
+    "Roma": "#9A2E2A",
+    "Equipable": "#B8863A",
+    "Soporte": "#8C5BB8",
+    "Objeto": "#4E9A6A",
+    "Campo": "#3E9AA0",
+}
+
+CIV_THEME = {
+    "Grecia": {"accent": "#3E78B8", "frame": "grecia.png", "pack": "grecia.png", "tag": "OLYMPUS & AEGEAN"},
+    "Roma": {"accent": "#9A2E2A", "frame": "roma.png", "pack": "roma.png", "tag": "LEGIONS & REPUBLIC"},
+    "Persia": {"accent": "#37776D", "frame": "persia.png", "pack": "persia.png", "tag": "IMMORTALS & FIRE"},
+    "Mesopotamia": {"accent": "#A76B35", "frame": "mesopotamia.png", "pack": "mesopotamia.png", "tag": "ZIGGURATS & BABYLON"},
+}
+
+ELEMENTS = {
+    "Fuego": {"color": "#E8553A", "dark": False},
+    "Agua": {"color": "#3A8EE8", "dark": False},
+    "Flora": {"color": "#5BB04A", "dark": False},
+    "Rayo": {"color": "#F2C230", "dark": True},
+    "Tierra": {"color": "#B07A45", "dark": False},
+    "Espiritu": {"color": "#9B6BD6", "dark": False},
+    "Sombra": {"color": "#4A3466", "dark": False},
+    "Metal": {"color": "#8E9AA6", "dark": False},
+    "Dragon": {"color": "#C9A23A", "dark": False},
+    "Incoloro": {"color": "#D9CFB8", "dark": True},
+    "Soporte": {"color": "#B8BEC6", "dark": True},
+    "Marcial": {"color": "#B3243E", "dark": False},
+    "Bestia": {"color": "#9BB82C", "dark": True},
+    "Arcano": {"color": "#E0407F", "dark": False},
+    "Espectro": {"color": "#3F8F8C", "dark": False},
+    "Hielo": {"color": "#7FD1E8", "dark": True},
+    "Mortal": {"color": "#F08A3C", "dark": False},
+    "Roca": {"color": "#7C7468", "dark": False},
+    "Sagrado": {"color": "#F7C6DD", "dark": True},
+    "Veneno": {"color": "#8E3FB0", "dark": False},
+    "Viento": {"color": "#A9D8B8", "dark": True},
+}
+
+STAGE_LABEL = {"Basico": "BÁSICO", "Fase 1": "FASE 1", "Fase 2": "FASE 2"}
+FACTION_LABEL = {
+    "Dios": "DIOS",
+    "Héroe": "HÉROE",
+    "Monstruo": "MONSTRUO",
+    "Soberano": "SOBERANO",
+    "Espíritu": "ESPÍRITU",
+    "Sabio": "SABIO",
+    "Pueblo": "PUEBLO",
+}
+
+
+def _hex_to_rgb(h: str) -> tuple[int, int, int]:
+    h = h.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def _lerp_hex(c1: str, c2: str, t: float) -> str:
+    r1, g1, b1 = _hex_to_rgb(c1)
+    r2, g2, b2 = _hex_to_rgb(c2)
+    r = int(round(r1 + (r2 - r1) * t))
+    g = int(round(g1 + (g2 - g1) * t))
+    b = int(round(b1 + (b2 - b1) * t))
+    return f"#{r:02X}{g:02X}{b:02X}"
+
+
+# Pixel-accurate CSS matching ReplicatedStorage/CardRenderer.luau (630 x 880 canvas, container-query scaled)
+MYTH_CSS = """
+<style>
+@keyframes crCardEntry {
+  0% { opacity: 0; transform: translateY(22px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes crHoloSweep {
+  0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  35% { opacity: 0.58; }
+  100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+}
+@keyframes crMaxGlow {
+  0%, 100% { box-shadow: 0 14px 34px rgba(0,0,0,.46), 0 0 18px rgba(230,195,92,.35); }
+  50% { box-shadow: 0 18px 40px rgba(0,0,0,.55), 0 0 32px rgba(230,195,92,.72); }
+}
+.cr-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 630 / 880;
+  container-type: inline-size;
+  border-radius: 4.76cqw;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--cr-light), var(--cr-base) 50%, var(--cr-dark));
+  border: var(--cr-stroke-w, 0.95cqw) solid var(--cr-stroke);
+  box-shadow: 0 14px 34px rgba(0,0,0,.46);
+  transition: transform .22s cubic-bezier(.2,.8,.25,1), box-shadow .22s ease;
+  animation: crCardEntry .48s cubic-bezier(.2,.8,.25,1) both;
+  animation-delay: var(--cr-delay, 0s);
+  font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif;
+  color: #2A2118;
+  user-select: none;
+}
+.cr-card.is-max {
+  animation: crCardEntry .48s cubic-bezier(.2,.8,.25,1) both, crMaxGlow 2.8s ease-in-out 0.6s infinite;
+  animation-delay: var(--cr-delay, 0s), 0.6s;
+}
+.cr-card::after {
+  content: "";
+  position: absolute; inset: 0; z-index: 8; pointer-events: none;
+  background: linear-gradient(108deg, transparent 28%, rgba(255,255,255,.36) 48%, rgba(230,195,92,.28) 55%, transparent 72%);
+  transform: translateX(-140%) skewX(-24deg);
+  opacity: 0;
+}
+.cr-card:hover {
+  transform: translateY(-7px) scale(1.024);
+  box-shadow: 0 24px 48px rgba(0,0,0,.64), 0 0 26px rgba(230,195,92,.28);
+  z-index: 6;
+}
+.cr-card:hover::after {
+  animation: crHoloSweep .82s ease forwards;
+}
+.ml-control-deck {
+  background: linear-gradient(160deg, rgba(245,158,11,.09), rgba(16,22,30,.88) 55%);
+  border: 1px solid rgba(255,255,255,.11);
+  border-top: 3px solid #F59E0B;
+  border-radius: 18px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.28);
+}
+.cr-body-panel {
+  position: absolute;
+  left: 2.86%; top: 12.05%; width: 94.29%; height: 85.91%;
+  border-radius: 2.86cqw;
+  background: var(--cr-parchment);
+  border: 0.48cqw solid var(--cr-panel-stroke);
+  z-index: 1;
+}
+.cr-art {
+  position: absolute;
+  left: 4.76%; top: 13.41%; width: 90.48%; height: var(--cr-art-h, 36.14%);
+  border-radius: 1.59cqw;
+  border: 0.79cqw solid #E6C35C;
+  overflow: hidden;
+  background: linear-gradient(120deg, #FFFFFF, var(--cr-base));
+  z-index: 2;
+}
+.cr-art img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.cr-art-placeholder {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2cqw; padding: 4cqw;
+  text-align: center;
+  background: linear-gradient(135deg, rgba(255,255,255,.35), rgba(0,0,0,.22));
+}
+.cr-art-placeholder-title {
+  font-size: 5.2cqw; font-weight: 900; color: #FFFFFF;
+  text-shadow: 0 0.4cqw 1cqw rgba(0,0,0,.55);
+  line-height: 1.1;
+}
+.cr-civ-frame {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: fill; pointer-events: none; z-index: 4;
+}
+.cr-header {
+  position: absolute;
+  left: 3.17%; top: 1.82%; width: 93.65%; height: 9.2%;
+  z-index: 5;
+}
+.cr-pill {
+  display: inline-block;
+  background: var(--cr-pill-bg);
+  color: #FFFFFF;
+  font-size: 2.38cqw; font-weight: 800; letter-spacing: .04em;
+  padding: 0.55cqw 1.6cqw;
+  border-radius: 99px;
+  line-height: 1.15;
+  white-space: nowrap; max-width: 72%; overflow: hidden; text-overflow: ellipsis;
+}
+.cr-evo {
+  font-size: 2.2cqw; color: #FFFFFF; margin-top: 0.3cqw;
+  text-shadow: 0 0.2cqw 0.5cqw rgba(0,0,0,.45);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 68%;
+}
+.cr-name-row {
+  position: absolute; left: 0; bottom: 0;
+  width: 72%; display: flex; align-items: center; gap: 1.2cqw;
+}
+.cr-name {
+  font-size: 5.0cqw; font-weight: 900; color: #FFFFFF; line-height: 1.02;
+  text-shadow: 0 0.3cqw 0.8cqw rgba(0,0,0,.55);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cr-max-badge {
+  background: #E6C35C; color: #2A2118; border: 0.32cqw solid #2A2118;
+  border-radius: 0.95cqw; padding: 0.2cqw 1.1cqw;
+  font-size: 2.4cqw; font-weight: 950; flex-shrink: 0;
+}
+.cr-hp-wrap {
+  position: absolute; right: 0; bottom: 0;
+  display: flex; align-items: baseline; gap: 0.7cqw;
+  color: #FFFFFF; text-shadow: 0 0.3cqw 0.8cqw rgba(0,0,0,.55);
+}
+.cr-hp-lbl { font-size: 2.4cqw; font-weight: 800; }
+.cr-hp-val { font-size: 6.0cqw; font-weight: 950; line-height: 0.95; }
+
+.cr-content {
+  position: absolute;
+  left: 5.4%; top: var(--cr-content-top, 50.68%); width: 89.2%; height: var(--cr-content-h, 28.86%);
+  display: flex; flex-direction: column; gap: 1.0cqw;
+  overflow: hidden; z-index: 5;
+}
+.cr-hab {
+  background: #FFF6E0;
+  border: 0.45cqw solid #C0392B;
+  border-radius: 1.5cqw;
+  padding: 1.1cqw 1.7cqw;
+}
+.cr-hab-head { display: flex; align-items: center; gap: 1.3cqw; margin-bottom: 0.5cqw; }
+.cr-hab-tag {
+  background: #C0392B; color: #FFFFFF; font-size: 2.1cqw; font-weight: 900;
+  padding: 0.3cqw 1.1cqw; border-radius: 0.9cqw; letter-spacing: .04em; flex-shrink: 0;
+}
+.cr-hab-name {
+  font-size: 3.3cqw; font-weight: 900; color: #A02A1E;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cr-hab-eff {
+  font-size: 2.75cqw; line-height: 1.24; color: #2A2118; font-weight: 600;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cr-atk {
+  background: var(--atk-bg, rgba(255,255,255,.65));
+  border: 0.45cqw solid var(--atk-bd, rgba(42,33,24,.35));
+  border-radius: 1.5cqw;
+  padding: 0.9cqw 1.4cqw;
+}
+.cr-atk-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.2cqw;
+}
+.cr-atk-cost { display: flex; align-items: center; gap: 0.45cqw; flex-shrink: 0; }
+.cr-atk-name {
+  flex: 1 1 auto; min-width: 0;
+  font-size: 3.35cqw; font-weight: 900; color: #2A2118;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cr-atk-right { display: flex; align-items: center; gap: 1.1cqw; flex-shrink: 0; }
+.cr-atk-dmg { font-size: 4.8cqw; font-weight: 950; color: #2A2118; line-height: 1; }
+.cr-atk-eff {
+  margin-top: 0.45cqw; font-size: 2.7cqw; line-height: 1.22; color: #2A2118; font-weight: 500;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cr-trainer-eff {
+  font-size: 3.5cqw; line-height: 1.32; color: #2A2118; font-weight: 600;
+  padding: 1.2cqw 0.8cqw;
+}
+
+/* Energy / Attack Type Disc matching CardRenderer.Energy */
+.cr-disc {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--d-sz, 4.8cqw); height: var(--d-sz, 4.8cqw);
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--d-col), var(--d-col-dk));
+  border: 0.34cqw solid #FFFFFF;
+  box-shadow: 0 0.25cqw 0.5cqw rgba(0,0,0,.28);
+  flex-shrink: 0;
+}
+.cr-disc img {
+  width: 62%; height: 62%; object-fit: contain; display: block;
+}
+.cr-disc.dark-glyph img {
+  filter: brightness(0) saturate(100%) invert(11%) sepia(18%) saturate(850%) hue-rotate(350deg);
+}
+
+/* Civilizaciones 4-Box Matchup Footer matching CardRenderer.civFooter */
+.cr-footer {
+  position: absolute;
+  left: 5.4%; bottom: 2.95%; width: 89.2%; height: 16.5%;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 0.9cqw;
+  z-index: 5;
+}
+.cr-mgrid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25cqw;
+  margin-top: 1.8cqw;
+}
+.cr-mbox {
+  position: relative;
+  height: 9.6cqw;
+  background: rgba(42, 33, 24, 0.09);
+  border: 0.32cqw solid rgba(42, 33, 24, 0.45);
+  border-radius: 1.8cqw;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 0.45cqw; padding: 2.2cqw 0.8cqw 0.8cqw;
+}
+.cr-mtab {
+  position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%);
+  background: var(--cr-pill-bg);
+  color: #FFFFFF; font-size: 1.85cqw; font-weight: 850; letter-spacing: .03em;
+  padding: 0.35cqw 1.15cqw; border-radius: 99px;
+  border: 0.28cqw solid rgba(255,255,255,.85);
+  white-space: nowrap;
+  text-shadow: 0 0.15cqw 0.3cqw rgba(0,0,0,.45);
+}
+.cr-mnone { font-size: 3.1cqw; font-weight: 800; color: rgba(42,33,24,.55); }
+.cr-foot-id {
+  font-size: 2.15cqw; font-weight: 800; color: #5A4A38; letter-spacing: .04em;
+  display: flex; justify-content: space-between;
+}
+</style>
+"""
+
+
+def _html(markup: str) -> None:
+    st.markdown("".join(line.strip() for line in markup.splitlines()), unsafe_allow_html=True)
+
+
+@st.cache_data(show_spinner=False)
+def load_myth_cards() -> list[dict[str, Any]]:
+    path = ROOT / "cards.json"
+    if not path.is_file():
+        return []
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@st.cache_data(show_spinner=False)
+def _myth_asset_b64(rel_path: str) -> str:
+    p = (STATIC_DIR / rel_path).resolve()
+    if not p.is_file():
+        return ""
+    mime = "image/jpeg" if p.suffix.lower() in {".jpg", ".jpeg"} else "image/png"
+    return f"data:{mime};base64,{base64.b64encode(p.read_bytes()).decode('ascii')}"
+
+
+def get_civ_pack_uri(civ_name: str) -> str:
+    theme = CIV_THEME.get(civ_name)
+    if not theme:
+        return ""
+    return _myth_asset_b64(f"packs/civ/png/{theme['pack']}")
+
+
+def _energy_disc(el_name: str | None, size_cqw: float = 4.8) -> str:
+    key = str(el_name or "Incoloro")
+    info = ELEMENTS.get(key, ELEMENTS["Incoloro"])
+    col = info["color"]
+    col_dk = _lerp_hex(col, "#000000", 0.22)
+    src = _myth_asset_b64(f"element-icons/png/{key}.png") or _myth_asset_b64("element-icons/png/Incoloro.png")
+    dark_cls = " dark-glyph" if info["dark"] else ""
+    img_tag = f'<img src="{src}" alt="{html.escape(key)}"/>' if src else html.escape(key[:2])
+    return (
+        f'<span class="cr-disc{dark_cls}" style="--d-sz:{size_cqw:.2f}cqw;--d-col:{col};--d-col-dk:{col_dk};" '
+        f'title="{html.escape(key)}">{img_tag}</span>'
+    )
+
+
+def _format_energy_text(text: str) -> str:
+    escaped = html.escape(text)
+    disc = _energy_disc("Incoloro", 2.9)
+    # Replace "1E", "+2E" -> "1 [disc]" matching CardRenderer.EnergyText
+    escaped = re.sub(r"([+\-(]*\d+)E(\b|[.,;)])", lambda m: f"{m.group(1)}{disc}{m.group(2)}", escaped)
+    return escaped
+
+
+def _cost_order(cost: dict[str, Any] | None) -> list[str]:
+    if not isinstance(cost, dict):
+        return []
+    out: list[str] = []
+    for k, v in cost.items():
+        n = int(v) if isinstance(v, (int, float)) else 1
+        out.extend([str(k)] * min(n, 4))
+    out.sort(key=lambda x: (1 if x == "Incoloro" else 0, x))
+    return out
+
+
+def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float = 0.0) -> str:
+    civ = str(card.get("civ") or "Grecia")
+    cat = str(card.get("cat") or "Criatura")
+    is_creature = cat in {"Criatura", "Fosil"}
+
+    # Exact CardRenderer.Render color selection
+    base_col = CIV_COLORS.get(civ if is_creature else cat, CIV_COLORS.get(civ, "#3E78B8"))
+    light_col = _lerp_hex(base_col, "#FFFFFF", 0.25)
+    dark_col = _lerp_hex(base_col, "#000000", 0.40)
+    parchment = _lerp_hex(base_col, "#FFFFFF", 0.84)
+    panel_stroke = _lerp_hex(base_col, "#000000", 0.30)
+    pill_bg = _lerp_hex(base_col, "#000000", 0.45)
+
+    is_max = bool(card.get("max")) or ("MAX" in str(card.get("name", "")))
+    stroke_col = "#E6C35C" if is_max else _lerp_hex(base_col, "#000000", 0.55)
+    stroke_w = "1.45cqw" if is_max else "0.95cqw"
+
+    # Frame overlay (full opacity 1.0 just like CardRenderer.CivFrames)
+    theme = CIV_THEME.get(civ, CIV_THEME["Grecia"])
+    frame_src = _myth_asset_b64(f"card-frames/png/{theme['frame']}")
+    frame_html = f'<img src="{frame_src}" class="cr-civ-frame" alt=""/>' if frame_src else ""
+
+    # Header: stage/faction pill + evolvesFrom + name + MAX badge + PS HP
+    facs = card.get("fac") or []
+    fac_suffix = (" · " + " · ".join(FACTION_LABEL.get(f, str(f).upper()) for f in facs)) if facs else ""
+    if cat == "Fosil":
+        pill_txt = "FÓSIL"
+    elif is_creature:
+        pill_txt = STAGE_LABEL.get(str(card.get("stage") or "Basico"), "BÁSICO") + fac_suffix
+    else:
+        pill_txt = cat.upper()
+
+    evo_html = (
+        f'<div class="cr-evo">Evoluciona de <b>{html.escape(str(card["evo"]))}</b></div>'
+        if is_creature and card.get("evo")
+        else ""
+    )
+    name = html.escape(str(card.get("name") or card.get("id")))
+    max_badge = '<span class="cr-max-badge">MAX</span>' if is_max else ""
+    hp_html = (
+        f'<div class="cr-hp-wrap"><span class="cr-hp-lbl">PS</span><span class="cr-hp-val">{int(card["hp"])}</span></div>'
+        if is_creature and card.get("hp")
+        else ""
+    )
+
+    # Art window (318/880 = 36.14% for creatures, 390/880 = 44.32% for trainers)
+    art_h = "36.14%" if is_creature else "44.32%"
+    content_top = "50.68%" if is_creature else "58.86%"
+    content_h = "29.5%" if is_creature else "28.5%"
+
+    art_file = card.get("art_file") or ""
+    art_src = _myth_asset_b64(f"card-art/{art_file}") if art_file else ""
+    if art_src:
+        art_inner = f'<img src="{art_src}" alt="{name}"/>'
+    else:
+        sec_disc = _energy_disc(card.get("sec") or ("Soporte" if not is_creature else "Incoloro"), 15.0)
+        art_inner = (
+            f'<div class="cr-art-placeholder">'
+            f'{sec_disc}'
+            f'<div class="cr-art-placeholder-title">{name}</div>'
+            f'</div>'
+        )
+
+    # Content area: Ability + Type-tinted Attacks (creatures) OR Effect text (trainers)
+    content_parts: list[str] = []
+    if is_creature:
+        hab = card.get("hab")
+        if isinstance(hab, dict) and (hab.get("Nombre") or hab.get("Efecto")):
+            h_name = html.escape(str(hab.get("Nombre") or ""))
+            h_eff = _format_energy_text(str(hab.get("Efecto") or ""))
+            content_parts.append(
+                f'<div class="cr-hab">'
+                f'<div class="cr-hab-head"><span class="cr-hab-tag">HABILIDAD</span><span class="cr-hab-name">{h_name}</span></div>'
+                f'<div class="cr-hab-eff">{h_eff}</div>'
+                f'</div>'
+            )
+        for a in (card.get("atks") or [])[:2]:
+            atk_type = a.get("t")
+            t_info = ELEMENTS.get(str(atk_type)) if atk_type else None
+            atk_bg = _lerp_hex(t_info["color"], "#FFFFFF", 0.82) if t_info else "rgba(255,255,255,0.65)"
+            atk_bd = _lerp_hex(t_info["color"], "#000000", 0.12) if t_info else "rgba(42,33,24,0.35)"
+
+            costs = _cost_order(a.get("cost"))
+            cost_html = "".join(_energy_disc(c, 4.4) for c in costs) if costs else '<span style="font-size:3.2cqw;font-weight:800;">—</span>'
+            type_badge = _energy_disc(atk_type, 4.9) if atk_type else ""
+            dmg_val = a.get("d")
+            dmg_str = f"{int(dmg_val)}" if isinstance(dmg_val, (int, float)) and dmg_val > 0 else ""
+            eff_str = _format_energy_text(str(a.get("e") or ""))
+            eff_div = f'<div class="cr-atk-eff">{eff_str}</div>' if eff_str else ""
+
+            content_parts.append(
+                f'<div class="cr-atk" style="--atk-bg:{atk_bg};--atk-bd:{atk_bd};">'
+                f'<div class="cr-atk-row">'
+                f'<span class="cr-atk-cost">{cost_html}</span>'
+                f'<span class="cr-atk-name">{html.escape(str(a.get("n") or "Ataque"))}</span>'
+                f'<span class="cr-atk-right">{type_badge}<span class="cr-atk-dmg">{dmg_str}</span></span>'
+                f'</div>{eff_div}</div>'
+            )
+    else:
+        eff_txt = _format_energy_text(str(card.get("eff") or ""))
+        content_parts.append(f'<div class="cr-trainer-eff">{eff_txt}</div>')
+
+    # Footer: Exact 4-Box Civilizaciones Matchup Footer for Creatures
+    if is_creature:
+        def _mbox(title: str, items: list[str]) -> str:
+            if not items:
+                inner = '<span class="cr-mnone">—</span>'
+            else:
+                inner = "".join(_energy_disc(x, 3.35) for x in items[:6])
+            return f'<div class="cr-mbox"><span class="cr-mtab">{title}</span>{inner}</div>'
+
+        ret_n = int(card.get("ret") or 0)
+        ret_list = ["Incoloro"] * min(ret_n, 4)
+        footer_inner = (
+            f'<div class="cr-mgrid">'
+            f'{_mbox("DÉBIL +20", card.get("weak") or [])}'
+            f'{_mbox("RESISTE −20", card.get("res") or [])}'
+            f'{_mbox("INMUNE", card.get("imm") or [])}'
+            f'{_mbox("RETIRADA", ret_list)}'
+            f'</div>'
+        )
+    else:
+        footer_inner = ""
+
+    cid_esc = html.escape(str(card.get("id", "")))
+    civ_esc = html.escape(civ.upper())
+    extra_style = "max-width:390px;margin:0 auto;" if large else ""
+    max_cls = " is-max" if is_max else ""
+
+    return (
+        f'<div class="cr-card{max_cls}" style="--cr-base:{base_col};--cr-light:{light_col};--cr-dark:{dark_col};'
+        f'--cr-parchment:{parchment};--cr-panel-stroke:{panel_stroke};--cr-pill-bg:{pill_bg};'
+        f'--cr-stroke:{stroke_col};--cr-stroke-w:{stroke_w};--cr-delay:{delay_s:.2f}s;'
+        f'--cr-art-h:{art_h};--cr-content-top:{content_top};--cr-content-h:{content_h};{extra_style}">'
+        f'<div class="cr-body-panel"></div>'
+        f'<div class="cr-art">{art_inner}</div>'
+        f'{frame_html}'
+        f'<div class="cr-header">'
+        f'<div class="cr-pill">{html.escape(pill_txt)}</div>'
+        f'{evo_html}'
+        f'<div class="cr-name-row"><span class="cr-name">{name}</span>{max_badge}</div>'
+        f'{hp_html}'
+        f'</div>'
+        f'<div class="cr-content">{"".join(content_parts)}</div>'
+        f'<div class="cr-footer">{footer_inner}'
+        f'<div class="cr-foot-id"><span>{cid_esc} &nbsp;&middot;&nbsp; {civ_esc}</span><span>{html.escape(cat.upper())}</span></div>'
+        f'</div>'
+        f'</div>'
+    )
+
+
+@st.dialog("Myths & Legends — Card Inspector", width="large")
+def _inspect_myth_dialog(card: dict[str, Any]) -> None:
+    st.markdown(MYTH_CSS, unsafe_allow_html=True)
+    left, right = st.columns([1.05, 1.15], gap="large")
+    with left:
+        _html(_render_card_html(card, large=True))
+    with right:
+        civ = str(card.get("civ") or "Grecia")
+        accent = CIV_COLORS.get(civ, "#F59E0B")
+        weak_txt = ", ".join(card.get("weak") or []) or "None"
+        res_txt = ", ".join(card.get("res") or []) or "None"
+        imm_txt = ", ".join(card.get("imm") or []) or "None"
+        facs = ", ".join(card.get("fac") or []) or "—"
+        evo = card.get("evo") or "—"
+        lore = card.get("lore") or ""
+
+        _html(
+            f"""
+            <div style="border-top:4px solid {accent};padding-top:10px;">
+              <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{accent};">{html.escape(str(card['id']))} &bull; {html.escape(civ.upper())} &bull; {html.escape(str(card.get('cat','')).upper())}</div>
+              <h2 style="margin:6px 0 10px;font-size:28px;font-weight:950;color:#F5F3EE;">{html.escape(str(card['name']))}</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                <span class="k-chip" style="border-color:{accent};color:{accent};">{html.escape(str(card.get('stage') or card.get('cat')))}</span>
+                {f'<span class="k-chip">HP: {int(card["hp"])} PS</span>' if card.get("hp") else ''}
+                {f'<span class="k-chip">FACTION: {html.escape(facs)}</span>' if facs != '—' else ''}
+                {f'<span class="k-chip">EVOLVES FROM: {html.escape(str(evo))}</span>' if evo != '—' else ''}
+                {f'<span class="k-chip">KO POINTS: {int(card["pts"])}</span>' if card.get("pts") else ''}
+              </div>
+            </div>
+            """
+        )
+
+        hab = card.get("hab")
+        if isinstance(hab, dict) and (hab.get("Nombre") or hab.get("Efecto")):
+            st.markdown(f"**Ability — {hab.get('Nombre', '')}:** {hab.get('Efecto', '')}")
+
+        for a in (card.get("atks") or []):
+            dmg = f" — **{int(a['d'])} DMG**" if isinstance(a.get("d"), (int, float)) and a["d"] > 0 else ""
+            atype = f" `[{a['t']}]`" if a.get("t") else ""
+            st.markdown(f"- **{a.get('n', 'Attack')}**{atype}{dmg}: {a.get('e') or 'Direct strike.'}")
+
+        if card.get("eff"):
+            st.markdown(f"**Card Effect:** {card['eff']}")
+
+        if card.get("cat") in {"Criatura", "Fosil"}:
+            m1, m2, m3 = st.columns(3)
+            m1.metric("WEAK (+20)", weak_txt)
+            m2.metric("RESIST (−20)", res_txt)
+            m3.metric("IMMUNE", imm_txt)
+
+        if lore:
+            st.caption(f"📜 Historical Source: {lore}")
+
+        st.divider()
+        deck = st.session_state.setdefault("myth_deck", {})
+        cur_qty = deck.get(card["id"], 0)
+        total = sum(deck.values())
+        b1, b2 = st.columns(2, gap="small")
+        with b1:
+            if st.button(f"+ ADD TO 20-CARD DECK ({cur_qty}/{MAX_COPIES})", key=f"dlg_add_{card['id']}", width="stretch"):
+                if cur_qty < MAX_COPIES and total < DECK_SIZE:
+                    deck[card["id"]] = cur_qty + 1
+                    st.rerun()
+                else:
+                    st.warning(f"Deck limit reached (max {MAX_COPIES} copies / {DECK_SIZE} total).")
+        with b2:
+            if cur_qty > 0 and st.button("− REMOVE FROM DECK", key=f"dlg_rem_{card['id']}", width="stretch"):
+                if cur_qty <= 1:
+                    deck.pop(card["id"], None)
+                else:
+                    deck[card["id"]] = cur_qty - 1
+                st.rerun()
+
+
+def render_myth_tcg_viewer() -> None:
+    """Interactive Card Previewer & 20-Card Deck Builder matching Roblox Studio CardRenderer."""
+    st.markdown(MYTH_CSS, unsafe_allow_html=True)
+    cards = load_myth_cards()
+    if not cards:
+        st.info("Myths & Legends card catalog not loaded.")
+        return
+
+    if "myth_deck" not in st.session_state:
+        st.session_state.myth_deck = {}
+    if "myth_hand" not in st.session_state:
+        st.session_state.myth_hand = []
+
+    id_map = {c["id"]: c for c in cards}
+
+    tab_browse, tab_pack, tab_deck = st.tabs(
+        [
+            f"🃏 CARD PREVIEWER ({len(cards):,})",
+            "✨ OPEN BOOSTER PACK (5 CARDS)",
+            f"⚔️ 20-CARD DECK BUILDER ({sum(st.session_state.myth_deck.values())}/{DECK_SIZE})",
+        ]
+    )
+
+    with tab_browse:
+        _html(
+            """
+            <div class="ml-control-deck">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F59E0B;">🏛️ CIVILIZACIONES CARD BROWSER &bull; HOVER FOR HOLO FOIL &bull; CLICK INSPECT FOR FULL DETAILS</span>
+                <span style="font-size:11px;color:#9AA4B2;font-weight:700;">GRECIA &middot; ROMA &middot; PERSIA &middot; MESOPOTAMIA</span>
+              </div>
+            </div>
+            """
+        )
+        f1, f2, f3, f4 = st.columns([1.4, 1.1, 1.0, 1.0], gap="small")
+        with f1:
+            q = st.text_input("Search Cards", placeholder="Leónidas, Hércules, Tritón, Escipión, Fuego...", key="ml_search")
+        with f2:
+            sel_civs = st.multiselect("Civilization", ["Grecia", "Roma", "Persia", "Mesopotamia"], default=[], placeholder="All 4 civilizations", key="ml_civ")
+        with f3:
+            all_cats = sorted({str(c.get("cat") or "") for c in cards if c.get("cat")})
+            sel_cats = st.multiselect("Category", all_cats, default=[], placeholder="All categories", key="ml_cat")
+        with f4:
+            all_secs = sorted({str(c.get("sec") or "") for c in cards if c.get("sec")})
+            sel_secs = st.multiselect("Attack Type", all_secs, default=[], placeholder="All 18 types", key="ml_sec")
+
+        n_art = sum(1 for c in cards if c.get("art_file"))
+        o1, o2, o3 = st.columns([1.0, 1.0, 1.0], gap="small")
+        with o1:
+            only_art = st.toggle(f"Illustrated Cards Only ({n_art})", value=True, key="ml_art_only")
+        with o2:
+            sort_by = st.selectbox("Sort By", ["Illustrated First", "HP (High → Low)", "Name (A–Z)", "ID"], key="ml_sort")
+        with o3:
+            page_size = st.select_slider("Cards Per Page", options=[8, 12, 16, 24], value=12, key="ml_psize")
+
+        filt = list(cards)
+        if sel_civs:
+            filt = [c for c in filt if c.get("civ") in sel_civs]
+        if sel_cats:
+            filt = [c for c in filt if c.get("cat") in sel_cats]
+        if sel_secs:
+            filt = [c for c in filt if c.get("sec") in sel_secs]
+        if only_art:
+            filt = [c for c in filt if c.get("art_file")]
+        if q.strip():
+            ql = q.strip().lower()
+            filt = [
+                c for c in filt
+                if ql in str(c.get("name", "")).lower()
+                or ql in str(c.get("id", "")).lower()
+                or ql in str(c.get("eff", "")).lower()
+                or ql in str(c.get("lore", "")).lower()
+                or any(ql in str(a.get("n", "")).lower() or ql in str(a.get("e", "")).lower() for a in (c.get("atks") or []))
+            ]
+
+        if sort_by == "Illustrated First":
+            filt.sort(key=lambda c: (0 if c.get("art_file") else 1, c.get("civ", ""), c.get("id", "")))
+        elif sort_by == "HP (High → Low)":
+            filt.sort(key=lambda c: -(int(c.get("hp") or 0)))
+        elif sort_by == "Name (A–Z)":
+            filt.sort(key=lambda c: str(c.get("name", "")))
+        else:
+            filt.sort(key=lambda c: str(c.get("id", "")))
+
+        if not filt:
+            st.warning("No cards match those filters.")
+        else:
+            total_pages = max(1, (len(filt) + page_size - 1) // page_size)
+            p1, p2 = st.columns([1.8, 0.7])
+            with p1:
+                st.caption(f"Showing {len(filt):,} cards · Click **INSPECT** on any card to open the full-size Card Inspector modal.")
+            with p2:
+                page = st.number_input("Page", min_value=1, max_value=total_pages, value=1, step=1, key="ml_page")
+
+            start = (page - 1) * page_size
+            chunk = filt[start : start + page_size]
+
+            cols = st.columns(4, gap="medium")
+            for idx, c in enumerate(chunk):
+                with cols[idx % 4]:
+                    _html(_render_card_html(c, large=False, delay_s=(idx % 8) * 0.05))
+                    st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
+                    b1, b2 = st.columns([1.15, 0.85], gap="small")
+                    with b1:
+                        if st.button("🔍 INSPECT", key=f"ml_in_{c['id']}", width="stretch"):
+                            _inspect_myth_dialog(c)
+                    with b2:
+                        qty = st.session_state.myth_deck.get(c["id"], 0)
+                        lbl = f"+ ({qty})" if qty else "+ DECK"
+                        if st.button(lbl, key=f"ml_add_{c['id']}", width="stretch"):
+                            if qty < MAX_COPIES and sum(st.session_state.myth_deck.values()) < DECK_SIZE:
+                                st.session_state.myth_deck[c["id"]] = qty + 1
+                                st.rerun()
+
+    with tab_pack:
+        _html(
+            """
+            <style>
+            @keyframes mlPackFloat {
+              0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+              50% { transform: translateY(-9px) rotate(1.5deg); }
+            }
+            @keyframes mlCardDeal {
+              0% { opacity: 0; transform: perspective(950px) translateY(38px) rotateY(170deg) scale(0.8); filter: brightness(1.75); }
+              65% { opacity: 1; transform: perspective(950px) translateY(-6px) rotateY(-8deg) scale(1.03); filter: brightness(1.16); }
+              100% { opacity: 1; transform: perspective(950px) translateY(0) rotateY(0deg) scale(1); filter: brightness(1); }
+            }
+            @keyframes mlGoldHalo {
+              0%, 100% { box-shadow: 0 0 22px rgba(230,195,92,.55), 0 0 42px rgba(245,158,11,.35); }
+              50% { box-shadow: 0 0 38px rgba(230,195,92,.95), 0 0 68px rgba(245,158,11,.6); }
+            }
+            .ml-pack-stage {
+              display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap;
+              padding: 20px 24px; border-radius: 22px; margin-bottom: 18px;
+              background: radial-gradient(circle at 25% 50%, rgba(245,158,11,.20), rgba(14,18,26,.92) 65%);
+              border: 1px solid rgba(255,255,255,.12);
+            }
+            .ml-pack-img {
+              width: 185px; border-radius: 14px;
+              box-shadow: 0 22px 48px rgba(0,0,0,.65), 0 0 28px rgba(245,158,11,.32);
+              animation: mlPackFloat 3.4s ease-in-out infinite;
+            }
+            .ml-pull-wrap {
+              opacity: 0;
+              animation: mlCardDeal 0.72s cubic-bezier(.22,.82,.26,1) forwards;
+              animation-delay: var(--delay, 0s);
+              border-radius: 16px;
+            }
+            .ml-pull-wrap.is-hit .cr-card {
+              animation: mlGoldHalo 2.4s ease-in-out 1s infinite;
+            }
+            .ml-pull-badge {
+              display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: .12em;
+              padding: 3px 9px; border-radius: 99px; margin-bottom: 7px;
+            }
+            </style>
+            """
+        )
+
+        if "myth_pack_ids" not in st.session_state:
+            st.session_state.myth_pack_ids = []
+        if "myth_pack_nonce" not in st.session_state:
+            st.session_state.myth_pack_nonce = 0
+
+        mp1, mp2, mp3 = st.columns([1.3, 1.0, 1.0], gap="medium")
+        with mp1:
+            pack_civ = st.segmented_control(
+                "Choose Civilization Booster",
+                ["Grecia", "Roma", "Persia", "Mesopotamia"],
+                default="Grecia",
+                key="ml_pack_civ",
+            ) or "Grecia"
+        with mp2:
+            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+            rip_myth = st.button(f"✨ OPEN {pack_civ.upper()} BOOSTER (5 CARDS)", key="ml_rip_btn", width="stretch")
+        with mp3:
+            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+            if st.session_state.myth_pack_ids and st.button("➕ ADD PULLED CARDS TO DECK", key="ml_add_pack_btn", width="stretch"):
+                for cid in st.session_state.myth_pack_ids:
+                    cur = st.session_state.myth_deck.get(cid, 0)
+                    if cur < MAX_COPIES and sum(st.session_state.myth_deck.values()) < DECK_SIZE:
+                        st.session_state.myth_deck[cid] = cur + 1
+                st.toast("Added pulled cards to your 20-card deck!")
+                st.rerun()
+
+        pack_uri = get_civ_pack_uri(pack_civ)
+        civ_accent = CIV_COLORS.get(pack_civ, "#F59E0B")
+
+        if rip_myth:
+            civ_pool = [c for c in cards if c.get("civ") == pack_civ]
+            art_pool = [c for c in civ_pool if c.get("art_file")]
+            pool = art_pool if len(art_pool) >= 5 else civ_pool
+            hits = [c for c in pool if c.get("max") or c.get("hab") or (c.get("hp") or 0) >= 130]
+            normal = [c for c in pool if c not in hits]
+            picks: list[dict[str, Any]] = []
+            if len(normal) >= 4:
+                picks.extend(random.sample(normal, 4))
+            else:
+                picks.extend(random.sample(pool, min(4, len(pool))))
+            hit_candidates = [c for c in hits if c not in picks] or [c for c in pool if c not in picks]
+            if hit_candidates:
+                picks.append(random.choice(hit_candidates))
+            st.session_state.myth_pack_ids = [c["id"] for c in picks]
+            st.session_state.myth_pack_nonce += 1
+
+        if not st.session_state.myth_pack_ids:
+            pack_img = f'<img src="{pack_uri}" class="ml-pack-img" alt="{pack_civ} Booster"/>' if pack_uri else ""
+            _html(
+                f"""
+                <div class="ml-pack-stage">
+                  {pack_img}
+                  <div style="max-width:460px;">
+                    <div style="font-size:11px;font-weight:900;letter-spacing:.16em;color:{civ_accent};">CIVILIZACIONES &bull; SOBRE · 5 CARTAS</div>
+                    <h3 style="margin:6px 0 8px;font-size:28px;font-weight:950;color:#F5F3EE;">Test-Open a {pack_civ} Booster Pack</h3>
+                    <p style="margin:0;font-size:13.5px;color:#C8D0DC;line-height:1.55;">
+                      Rip open a 5-card <strong>{pack_civ}</strong> booster featuring authentic card frames, custom mythology artwork, attack-type badges, and a guaranteed high-tier centerpiece in slot #5.
+                    </p>
+                  </div>
+                </div>
+                """
+            )
+        else:
+            nonce = st.session_state.myth_pack_nonce
+            mini_pack = f'<img src="{pack_uri}" style="width:86px;border-radius:10px;box-shadow:0 12px 26px rgba(0,0,0,.6);" alt="{pack_civ}"/>' if pack_uri else ""
+            _html(
+                f"""
+                <div class="ml-pack-stage" style="padding:14px 20px;">
+                  {mini_pack}
+                  <div>
+                    <div style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#E6C35C;">BOOSTER #{nonce} OPENED &bull; {pack_civ.upper()} (5 CARDS)</div>
+                    <div style="font-size:20px;font-weight:950;color:#F5F3EE;margin-top:2px;">Click INSPECT on any pulled card to enlarge its full lore &amp; matchups!</div>
+                  </div>
+                </div>
+                """
+            )
+            pulled = [id_map[cid] for cid in st.session_state.myth_pack_ids if cid in id_map]
+            pcols = st.columns(min(5, len(pulled)), gap="small")
+            for idx, c in enumerate(pulled):
+                is_hit = (idx == len(pulled) - 1)
+                hit_cls = " is-hit" if is_hit else ""
+                b_style = "background:linear-gradient(90deg,#E6C35C,#F59E0B);color:#0B0E12;" if is_hit else "background:rgba(255,255,255,.10);color:#E2E8F0;"
+                b_txt = "★ FEATURED HIT ★" if is_hit else f"CARD #{idx+1}"
+                with pcols[idx]:
+                    _html(
+                        f'<div class="ml-pull-wrap{hit_cls}" style="--delay:{idx * 0.14:.2f}s;">'
+                        f'<div style="text-align:center;"><span class="ml-pull-badge" style="{b_style}">{b_txt}</span></div>'
+                        f'{_render_card_html(c, large=False)}'
+                        f'</div>'
+                    )
+                    st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
+                    if st.button("🔍 INSPECT", key=f"ml_pk_in_{nonce}_{idx}_{c['id']}", width="stretch"):
+                        _inspect_myth_dialog(c)
+
+    with tab_deck:
+        deck: dict[str, int] = st.session_state.myth_deck
+        total_cards = sum(deck.values())
+
+        d1, d2, d3 = st.columns([1.2, 0.9, 0.9], gap="small")
+        with d1:
+            auto_civ = st.selectbox("Quick-Build Civilization Starter (20 cards)", ["Grecia", "Roma", "Persia", "Mesopotamia"], key="ml_auto_civ")
+        with d2:
+            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+            if st.button("⚡ AUTO-BUILD 20-CARD DECK", key="ml_auto_btn", width="stretch"):
+                pool = [c for c in cards if c.get("civ") == auto_civ and c.get("art_file")]
+                if len(pool) < 10:
+                    pool = [c for c in cards if c.get("civ") == auto_civ]
+                creatures = [c for c in pool if c.get("cat") == "Criatura"]
+                trainers = [c for c in pool if c.get("cat") != "Criatura"]
+                random.shuffle(creatures)
+                random.shuffle(trainers)
+                new_deck: dict[str, int] = {}
+                for c in creatures[:6] + trainers[:4]:
+                    if sum(new_deck.values()) + 2 <= DECK_SIZE:
+                        new_deck[c["id"]] = 2
+                st.session_state.myth_deck = new_deck
+                st.session_state.myth_hand = []
+                st.rerun()
+        with d3:
+            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+            if st.button("🗑️ CLEAR DECK", key="ml_clear_btn", width="stretch"):
+                st.session_state.myth_deck = {}
+                st.session_state.myth_hand = []
+                st.rerun()
+
+        if total_cards == 0:
+            st.info("Your 20-card deck is empty. Click **AUTO-BUILD 20-CARD DECK** above or add cards from the Card Previewer.")
+        else:
+            left, right = st.columns([1.1, 0.9], gap="large")
+            with left:
+                for cid, qty in sorted(deck.items()):
+                    c = id_map.get(cid)
+                    if not c:
+                        continue
+                    r1, r2, r3 = st.columns([2.2, 0.6, 0.6])
+                    with r1:
+                        st.markdown(f"**{qty}× {c['name']}** · `{c['id']}` ({c['civ']} · {c.get('cat')})")
+                    with r2:
+                        if st.button("+", key=f"ml_dk_p_{cid}", width="stretch") and qty < MAX_COPIES and total_cards < DECK_SIZE:
+                            deck[cid] = qty + 1
+                            st.rerun()
+                    with r3:
+                        if st.button("−", key=f"ml_dk_m_{cid}", width="stretch"):
+                            if qty <= 1:
+                                deck.pop(cid, None)
+                            else:
+                                deck[cid] = qty - 1
+                            st.rerun()
+
+            with right:
+                cat_counts = Counter()
+                for cid, qty in deck.items():
+                    c = id_map.get(cid)
+                    if c:
+                        cat_counts[c.get("cat", "Other")] += qty
+                fig = go.Figure(
+                    go.Pie(
+                        labels=list(cat_counts.keys()),
+                        values=list(cat_counts.values()),
+                        hole=0.55,
+                        marker=dict(colors=["#3E78B8", "#37776D", "#A76B35", "#9A2E2A", "#E6C35C"]),
+                    )
+                )
+                fig.update_layout(
+                    title=dict(text=f"DECK COMPOSITION ({total_cards}/{DECK_SIZE})", font=dict(size=12, color="#9AA4B2")),
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    legend=dict(font=dict(color="#F5F3EE")),
+                    margin=dict(l=10, r=10, t=38, b=10),
+                    height=280,
+                )
+                st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+
+                if st.button(f"🃏 DRAW {OPENING_HAND}-CARD OPENING HAND", key="ml_draw_hand", width="stretch"):
+                    flat = [cid for cid, qty in deck.items() for _ in range(qty)]
+                    random.shuffle(flat)
+                    st.session_state.myth_hand = flat[:OPENING_HAND]
+
+                if st.session_state.myth_hand:
+                    st.markdown("##### Opening Hand (5 Cards)")
+                    hcols = st.columns(min(5, len(st.session_state.myth_hand)), gap="small")
+                    for idx, cid in enumerate(st.session_state.myth_hand):
+                        c = id_map.get(cid)
+                        if c:
+                            with hcols[idx]:
+                                _html(_render_card_html(c, large=False))

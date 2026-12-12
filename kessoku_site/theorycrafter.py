@@ -11,11 +11,11 @@ from kessoku_site.roblox_api import fetch_weapon_catalog
 
 
 def render_loadout_theorycrafter(accent: str) -> None:
-    """Render interactive Battle Builds Loadout Theorycrafter & Combat Synergy Calculator."""
+    """Render interactive Revenants Loadout Theorycrafter & Combat Synergy Calculator."""
     st.markdown(
         f"""
         <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(118,243,255,0.3);border-radius:12px;padding:20px;margin-bottom:20px;">
-            <div style="font-size:20px;font-weight:900;color:#76F3FF;letter-spacing:0.02em;">BATTLE BUILDS: LOADOUT THEORYCRAFTER & SYNERGY LAB</div>
+            <div style="font-size:20px;font-weight:900;color:#76F3FF;letter-spacing:0.02em;">REVENANTS: LOADOUT THEORYCRAFTER & SYNERGY LAB</div>
             <div style="font-size:13px;color:#AEB4BC;margin-top:4px;">
                 Construct custom tri-slot combat builds across all 15 authored operatives and 56 weapons. 
                 Calculate live DPS, sustained throughput, mobility penalties, and exact Time-to-Kill (TTK) against every biological health pool.

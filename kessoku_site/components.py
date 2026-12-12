@@ -154,11 +154,11 @@ def topbar() -> None:
         </div>
         <div class="k-world-marquee" aria-hidden="true">
           <div class="k-world-marquee-track">
-            <span>BATTLE BUILDS / 5V5 TACTICAL COMBAT</span>
+            <span>REVENANTS / 5V5 TACTICAL COMBAT</span>
             <span>HEIST CITY / 35-VEHICLE FLEET & NEWCITY ATLAS</span>
             <span>60HZ SERVER AUTHORITY / ZERO CLIENT HIT SPOOFING</span>
             <span>OFFLINE COMPANION / LIVE ROBLOX DATASTORE</span>
-            <span>BATTLE BUILDS / 5V5 TACTICAL COMBAT</span>
+            <span>REVENANTS / 5V5 TACTICAL COMBAT</span>
             <span>HEIST CITY / 35-VEHICLE FLEET & NEWCITY ATLAS</span>
             <span>60HZ SERVER AUTHORITY / ZERO CLIENT HIT SPOOFING</span>
             <span>OFFLINE COMPANION / LIVE ROBLOX DATASTORE</span>

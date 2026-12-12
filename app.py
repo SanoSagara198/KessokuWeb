@@ -1,207 +1,136 @@
 from __future__ import annotations
 
-import json
+import base64
 from pathlib import Path
 
 import streamlit as st
-from streamlit_lottie import st_lottie
 from streamlit_option_menu import option_menu
 
-from kessoku_site.components import (
-    action_button,
-    detail_accordions,
-    devlog_feed_component,
-    editorial_panel,
-    feature_grid,
-    footer,
-    game_card,
-    hero,
-    hud_controls_bar,
-    mode_panel,
-    netcode_lab_component,
-    playtest_enlistment_component,
-    roadmap,
-    section,
-    skill_planner_component,
-    stat_strip,
-    story_timeline,
-    topbar,
-    update_card,
-    weapon_lab_component,
-    operators_roster_component,
-    zombie_descent_intel_component,
-    web_audio_synthesizer,
-)
-from kessoku_site.content import (
-    ALIGNMENTS,
-    DEVELOPMENT_UPDATES,
-    DEVLOG_ENTRIES,
-    HEIST_CITY,
-    I18N,
-    SKILL_CATEGORIES,
-    STUDIO_PRINCIPLES,
-    SUPER_MODES,
-    SUPER_SOLDIERS,
-    WEAPONS,
-    OPERATORS,
-)
-from kessoku_site.city_atlas import render_city_atlas
-from kessoku_site.auth import handle_oauth_flow, get_roblox_auth_url, login_as_demo
+from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
+from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, login_as_demo
 from kessoku_site.companion import render_player_companion
 from kessoku_site.heist_companion import render_heist_companion
-from kessoku_site.heist_planner import render_heist_planner
-from kessoku_site.theorycrafter import render_loadout_theorycrafter
-from kessoku_site.vehicles import render_heist_vehicle_showroom
-from kessoku_site.quick_recon import render_quick_recon_terminal
-from kessoku_site.mission_intel import render_operative_duel_matrix, render_zombie_descent_planner
-from kessoku_site.dispatch_scanner import render_dispatch_scanner, render_vehicle_comparison
-from kessoku_site.cluster_status import render_server_clusters_matrix
-from kessoku_site.maps import render_battlefield_recon
-from kessoku_site.theme import get_theme_css
-from kessoku_site.visuals import (
-    city_pursuit_figure,
-    combat_pressure_figure,
-    metric_radar,
-    procedural_poster,
-    pursuit_sandbox_figure,
-    response_doctrine_figure,
-    roadmap_chart,
-    skill_tree_figure,
-    system_topology_figure,
-    zombie_escalation_figure,
+from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
+from kessoku_site.roblox_api import load_live_catalogs
+from kessoku_site.studio_gadgets import (
+    render_heist_factions_and_playstyles,
+    render_revenants_armory_and_loadouts,
+    render_revenants_mechanics_visualizer,
+    render_revenants_operators_gadget,
 )
+from kessoku_site.theme import get_theme_css
+from kessoku_site.vehicles import render_heist_vehicle_showroom
 
 ROOT = Path(__file__).parent
+LOGO_PATH = ROOT / "assets" / "kessoku_logo.png"
 
 st.set_page_config(
-    page_title="Kessoku Games — Battle Builds & Heist City",
-    page_icon="K",
+    page_title="Kessoku Games — Revenants, Heist City, Aura TCG & Myths & Legends",
+    page_icon=str(LOGO_PATH) if LOGO_PATH.is_file() else "K",
     layout="wide",
     initial_sidebar_state="collapsed",
-    menu_items={"About": "Kessoku Games — systemic Roblox worlds."},
+    menu_items={"About": "Kessoku Games — Independent Roblox Game Studio."},
 )
 
-# Process any pending Roblox OAuth 2.0 callback
 handle_oauth_flow()
 
-# Session State Initialization
-if "lang" not in st.session_state:
-    st.session_state.lang = "EN"
 if "theme" not in st.session_state:
-    st.session_state.theme = "cyan"
-if "audio" not in st.session_state:
-    st.session_state.audio = True
-if "scanlines" not in st.session_state:
-    st.session_state.scanlines = False
+    st.session_state.theme = "coral"
 
-# Inject Theme CSS and Web Audio Synthesizer
-st.markdown(get_theme_css(st.session_state.theme, st.session_state.scanlines), unsafe_allow_html=True)
-web_audio_synthesizer(st.session_state.audio)
+st.markdown(get_theme_css(st.session_state.theme), unsafe_allow_html=True)
+
+
+def _html(markup: str) -> None:
+    st.markdown("".join(line.strip() for line in markup.splitlines()), unsafe_allow_html=True)
 
 
 @st.cache_data(show_spinner=False)
-def load_lottie() -> dict:
-    with (ROOT / "assets" / "signal.json").open("r", encoding="utf-8") as handle:
-        return json.load(handle)
+def _logo_data_uri() -> str:
+    if LOGO_PATH.is_file():
+        b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
+        return f"data:image/png;base64,{b64}"
+    return ""
 
 
-@st.cache_data(show_spinner=False)
-def poster(accent_rgb: tuple[int, int, int], seed: int) -> bytes:
-    return procedural_poster(accent_rgb, seed)
+def _render_topbar() -> None:
+    uri = _logo_data_uri()
+    logo_html = (
+        f'<img src="{uri}" class="k-logo-img" alt="Kessoku Games"/>'
+        if uri
+        else '<div class="k-logo-img" style="background:#F45338;display:grid;place-items:center;font-weight:950;color:#F5F3EE;">KS</div>'
+    )
+    _html(
+        f"""
+        <div class="k-topline">
+          <div class="k-brand">
+            {logo_html}
+            <div>
+              <div class="k-word">KESSOKU GAMES</div>
+              <div class="k-sub">INDEPENDENT ROBLOX STUDIO &bull; EST. 2022</div>
+            </div>
+          </div>
+          <div class="k-live">
+            <span class="k-dot"></span>
+            <span>REVENANTS &bull; HEIST CITY &bull; AURA! TCG &bull; MYTHS &amp; LEGENDS</span>
+          </div>
+        </div>
+        """
+    )
+
+
+def _render_section_head(kicker: str, title: str, subtitle: str = "") -> None:
+    sub_html = f'<p class="k-sec-sub">{subtitle}</p>' if subtitle else ""
+    _html(
+        f"""
+        <div class="k-sec-head">
+          <div>
+            <div class="k-sec-kicker">{kicker}</div>
+            <h2 class="k-sec-title">{title}</h2>
+          </div>
+          {sub_html}
+        </div>
+        """
+    )
+
+
+def _render_kpis(items: list[tuple[str, str, str, str]]) -> None:
+    cards = [
+        f'<div class="k-kpi" style="--accent:{color};">'
+        f'<div class="k-kpi-val">{val}</div>'
+        f'<div class="k-kpi-lbl">{lbl}</div>'
+        f'<div class="k-kpi-sub">{sub}</div>'
+        f'</div>'
+        for val, lbl, sub, color in items
+    ]
+    st.markdown(f'<div class="k-kpi-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
+
+
+def _render_footer() -> None:
+    uri = _logo_data_uri()
+    mini_logo = (
+        f'<img src="{uri}" style="width:24px;height:24px;border-radius:6px;vertical-align:middle;margin-right:8px;" alt="KSSK"/>'
+        if uri
+        else ""
+    )
+    _html(
+        f"""
+        <div class="k-footer">
+          <div>{mini_logo}<strong>KESSOKU GAMES</strong> &bull; Revenants &bull; Heist City &bull; Aura! TCG &bull; Myths &amp; Legends TCG &bull; @Sanosuke298 &amp; @UchihaGuts</div>
+          <div>
+            <a href="?view=Privacy" target="_self" style="margin-right:16px;text-decoration:none;color:#9AA4B2;">PRIVACY</a>
+            <a href="?view=Terms" target="_self" style="text-decoration:none;color:#9AA4B2;">TERMS</a>
+          </div>
+        </div>
+        """
+    )
 
 
 def route_from_query() -> str:
     route = st.query_params.get("view", "Home")
-    if route == "Super Soldiers":
-        route = "Battle Builds"
-    valid = {"Home", "Battle Builds", "Heist City", "Studio", "Companion", "Privacy", "Terms"}
+    if route in {"Super Soldiers", "Battle Builds"}:
+        route = "Revenants"
+    valid = {"Home", "Revenants", "Heist City", "Aura TCG", "Myths & Legends", "Privacy", "Terms"}
     return route if route in valid else "Home"
-
-
-def companion_page() -> None:
-    hero(
-        "KESSOKU COMPANION HUB",
-        "OFFLINE MULTI-UNIVERSE PROGRESSION",
-        "Inspect verified live DataStore stats, loadouts, wallets, and vehicle fleets across Battle Builds and Heist City.",
-        "#76F3FF",
-        "DATA / ROBLOX OPEN CLOUD<br>AUTH / OAUTH 2.0 VERIFIED<br>UNIVERSES / 4046514670 + 10772507321",
-    )
-    user = st.session_state.get("roblox_user")
-    
-    universe_choice = st.segmented_control(
-        "Select Universe Companion",
-        ["🔫 BATTLE BUILDS (UNIVERSE 4046514670)", "🏙️ HEIST CITY: NEWCITY (UNIVERSE 10772507321)"],
-        default="🔫 BATTLE BUILDS (UNIVERSE 4046514670)",
-        width="stretch",
-    ) or "🔫 BATTLE BUILDS (UNIVERSE 4046514670)"
-
-    if user:
-        if "BATTLE BUILDS" in universe_choice:
-            render_player_companion(user)
-        else:
-            render_heist_companion(user)
-    else:
-        st.markdown(
-            """
-            <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(118,243,255,0.25);border-radius:12px;padding:24px;margin-bottom:20px;">
-                <h3 style="color:#F4F2EB;margin-top:0;">Connect Your Roblox Identity</h3>
-                <p style="color:#AEB4BC;font-size:14px;line-height:1.6;">
-                    Sign in with your official Roblox account via <strong>Roblox OAuth 2.0</strong> to link your verified
-                    in-game progression across both independent Kessoku game universes:
-                </p>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;">
-                    <div style="background:rgba(255,255,255,0.02);padding:14px;border-radius:8px;border-left:3px solid #76F3FF;">
-                        <strong style="color:#76F3FF;">Battle Builds (Universe 4046514670)</strong>
-                        <div style="font-size:12px;color:#AEB4BC;margin-top:4px;">Tri-slot battle loadouts, credits & jigsaw wallet, 15 operator levels, and 6-hour shop radar.</div>
-                    </div>
-                    <div style="background:rgba(255,255,255,0.02);padding:14px;border-radius:8px;border-left:3px solid #FF764D;">
-                        <strong style="color:#FF764D;">Heist City: NewCity (Universe 10772507321)</strong>
-                        <div style="font-size:12px;color:#AEB4BC;margin-top:4px;">Syndicate cash & bank vault, wanted heat stars, fleet garage, and 24-skill progression tree.</div>
-                    </div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        auth_url = get_roblox_auth_url()
-        col1, col2, _ = st.columns([2, 2, 4])
-        with col1:
-            st.link_button("🔑 Sign in with Roblox", auth_url)
-        with col2:
-            if st.button("👁️ Preview Roster (Demo Account)", key="demo_login_btn"):
-                login_as_demo()
-
-
-def privacy_page() -> None:
-    hero(
-        "PRIVACY POLICY",
-        "KESSOKU GAMES / LEGAL",
-        "How we handle player authentication and gameplay data via Roblox OAuth 2.0.",
-        "#76F3FF",
-        "POLICY / COPPA COMPLIANT<br>AUTH / ROBLOX OAUTH 2.0<br>STATUS / ACTIVE",
-    )
-    if st.button("← Back to Hub", key="back_from_priv"):
-        st.query_params["view"] = "Home"
-        st.rerun()
-    p_file = ROOT / "docs" / "PRIVACY.md"
-    if p_file.is_file():
-        st.markdown(p_file.read_text(encoding="utf-8"))
-
-
-def terms_page() -> None:
-    hero(
-        "TERMS OF SERVICE",
-        "KESSOKU GAMES / LEGAL",
-        "Terms governing the Kessoku Games platform and offline companion services.",
-        "#76F3FF",
-        "TERMS / ROBLOX COMPLIANT<br>COMMERCE / NO OFF-PLATFORM SALES<br>STATUS / ACTIVE",
-    )
-    if st.button("← Back to Hub", key="back_from_terms"):
-        st.query_params["view"] = "Home"
-        st.rerun()
-    t_file = ROOT / "docs" / "TERMS.md"
-    if t_file.is_file():
-        st.markdown(t_file.read_text(encoding="utf-8"))
 
 
 def set_route(route: str) -> None:
@@ -211,591 +140,711 @@ def set_route(route: str) -> None:
 
 def navigation() -> str:
     default = route_from_query()
-    options = ["Home", "Battle Builds", "Heist City", "Studio", "Companion"]
+    options = ["Home", "Revenants", "Heist City", "Aura TCG", "Myths & Legends"]
     default_index = options.index(default) if default in options else 0
     selected = option_menu(
         menu_title=None,
         options=options,
-        icons=["house", "crosshair", "buildings", "diamond", "person-badge"],
+        icons=["house-fill", "crosshair", "car-front-fill", "lightning-charge-fill", "shield-shaded"],
         default_index=default_index,
         orientation="horizontal",
         styles={
-            "container": {"padding": "0!important", "background-color": "transparent", "margin-bottom": "1rem"},
-            "icon": {"color": "#AEB4BC", "font-size": "14px"},
+            "container": {
+                "padding": "4px!important",
+                "background-color": "rgba(18,24,32,0.75)",
+                "border": "1px solid rgba(255,255,255,0.10)",
+                "border-radius": "16px",
+                "margin-bottom": "1.1rem",
+            },
+            "icon": {"color": "#9AA4B2", "font-size": "15px"},
             "nav-link": {
-                "font-size": "12px",
-                "font-weight": "800",
+                "font-size": "12.5px",
+                "font-weight": "850",
                 "letter-spacing": ".06em",
                 "text-align": "center",
                 "margin": "0 3px",
-                "padding": "11px 13px",
-                "border": "1px solid rgba(255,255,255,.10)",
-                "border-radius": "999px",
-                "background": "rgba(255,255,255,.025)",
-                "color": "#D9DCE1",
+                "padding": "11px 12px",
+                "border-radius": "12px",
+                "background": "transparent",
+                "color": "#D5DCE6",
             },
-            "nav-link-selected": {"background": "#F3F1EA", "color": "#090A0C", "border": "1px solid #F3F1EA"},
+            "nav-link-selected": {
+                "background-color": "#F45338",
+                "color": "#0B0E12",
+                "font-weight": "950",
+            },
         },
-        key=f"main-nav-{default}",
     )
-    if selected != default:
+    if selected != default and default in options:
         st.query_params["view"] = selected
     return selected
 
 
-def home() -> None:
-    t = I18N.get(st.session_state.lang, I18N["EN"])
-    hero(
-        t["hero_title"],
-        t["hero_eyebrow"],
-        t["hero_lede"],
-        "#F4F2EB",
-        "PORTFOLIO / 02<br>SIMULATION / AUTHORITATIVE<br>STATUS / BUILDING",
-    )
-    section(
-        "A compact portfolio with a clear identity.",
-        "Kessoku is building two very different player fantasies on one shared discipline: server-owned consequence, responsive presentation and bounded autonomous simulation.",
-        "KESSOKU / AT A GLANCE",
-    )
-    stat_strip(
-        (
-            ("02", t["active_worlds"], "Tactical combat and a systemic crime-and-law city."),
-            ("02", t["operations"], "Competitive 5v5 and cooperative survival in Super Soldiers."),
-            ("03", t["alignments"], "Criminal, police and vigilante roles inside Heist City."),
-            ("01", t["shared_rule"], "The server owns truth; the client renders state and sends intent."),
-        ),
-        "#F4F2EB",
+# ==================== PLAYER COMPANION WIDGETS ====================
+
+def _render_revenants_companion_showcase(accent: str = "#F45338") -> None:
+    """Explicit, highlighted showcase explaining what the Revenants Companion is, does, and why it's useful."""
+    _html(
+        f"""
+        <div class="k-gadget" style="border:1px solid rgba(244,83,56,.38);border-top:4px solid {accent};background:linear-gradient(145deg, rgba(244,83,56,.10), rgba(14,19,26,.94) 55%);margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span style="font-size:11px;font-weight:950;letter-spacing:.16em;color:{accent};">LIVE ROBLOX ACCOUNT INTEGRATION &bull; OFFICIAL WEB COMPANION</span>
+            <span class="k-chip" style="border-color:#34D399;color:#34D399;">OAUTH 2.0 VERIFIED</span>
+          </div>
+          <h3 style="margin:8px 0 6px;font-size:28px;font-weight:950;color:#F5F3EE;">Revenants Live Player Companion</h3>
+          <p style="margin:0 0 16px;font-size:14px;color:#CFD7E2;line-height:1.55;max-width:80ch;">
+            Your out-of-game command center synced directly with your Roblox account. Sign in from any desktop or phone browser to inspect your real career record, review your 3 prepared loadouts, track operator &amp; weapon upgrade paths, and jump straight back into a 5v5 match.
+          </p>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+            <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #F45338;border-radius:12px;padding:12px;">
+              <div style="font-size:10px;font-weight:900;color:#F45338;letter-spacing:.1em;">01 &bull; CAREER TELEMETRY</div>
+              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">Real K/D &amp; Match History</div>
+              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Check eliminations, win rate, PvP streaks, and Zombie Descent high floors anywhere.</div>
+            </div>
+            <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #38BDF8;border-radius:12px;padding:12px;">
+              <div style="font-size:10px;font-weight:900;color:#38BDF8;letter-spacing:.1em;">02 &bull; LOADOUT INSPECTOR</div>
+              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">All 3 Active Presets</div>
+              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Review your equipped Operators, Main/Secondary weapons, and Special gear before queuing.</div>
+            </div>
+            <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #FFB84D;border-radius:12px;padding:12px;">
+              <div style="font-size:10px;font-weight:900;color:#FFB84D;letter-spacing:.1em;">03 &bull; PROGRESSION &amp; WALLET</div>
+              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">Plan Your Next Upgrade</div>
+              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Track earned currency, rank milestones, and unlock progress across all 15 operators.</div>
+            </div>
+            <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #34D399;border-radius:12px;padding:12px;">
+              <div style="font-size:10px;font-weight:900;color:#34D399;letter-spacing:.1em;">04 &bull; INSTANT LAUNCH</div>
+              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">One-Click Roblox Join</div>
+              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Read-only OAuth sign-in keeps your account safe with a direct deep link into Revenants.</div>
+            </div>
+          </div>
+        </div>
+        """
     )
 
-    section(
-        "Studio intelligence terminal & quick recon.",
-        "Query authored specifications across all 15 operatives, 56 weapons, and 35 production pursuit vehicles.",
-        "INTELLIGENCE / QUICK RECON",
-    )
-    render_quick_recon_terminal(SUPER_SOLDIERS.accent)
 
-    section(
-        "Two worlds. One shared discipline.",
-        "Battle Builds compresses authority into immediate tactical combat. Heist City expands the same discipline across traffic, police, factions and an urban sandbox.",
-        "PORTFOLIO / ACTIVE PROJECTS",
+def _render_auth_box(game_key: str, accent: str) -> None:
+    user = st.session_state.get("roblox_user")
+    if user:
+        if game_key == "revenants":
+            render_player_companion(user)
+        else:
+            render_heist_companion(user)
+        return
+
+    c1, c2 = st.columns([1.45, 0.95], gap="large")
+    with c1:
+        title = "Connect Your Roblox Account to Revenants" if game_key == "revenants" else "Connect Your Roblox Account to Heist City"
+        desc = (
+            "Authenticate with official Roblox OAuth 2.0 (read-only profile access) or open the live demo profile right now to explore career K/D, equipped 3-loadout presets, unlocked operators, and match stats."
+            if game_key == "revenants"
+            else "Sign in with Roblox OAuth 2.0 or launch a demo profile to inspect your wallet, owned vehicle garage, skill allocations, and completed jobs."
+        )
+        _html(
+            f"""
+            <div class="k-gadget" style="border-left:4px solid {accent};">
+              <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{accent};">PLAYER COMPANION ACCESS</div>
+              <h3 style="margin:6px 0 6px;font-size:22px;font-weight:950;color:#F5F3EE;">{title}</h3>
+              <p style="margin:0;font-size:13px;color:#9AA4B2;line-height:1.5;">{desc}</p>
+            </div>
+            """
+        )
+    with c2:
+        auth_url = get_roblox_auth_url()
+        if auth_url:
+            st.link_button("LOGIN WITH ROBLOX (OAUTH 2.0)", auth_url, width="stretch")
+        else:
+            st.caption("Official Roblox OAuth activates automatically when client credentials are configured.")
+        if st.button("LAUNCH LIVE DEMO PROFILE →", key=f"demo_btn_{game_key}", width="stretch"):
+            login_as_demo()
+            st.rerun()
+
+
+# ==================== PAGE: HOME ====================
+
+def home_page() -> None:
+    catalogs = load_live_catalogs()
+    rev = catalogs.get("revenants", {})
+    hc = catalogs.get("heist_city", {})
+    aura = get_aura_stats()
+    myth_cards = load_myth_cards()
+    uri = _logo_data_uri()
+
+    logo_block = (
+        f'<div style="display:flex;justify-content:center;align-items:center;">'
+        f'<img src="{uri}" style="width:min(240px, 60vw);border-radius:36px;box-shadow:0 28px 70px rgba(244,83,56,.38), 0 0 0 2px rgba(255,255,255,.15);" alt="Kessoku Games Logo"/>'
+        f'</div>'
+        if uri
+        else ""
     )
-    left, right = st.columns(2, gap="small")
-    with left:
-        game_card(SUPER_SOLDIERS, "01")
-        if action_button(t["explore_ss"], "home-ss", SUPER_SOLDIERS.accent):
-            set_route("Battle Builds")
-    with right:
-        game_card(HEIST_CITY, "02")
-        if action_button(t["enter_hc"], "home-hc", HEIST_CITY.accent):
+
+    _html(
+        f"""
+        <div class="k-hero" style="--hero-accent:#F45338;">
+          <div class="k-hero-glow"></div>
+          <div>
+            <div class="k-hero-bar">KESSOKU GAMES &bull; ROBLOX STUDIO</div>
+            <h1 class="k-display">PLAY BOLD.<br>COMPETE FAIR.</h1>
+            <p class="k-lede">
+              An independent two-person Roblox studio building competitive tactical action, living open-world cities, and two distinct trading card games — backed by live Roblox Web Companion tools.
+            </p>
+            <div class="k-hero-badges">
+              <span class="k-badge"><strong>4</strong> ACTIVE WORLDS</span>
+              <span class="k-badge"><strong>LIVE</strong> ROBLOX COMPANION</span>
+              <span class="k-badge"><strong>MOBILE &bull; PC &bull; CONSOLE</strong></span>
+              <span class="k-badge"><strong>NO PAYWALLS</strong></span>
+            </div>
+          </div>
+          <div>{logo_block}</div>
+        </div>
+        """
+    )
+
+    _render_kpis(
+        [
+            (f"{len(rev.get('operators', []))} / {len(rev.get('weapons', []))}", "REVENANTS ROSTER", "Authored operators & tactical weapons", "#F45338"),
+            (str(len(hc.get("vehicles", []))), "HEIST CITY FLEET", "Authored cars, 3 factions & 6 martial arts", "#FFB84D"),
+            (f"{aura['total']:,}", "AURA! TCG CARDS", "Alpha, Beta, Delta & Core — all with art", "#F43F5E"),
+            (f"{len(myth_cards):,}", "MYTHS & LEGENDS", "Grecia, Roma, Persia & Mesopotamia cards", "#F59E0B"),
+        ]
+    )
+
+    # EXPLICIT REVENANTS COMPANION SPOTLIGHT ON HOME
+    _render_section_head(
+        "CONNECTED EXPERIENCE",
+        "Revenants Live Web Companion",
+        "Stay connected to your Roblox progression outside the game — inspect real stats, loadouts, and upgrades from any browser.",
+    )
+    _render_revenants_companion_showcase("#F45338")
+    comp_c1, comp_c2 = st.columns([1.2, 1.0], gap="medium")
+    with comp_c1:
+        if st.button("OPEN REVENANTS & LIVE COMPANION →", key="home_jump_companion", width="stretch"):
+            set_route("Revenants")
+    with comp_c2:
+        if st.button("TRY COMPANION WITH DEMO PROFILE →", key="home_demo_companion", width="stretch"):
+            login_as_demo()
+            set_route("Revenants")
+
+    # 4-GAME PORTFOLIO (2x2 BIG VISUAL CARDS)
+    _render_section_head("OUR GAMES", "Four Original Roblox Worlds", "Explore live rosters, vehicle showrooms, full-art card viewers, and interactive deck builders.")
+
+    r1_c1, r1_c2 = st.columns(2, gap="medium")
+    with r1_c1:
+        _html(
+            """
+            <div class="k-game-card" style="--accent:#F45338;--soft:rgba(244,83,56,.14);">
+              <div class="k-game-orb"></div>
+              <div class="k-game-num">01</div>
+              <div>
+                <div class="k-game-top">
+                  <span>5V5 TACTICAL SHOOTER</span>
+                  <span class="k-status-pill">CLOSED BETA</span>
+                </div>
+                <h3 class="k-game-title">REVENANTS</h3>
+                <div class="k-game-tag">Accessible controls. Competitive depth.</div>
+                <p class="k-game-copy">4-minute 5v5 top-down battles, directional firing cone, 3 adaptive loadouts, physics cover, 10-floor Zombie Descent, and live Roblox Web Companion.</p>
+              </div>
+              <div class="k-game-metrics">
+                <span class="k-chip">5v5 PVP</span>
+                <span class="k-chip">15 OPERATORS</span>
+                <span class="k-chip">60 WEAPONS</span>
+                <span class="k-chip">WEB COMPANION</span>
+              </div>
+            </div>
+            """
+        )
+        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+        if st.button("EXPLORE REVENANTS →", key="home_open_rev", width="stretch"):
+            set_route("Revenants")
+
+    with r1_c2:
+        _html(
+            """
+            <div class="k-game-card" style="--accent:#FFB84D;--soft:rgba(255,184,77,.14);">
+              <div class="k-game-orb"></div>
+              <div class="k-game-num">02</div>
+              <div>
+                <div class="k-game-top">
+                  <span>SYSTEMIC OPEN WORLD</span>
+                  <span class="k-status-pill">CITY ALPHA</span>
+                </div>
+                <h3 class="k-game-title">HEIST CITY</h3>
+                <div class="k-game-tag">Every street takes a side.</div>
+                <p class="k-game-copy">Drive 71 authored vehicles, master 6 martial arts disciplines, specialize across 24 skills, and run jobs for Dark Eye, Blindsight, or Obsessives.</p>
+              </div>
+              <div class="k-game-metrics">
+                <span class="k-chip">71 CARS</span>
+                <span class="k-chip">3 FACTIONS</span>
+                <span class="k-chip">6 MARTIAL ARTS</span>
+                <span class="k-chip">24 SKILLS</span>
+              </div>
+            </div>
+            """
+        )
+        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+        if st.button("ENTER HEIST CITY →", key="home_open_hc", width="stretch"):
             set_route("Heist City")
 
-    section(
-        "The games are different because their consequences are different.",
-        "The shared architecture does not flatten the portfolio. It gives each project enough coherence to express a distinct rhythm, visual language and player role.",
-        "PORTFOLIO / CREATIVE DIRECTION",
-    )
-    world = st.segmented_control("World", ["BATTLE BUILDS", "HEIST CITY"], default="BATTLE BUILDS", label_visibility="collapsed", width="stretch") or "SUPER SOLDIERS"
-    game = SUPER_SOLDIERS if world == "BATTLE BUILDS" else HEIST_CITY
-    art, copy = st.columns([1.08, 0.92], gap="large")
-    with art:
-        st.image(poster(game.accent_rgb, 71 if game.slug == "super-soldiers" else 1987), width="stretch")
-    with copy:
-        editorial_panel(
-            "PLAYER FANTASY / 01" if game.slug == "super-soldiers" else "LIVING CITY / 02",
-            game.tagline,
-            game.long_description,
-            tuple(feature[0] for feature in game.features[:4]),
-            game.accent,
+    st.markdown("<div style='height:14px'></div>", unsafe_allow_html=True)
+
+    r2_c1, r2_c2 = st.columns(2, gap="medium")
+    with r2_c1:
+        _html(
+            f"""
+            <div class="k-game-card" style="--accent:#F43F5E;--soft:rgba(244,63,94,.14);">
+              <div class="k-game-orb"></div>
+              <div class="k-game-num">03</div>
+              <div>
+                <div class="k-game-top">
+                  <span>COMIC TRADING CARD GAME</span>
+                  <span class="k-status-pill">PLAYABLE ALPHA</span>
+                </div>
+                <h3 class="k-game-title">AURA! TCG</h3>
+                <div class="k-game-tag">Every draw shifts momentum.</div>
+                <p class="k-game-copy">Build 40–200 card decks across {aura['total']:,} full-art cards in Alpha, Beta, and Delta sets with Energy curves, opening-hand testing, and Roblox Luau export.</p>
+              </div>
+              <div class="k-game-metrics">
+                <span class="k-chip">{aura['total']:,} FULL-ART CARDS</span>
+                <span class="k-chip">5 ENERGY COLORS</span>
+                <span class="k-chip">DECK EDITOR</span>
+                <span class="k-chip">HAND SIM</span>
+              </div>
+            </div>
+            """
         )
+        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+        if st.button("OPEN AURA! TCG →", key="home_open_aura", width="stretch"):
+            set_route("Aura TCG")
 
-    section(
-        "The world should remain coherent when players push against it.",
-        "Security is not the marketing message. Consequence is. Server ownership is the mechanism that lets every chase, shot, collision and decision belong to one living world.",
-        "STUDIO / MANIFESTO",
-    )
-    st.markdown(f'<div class="k-manifesto" style="--accent:#76F3FF">{t["studio_manifesto"]}</div>', unsafe_allow_html=True)
-
-    section(
-        "Development signal.",
-        "The public site communicates meaningful direction without exposing unstable internal detail, fake dates or invented release promises.",
-        "ROADMAP / PUBLIC VIEW",
-    )
-    st.altair_chart(roadmap_chart("#F4F2EB"), width="stretch")
-    updates = st.columns(4, gap="small")
-    for column, update in zip(updates, DEVELOPMENT_UPDATES):
-        with column:
-            update_card(update.state, update.project, update.title, update.description)
-
-
-def super_soldiers() -> None:
-    hero(
-        SUPER_SOLDIERS.title,
-        SUPER_SOLDIERS.category,
-        f"{SUPER_SOLDIERS.tagline} {SUPER_SOLDIERS.pitch}",
-        SUPER_SOLDIERS.accent,
-        "OPERATION / LIVE<br>COMBAT / SERVER-OWNED<br>PLATFORM / ROBLOX",
-    )
-    st.image(poster(SUPER_SOLDIERS.accent_rgb, 71), width="stretch")
-    section(
-        "A tactical game built around decision quality.",
-        SUPER_SOLDIERS.long_description,
-        "BATTLE BUILDS / EXPERIENCE",
-    )
-    stat_strip(
-        (
-            ("5V5", "ARENA", "Ten combatants inside one authoritative match lifecycle."),
-            ("PVE", "CITY OF ZOMBIES", "Cooperative survival with escalating composition and resource pressure."),
-            ("01", "COMBAT MODEL", "Players and bots share damage, status, movement and score contracts."),
-            ("MOBILE", "FIRST", "Camera, input and feedback are designed around touch clarity."),
-        ),
-        SUPER_SOLDIERS.accent,
-    )
-
-    section(
-        "Built as one combat system, not two disconnected modes.",
-        "Arena and survival use the same authoritative rules for damage, movement, cooldowns, bots, score and match state.",
-        "BATTLE BUILDS / PILLARS",
-    )
-    feature_grid(SUPER_SOLDIERS)
-
-    section(
-        "Authored operatives & biological archetypes.",
-        "Inspect all 15 playable operatives across the Mortals and Monsters divisions with distinct health pools, dodge profiles and combat traits.",
-        "BATTLE BUILDS / OPERATIVES",
-    )
-    operators_roster_component(OPERATORS, SUPER_SOLDIERS.accent)
-
-    section(
-        "Operative tactical matrix: head-to-head duel simulator.",
-        "Direct ballistic comparison between any two authored combatants across the Mortals and Monsters divisions with dynamic level scaling and hit-to-kill telemetry.",
-        "INTERACTIVE / DUEL SIMULATOR",
-    )
-    render_operative_duel_matrix(SUPER_SOLDIERS.accent)
-
-    section(
-        "Select the operation.",
-        "Each mode changes tempo, objectives and pressure while preserving the same combat language. The dossier below describes the player fantasy, objective, encounter rhythm and supporting systems.",
-        "INTERACTIVE / MODE BRIEF",
-    )
-    labels = [mode.title for mode in SUPER_MODES]
-    selected = st.segmented_control("Operation", labels, default=labels[0], label_visibility="collapsed", width="stretch") or labels[0]
-    mode = next(item for item in SUPER_MODES if item.title == selected)
-    panel, chart = st.columns([1.12, 0.88], gap="large")
-    with panel:
-        mode_panel(mode.strapline, mode.title, mode.description, mode.facts, SUPER_SOLDIERS.accent, fantasy=mode.player_fantasy, objective=mode.objective)
-        st_lottie(load_lottie(), height=110, key=f"signal-{mode.key}", speed=0.7)
-    with chart:
-        st.plotly_chart(metric_radar(mode.metrics, SUPER_SOLDIERS.accent), width="stretch", config={"displayModeBar": False})
-
-    section(
-        "The operation unfolds through readable phases.",
-        "These phases define the intended player decision sequence. They are not rigid cutscenes; they are the tactical rhythm the systems should consistently create.",
-        "BATTLE BUILDS / PLAYER LOOP",
-    )
-    story_timeline(mode.loop, SUPER_SOLDIERS.accent)
-
-    section(
-        "Tactical weapon & ballistics laboratory.",
-        "Inspect ballistic performance profiles, simulated dispersion bloom, and time-to-kill curves under varied target armor and precision parameters.",
-        "INTERACTIVE / BALLISTICS LAB",
-    )
-    weapon_lab_component(WEAPONS, SUPER_SOLDIERS.accent)
-
-    section(
-        "Loadout theorycrafter & combat synergy lab.",
-        "Construct custom builds across all 15 authored operatives and 56 weapons. Calculate live DPS, sustained throughput, mobility penalties, and exact Time-to-Kill (TTK) against every biological health pool.",
-        "INTERACTIVE / SYNERGY LAB",
-    )
-    render_loadout_theorycrafter(SUPER_SOLDIERS.accent)
-
-    section(
-        "Battlefield tactical recon & callout blueprints.",
-        "Architectural dossiers, sightline corridors, and strategic callouts for Verdant Outpost, District 9 Rail Yard, and Subterranean Silo.",
-        "BATTLE BUILDS / MAP RECON",
-    )
-    render_battlefield_recon(SUPER_SOLDIERS.accent)
-
-    section(
-        "Combat pressure laboratory.",
-        "Adjust operation intensity and squad posture to visualize how tactical load can rise while squad capability falls. This is a design profile, not live telemetry.",
-        "INTERACTIVE / PRESSURE MODEL",
-    )
-    control_a, control_b = st.columns([1, 1], gap="small")
-    with control_a:
-        intensity = st.slider("Threat intensity", 1, 10, 6, width="stretch")
-    with control_b:
-        posture = st.segmented_control("Squad posture", ["AGGRESSIVE", "BALANCED", "DEFENSIVE"], default="BALANCED", width="stretch") or "BALANCED"
-    chart_col, metrics_col = st.columns([1.35, 0.65], gap="large")
-    with chart_col:
-        st.plotly_chart(combat_pressure_figure(mode.key, intensity, posture, SUPER_SOLDIERS.accent), width="stretch", config={"displayModeBar": False})
-    with metrics_col:
-        peak = min(100, int(28 + intensity * 6.4 + (12 if posture == "AGGRESSIVE" else -7 if posture == "DEFENSIVE" else 0)))
-        st.metric("PEAK TACTICAL LOAD", f"{peak}%", border=True, chart_data=[22, 31, 44, 58, peak], chart_type="line", width="stretch")
-        st.metric("POSTURE", posture, border=True, width="stretch")
-        st.metric("MODE", mode.title, border=True, width="stretch")
-
-    section(
-        "Zombie Descent: 10-floor encounter trajectory.",
-        "Review authored enemy distributions, archetype mutations, and milestone boss gates across all 10 subterranean survival floors.",
-        "BATTLE BUILDS / DESCENT INTEL",
-    )
-    zombie_descent_intel_component(SUPER_SOLDIERS.accent)
-
-    section(
-        "Zombie Descent: subterranean mission planner & swarm density.",
-        "Interactive floor-by-floor encounter trajectory, enemy swarm mass calculation, and milestone boss warning gates across all 10 subterranean floors.",
-        "INTERACTIVE / DESCENT PLANNER",
-    )
-    render_zombie_descent_planner(SUPER_SOLDIERS.accent)
-
-    section(
-        "Outbreak escalation simulation model.",
-        "Simulate horde escalation, barricade durability decay, and ammunition exhaustion over 20 survival waves based on squad composition.",
-        "INTERACTIVE / OUTBREAK MODEL",
-    )
-    zc1, zc2, zc3 = st.columns(3, gap="small")
-    with zc1:
-        sq_size = st.slider("Squad Size", 1, 4, 4, width="stretch")
-    with zc2:
-        bar_tier = st.slider("Barricade Reinforcement Tier", 0, 3, 2, width="stretch")
-    with zc3:
-        discipline = st.segmented_control("Ammunition Discipline", ["CONSERVATIVE", "BALANCED", "AGGRESSIVE"], default="BALANCED", width="stretch") or "BALANCED"
-    st.plotly_chart(zombie_escalation_figure(sq_size, bar_tier, discipline, SUPER_SOLDIERS.accent), width="stretch", config={"displayModeBar": False})
-
-    section(
-        "System dossiers.",
-        "The public description can explain why the experience should feel trustworthy without exposing implementation-sensitive detail or turning the page into API documentation.",
-        "BATTLE BUILDS / SYSTEMS",
-    )
-    detail_accordions(mode.systems, SUPER_SOLDIERS.accent, mode.key)
-
-    section(
-        "One authoritative topology.",
-        "Player and bot intent enter the same fixed simulation. World state is replicated outward for presentation; clients do not feed outcomes back as truth.",
-        "BATTLE BUILDS / AUTHORITY",
-    )
-    st.plotly_chart(system_topology_figure(SUPER_SOLDIERS.accent), width="stretch", config={"displayModeBar": False})
-
-    section(
-        "Current development track.",
-        "The public roadmap communicates sequence without exposing internal implementation detail or promising dates that are not yet fixed.",
-        "BATTLE BUILDS / ROADMAP",
-    )
-    roadmap(
-        (
-            ("01", "Server Authority Beta", "ACTIVE"),
-            ("02", "Combat Readability", "ACTIVE"),
-            ("03", "City of Zombies Depth", "NEXT"),
-            ("04", "Public Playtests", "PLANNED"),
-        ),
-        SUPER_SOLDIERS.accent,
-    )
-
-
-def _doctrine_text(threat: int, evidence: int, mobility: int) -> tuple[str, str]:
-    if threat >= 4 and mobility >= 4:
-        return "MOBILE CONTAINMENT", "Independent interceptors, rolling roadblocks and controlled intervention become more valuable than stacking units behind the target."
-    if evidence >= 4 and threat <= 2:
-        return "EVIDENCE-LED PRESSURE", "The city can reduce immediate force while increasing surveillance, identification and targeted follow-up around known assets."
-    if threat >= 4:
-        return "HIGH-RISK INTERVENTION", "The response prioritizes civilian separation, decisive containment and specialized units capable of ending movement quickly."
-    if mobility >= 4:
-        return "ROUTE CONTROL", "Units distribute across likely corridors and preserve cross-grid options before attempting direct contact."
-    return "PROPORTIONAL RESPONSE", "Local patrol pressure and information gathering remain preferable to immediate maximum-force escalation."
-
-
-def heist_city() -> None:
-    hero(
-        HEIST_CITY.title,
-        HEIST_CITY.category,
-        f"{HEIST_CITY.tagline} {HEIST_CITY.pitch}",
-        HEIST_CITY.accent,
-        "CITY / ONLINE<br>TRAFFIC / AUTHORITATIVE<br>ALIGNMENTS / 03",
-    )
-    st.image(poster(HEIST_CITY.accent_rgb, 1987), width="stretch")
-    section(
-        "A city that participates in the story.",
-        HEIST_CITY.long_description,
-        "HEIST CITY / EXPERIENCE",
-    )
-    stat_strip(
-        (
-            ("03", "ALIGNMENTS", "Criminal, police and vigilante play inside the same world."),
-            ("24", "SKILLS", "Four six-skill progression families built around utility."),
-            ("GRID", "CITY GEOMETRY", "Flat rectangular streets support measurable pursuit and interception."),
-            ("01", "WORLD STATE", "Traffic, wanted pressure, missions and evidence remain shared."),
-        ),
-        HEIST_CITY.accent,
-    )
-
-    section(
-        "A city that reacts instead of merely decorating the map.",
-        "Traffic, police, civilians, missions and wanted pressure read the same world state and remain bounded under concurrency.",
-        "HEIST CITY / PILLARS",
-    )
-    feature_grid(HEIST_CITY)
-
-    section(
-        "Tactical heist operation planner & payout simulator.",
-        "Plan bank vault breaches, convoy ambushes, and harbor contraband runs. Calculate police dispatch response time, gross loot, and crew cuts.",
-        "INTERACTIVE / OPERATION PLANNER",
-    )
-    render_heist_planner(HEIST_CITY.accent)
-
-    section(
-        "Choose where you stand.",
-        "The simulation stays shared. Alignment changes the opportunities, information, progression and consequences available to the player.",
-        "INTERACTIVE / ALIGNMENT DOSSIER",
-    )
-    labels = [alignment.title for alignment in ALIGNMENTS]
-    selected = st.segmented_control("Alignment", labels, default=labels[0], label_visibility="collapsed", width="stretch") or labels[0]
-    alignment = next(item for item in ALIGNMENTS if item.title == selected)
-    panel, chart = st.columns([1.08, 0.92], gap="large")
-    with panel:
-        mode_panel(alignment.code, alignment.title, alignment.description, alignment.methods[:4], alignment.accent, fantasy=alignment.fantasy, objective=alignment.objective)
-    with chart:
-        st.plotly_chart(metric_radar(alignment.metrics, alignment.accent), width="stretch", config={"displayModeBar": False})
-
-    progression, consequences = st.columns(2, gap="small")
-    with progression:
-        editorial_panel("PROGRESSION / PATH", "How capability grows", alignment.progression, alignment.methods, alignment.accent)
-    with consequences:
-        editorial_panel("CONSEQUENCE / PRESSURE", "What the city remembers", "Every alignment creates a signature. Greater capability produces stronger opportunity and clearer opposition.", alignment.consequences, alignment.accent)
-
-    section(
-        "The alignment loop creates a distinct relationship with the same city.",
-        "The sequence below describes what the player repeatedly reads, decides and risks. It is the experiential contract each alignment must preserve.",
-        "HEIST CITY / PLAYER LOOP",
-    )
-    story_timeline(alignment.loop, alignment.accent)
-
-    section(
-        "Alignment systems in detail.",
-        "These dossiers describe the mechanics and tensions that make each role more than a cosmetic faction choice.",
-        "HEIST CITY / SYSTEMS",
-    )
-    detail_accordions(alignment.systems, alignment.accent, alignment.key)
-
-    section(
-        "Dynamic pursuit strategy sandbox.",
-        "Simulate police intercept corridors, roadblock cordons, and getaway vectors against various tactical doctrines.",
-        "INTERACTIVE / PURSUIT SANDBOX",
-    )
-    sc1, sc2 = st.columns([1.2, 0.8], gap="small")
-    with sc1:
-        strat = st.segmented_control("Getaway Doctrine", ["GRID WEAVE", "HIGHWAY BURN", "ALLEY DIVE", "COUNTER-AMBUSH"], default="GRID WEAVE", width="stretch") or "GRID WEAVE"
-    with sc2:
-        pressure_lvl = st.slider("Police Dispatch Tier", 1, 5, 3, width="stretch")
-    st.plotly_chart(pursuit_sandbox_figure(strat, pressure_lvl, alignment.accent), width="stretch", config={"displayModeBar": False})
-
-    section(
-        "NCPD tactical radio dispatch scanner.",
-        "Live audio transcripts and interception radio calls across NewCity metropolitan sectors.",
-        "INTERACTIVE / POLICE SCANNER",
-    )
-    render_dispatch_scanner(HEIST_CITY.accent)
-
-    section(
-        "Explore the streets of NewCity.",
-        "Discover the city's actual layout: boulevards, sidewalks and perimeter junctions. Toggle layers and jump to a junction to explore the details.",
-        "INTERACTIVE / NEWCITY ATLAS",
-    )
-    render_city_atlas()
-
-    section(
-        "NewCity vehicle fleet & pursuit catalog.",
-        "Verified inventory of 35 production models cataloged in Studio across Law Enforcement, Armored SWAT, Heavy Logistics, and Apex Hypercars.",
-        "HEIST CITY / FLEET SHOWROOM",
-    )
-    render_heist_vehicle_showroom(HEIST_CITY.accent)
-
-    section(
-        "Vehicle pursuit matrix: intercept comparison.",
-        "Compare top speed, ramming mass, ballistic durability, and crew capacity between any two fleet vehicles.",
-        "INTERACTIVE / INTERCEPT MATRIX",
-    )
-    render_vehicle_comparison(HEIST_CITY.accent)
-
-    section(
-        "Response doctrine simulator.",
-        "Change threat, evidence and mobility to see how a proportional police response should redistribute effort. The model communicates design intent rather than live balance data.",
-        "INTERACTIVE / CITY RESPONSE",
-    )
-    controls = st.columns(3, gap="small")
-    with controls[0]:
-        threat = st.slider("Threat severity", 1, 5, 3, width="stretch")
-    with controls[1]:
-        evidence = st.slider("Evidence confidence", 1, 5, 2, width="stretch")
-    with controls[2]:
-        mobility = st.slider("Target mobility", 1, 5, 4, width="stretch")
-    doctrine, doctrine_copy = _doctrine_text(threat, evidence, mobility)
-    response_chart, response_copy = st.columns([1.05, 0.95], gap="large")
-    with response_chart:
-        st.plotly_chart(response_doctrine_figure(threat, evidence, mobility, alignment.accent), width="stretch", config={"displayModeBar": False})
-    with response_copy:
-        editorial_panel(
-            "DISPATCH / RECOMMENDATION",
-            doctrine,
-            doctrine_copy,
-            (f"Threat classification: {threat}/5", f"Evidence confidence: {evidence}/5", f"Target mobility: {mobility}/5", "World state remains authoritative"),
-            alignment.accent,
+    with r2_c2:
+        _html(
+            f"""
+            <div class="k-game-card" style="--accent:#F59E0B;--soft:rgba(245,158,11,.14);">
+              <div class="k-game-orb"></div>
+              <div class="k-game-num">04</div>
+              <div>
+                <div class="k-game-top">
+                  <span>MYTHOLOGICAL CARD BATTLER</span>
+                  <span class="k-status-pill">CIVILIZATIONS ALPHA</span>
+                </div>
+                <h3 class="k-game-title">MYTHS &amp; LEGENDS</h3>
+                <div class="k-game-tag">Four ancient empires. One tactical arena.</div>
+                <p class="k-game-copy">Fast 20-card tactical duels across {len(myth_cards):,} cards from Grecia, Roma, Persia, and Mesopotamia with 18 attack types, evolutions, and Unique Relics.</p>
+              </div>
+              <div class="k-game-metrics">
+                <span class="k-chip">{len(myth_cards):,} CARDS</span>
+                <span class="k-chip">4 CIVILIZATIONS</span>
+                <span class="k-chip">20-CARD DECKS</span>
+                <span class="k-chip">FIRST TO 3 PTS</span>
+              </div>
+            </div>
+            """
         )
+        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+        if st.button("OPEN MYTHS & LEGENDS →", key="home_open_myth", width="stretch"):
+            set_route("Myths & Legends")
 
-    section(
-        "Interactive 24-skill operative build planner.",
-        "Allocate syndicate points across Hacking, Combat, Driving, and Intelligence to formulate your operative archetype and inspect tactical synergy perks.",
-        "INTERACTIVE / BUILD PLANNER",
-    )
-    skill_planner_component(SKILL_CATEGORIES, HEIST_CITY.accent)
+    # Studio Duo & Principles
+    _render_section_head("KESSOKU GAMES", "Built by a Focused Duo", "Developing original Roblox experiences together since 2022.")
 
-    section(
-        "Current development track.",
-        "The city foundation comes before faction breadth: physical traffic, pursuit intelligence, mission loops, then city optimization and scale testing.",
-        "HEIST CITY / ROADMAP",
-    )
-    roadmap(
-        (
-            ("01", "Physical Traffic Beta", "ACTIVE"),
-            ("02", "Police Pursuit Intelligence", "ACTIVE"),
-            ("03", "Mission and Faction Loop", "NEXT"),
-            ("04", "City Optimization", "PLANNED"),
-        ),
-        HEIST_CITY.accent,
-    )
-
-
-def studio() -> None:
-    hero(
-        "KESSOKU",
-        "INDEPENDENT ROBLOX STUDIO",
-        "We make worlds that stay coherent under pressure. The server owns truth; the client renders state and sends intent.",
-        "#F4F2EB",
-        "SYSTEMS / SHARED<br>WORK / BOUNDED<br>SERVERS / AUTONOMOUS",
-    )
-    section(
-        "A compact studio with an uncompromising architecture.",
-        "Kessoku is organized around player-facing consequence and engineering discipline rather than marketing volume.",
-        "STUDIO / OPERATING MODEL",
-    )
-    stat_strip(
-        (
-            ("01", "SOURCE OF TRUTH", "The server owns gameplay and session outcomes."),
-            ("FIXED", "SIMULATION", "Critical work runs on explicit bounded rails."),
-            ("SHARED", "CONTRACTS", "Bots and players use the same system rules."),
-            ("MANY", "SERVERS", "Scale comes from autonomous bounded instances."),
-        ),
-        "#F4F2EB",
-    )
-
-    section(
-        "Six principles govern the work.",
-        "A feature is not complete because it functions once. It must remain secure, deterministic, bounded, recoverable and understandable under concurrency.",
-        "STUDIO / PRINCIPLES",
-    )
-    cols = st.columns(2, gap="small")
-    for idx, (title, copy) in enumerate(STUDIO_PRINCIPLES):
-        with cols[idx % 2]:
-            st.markdown(
-                f'<article class="k-feature" style="--accent:#F4F2EB;margin-bottom:1rem"><div class="k-feature-num">0{idx + 1} / PRINCIPLE</div><h3>{title}</h3><p>{copy}</p></article>',
-                unsafe_allow_html=True,
+    t1, t2, t3, t4 = st.columns(4, gap="medium")
+    studio_cards = [
+        ("#F45338", "ENGINEERING", "@Sanosuke298", "Gameplay engineering, Luau architecture, multiplayer systems, persistence & technical production."),
+        ("#FFB84D", "DESIGN & UX", "@UchihaGuts", "Game design, combat balance, playtesting, user experience & interface direction."),
+        ("#34D399", "FAIR PLAY", "Zero Paywalls", "No rarity power locks. Every operator, weapon, and upgrade is earnable through gameplay."),
+        ("#38BDF8", "SAFE BY DESIGN", "Respectful Play", "Clean atmospheric presentation, minimal stylized UI feedback, built for competitive integrity."),
+    ]
+    for col, (c_hex, kicker, title, desc) in zip((t1, t2, t3, t4), studio_cards):
+        with col:
+            _html(
+                f"""
+                <div class="k-accent-card" style="--accent:{c_hex};">
+                  <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{c_hex};">{kicker}</div>
+                  <h3 style="margin:6px 0 6px;font-size:22px;font-weight:950;color:#F5F3EE;">{title}</h3>
+                  <p style="margin:0;font-size:12px;color:#9AA4B2;line-height:1.5;">{desc}</p>
+                </div>
+                """
             )
 
-    section(
-        "Global server clusters & authoritative topology.",
-        "Low-latency regional edge instances executing fixed 60Hz tick loops with 250ms history rewind buffers.",
-        "STUDIO / GLOBAL TOPOLOGY",
-    )
-    render_server_clusters_matrix("#76F3FF")
 
-    section(
-        "Authoritative server netcode & lag compensation laboratory.",
-        "Test how Kessoku's 60Hz server tick loop and 250ms history rewind buffer reconcile in-flight client intent without granting peekers advantage.",
-        "STUDIO / NETCODE LAB",
-    )
-    netcode_lab_component("#76F3FF")
+# ==================== PAGE: REVENANTS ====================
 
-    section(
-        "The architecture is a supervised flow, not a collection of remotes.",
-        "Intent enters through validated actions, advances through fixed simulation and becomes replicated presentation state. Supervisors own lifecycle, health and recovery.",
-        "STUDIO / SYSTEM TOPOLOGY",
-    )
-    st.plotly_chart(system_topology_figure("#76F3FF"), width="stretch", config={"displayModeBar": False})
+def revenants_page() -> None:
+    rev = load_live_catalogs().get("revenants", {})
+    n_ops = len(rev.get("operators", []))
+    n_weps = len(rev.get("weapons", []))
 
-    section(
-        "Technical devlog & engineering dispatches.",
-        "Searchable public updates detailing netcode revisions, hitbox capsules, multi-agent pursuit AI, and mobile touch optimizations.",
-        "STUDIO / DEVLOG FEED",
+    _html(
+        f"""
+        <div class="k-hero" style="--hero-accent:#F45338;">
+          <div class="k-hero-glow"></div>
+          <div>
+            <div class="k-hero-bar">REVENANTS [5V5] &bull; KESSOKU GAMES</div>
+            <h1 class="k-display">REVENANTS</h1>
+            <p class="k-lede">
+              Accessible controls. Competitive depth. A mobile-first top-down tactical shooter built around movement, three adaptive loadouts, physics-driven battlegrounds, and a live Roblox Web Companion.
+            </p>
+            <div class="k-hero-badges">
+              <span class="k-badge"><strong>5v5</strong> TEAM COMBAT</span>
+              <span class="k-badge"><strong>4:00</strong> MATCH LENGTH</span>
+              <span class="k-badge"><strong>4–6</strong> ACTION BUTTONS</span>
+              <span class="k-badge"><strong>MOBILE &bull; PC &bull; CONSOLE</strong></span>
+            </div>
+          </div>
+          <div class="k-gadget" style="border-top:4px solid #F45338;">
+            <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#F45338;margin-bottom:10px;">TWO CONNECTED EXPERIENCES</div>
+            <div style="display:grid;gap:10px;">
+              <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
+                <div style="font-size:13px;font-weight:900;color:#F5F3EE;">01 / Main Menu Player Hub</div>
+                <div style="font-size:11px;color:#9AA4B2;">Configure 3 loadouts, squads, friends, clans &amp; profile.</div>
+              </div>
+              <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
+                <div style="font-size:13px;font-weight:900;color:#F5F3EE;">02 / Battlefield Arena</div>
+                <div style="font-size:11px;color:#9AA4B2;">Reserved 5v5 sessions with AI fill &amp; seamless reconnect.</div>
+              </div>
+            </div>
+            <div style="margin-top:14px;">
+              <a href="https://www.roblox.com/games/113021875210494" target="_blank" style="display:block;text-align:center;padding:10px 16px;border-radius:12px;background:#F45338;color:#0B0E12;font-weight:950;font-size:12px;letter-spacing:.1em;text-decoration:none;">
+                PLAY ON ROBLOX ↗
+              </a>
+            </div>
+          </div>
+        </div>
+        """
     )
-    devlog_feed_component(DEVLOG_ENTRIES, "#76F3FF")
 
-    section(
-        "Closed flight playtest candidate enlistment.",
-        "Submit your operative credentials to participate in upcoming private flight tests for Battle Builds and Heist City.",
-        "STUDIO / PLAYTEST ENLISTMENT",
+    _render_kpis(
+        [
+            (str(n_ops), "AUTHORED OPERATORS", "Distinct historical identities & HP profiles", "#F45338"),
+            (str(n_weps), "AUTHORED WEAPONS", "15 Main · 27 Secondary · 18 Special", "#38BDF8"),
+            ("3 SLOTS", "ADAPTIVE LOADOUTS", "Switch tactical specialization on respawn", "#FFB84D"),
+            ("LIVE SYNC", "ROBLOX WEB COMPANION", "OAuth 2.0 career stats & loadout tracker", "#34D399"),
+        ]
     )
-    playtest_enlistment_component("#76F3FF")
 
-    section(
-        "Technology used deliberately.",
-        "The site combines validated content, cached procedural media, interactive charts and custom presentation components while keeping the deployable surface understandable.",
-        "WEBSITE / STACK",
+    # HIGHLIGHTED FLAGSHIP FEATURE: LIVE ROBLOX WEB COMPANION
+    _render_section_head(
+        "OFFICIAL WEB COMPANION",
+        "Your Live Revenants Command Center",
+        "Connect your Roblox account to inspect real career telemetry, review all 3 loadouts, and plan upgrades from any browser.",
     )
-    stack = (
-        ("STREAMLIT", "Application runtime, routing state, responsive layout primitives and Community Cloud deployment."),
-        ("PLOTLY", "Interactive tactical profiles, pursuit diagrams, response doctrine, topology and progression exploration."),
-        ("NEWCITY ATLAS", "An interactive map of captured NewCity geometry with layers, junction search and navigation."),
-        ("ALTAIR + PANDAS", "Declarative public roadmap visualization and structured display data."),
-        ("NUMPY + PILLOW", "Deterministic cached WebP art-direction placeholders without remote media dependencies."),
-        ("PYDANTIC", "Immutable validated models for games, modes, alignments, skills, weapons and public devlog dispatches."),
-        ("NETWORKX", "Deterministic topology layout for explaining the server-authoritative system flow."),
-        ("LOTTIE + OPTION MENU", "Controlled local motion and compact navigation without a separate frontend build."),
+    _render_revenants_companion_showcase("#F45338")
+    _render_auth_box("revenants", "#F45338")
+
+    # 1. Interactive 15-Operator Roster & Stat Comparator
+    _render_section_head("ROSTER", "15 Authored Operators", "Compare live Rank 1–10 health scaling and passive recovery across every operator.")
+    render_revenants_operators_gadget("#F45338")
+
+    # 2. Interactive 60-Weapon Armory & 3-Loadout Builder
+    _render_section_head("ARMORY & LOADOUTS", "60 Weapons. 3 Adaptive Loadouts.", "Inspect real weapon telemetry and assemble three in-match loadout presets.")
+    render_revenants_armory_and_loadouts("#F45338")
+
+    # 3. Interactive Mechanics & Physics Battlefield
+    _render_section_head("CORE GAMEPLAY", "Movement Is the Expression of Skill", "Test the directional aiming cone and see how movable cover transforms arenas.")
+    render_revenants_mechanics_visualizer("#F45338")
+
+    # 4. Modes & Core Loop
+    _render_section_head("MODES & LOOP", "Four-Minute Tactical Action", "Fast rounds designed for meaningful decisions on every platform.")
+
+    m1, m2, m3 = st.columns(3, gap="medium")
+    modes_data = [
+        ("FLAGSHIP / PVP", "5v5 Team Combat", "4-minute competitive arena matches on physics-driven maps like Cargo Ship. First to 100 points or highest score wins.", "#F45338"),
+        ("PRACTICE / SOLO", "Training Arena", "Full 5v5 combat ruleset against AI bots. Test all three loadouts, aiming cones, and movement routes anytime.", "#38BDF8"),
+        ("CO-OP / PVE", "Zombie Descent", "Ten-floor survival descent built on the shared combat engine against escalating AI-controlled waves.", "#34D399"),
+    ]
+    for col, (tag, title, desc, col_hex) in zip((m1, m2, m3), modes_data):
+        with col:
+            _html(
+                f"""
+                <div class="k-accent-card" style="--accent:{col_hex};">
+                  <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{col_hex};">{tag}</div>
+                  <h3 style="margin:6px 0 6px;font-size:22px;font-weight:950;color:#F5F3EE;">{title}</h3>
+                  <p style="margin:0;font-size:13px;color:#C6CFD9;line-height:1.5;">{desc}</p>
+                </div>
+                """
+            )
+
+    loop_steps = [
+        ("01", "Prepare", "Configure three tactical loadouts."),
+        ("02", "Matchmake", "Enter a reserved 5v5 session."),
+        ("03", "Compete", "Move, aim & read shifting terrain."),
+        ("04", "Adapt", "Swap loadouts as combat evolves."),
+        ("05", "Earn", "Finish matches & earn currency."),
+        ("06", "Progress", "Upgrade gear & unlock operators."),
+    ]
+    step_html = "".join(
+        f'<div class="k-loop-step" style="--accent:#F45338;"><div class="k-loop-num">{n}</div><div class="k-loop-title">{t}</div><div class="k-loop-desc">{d}</div></div>'
+        for n, t, d in loop_steps
     )
-    rows = st.columns(2, gap="small")
-    for index, (title, copy) in enumerate(stack):
-        with rows[index % 2]:
-            editorial_panel(f"STACK / {index + 1:02d}", title, copy, ("Explicit responsibility", "No invented external dependency", "Replaceable behind a stable content model"), "#F4F2EB")
-            st.space("small")
+    st.markdown(f'<div class="k-loop-grid">{step_html}</div>', unsafe_allow_html=True)
 
-    section(
-        "Contact surfaces are intentionally pending.",
-        "Official Roblox, Discord, YouTube, press and playtest destinations should be added only after their canonical URLs are confirmed.",
-        "STUDIO / CONTACT",
+
+# ==================== PAGE: HEIST CITY ====================
+
+def heist_city_page() -> None:
+    hc = load_live_catalogs().get("heist_city", {})
+    n_cars = len(hc.get("vehicles", []))
+    n_vp = sum(1 for v in hc.get("vehicles", []) if v.get("visualPass"))
+    n_skills = len(hc.get("skills", []))
+    n_martial = len(hc.get("martial_styles", []))
+
+    _html(
+        f"""
+        <div class="k-hero" style="--hero-accent:#FFB84D;">
+          <div class="k-hero-glow"></div>
+          <div>
+            <div class="k-hero-bar">HEIST CITY &bull; KESSOKU GAMES</div>
+            <h1 class="k-display">HEIST CITY</h1>
+            <p class="k-lede">
+              Every street takes a side. A living urban sandbox of high-speed chases, authored vehicles, gang contracts, martial arts combat, and city-wide hacking.
+            </p>
+            <div class="k-hero-badges">
+              <span class="k-badge"><strong>{n_cars}</strong> AUTHORED CARS</span>
+              <span class="k-badge"><strong>3</strong> GANG FACTIONS</span>
+              <span class="k-badge"><strong>{n_martial}</strong> MARTIAL ARTS</span>
+              <span class="k-badge"><strong>{n_skills}</strong> SKILLS</span>
+            </div>
+          </div>
+          <div class="k-gadget" style="border-top:4px solid #FFB84D;">
+            <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#FFB84D;margin-bottom:10px;">URBAN SANDBOX PILLARS</div>
+            <div style="display:grid;gap:8px;font-size:12px;color:#C6CFD9;">
+              <div>🚗 <strong style="color:#F5F3EE;">Authored Fleet</strong> — Exotics, Muscle, Classics, Compacts &amp; Emergency rigs.</div>
+              <div>🥋 <strong style="color:#F5F3EE;">Martial Combat</strong> — 6 fighting disciplines with Q / E / R signature moves.</div>
+              <div>📡 <strong style="color:#F5F3EE;">City Systems</strong> — Cameras, signals, ATMs, pursuits &amp; gang contracts.</div>
+            </div>
+            <div style="margin-top:14px;">
+              <a href="https://www.roblox.com/games/82753919440660" target="_blank" style="display:block;text-align:center;padding:10px 16px;border-radius:12px;background:#FFB84D;color:#0B0E12;font-weight:950;font-size:12px;letter-spacing:.1em;text-decoration:none;">
+                LAUNCH HEIST CITY ↗
+              </a>
+            </div>
+          </div>
+        </div>
+        """
     )
-    st.info("No unofficial links or invented contact details are published.")
+
+    _render_kpis(
+        [
+            (str(n_cars), "AUTHORED VEHICLES", f"{n_vp} Visual-Pass verified + full urban fleet", "#FFB84D"),
+            ("3", "GANG FACTIONS", "Dark Eye · Blindsight · Obsessives", "#9B30C3"),
+            (str(n_martial), "MARTIAL ARTS", "Boxing, Karate, Muay Thai, Sumo, TKD, Wrestling", "#F45338"),
+            (str(n_skills), "PROGRESSION SKILLS", "Hacking, Combat, Driving & Intelligence", "#38BDF8"),
+        ]
+    )
+
+    _render_section_head("GARAGE SHOWROOM", f"{n_cars} Authored Vehicles", "Compare real top speed, acceleration, braking, grip, and seating head-to-head.")
+    render_heist_vehicle_showroom("#FFB84D")
+
+    _render_section_head("FACTIONS & PLAYSTYLES", "Choose Your Crew & Combat Style", "Explore the 3 gang factions, 6 martial arts disciplines, 24 skills, and 60 city weapons.")
+    render_heist_factions_and_playstyles("#FFB84D")
+
+    _render_section_head("COMPANION", "Heist City Player Profile", "Inspect your wallet, garage fleet, skill allocations, and completed jobs.")
+    _render_auth_box("heist_city", "#FFB84D")
 
 
-topbar()
-lang, theme, audio, scanlines = hud_controls_bar(
-    st.session_state.lang,
-    st.session_state.theme,
-    st.session_state.audio,
-    st.session_state.scanlines,
-)
-if (lang, theme, audio, scanlines) != (st.session_state.lang, st.session_state.theme, st.session_state.audio, st.session_state.scanlines):
-    st.session_state.lang = lang
-    st.session_state.theme = theme
-    st.session_state.audio = audio
-    st.session_state.scanlines = scanlines
-    st.rerun()
+# ==================== PAGE: AURA! TCG ====================
+
+def aura_tcg_page() -> None:
+    stats = get_aura_stats()
+
+    _html(
+        f"""
+        <div class="k-hero" style="--hero-accent:#F43F5E;">
+          <div class="k-hero-glow"></div>
+          <div>
+            <div class="k-hero-bar">AURA! TCG &bull; KESSOKU GAMES</div>
+            <h1 class="k-display">AURA! TCG</h1>
+            <p class="k-lede">
+              Every draw shifts the momentum. A bold comic-styled trading card game with {stats['total']:,} full-art cards across Alpha, Beta, and Delta sets, five Energy colors, and instant Roblox deck export.
+            </p>
+            <div class="k-hero-badges">
+              <span class="k-badge"><strong>{stats['total']:,}</strong> FULL-ART CARDS</span>
+              <span class="k-badge"><strong>5</strong> ENERGY COLORS</span>
+              <span class="k-badge"><strong>40–200</strong> DECK SIZE</span>
+              <span class="k-badge"><strong>7-CARD</strong> OPENING HAND</span>
+            </div>
+          </div>
+          <div class="k-gadget" style="border-top:4px solid #F43F5E;">
+            <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#F43F5E;margin-bottom:10px;">FIVE BASIC LANDS &amp; ENERGY POOLS</div>
+            <div style="display:grid;gap:7px;font-size:12px;color:#C6CFD9;">
+              <div>☀️ <strong style="color:#FDE047;">Sunfield (W)</strong> — Order, shields &amp; radiant tempo.</div>
+              <div>🌊 <strong style="color:#38BDF8;">Tidepool (U)</strong> — Control, draw engines &amp; counters.</div>
+              <div>🌑 <strong style="color:#A855F7;">Gloomfen (B)</strong> — Sacrifice, disruption &amp; recursion.</div>
+              <div>🔥 <strong style="color:#F43F5E;">Cinderpeak (R)</strong> — Aggro bursts &amp; direct damage.</div>
+              <div>🌿 <strong style="color:#34D399;">Wildgrove (G)</strong> — Ramp, towering creatures &amp; growth.</div>
+            </div>
+          </div>
+        </div>
+        """
+    )
+
+    _render_kpis(
+        [
+            (f"{stats['total']:,}", "TOTAL CARDS", "Full custom artwork across every set", "#F43F5E"),
+            (str(stats["alpha"]), "ALPHA SET", "Foundational archetypes & staple spells", "#FDE047"),
+            (str(stats["beta"]), "BETA SET", "Expanded synergies & multicolor combos", "#38BDF8"),
+            (str(stats["delta"]), "DELTA SET", "High-impact rares & tactical tech cards", "#A855F7"),
+        ]
+    )
+
+    p1, p2, p3 = st.columns(3, gap="medium")
+    pillars = [
+        ("#F43F5E", "DECKBUILDING RULES", "40–200 Card Decks", "Up to 4 copies of any non-basic card, unlimited Basic Lands, and multicolor Energy balance."),
+        ("#FFB84D", "HAND SIMULATOR", "Test Opening 7 Cards", "Draw realistic opening hands, test mulligans, and inspect Energy curves before entering a match."),
+        ("#38BDF8", "ROBLOX READY", "One-Click Deck Export", "Build and validate your deck right here, then export directly into Roblox-compatible Luau tables."),
+    ]
+    for col, (c_hex, kicker, title, desc) in zip((p1, p2, p3), pillars):
+        with col:
+            _html(
+                f"""
+                <div class="k-accent-card" style="--accent:{c_hex};">
+                  <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{c_hex};">{kicker}</div>
+                  <h3 style="margin:6px 0 6px;font-size:21px;font-weight:950;color:#F5F3EE;">{title}</h3>
+                  <p style="margin:0;font-size:12.5px;color:#C6CFD9;line-height:1.5;">{desc}</p>
+                </div>
+                """
+            )
+
+    _render_section_head(
+        "INTERACTIVE VIEWER & DECK EDITOR",
+        "Browse All Cards & Build Your Deck",
+        "Click any card to flip, inspect enlarged artwork, filter by set or Energy color, and export your deck.",
+    )
+    render_aura_tcg()
+
+
+# ==================== PAGE: MYTHS & LEGENDS TCG ====================
+
+def myth_tcg_page() -> None:
+    cards = load_myth_cards()
+    by_civ = {c: sum(1 for x in cards if x.get("civ") == c) for c in ("Grecia", "Persia", "Mesopotamia", "Roma")}
+    n_art = sum(1 for x in cards if x.get("art_file"))
+
+    _html(
+        f"""
+        <div class="k-hero" style="--hero-accent:#F59E0B;">
+          <div class="k-hero-glow"></div>
+          <div>
+            <div class="k-hero-bar">MYTHS &amp; LEGENDS TCG &bull; KESSOKU GAMES</div>
+            <h1 class="k-display">MYTHS &amp;<br>LEGENDS</h1>
+            <p class="k-lede">
+              Four ancient empires collide in fast 20-card tactical duels. Command deities, heroes, and relics from Grecia, Roma, Persia, and Mesopotamia — first to 3 victory points takes the battlefield.
+            </p>
+            <div class="k-hero-badges">
+              <span class="k-badge"><strong>{len(cards):,}</strong> CARDS</span>
+              <span class="k-badge"><strong>4</strong> ANCIENT CIVILIZATIONS</span>
+              <span class="k-badge"><strong>20-CARD</strong> DECKS</span>
+              <span class="k-badge"><strong>FIRST TO 3</strong> POINTS</span>
+            </div>
+          </div>
+          <div class="k-gadget" style="border-top:4px solid #F59E0B;">
+            <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#F59E0B;margin-bottom:10px;">CORE DUEL FORMAT</div>
+            <div style="display:grid;gap:8px;font-size:12px;color:#C6CFD9;">
+              <div>⚔️ <strong style="color:#F5F3EE;">20-Card Decks</strong> — Max 2 copies per card + 1 Unique Relic.</div>
+              <div>🏛️ <strong style="color:#F5F3EE;">18 Attack Types</strong> — Weakness (+20), Resistance (-20) &amp; Immunity.</div>
+              <div>🃏 <strong style="color:#F5F3EE;">Fast Tactics</strong> — 5-card opening hand, 3 Bench slots, 3 points to win.</div>
+            </div>
+            <div style="margin-top:14px;">
+              <a href="https://www.roblox.com/games/102297758969472" target="_blank" style="display:block;text-align:center;padding:10px 16px;border-radius:12px;background:#F59E0B;color:#0B0E12;font-weight:950;font-size:12px;letter-spacing:.1em;text-decoration:none;">
+                PLAY ON ROBLOX ↗
+              </a>
+            </div>
+          </div>
+        </div>
+        """
+    )
+
+    _render_kpis(
+        [
+            (str(by_civ["Grecia"]), "GRECIA CARDS", "Olympian gods, heroes & Aegean myths", "#38BDF8"),
+            (str(by_civ["Persia"]), "PERSIA CARDS", "Immortals, fire temples & royal legions", "#F59E0B"),
+            (str(by_civ["Mesopotamia"]), "MESOPOTAMIA CARDS", "Ziggurats, ancient kings & primordial beasts", "#A855F7"),
+            (str(by_civ["Roma"]), "ROMA CARDS", "Republic tacticians, legions & warcraft", "#EF4444"),
+        ]
+    )
+
+    # 4 Civilization Cards with Official Booster Pack Art
+    c1, c2, c3, c4 = st.columns(4, gap="medium")
+    civ_blurbs = [
+        ("Grecia", "Mythic deities, naval titans, and philosophical supports shaped by Olympus."),
+        ("Roma", "Disciplined legions, fortified camps, and relentless martial tempo."),
+        ("Persia", "Sacred flames, gilded artifacts, and high-synergy imperial units."),
+        ("Mesopotamia", "Cradle-of-civilization relics, arcane spirits, and towering guardians."),
+    ]
+    for col, (civ_name, blurb) in zip((c1, c2, c3, c4), civ_blurbs):
+        th = CIV_THEME[civ_name]
+        art_c = sum(1 for x in cards if x.get("civ") == civ_name and x.get("art_file"))
+        pack_uri = get_civ_pack_uri(civ_name)
+        pack_img = (
+            f'<div style="display:flex;justify-content:center;margin-bottom:12px;">'
+            f'<img src="{pack_uri}" style="width:140px;border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.55);" alt="{civ_name} Pack"/>'
+            f'</div>'
+            if pack_uri
+            else ""
+        )
+        with col:
+            _html(
+                f"""
+                <div class="k-accent-card" style="--accent:{th['accent']};text-align:center;">
+                  {pack_img}
+                  <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{th['accent']};">{th['tag']}</div>
+                  <h3 style="margin:6px 0 4px;font-size:22px;font-weight:950;color:#F5F3EE;">{civ_name.upper()}</h3>
+                  <div style="font-size:11px;font-weight:800;color:{th['accent']};margin-bottom:6px;">{by_civ[civ_name]} cards &bull; {art_c} illustrated</div>
+                  <p style="margin:0;font-size:12px;color:#9AA4B2;line-height:1.45;">{blurb}</p>
+                </div>
+                """
+            )
+
+    _render_section_head(
+        "CARD PREVIEWER & 20-CARD DECK BUILDER",
+        f"Explore {len(cards):,} Cards ({n_art} Illustrated)",
+        "Inspect attacks, weaknesses, resistances, and historical sources — or auto-build a 20-card deck and test your 5-card opening hand.",
+    )
+    render_myth_tcg_viewer()
+
+
+# ==================== LEGAL PAGES ====================
+
+def privacy_page() -> None:
+    st.markdown("## Privacy Policy — Kessoku Games")
+    st.markdown(
+        "Kessoku Games uses official Roblox OAuth 2.0 solely to display your player profile and in-game progression inside the companion view. "
+        "We do not collect passwords, sell data, or track users outside active session state."
+    )
+    if st.button("← Back to Home"):
+        set_route("Home")
+
+
+def terms_page() -> None:
+    st.markdown("## Terms of Use — Kessoku Games")
+    st.markdown(
+        "This website is the official portfolio and companion hub for Kessoku Games (Revenants, Heist City, Aura! TCG, and Myths & Legends TCG). "
+        "All game assets, rosters, and card catalogs reflect active development builds on Roblox."
+    )
+    if st.button("← Back to Home"):
+        set_route("Home")
+
+
+# ==================== MAIN ROUTER ====================
+
+_render_topbar()
 
 current_view = route_from_query()
 if current_view == "Privacy":
     privacy_page()
 elif current_view == "Terms":
     terms_page()
-elif current_view == "Companion":
-    companion_page()
 else:
     view = navigation()
     if view == "Home":
-        home()
-    elif view in {"Battle Builds", "Super Soldiers"}:
-        super_soldiers()
+        home_page()
+    elif view == "Revenants":
+        revenants_page()
     elif view == "Heist City":
-        heist_city()
-    elif view == "Companion":
-        companion_page()
+        heist_city_page()
+    elif view == "Aura TCG":
+        aura_tcg_page()
+    elif view == "Myths & Legends":
+        myth_tcg_page()
     else:
-        studio()
-footer()
+        home_page()
 
+_render_footer()

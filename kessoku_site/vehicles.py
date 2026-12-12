@@ -1,246 +1,236 @@
 from __future__ import annotations
 
-from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Any
+
+import plotly.graph_objects as go
 import streamlit as st
+from pydantic import BaseModel, ConfigDict
+
+from kessoku_site.roblox_api import load_live_catalogs
 
 
 class VehicleSpec(BaseModel):
     model_config = ConfigDict(frozen=True)
 
+    id: str
     name: str
-    category: Literal["LAW ENFORCEMENT & SWAT", "EMERGENCY & EMS", "HAULING & UTILITY", "SUPER & HYPERCARS", "OFF-ROAD & 4X4"]
-    role: str
+    category: str
+    rarity: str
     seats: int
-    speed_tier: str
-    durability: str
-    mass_class: str
-    features: tuple[str, ...]
-    description: str
+    max_speed: int
+    acceleration: int
+    braking: int
+    grip: int
+    emergency: bool = False
+    visual_pass: bool = False
 
 
-HEIST_VEHICLES: tuple[VehicleSpec, ...] = (
-    # LAW ENFORCEMENT & SWAT
-    VehicleSpec(
-        name="Undercover Chicago Police Cruiser",
-        category="LAW ENFORCEMENT & SWAT",
-        role="High-Speed Pursuit Interceptor",
-        seats=5,
-        speed_tier="Tier 1 (High Pursuit)",
-        durability="Reinforced Chasis",
-        mass_class="Medium (20.9 studs)",
-        features=("Concealed Lightbar", "High-Output Siren", "Pit-Maneuver Bumper", "Radio Grid"),
-        description="The primary rapid-response unit of NewCity Police Department. High top speed and agile handling allow aggressive pursuit through crowded urban grids.",
-    ),
-    VehicleSpec(
-        name="[UV] Lenco Bearcat",
-        category="LAW ENFORCEMENT & SWAT",
-        role="Tactical Armored SWAT Transport",
-        seats=8,
-        speed_tier="Tier 3 (Heavy Assault)",
-        durability="Ballistic Armor Plating",
-        mass_class="Heavy (24.6 studs)",
-        features=("Bulletproof Glass", "8 Tactical Operative Seats", "Ramming Prow", "Gunner Hatch"),
-        description="Heavy counter-terror tactical transport. Designed to breach fortified bank heists, absorb heavy automatic fire, and transport a full tactical squad into hot zones.",
-    ),
-    VehicleSpec(
-        name="Ford 4x4 Interceptor",
-        category="LAW ENFORCEMENT & SWAT",
-        role="Sheriff & Perimeter Patrol",
-        seats=5,
-        speed_tier="Tier 2 (All-Terrain Pursuit)",
-        durability="High-Clearance Armor",
-        mass_class="Medium-Heavy (28.0 studs)",
-        features=("Dual Spotlights", "Roof Lightbar", "All-Terrain Suspension", "Siren Cluster"),
-        description="Rugged patrol cruiser built for peripheral highway intercepts and off-road canal pursuit around NewCity district boundaries.",
-    ),
-
-    # EMERGENCY & EMS
-    VehicleSpec(
-        name="AMR Emergency Ambulance",
-        category="EMERGENCY & EMS",
-        role="Paramedic Triage & Mobile Medical Unit",
-        seats=6,
-        speed_tier="Tier 2 (Emergency Response)",
-        durability="Medium Transport",
-        mass_class="Medium (19.6 studs)",
-        features=("21 Emergency Surface Lights", "Stretcher Compartment", "Dual High-Lo Sirens", "Trauma Gear"),
-        description="Essential city emergency infrastructure. Fast acceleration and high road presence clear traffic swiftly to rescue wounded operatives or escaped crews.",
-    ),
-    VehicleSpec(
-        name="SSFD4 Heavy Fire Engine",
-        category="EMERGENCY & EMS",
-        role="Disaster Containment & Structural Breach",
-        seats=4,
-        speed_tier="Tier 4 (Super Heavy)",
-        durability="Extreme Thermal / Kinetic Armor",
-        mass_class="Colossal (39.7 studs)",
-        features=("68 Scripts / Multi-Light Rig", "Hydraulic Water Cannon", "Extrication Gear", "Massive Momentum"),
-        description="Massive structural response engine. Its immense forward mass pulverizes roadside obstacles and civilian vehicles during high-stakes pursuit blockades.",
-    ),
-
-    # HAULING & UTILITY
-    VehicleSpec(
-        name="Oshkosh JLTV",
-        category="HAULING & UTILITY",
-        role="Heavy Tactical Combat Utility",
-        seats=5,
-        speed_tier="Tier 3 (Armored Utility)",
-        durability="Military Ballistic Armor",
-        mass_class="Ultra Heavy (678 parts)",
-        features=("635 Detailed Meshes", "Independent Suspension", "Reinforced Underbody", "Payload Bay"),
-        description="Military-grade tactical utility platform. Extreme durability protects against explosive mines and heavy weapons fire during gold convoy transfers.",
-    ),
-    VehicleSpec(
-        name="Mitsubishi Canter Tow Truck",
-        category="HAULING & UTILITY",
-        role="Vehicle Recovery & Road Obstruction",
-        seats=3,
-        speed_tier="Tier 3 (Utility Hauler)",
-        durability="Heavy Industrial Frame",
-        mass_class="Heavy (33.6 studs)",
-        features=("Hydraulic Flatbed", "Winch Cable Rig", "Dual Passenger Seats", "Heavy Tow Bumper"),
-        description="Specialized industrial utility truck. Enables syndicate crews to tow and impound rival getaway vehicles or clear barricaded escape intersections.",
-    ),
-    VehicleSpec(
-        name="1996 Dodge Ram 1500",
-        category="HAULING & UTILITY",
-        role="Street Syndicate Pickup",
-        seats=3,
-        speed_tier="Tier 2 (Workhorse)",
-        durability="Sturdy Steel Body",
-        mass_class="Medium (21.0 studs)",
-        features=("Open Cargo Bed", "High Torque V8", "13 Point Lights", "Off-Road Tires"),
-        description="Everyday syndicate workhorse. Used for quick contraband transport, getaway crew staging, and drive-by perimeter suppression.",
-    ),
-    VehicleSpec(
-        name="Ford E-Series Cargo Van",
-        category="HAULING & UTILITY",
-        role="Covert Logistics & Bank Heist Escape",
-        seats=4,
-        speed_tier="Tier 2 (Covert Transport)",
-        durability="Reinforced Commercial Shell",
-        mass_class="Medium-Large (24.8 studs)",
-        features=("Enclosed Vault Cargo", "Sliding Side Doors", "Tinted Windows", "Radio Scrambler"),
-        description="The quintessential bank heist getaway van. Discrete civilian exterior masks high-capacity interior vaults designed to transport multi-million dollar scores.",
-    ),
-
-    # SUPER & HYPERCARS
-    VehicleSpec(
-        name="Bugatti La Voiture Noire",
-        category="SUPER & HYPERCARS",
-        role="Apex Syndicate Hypercar",
-        seats=2,
-        speed_tier="Tier 1+ (Maximum Velocity)",
-        durability="Lightweight Carbon Fiber",
-        mass_class="Aerodynamic (20.7 studs)",
-        features=("Quad-Turbocharged Engine", "Active Aero Wing", "Carbon Monocoque", "Zero-to-Sixty Blast"),
-        description="The ultimate symbol of underworld wealth and speed. Outruns any standard police cruiser on straight highways, forcing law enforcement to deploy spike strips.",
-    ),
-    VehicleSpec(
-        name="Pagani Zonda HP Barchetta",
-        category="SUPER & HYPERCARS",
-        role="High-Acuity Exotic Getaway",
-        seats=2,
-        speed_tier="Tier 1+ (Extreme Acceleration)",
-        durability="Carbon-Titanium Weave",
-        mass_class="Lightweight (19.8 studs)",
-        features=("Naturally Aspirated V12", "Open-Top Cockpit", "High-Downforce Aero", "Exquisite Handling"),
-        description="Rare Italian hypercar delivering surgical cornering precision through tight NewCity alleyways and harbor docks.",
-    ),
-    VehicleSpec(
-        name="Ferrari FXX K (fxxk5)",
-        category="SUPER & HYPERCARS",
-        role="Track-Tuned Pursuit Missile",
-        seats=2,
-        speed_tier="Tier 1+ (Apex Track)",
-        durability="Track Spec Composite",
-        mass_class="Ultra Low Profile (4.6 studs high)",
-        features=("Hybrid KERS Boost", "99 Custom Scripts", "Extreme Downforce Wings", "Slick Tires"),
-        description="Uncompromising track missile. Features extreme lateral grip that makes corner escapes effortless, leaving pursuing patrol cars spinning out.",
-    ),
-    VehicleSpec(
-        name="Chevrolet Corvette C5",
-        category="SUPER & HYPERCARS",
-        role="Street Muscle Getaway",
-        seats=2,
-        speed_tier="Tier 1 (High Power Muscle)",
-        durability="Fiberglass Body",
-        mass_class="Low Stance (22.2 studs)",
-        features=("American V8 Roar", "Rear Wheel Drift Tuning", "Pop-up Headlights", "High Top Speed"),
-        description="American muscle icon. High straight-line torque and controllable drift angles make it an accessible favorite for seasoned syndicate getaway drivers.",
-    ),
-
-    # OFF-ROAD & 4X4
-    VehicleSpec(
-        name="2018 Jeep Gladiator",
-        category="OFF-ROAD & 4X4",
-        role="All-Terrain Flank & Pursuit",
-        seats=4,
-        speed_tier="Tier 2 (Off-Road Cruiser)",
-        durability="High-Clearance Off-Road",
-        mass_class="Medium (24.3 studs)",
-        features=("Open Bed Utility", "High-Travel Shocks", "12 Surface Lights", "Water Fording"),
-        description="Dual-purpose utility pickup built to escape across riverbeds, construction yards, and unpaved mountain roads where police sedans bottom out.",
-    ),
-    VehicleSpec(
-        name="Jeep Rubicon 2019",
-        category="OFF-ROAD & 4X4",
-        role="Off-Road Rock Crawler",
-        seats=4,
-        speed_tier="Tier 2 (Trail Master)",
-        durability="Tubular Steel Frame",
-        mass_class="Medium (22.0 studs)",
-        features=("Locking Differentials", "Heavy Winch", "Knobby Mud Tires", "Roll Cage"),
-        description="Unstoppable off-road specialist capable of traversing extreme terrain and breaking through environmental shortcuts.",
-    ),
-)
+RARITY_COLORS = {
+    "COMMON": "#9AA4B2",
+    "UNCOMMON": "#34D399",
+    "RARE": "#38BDF8",
+    "EPIC": "#C084FC",
+    "LEGENDARY": "#FFB84D",
+}
 
 
-def render_heist_vehicle_showroom(accent: str) -> None:
-    """Render the Heist City Vehicle Fleet Showroom."""
-    st.markdown(
-        f"""
-        <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,118,77,0.3);border-radius:12px;padding:20px;margin-bottom:20px;">
-            <div style="font-size:20px;font-weight:900;color:#FF764D;letter-spacing:0.02em;">NEWCITY VEHICLE FLEET & PURSUIT CATALOG</div>
-            <div style="font-size:13px;color:#AEB4BC;margin-top:4px;">
-                Verified inventory of 35 production models cataloged in Studio across Law Enforcement, Armored SWAT, 
-                Heavy Logistics, and Apex Hypercars.
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+def _load_authored_vehicles() -> tuple[VehicleSpec, ...]:
+    catalogs = load_live_catalogs()
+    raw = catalogs.get("heist_city", {}).get("vehicles", [])
+    specs: list[VehicleSpec] = []
+    for item in raw:
+        specs.append(
+            VehicleSpec(
+                id=str(item.get("id", "")),
+                name=str(item.get("name", "")),
+                category=str(item.get("class", "Vehicle")),
+                rarity=str(item.get("rarity", "COMMON")).upper(),
+                seats=int(item.get("seats", 1) or 1),
+                max_speed=int(item.get("maxSpeed", 100) or 100),
+                acceleration=int(item.get("acceleration", 15) or 15),
+                braking=int(item.get("braking", 25) or 25),
+                grip=int(item.get("grip", 40) or 40),
+                emergency=bool(item.get("emergency", False)),
+                visual_pass=bool(item.get("visualPass", False)),
+            )
+        )
+    return tuple(specs)
+
+
+HEIST_VEHICLES: tuple[VehicleSpec, ...] = _load_authored_vehicles()
+
+
+def _vehicle_radar(v1: VehicleSpec, v2: VehicleSpec | None, accent: str) -> go.Figure:
+    cats = ["TOP SPEED", "ACCELERATION", "BRAKING", "GRIP", "CAPACITY"]
+
+    def norm(v: VehicleSpec) -> list[float]:
+        return [
+            min(100.0, v.max_speed / 3.1),
+            min(100.0, v.acceleration / 0.50),
+            min(100.0, v.braking / 0.55),
+            min(100.0, v.grip / 0.92),
+            min(100.0, (v.seats / 12.0) * 100.0),
+        ]
+
+    fig = go.Figure()
+    vals1 = norm(v1)
+    fig.add_trace(
+        go.Scatterpolar(
+            r=vals1 + [vals1[0]],
+            theta=cats + [cats[0]],
+            fill="toself",
+            name=v1.name,
+            line=dict(color=accent, width=3),
+            fillcolor="rgba(255, 184, 77, 0.24)",
+        )
+    )
+    if v2 and v2.id != v1.id:
+        vals2 = norm(v2)
+        fig.add_trace(
+            go.Scatterpolar(
+                r=vals2 + [vals2[0]],
+                theta=cats + [cats[0]],
+                fill="toself",
+                name=v2.name,
+                line=dict(color="#38BDF8", width=3),
+                fillcolor="rgba(56, 189, 248, 0.18)",
+            )
+        )
+    fig.update_layout(
+        polar=dict(
+            bgcolor="rgba(12,16,22,0.7)",
+            radialaxis=dict(visible=True, range=[0, 100], showticklabels=False, gridcolor="rgba(255,255,255,0.09)"),
+            angularaxis=dict(color="#D8DFE8", tickfont=dict(size=11, color="#F5F3EE")),
+        ),
+        showlegend=True,
+        legend=dict(orientation="h", y=-0.12, x=0.5, xanchor="center", font=dict(color="#F5F3EE", size=12)),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        margin=dict(l=36, r=36, t=24, b=40),
+        height=390,
+    )
+    return fig
+
+
+def _html(markup: str) -> None:
+    st.markdown("".join(line.strip() for line in markup.splitlines()), unsafe_allow_html=True)
+
+
+def _stat_bar(label: str, val: int, max_val: int, unit: str, color: str) -> str:
+    pct = min(100, int((val / max_val) * 100))
+    return (
+        f'<div style="margin-bottom:10px;">'
+        f'<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:.08em;color:#D4DCE6;">'
+        f'<span>{label}</span><span style="color:{color};">{val} {unit}</span></div>'
+        f'<div class="k-bar-track"><div class="k-bar-fill" style="width:{pct}%;background:{color};"></div></div>'
+        f'</div>'
     )
 
-    categories = ["ALL (15 Showcased)"] + sorted(list({v.category for v in HEIST_VEHICLES}))
-    selected_cat = st.segmented_control("Fleet Division", categories, default=categories[0], width="stretch") or categories[0]
 
-    filtered = HEIST_VEHICLES if "ALL" in selected_cat else [v for v in HEIST_VEHICLES if v.category == selected_cat]
+def render_heist_vehicle_showroom(accent: str = "#FFB84D") -> None:
+    """Visual showroom & telemetry comparator for Heist City's authored HC_* fleet."""
+    fleet = HEIST_VEHICLES
+    if not fleet:
+        st.info("No authored vehicles loaded.")
+        return
 
-    v_cols = st.columns(3, gap="medium")
-    for i, car in enumerate(filtered):
-        is_swat = "SWAT" in car.category or "LAW" in car.category
-        is_hyper = "SUPER" in car.category
-        card_border = "#FF764D" if is_swat else ("#76F3FF" if is_hyper else "rgba(255,255,255,0.15)")
+    all_classes = sorted({v.category for v in fleet})
+    c1, c2, c3 = st.columns([1.4, 1.2, 0.9], gap="medium")
+    with c1:
+        sel_classes = st.multiselect(
+            "Vehicle Class",
+            all_classes,
+            default=[],
+            placeholder=f"All {len(all_classes)} classes ({len(fleet)} authored cars)",
+            key="hc_car_classes",
+        )
+    with c2:
+        query = st.text_input("Search Fleet", placeholder="Mustang, Gallardo, Falcon, Bus, Ambulance...", key="hc_car_search")
+    with c3:
+        st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+        only_vp = st.toggle("Visual Pass Verified Only", value=False, key="hc_car_vp_only")
 
-        with v_cols[i % 3]:
+    filtered = list(fleet)
+    if sel_classes:
+        filtered = [v for v in filtered if v.category in sel_classes]
+    if only_vp:
+        filtered = [v for v in filtered if v.visual_pass]
+    if query.strip():
+        q = query.strip().lower()
+        filtered = [v for v in filtered if q in v.name.lower() or q in v.category.lower() or q in v.id.lower()]
+
+    if not filtered:
+        st.warning("No vehicles match those filters.")
+        return
+
+    # Big Interactive 2-Car Visual Comparator
+    names = [f"{v.name} ({v.category})" for v in filtered]
+    sel_a, sel_b = st.columns(2, gap="medium")
+    with sel_a:
+        idx_a = st.selectbox("Primary Vehicle", range(len(filtered)), format_func=lambda i: names[i], key="hc_cmp_a")
+    with sel_b:
+        default_b = min(1, len(filtered) - 1)
+        idx_b = st.selectbox(
+            "Compare Against (Optional)",
+            [-1] + list(range(len(filtered))),
+            index=default_b + 1 if len(filtered) > 1 else 0,
+            format_func=lambda i: "— None —" if i == -1 else names[i],
+            key="hc_cmp_b",
+        )
+
+    v1 = filtered[idx_a]
+    v2 = filtered[idx_b] if idx_b >= 0 else None
+
+    left, right = st.columns([1.05, 0.95], gap="large")
+    with left:
+        rar_col = RARITY_COLORS.get(v1.rarity, accent)
+        vp_badge = '<span class="k-chip" style="border-color:#34D399;color:#34D399;">VISUAL PASS</span>' if v1.visual_pass else ""
+        emg_badge = '<span class="k-chip" style="border-color:#F45338;color:#F45338;">EMERGENCY SIRENS</span>' if v1.emergency else ""
+        _html(
+            f"""
+            <div class="k-gadget" style="border-top:4px solid {rar_col};">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{rar_col};">{v1.id} &bull; {v1.category.upper()}</span>
+                <span class="k-chip" style="color:{rar_col};border-color:{rar_col};">{v1.rarity}</span>
+              </div>
+              <h3 style="margin:10px 0 8px;font-size:28px;font-weight:950;color:#F5F3EE;line-height:1.1;">{v1.name}</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+                <span class="k-chip">{v1.seats} SEATS</span>
+                {vp_badge}
+                {emg_badge}
+              </div>
+              {_stat_bar("TOP SPEED", v1.max_speed, 310, "STUDS/S", accent)}
+              {_stat_bar("ACCELERATION", v1.acceleration, 50, "ACCEL", "#F45338")}
+              {_stat_bar("BRAKING FORCE", v1.braking, 55, "BRK", "#38BDF8")}
+              {_stat_bar("TRACTION / GRIP", v1.grip, 92, "GRIP", "#34D399")}
+            </div>
+            """
+        )
+    with right:
+        st.plotly_chart(_vehicle_radar(v1, v2, accent), width="stretch", config={"displayModeBar": False})
+
+    # Compact Visual Fleet Grid (top 18 matching cards)
+    st.markdown(
+        f"<div style='font-size:11px;font-weight:850;letter-spacing:.12em;color:#9AA4B2;margin:14px 0 10px;'>SHOWING {min(len(filtered), 18)} OF {len(filtered)} AUTHORED VEHICLES</div>",
+        unsafe_allow_html=True,
+    )
+    cols = st.columns(3, gap="small")
+    for idx, v in enumerate(filtered[:18]):
+        rc = RARITY_COLORS.get(v.rarity, accent)
+        with cols[idx % 3]:
             st.markdown(
                 f"""
-                <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-top:3px solid {card_border};border-radius:10px;padding:16px;margin-bottom:16px;min-height:270px;">
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-                        <span style="font-size:16px;font-weight:800;color:#F4F2EB;">{car.name}</span>
-                    </div>
-                    <div style="font-size:11px;font-weight:700;color:{card_border};margin-top:2px;">{car.category} &bull; {car.role}</div>
-                    <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;">
-                        <div><strong style="color:#AEB4BC;">Capacity:</strong> <span style="color:#F4F2EB;">{car.seats} Seats</span></div>
-                        <div><strong style="color:#AEB4BC;">Velocity:</strong> <span style="color:#F4F2EB;">{car.speed_tier}</span></div>
-                        <div><strong style="color:#AEB4BC;">Armor:</strong> <span style="color:#F4F2EB;">{car.durability}</span></div>
-                        <div><strong style="color:#AEB4BC;">Mass:</strong> <span style="color:#F4F2EB;">{car.mass_class}</span></div>
-                    </div>
-                    <div style="font-size:12px;color:#AEB4BC;line-height:1.5;margin-top:10px;">{car.description}</div>
-                    <div style="margin-top:12px;display:flex;gap:4px;flex-wrap:wrap;">
-                        {"".join(f'<span style="background:rgba(255,255,255,0.04);color:#D9DCE1;font-size:10px;padding:2px 6px;border-radius:4px;border:1px solid rgba(255,255,255,0.08);">{f}</span>' for f in car.features)}
-                    </div>
+                <div class="k-op-card" style="--accent:{rc};">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:850;letter-spacing:.1em;color:{rc};">
+                    <span>{v.category.upper()}</span>
+                    <span>{v.rarity}</span>
+                  </div>
+                  <div style="font-size:16px;font-weight:900;color:#F5F3EE;margin:4px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{v.name}</div>
+                  <div style="display:flex;gap:12px;font-size:11px;color:#C6CFD9;font-weight:700;">
+                    <span>⚡ {v.max_speed} SPD</span>
+                    <span>🛞 {v.grip} GRIP</span>
+                    <span>💺 {v.seats}</span>
+                  </div>
                 </div>
                 """,
                 unsafe_allow_html=True,

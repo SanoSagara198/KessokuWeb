@@ -2,184 +2,282 @@ from __future__ import annotations
 
 
 THEME_PALETTES = {
-    "cyan": {"accent": "#76f3ff", "name": "Tactical Cyan", "glow": "rgba(118,243,255,.22)", "bg_radial": "rgba(118,243,255,.10)"},
-    "amber": {"accent": "#ffb84d", "name": "Cyber Amber", "glow": "rgba(255,184,77,.22)", "bg_radial": "rgba(255,184,77,.10)"},
-    "titanium": {"accent": "#f4f2eb", "name": "Studio Titanium", "glow": "rgba(244,242,235,.18)", "bg_radial": "rgba(244,242,235,.08)"},
-    "crimson": {"accent": "#ff5252", "name": "Crimson Protocol", "glow": "rgba(255,82,82,.25)", "bg_radial": "rgba(255,82,82,.12)"},
+    "coral": {
+        "accent": "#F45338",
+        "name": "Kessoku Coral",
+        "glow": "rgba(244, 83, 56, .26)",
+        "bg_radial": "rgba(244, 83, 56, .13)",
+        "secondary": "#FFB84D",
+    },
+    "amber": {
+        "accent": "#FFB84D",
+        "name": "Heist Amber",
+        "glow": "rgba(255, 184, 77, .24)",
+        "bg_radial": "rgba(255, 184, 77, .11)",
+        "secondary": "#F45338",
+    },
+    "cobalt": {
+        "accent": "#38BDF8",
+        "name": "Tactical Cobalt",
+        "glow": "rgba(56, 189, 248, .24)",
+        "bg_radial": "rgba(56, 189, 248, .11)",
+        "secondary": "#F45338",
+    },
+    "crimson": {
+        "accent": "#F43F5E",
+        "name": "Aura Crimson",
+        "glow": "rgba(244, 63, 94, .25)",
+        "bg_radial": "rgba(244, 63, 94, .12)",
+        "secondary": "#FBBF24",
+    },
 }
 
 
-def get_theme_css(theme_key: str = "cyan", scanlines: bool = False) -> str:
-    palette = THEME_PALETTES.get(theme_key, THEME_PALETTES["cyan"])
+def get_theme_css(theme_key: str = "coral", scanlines: bool = False) -> str:
+    palette = THEME_PALETTES.get(theme_key, THEME_PALETTES["coral"])
     accent = palette["accent"]
     glow = palette["glow"]
     bg_radial = palette["bg_radial"]
-
-    scanlines_css = ""
-    if scanlines:
-        scanlines_css = r"""
-        .stApp:after {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: 9998;
-            pointer-events: none;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
-            background-size: 100% 3px, 6px 100%;
-            opacity: 0.85;
-        }
-        """
+    secondary = palette["secondary"]
 
     return f"""<style>
 :root {{
-  --bg:#060709; --panel:#0d1014; --panel-2:#12171d; --text:#f4f2eb; --muted:#9ea4ad;
-  --line:rgba(255,255,255,.11); --line-strong:rgba(255,255,255,.28); --cyan:#76f3ff;
-  --amber:#ffb84d; --radius:20px; --shadow:0 30px 80px rgba(0,0,0,.36);
-  --theme-accent:{accent}; --theme-glow:{glow};
+  --bg:#0B0E12; --panel:#121820; --panel-2:#171F29; --panel-soft:rgba(255,255,255,.035);
+  --text:#F5F3EE; --muted:#9AA4B2; --line:rgba(255,255,255,.10); --line-strong:rgba(255,255,255,.24);
+  --coral:#F45338; --amber:#FFB84D; --cyan:#38BDF8; --crimson:#F43F5E;
+  --radius:22px; --shadow:0 24px 64px rgba(0,0,0,.42);
+  --theme-accent:{accent}; --theme-glow:{glow}; --theme-secondary:{secondary};
 }}
 html {{ scroll-behavior:smooth; }}
 body,.stApp {{
-  background:radial-gradient(circle at 12% -8%,{bg_radial},transparent 32rem),radial-gradient(circle at 94% 16%,rgba(255,184,77,.09),transparent 38rem),linear-gradient(180deg,#07080a,#050608 72%);
+  background:
+    radial-gradient(circle at 8% -6%, {bg_radial}, transparent 36rem),
+    radial-gradient(circle at 92% 10%, rgba(255,184,77,.07), transparent 34rem),
+    linear-gradient(180deg, #0D1117 0%, #090C10 68%, #07090C 100%);
   color:var(--text);
 }}
-.stApp:before {{
-  content:""; position:fixed; inset:0; pointer-events:none; opacity:.23;
-  background-image:radial-gradient(rgba(255,255,255,.07) .65px,transparent .65px);
-  background-size:7px 7px; mask-image:linear-gradient(to bottom,black,transparent 82%);
-}}
-{scanlines_css}
-[data-testid="stHeader"]{{background:transparent;}} [data-testid="stToolbar"],[data-testid="stDecoration"]{{display:none;}} [data-testid="stSidebar"]{{background:#090b0e;}}
-.block-container{{max-width:1480px;padding-top:.65rem;padding-bottom:5rem;}} *{{box-sizing:border-box;}} ::selection{{background:var(--theme-glow);color:white;}} h1,h2,h3,h4,p{{letter-spacing:-.02em;}} a{{color:inherit;}}
+[data-testid="stHeader"]{{background:transparent;}}
+[data-testid="stToolbar"],[data-testid="stDecoration"]{{display:none;}}
+[data-testid="stSidebar"]{{background:#0C1016; border-right:1px solid var(--line);}}
+.block-container{{max-width:1460px;padding-top:.7rem;padding-bottom:4.5rem;}}
+*{{box-sizing:border-box;}}
+::selection{{background:var(--theme-glow);color:#fff;}}
+h1,h2,h3,h4,p{{letter-spacing:-.02em;}}
+a{{color:inherit;}}
 
-.k-topline{{position:sticky;top:.45rem;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 1rem;border:1px solid var(--line);border-radius:999px;margin-bottom:1rem;background:rgba(7,8,10,.72);backdrop-filter:blur(22px);box-shadow:0 12px 40px rgba(0,0,0,.22);}}
+/* Sticky Studio Topbar with Official KSSK Logo */
+.k-topline{{
+  position:sticky; top:.45rem; z-index:50;
+  display:flex; justify-content:space-between; align-items:center; gap:1rem;
+  padding:.62rem 1.1rem; border:1px solid var(--line); border-radius:20px;
+  margin-bottom:1.1rem; background:rgba(11,14,18,.84);
+  backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+  box-shadow:0 14px 40px rgba(0,0,0,.30);
+}}
 .k-brand{{display:flex;align-items:center;gap:.85rem}}
-.k-mark{{width:34px;height:34px;border:1px solid rgba(255,255,255,.72);transform:rotate(45deg);display:grid;place-items:center}}
-.k-mark span{{transform:rotate(-45deg);font-weight:900;color:var(--theme-accent);}}
-.k-word{{font-size:.78rem;letter-spacing:.22em;font-weight:900}}
-.k-sub{{color:var(--muted);font-size:.58rem;letter-spacing:.11em;margin-top:.18rem}}
-.k-live{{display:flex;align-items:center;gap:.55rem;color:var(--muted);font-size:.64rem;letter-spacing:.1em}}
-.k-dot{{width:7px;height:7px;border-radius:99px;background:var(--theme-accent);box-shadow:0 0 18px var(--theme-accent);animation:kPulse 2s infinite}}
+.k-logo-img{{
+  width:42px; height:42px; border-radius:11px; object-fit:cover;
+  box-shadow:0 6px 20px rgba(244,83,56,.35), 0 0 0 1px rgba(255,255,255,.16);
+}}
+.k-word{{font-size:.86rem;letter-spacing:.2em;font-weight:900;color:#F5F3EE;}}
+.k-sub{{color:var(--muted);font-size:.60rem;letter-spacing:.12em;margin-top:.12rem;text-transform:uppercase;}}
+.k-live{{display:flex;align-items:center;gap:.55rem;color:var(--muted);font-size:.64rem;letter-spacing:.11em;font-weight:700;}}
+.k-dot{{width:8px;height:8px;border-radius:99px;background:var(--theme-accent);box-shadow:0 0 16px var(--theme-accent);animation:kPulse 2s infinite}}
 
-.k-hud-toolbar {{
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  padding: .35rem .75rem;
-  border: 1px solid rgba(255,255,255,.09);
-  border-radius: 999px;
-  background: rgba(10,13,17,.65);
-  font-size: .62rem;
-  letter-spacing: .08em;
+/* Bold Game-Studio Hero */
+.k-hero{{
+  min-height:min(54vh, 490px); position:relative; overflow:hidden;
+  display:grid; grid-template-columns:1.25fr .75fr; align-items:center; gap:2.5rem;
+  border:1px solid var(--line); border-radius:28px;
+  padding:clamp(1.8rem,4vw,3.8rem);
+  background:linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,255,255,.012) 60%);
+  isolation:isolate; box-shadow:var(--shadow); margin-bottom:1.25rem;
+}}
+.k-hero:before{{
+  content:""; position:absolute; inset:0; z-index:-3;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:44px 44px; mask-image:linear-gradient(to bottom,black,transparent 92%);
+}}
+.k-hero-glow{{
+  position:absolute; inset:0; z-index:-2;
+  background:radial-gradient(circle at 82% 20%, var(--hero-accent, var(--theme-accent)), transparent 30rem);
+  opacity:.17;
+}}
+.k-hero-bar{{
+  display:inline-flex; align-items:center; gap:.55rem;
+  color:var(--hero-accent, var(--theme-accent)); font-size:.72rem; font-weight:900;
+  letter-spacing:.16em; margin-bottom:1rem; text-transform:uppercase;
+}}
+.k-hero-bar:before{{
+  content:""; width:4px; height:15px; border-radius:2px;
+  background:var(--hero-accent, var(--theme-accent));
+}}
+.k-display{{
+  font-size:clamp(3.1rem,6.5vw,6.2rem); line-height:.88; letter-spacing:-.055em;
+  margin:0; font-weight:950; color:#F5F3EE;
+}}
+.k-lede{{
+  color:#C8D0DC; font-size:clamp(.98rem,1.35vw,1.18rem); line-height:1.55;
+  max-width:56ch; margin:1.15rem 0 0;
+}}
+.k-hero-badges{{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem;}}
+.k-badge{{
+  padding:.52rem .92rem; border-radius:12px; border:1px solid rgba(255,255,255,.12);
+  background:rgba(15,20,27,.72); font-size:.72rem; font-weight:800; letter-spacing:.08em;
+  color:#F5F3EE; display:inline-flex; align-items:center; gap:.45rem;
+}}
+.k-badge strong{{color:var(--hero-accent, var(--theme-accent));}}
+
+/* Big Visual KPI Strip */
+.k-kpi-grid{{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:.85rem; margin:1rem 0 1.8rem;
+}}
+.k-kpi{{
+  background:linear-gradient(160deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+  border:1px solid var(--line); border-top:3px solid var(--accent, var(--theme-accent));
+  border-radius:18px; padding:1.35rem 1.4rem;
+  transition:transform .2s ease, border-color .2s ease;
+}}
+.k-kpi:hover{{transform:translateY(-3px); border-color:var(--accent, var(--theme-accent));}}
+.k-kpi-val{{
+  font-size:clamp(2.1rem,3.4vw,3.3rem); font-weight:950; line-height:1;
+  letter-spacing:-.05em; color:var(--accent, var(--theme-accent));
+}}
+.k-kpi-lbl{{
+  margin-top:.55rem; font-size:.72rem; font-weight:850; letter-spacing:.12em;
+  color:#F5F3EE; text-transform:uppercase;
+}}
+.k-kpi-sub{{margin-top:.28rem; font-size:.76rem; color:var(--muted); line-height:1.4;}}
+
+/* Section Header — Compact & Visual */
+.k-sec-head{{
+  display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap;
+  gap:1rem; margin:2.4rem 0 1.15rem; padding-bottom:.75rem;
+  border-bottom:1px solid var(--line);
+}}
+.k-sec-kicker{{
+  display:inline-flex; align-items:center; gap:.5rem;
+  font-size:.68rem; font-weight:900; letter-spacing:.15em; color:var(--theme-accent);
+  text-transform:uppercase; margin-bottom:.35rem;
+}}
+.k-sec-kicker:before{{content:""; width:3px; height:12px; background:var(--theme-accent); border-radius:2px;}}
+.k-sec-title{{margin:0; font-size:clamp(1.7rem,2.9vw,2.6rem); font-weight:900; letter-spacing:-.04em; color:#F5F3EE;}}
+.k-sec-sub{{margin:0; color:var(--muted); font-size:.9rem; max-width:52ch; line-height:1.5;}}
+
+/* Big Interactive Game Portfolio Cards */
+.k-game-card{{
+  min-height:390px; position:relative; overflow:hidden;
+  border:1px solid var(--line); border-radius:24px; padding:1.6rem;
+  background:linear-gradient(155deg, var(--soft), rgba(14,19,26,.92) 62%);
+  display:flex; flex-direction:column; justify-content:space-between;
+  transition:transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+}}
+.k-game-card:hover{{
+  transform:translateY(-6px); border-color:var(--accent);
+  box-shadow:0 24px 56px rgba(0,0,0,.45);
+}}
+.k-game-orb{{
+  position:absolute; width:20rem; height:20rem; border-radius:50%;
+  right:-6rem; top:-6rem; background:radial-gradient(circle, var(--accent), transparent 68%);
+  opacity:.24; filter:blur(10px); pointer-events:none;
+}}
+.k-game-num{{
+  position:absolute; right:1.1rem; bottom:-1.2rem; font-size:9.5rem; font-weight:950;
+  line-height:1; color:rgba(255,255,255,.03); pointer-events:none; letter-spacing:-.08em;
+}}
+.k-game-top{{
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:.66rem; font-weight:850; letter-spacing:.12em; color:var(--muted); z-index:2;
+}}
+.k-status-pill{{
+  padding:.3rem .65rem; border-radius:99px; font-size:.62rem; font-weight:900;
+  letter-spacing:.1em; color:#0B0E12; background:var(--accent);
+}}
+.k-game-title{{
+  margin:.6rem 0 .45rem; font-size:clamp(2.2rem,3.4vw,3.1rem); font-weight:950;
+  line-height:.92; letter-spacing:-.055em; color:#F5F3EE; z-index:2;
+}}
+.k-game-tag{{color:var(--accent); font-size:.82rem; font-weight:800; letter-spacing:.03em; margin-bottom:.65rem;}}
+.k-game-copy{{color:#C6CFD9; font-size:.88rem; line-height:1.5; margin:0; max-width:44ch;}}
+.k-game-metrics{{
+  display:flex; flex-wrap:wrap; gap:.45rem; margin-top:1.1rem; z-index:2;
+}}
+.k-chip{{
+  padding:.34rem .62rem; border-radius:10px; border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04); font-size:.66rem; font-weight:800; letter-spacing:.06em; color:#E8EDF3;
 }}
 
-.k-hero{{min-height:min(82vh,800px);position:relative;overflow:hidden;display:grid;grid-template-columns:1.16fr .84fr;align-items:end;gap:3rem;border:1px solid var(--line);border-radius:28px;padding:clamp(1.5rem,5vw,5.4rem);background:linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,.012));isolation:isolate;box-shadow:var(--shadow)}}
-.k-hero:before{{content:"";position:absolute;inset:0;z-index:-3;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,black,transparent 90%)}}
-.k-hero-noise{{position:absolute;inset:0;z-index:-2;background:radial-gradient(circle at 78% 22%,var(--hero-accent, var(--theme-accent)),transparent 28rem);opacity:.13}}
-.k-orbit{{position:absolute;width:42rem;height:42rem;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-14rem;top:-14rem;animation:kRotate 30s linear infinite;z-index:-1}}
-.k-orbit:after{{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--hero-accent, var(--theme-accent));top:50%;left:-5px;box-shadow:0 0 25px var(--hero-accent, var(--theme-accent))}}
-.k-crosshair{{position:absolute;right:15%;bottom:24%;width:160px;height:160px;border:1px solid rgba(255,255,255,.08);border-radius:50%;z-index:-1}}
-.k-crosshair:before,.k-crosshair:after{{content:"";position:absolute;background:rgba(255,255,255,.08)}}
-.k-crosshair:before{{width:1px;height:220px;left:50%;top:-30px}}
-.k-crosshair:after{{height:1px;width:220px;top:50%;left:-30px}}
+/* Visual Gadget Panels & Stat Bars */
+.k-gadget{{
+  background:linear-gradient(180deg, rgba(255,255,255,.038), rgba(255,255,255,.014));
+  border:1px solid var(--line); border-radius:20px; padding:1.35rem 1.45rem;
+  box-shadow:0 12px 34px rgba(0,0,0,.22);
+}}
+.k-accent-card{{
+  background:linear-gradient(160deg, rgba(255,255,255,.04), rgba(255,255,255,.012));
+  border:1px solid var(--line); border-left:4px solid var(--accent, var(--theme-accent));
+  border-radius:16px; padding:1.15rem 1.25rem; height:100%;
+}}
+.k-bar-track{{
+  width:100%; height:9px; border-radius:99px; background:rgba(255,255,255,.08);
+  overflow:hidden; margin-top:.35rem;
+}}
+.k-bar-fill{{
+  height:100%; border-radius:99px;
+  background:linear-gradient(90deg, var(--accent, var(--theme-accent)), #FFB84D);
+}}
 
-.k-eyebrow{{color:var(--hero-accent, var(--theme-accent));font-size:.72rem;font-weight:850;letter-spacing:.17em;margin-bottom:1.2rem}}
-.k-display{{font-size:clamp(4rem,9vw,9.5rem);line-height:.77;letter-spacing:-.09em;margin:0;font-weight:950;max-width:9ch}}
-.k-lede{{color:#ccd0d6;font-size:clamp(1rem,1.6vw,1.3rem);line-height:1.68;max-width:68ch;margin:1.7rem 0 0}}
-.k-hero-side{{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}}
-.k-hero-code{{color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.69rem;letter-spacing:.07em;line-height:1.8;text-align:right}}
-.k-signal{{border:1px solid var(--line);background:rgba(0,0,0,.24);backdrop-filter:blur(18px);padding:1rem;border-radius:16px}}
-.k-signal-line{{height:1px;background:linear-gradient(90deg,transparent,var(--hero-accent, var(--theme-accent)),transparent);animation:kSweep 3.2s ease-in-out infinite}}
-.k-signal-label{{display:flex;justify-content:space-between;gap:1rem;margin-top:.75rem;color:var(--muted);font-size:.62rem;letter-spacing:.1em}}
+/* Operator & Car Showcase Cards */
+.k-op-card{{
+  background:linear-gradient(160deg, rgba(255,255,255,.045), rgba(14,19,26,.9));
+  border:1px solid var(--line); border-top:4px solid var(--accent);
+  border-radius:18px; padding:1.1rem 1.15rem; margin-bottom:.75rem;
+  transition:transform .18s ease, border-color .18s ease;
+}}
+.k-op-card:hover{{transform:translateY(-3px); border-color:var(--accent);}}
 
-.k-section{{padding:clamp(4.5rem,9vw,9rem) 0 1.25rem}}
-.k-section-head{{display:grid;grid-template-columns:1.08fr .92fr;gap:4rem;align-items:end;margin-bottom:2rem}}
-.k-kicker{{color:var(--muted);font-size:.66rem;letter-spacing:.14em;margin-bottom:.7rem}}
-.k-title{{margin:0;font-size:clamp(2.5rem,5vw,5.8rem);line-height:.9;letter-spacing:-.07em;max-width:13ch}}
-.k-copy{{color:var(--muted);line-height:1.78;max-width:64ch;margin:0}}
+/* Step Loop Strip */
+.k-loop-grid{{display:grid; grid-template-columns:repeat(6,1fr); gap:.65rem; margin:.9rem 0;}}
+.k-loop-step{{
+  background:rgba(255,255,255,.03); border:1px solid var(--line);
+  border-top:3px solid var(--accent, var(--theme-accent)); border-radius:15px;
+  padding:.95rem; min-height:118px;
+}}
+.k-loop-num{{font-size:.66rem; font-weight:900; color:var(--accent, var(--theme-accent)); letter-spacing:.14em;}}
+.k-loop-title{{font-size:1.05rem; font-weight:900; color:#F5F3EE; margin:.35rem 0 .25rem;}}
+.k-loop-desc{{font-size:.74rem; color:var(--muted); line-height:1.4;}}
 
-.k-stat-strip{{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:rgba(255,255,255,.018)}}
-.k-stat{{padding:1.3rem;min-height:150px;border-right:1px solid var(--line)}}
-.k-stat:last-child{{border-right:0}}
-.k-stat-value{{color:var(--accent);font-size:clamp(2rem,4vw,4.4rem);line-height:.9;font-weight:900;letter-spacing:-.07em}}
-.k-stat-label{{margin-top:1rem;font-size:.66rem;letter-spacing:.12em}}
-.k-stat-copy{{color:var(--muted);font-size:.78rem;line-height:1.55;margin-top:.5rem}}
+/* Footer */
+.k-footer{{
+  margin-top:3.5rem; padding:1.6rem 0 .6rem; border-top:1px solid var(--line);
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+  gap:1rem; color:var(--muted); font-size:.74rem; letter-spacing:.06em;
+}}
 
-.k-game-card{{min-height:600px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);padding:1.5rem;background:linear-gradient(155deg,var(--soft),rgba(255,255,255,.015) 60%);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}}
-.k-game-card:hover{{transform:translateY(-7px);border-color:var(--accent);box-shadow:0 28px 70px rgba(0,0,0,.36)}}
-.k-game-grid{{position:absolute;inset:0;opacity:.48;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:31px 31px;transform:perspective(500px) rotateX(58deg) scale(1.6) translateY(18%);transform-origin:bottom}}
-.k-game-art{{position:absolute;width:27rem;height:27rem;border-radius:50%;right:-8rem;top:-8rem;background:radial-gradient(circle,var(--accent),transparent 68%);filter:blur(12px);opacity:.3}}
-.k-card-index{{position:absolute;right:1rem;bottom:-1.1rem;font-size:15rem;line-height:1;font-weight:950;color:rgba(255,255,255,.025);letter-spacing:-.1em}}
-.k-card-top{{display:flex;justify-content:space-between;position:relative;z-index:2;color:var(--muted);font-size:.65rem;letter-spacing:.11em}}
-.k-card-body{{position:absolute;left:1.5rem;right:1.5rem;bottom:1.5rem;z-index:2}}
-.k-card-title{{margin:0;font-size:clamp(3.3rem,6vw,7rem);line-height:.77;letter-spacing:-.085em;max-width:7ch}}
-.k-card-copy{{color:#c8ccd2;line-height:1.62;max-width:57ch}}
-.k-tags{{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}}
-.k-tag{{padding:.38rem .56rem;border:1px solid var(--line);border-radius:99px;font-size:.58rem;letter-spacing:.09em}}
+/* Streamlit Native Overrides */
+.stButton>button{{
+  min-height:2.85rem; border-radius:14px !important;
+  border:1px solid rgba(255,255,255,.16) !important;
+  background:rgba(255,255,255,.045) !important; color:#F5F3EE !important;
+  font-size:.76rem !important; font-weight:900 !important; letter-spacing:.1em !important;
+  transition:all .18s ease !important;
+}}
+.stButton>button:hover{{
+  background:var(--theme-accent) !important; color:#0B0E12 !important;
+  border-color:var(--theme-accent) !important; transform:translateY(-2px);
+}}
+div[data-testid="stTabs"] button[data-baseweb="tab"]{{
+  font-weight:850 !important; letter-spacing:.06em !important; font-size:.8rem !important;
+}}
+div[data-testid="stMetric"]{{
+  background:rgba(255,255,255,.03); border:1px solid var(--line);
+  border-radius:16px; padding:.9rem 1.05rem;
+}}
 
-.k-feature-grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}}
-.k-feature{{min-height:245px;border:1px solid var(--line);border-radius:17px;padding:1.3rem;background:linear-gradient(180deg,rgba(255,255,255,.038),rgba(255,255,255,.012));transition:transform .2s ease,border-color .2s ease}}
-.k-feature:hover{{transform:translateY(-4px);border-color:var(--accent)}}
-.k-feature-num{{color:var(--accent);font-family:ui-monospace,monospace;font-size:.64rem;letter-spacing:.1em}}
-.k-feature h3{{margin:4.2rem 0 .75rem;font-size:1.38rem}}
-.k-feature p{{color:var(--muted);line-height:1.68;margin:0}}
-
-.k-editorial{{border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1.4rem,3vw,2.5rem);background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012));min-height:100%}}
-.k-editorial-code{{color:var(--accent);font-size:.64rem;letter-spacing:.13em}}
-.k-editorial h3{{font-size:clamp(2rem,4vw,4rem);line-height:.92;letter-spacing:-.06em;margin:1.1rem 0}}
-.k-editorial p{{color:#c9cdd3;line-height:1.75}}
-.k-editorial ul{{padding-left:1.1rem;color:var(--muted);line-height:1.8}}
-
-.k-mode-panel{{border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1.4rem,3vw,2.4rem);background:linear-gradient(145deg,rgba(255,255,255,.048),rgba(255,255,255,.012));box-shadow:0 24px 60px rgba(0,0,0,.2)}}
-.k-mode-label{{color:var(--accent);font-size:.64rem;letter-spacing:.13em}}
-.k-mode-title{{font-size:clamp(2.6rem,5vw,5.5rem);line-height:.84;letter-spacing:-.075em;margin:.9rem 0 1.1rem}}
-.k-mode-fantasy{{font-size:1.12rem;line-height:1.65;color:#f0eee8;border-left:2px solid var(--accent);padding-left:1rem;margin:1.2rem 0}}
-.k-mode-copy{{color:#c8ccd2;line-height:1.74;max-width:75ch}}
-.k-objective{{margin:1.2rem 0;padding:1rem;border:1px solid var(--line);border-radius:14px;color:#d9dce1;line-height:1.65;background:rgba(0,0,0,.18)}}
-.k-objective span{{display:block;color:var(--accent);font-size:.6rem;letter-spacing:.12em;margin-bottom:.45rem}}
-.k-facts{{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-top:1.4rem}}
-.k-fact{{border-top:1px solid var(--line-strong);padding-top:.65rem;color:var(--muted);font-size:.69rem;letter-spacing:.06em}}
-
-.k-beat-grid{{display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem}}
-.k-beat{{position:relative;min-height:235px;padding:1.1rem;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.018)}}
-.k-beat:before{{content:"";position:absolute;top:-1px;left:1.1rem;right:1.1rem;height:2px;background:linear-gradient(90deg,var(--accent),transparent)}}
-.k-beat-code{{color:var(--accent);font-size:.61rem;letter-spacing:.1em}}
-.k-beat h4{{font-size:1.15rem;margin:3rem 0 .7rem}}
-.k-beat p{{color:var(--muted);line-height:1.62;font-size:.82rem}}
-.k-expander-copy{{color:#c8ccd2;line-height:1.75;border-left:2px solid var(--accent);padding-left:1rem;margin-bottom:1rem}}
-.k-mini-rule{{border:1px solid var(--line);border-radius:12px;padding:.9rem;margin-bottom:.65rem;color:#d9dce1;font-size:.82rem}}
-.k-mini-rule span{{display:block;color:var(--muted);font-size:.56rem;letter-spacing:.1em;margin-bottom:.35rem}}
-
-.k-manifesto{{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:clamp(2rem,5vw,5rem) 0;font-size:clamp(2rem,5vw,6rem);line-height:.95;font-weight:850;letter-spacing:-.065em}}
-.k-manifesto em{{color:var(--theme-accent);font-style:normal}}
-.k-roadmap{{border-top:1px solid var(--line)}}
-.k-road{{display:grid;grid-template-columns:90px 1fr 140px;gap:1rem;align-items:center;border-bottom:1px solid var(--line);padding:1.08rem 0}}
-.k-road-num{{color:var(--accent);font-family:ui-monospace,monospace}}
-.k-road-title{{font-weight:760}}
-.k-road-state{{color:var(--muted);font-size:.62rem;letter-spacing:.1em;text-align:right}}
-
-.k-update{{min-height:210px;padding:1.2rem;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.012))}}
-.k-update-meta{{display:flex;justify-content:space-between;color:var(--muted);font-size:.59rem;letter-spacing:.1em}}
-.k-update h4{{font-size:1.25rem;margin:3.1rem 0 .7rem}}
-.k-update p{{color:var(--muted);line-height:1.62;margin:0;font-size:.84rem}}
-.k-footer{{margin-top:8rem;border-top:1px solid var(--line);padding:1.4rem 0;display:flex;justify-content:space-between;color:var(--muted);font-size:.62rem;letter-spacing:.1em}}
-
-.stButton>button,[data-testid="stBaseButton-secondary"]{{border-radius:999px!important;border:1px solid var(--line)!important;background:rgba(255,255,255,.035)!important;color:var(--text)!important;min-height:2.8rem;font-weight:800;letter-spacing:.07em;transition:.2s ease}}
-.stButton>button:hover{{border-color:var(--line-strong)!important;transform:translateY(-1px);background:rgba(255,255,255,.08)!important}}
-[data-testid="stSegmentedControl"]{{background:transparent}}
-div[data-testid="stExpander"]{{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.015)}}
-div[data-testid="stMetric"]{{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border-color:var(--line)!important;border-radius:16px;padding:1rem}}
-
-@keyframes kPulse{{0%,100%{{opacity:.5;transform:scale(.9)}}50%{{opacity:1;transform:scale(1.2)}}}}
-@keyframes kRotate{{to{{transform:rotate(360deg)}}}}
-@keyframes kSweep{{0%,100%{{transform:translateX(-35%);opacity:.25}}50%{{transform:translateX(35%);opacity:1}}}}
-
-@media(prefers-reduced-motion:reduce){{*,*:before,*:after{{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}}}
-@media(max-width:1050px){{.k-stat-strip{{grid-template-columns:1fr 1fr}}.k-stat:nth-child(2){{border-right:0}}.k-stat:nth-child(-n+2){{border-bottom:1px solid var(--line)}}.k-beat-grid{{grid-template-columns:1fr 1fr}}.k-feature-grid{{grid-template-columns:1fr 1fr}}}}
-@media(max-width:900px){{.block-container{{padding-left:1rem;padding-right:1rem}}.k-hero{{grid-template-columns:1fr;min-height:700px}}.k-hero-side{{min-height:160px}}.k-hero-code{{text-align:left}}.k-section-head{{grid-template-columns:1fr;gap:1.5rem}}.k-facts{{grid-template-columns:1fr 1fr}}.k-game-card{{min-height:520px}}.k-card-index{{font-size:10rem}}.k-beat-grid{{grid-template-columns:1fr 1fr}}.k-feature-grid{{grid-template-columns:1fr}}}}
-@media(max-width:560px){{.k-display{{font-size:3.8rem}}.k-live{{display:none}}.k-topline{{top:.25rem}}.k-stat-strip,.k-beat-grid{{grid-template-columns:1fr}}.k-stat{{border-right:0;border-bottom:1px solid var(--line)}}.k-stat:last-child{{border-bottom:0}}.k-facts{{grid-template-columns:1fr}}.k-road{{grid-template-columns:50px 1fr}}.k-road-state{{display:none}}.k-footer{{flex-direction:column;gap:.7rem}}.k-signal-label{{flex-direction:column}}.k-title{{font-size:2.8rem}}}}
-</style>
-"""
-
-
-CSS = get_theme_css()
-
+@keyframes kPulse{{0%,100%{{opacity:.5;transform:scale(1)}}50%{{opacity:1;transform:scale(1.25)}}}}
+@media(max-width:980px){{
+  .k-hero{{grid-template-columns:1fr;}}
+  .k-kpi-grid{{grid-template-columns:repeat(2,1fr);}}
+  .k-loop-grid{{grid-template-columns:repeat(2,1fr);}}
+}}
+</style>"""

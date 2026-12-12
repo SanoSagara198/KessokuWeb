@@ -1,6 +1,6 @@
 # Kessoku Games Website V2.4
 
-A cinematic, interactive Streamlit portfolio and live offline companion for **Kessoku Games**, **Battle Builds** (5v5 Tactical Combat Arena), and **Heist City**.
+A visual game-developer portfolio, interactive card viewer, and live Roblox Web Companion for **Kessoku Games** — **Revenants** (5v5 Tactical Shooter), **Heist City**, **Aura! TCG**, and **Myths & Legends TCG**.
 
 ## Current experience
 
@@ -17,7 +17,7 @@ A cinematic, interactive Streamlit portfolio and live offline companion for **Ke
 - Public roadmap and development-signal cards
 - Expanded studio footer with truthful public status
 
-### Battle Builds
+### Revenants
 
 - Detailed 5v5 Tactical Arena, Solo Bot Facility, and Zombie Descent dossiers
 - Player fantasy, objective, public facts, and five-stage tactical loops

@@ -82,7 +82,7 @@ def render_battlefield_recon(accent: str) -> None:
         <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(118,243,255,0.3);border-radius:12px;padding:20px;margin-bottom:20px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                 <div>
-                    <div style="font-size:20px;font-weight:900;color:#76F3FF;letter-spacing:0.02em;">BATTLE BUILDS: BATTLEFIELD TACTICAL RECON & CALLOUTS</div>
+                    <div style="font-size:20px;font-weight:900;color:#76F3FF;letter-spacing:0.02em;">REVENANTS: BATTLEFIELD TACTICAL RECON & CALLOUTS</div>
                     <div style="font-size:13px;color:#AEB4BC;margin-top:4px;">
                         Architectural dossiers, sightline corridors, and strategic callout blueprints across all authored combat zones.
                     </div>

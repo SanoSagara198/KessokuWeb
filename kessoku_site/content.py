@@ -18,31 +18,29 @@ from .models import (
 
 
 SUPER_SOLDIERS = Game(
-    slug="battle-builds",
-    title="BATTLE BUILDS",
-    category="5V5 TACTICAL COMBAT / ADRENALINE ARENA",
-    tagline="Tactical sightlines. 60Hz server authority. Zero compromise.",
+    slug="revenants",
+    title="REVENANTS",
+    category="5V5 TACTICAL SHOOTER / MOBILE-FIRST ARENA",
+    tagline="Accessible controls. Competitive depth.",
     pitch=(
-        "An intense, fast-paced tactical top-down shooter. 5v5 squad arenas, solo bot combat practice, "
-        "and 10-floor Zombie Descent survival gauntlets powered by one server-owned simulation."
+        "A mobile-first 5v5 top-down tactical shooter built around movement, three adaptive loadouts, "
+        "and physics-driven battlegrounds."
     ),
     long_description=(
-        "Battle Builds is engineered around high-tempo tactical consequence. Combatants read sightlines, "
-        "execute stamina-managed combat rolls, preserve magazine discipline, and coordinate squad fire "
-        "under extreme pressure. Competitive 5v5 arena, offline bot training, and escalating PvE gauntlets "
-        "share one authoritative 60Hz netcode foundation: every raycast, recoil bloom reset, and elimination "
-        "resolves entirely on the server."
+        "Revenants pairs accessible 4–6 button controls with deep tactical play across Mobile, PC, and Console. "
+        "Read sightlines, engage with a directional firing cone, switch among three prepared loadouts on respawn, "
+        "and adapt as movable arena cover evolves during every 4-minute match."
     ),
-    accent="#76F3FF",
-    accent_rgb=(118, 243, 255),
-    status="AUTHORITY BETA",
+    accent="#F45338",
+    accent_rgb=(244, 83, 56),
+    status="CLOSED BETA",
     features=(
-        ("60Hz Server Authority", "Damage, recoil bloom, reloads, dodge rolls, and eliminations resolve through one authoritative server tick engine."),
-        ("Sightline Vision Cones", "Top-down tactical fog-of-war: terrain and solid cover block target acquisition until direct line-of-sight is gained."),
-        ("Tactical Dodge Evasion", "Stamina-managed evasion roll breaks target locks and slips out of deadly crossfire corridors."),
-        ("Tri-Slot Armory", "Equip Primary firearms, Secondary sidearms or melee blades, and game-changing Tactical Special gadgets."),
-        ("Autonomous Bot Takeover", "Server-authoritative bot AI fills vacancies or replaces disconnects instantly without stalling match momentum."),
-        ("Deterministic Pacing", "Match phases, respawn cadences, overtime, and floor escalations operate on strict simulation time."),
+        ("Directional Aiming Cone", "Cone-based automatic firing removes trigger clutter while preserving directional aiming and deliberate fire control."),
+        ("Three Adaptive Loadouts", "Combine 15 historical operators, 60 weapons, and tactical gear into three loadouts you can switch on respawn."),
+        ("Physics Battlegrounds", "Movable arena objects create fresh cover lines and tactical situations inside familiar maps."),
+        ("Match Continuity", "Cross-server matchmaking with AI substitution fills vacant or disconnected slots until returning players resume control."),
+        ("Zombie Descent PvE", "Ten-floor cooperative survival mode built on the same combat system against escalating AI waves."),
+        ("Fair Play, No Paywalls", "No rarity tiers. Every operator, weapon, and upgrade is earnable through gameplay."),
     ),
 )
 
@@ -76,6 +74,31 @@ HEIST_CITY = Game(
     ),
 )
 
+AURA_TCG = Game(
+    slug="aura-tcg",
+    title="AURA! TCG",
+    category="STRATEGIC TRADING CARD GAME",
+    tagline="Every draw shifts the momentum.",
+    pitch=(
+        "A fast-paced, comic-styled trading card game from Kessoku Games. "
+        "Build 40-to-200 card decks across Alpha, Beta, and Delta sets, manage Energy pools, and outplay rivals."
+    ),
+    long_description=(
+        "Aura! TCG brings Kessoku Games' systemic design philosophy to a tactical trading card battlefield. "
+        "Combine five distinct Energy colors, Multicolor synergies, Artifacts, and Basic Lands across Alpha, Beta, and Delta expansions. "
+        "Test opening hands, analyze mana curves, and export decks directly for Roblox."
+    ),
+    accent="#F43F5E",
+    accent_rgb=(244, 63, 94),
+    status="PLAYABLE ALPHA",
+    features=(
+        ("Three expansions", "Alpha, Beta, and Delta card sets plus Core Basic Lands with distinct color identities."),
+        ("Deckbuilder & curve", "Construct 40–200 card decks with live Energy curve analysis and 4-copy limits."),
+        ("Hand simulator", "Draw opening 7-card hands and test mulligans before taking your list into battle."),
+        ("Roblox Luau export", "Export validated decks directly to Luau tables compatible with CardDatabase.luau."),
+    ),
+)
+
 
 SUPER_MODES = (
     Mode(
@@ -96,7 +119,7 @@ SUPER_MODES = (
             "Control space, preserve combat resources and build a score advantage before the core timer expires. "
             "When regulation ends without resolution, overtime compresses the decision window and forces commitment."
         ),
-        facts=("10 Combatants (5v5)", "Dynamic Bot Takeover", "Sightline Vision Cones", "60Hz Server Authority"),
+        facts=("10 Combatants (5v5)", "4-Minute Matches", "AI Slot Continuity", "3 Adaptive Loadouts"),
         metrics=(
             Metric(label="Tempo", value=92),
             Metric(label="Teamplay", value=88),
@@ -117,7 +140,7 @@ SUPER_MODES = (
                 summary="The client communicates intent; it does not report authoritative hits or outcomes.",
                 description=(
                     "Combat input is sampled through server-authored actions and resolved inside the fixed simulation. "
-                    "This keeps damage, ammunition, cooldowns and status transitions coherent across players, bots and latency conditions."
+                    "Combat stays consistent and fair across Mobile, PC, and Console players."
                 ),
                 bullets=("No client-authored hit truth", "One validation path for players and bots", "Fixed-step cooldown and reload timing", "Bounded replication of presentation state"),
             ),
@@ -176,7 +199,7 @@ SUPER_MODES = (
                 title="Authoritative practice sandbox",
                 summary="Runs the exact same simulation loops, hit validation, and cooldown timers as ranked PvP.",
                 description="Zero client shortcut physics. Recoil patterns, bullet velocities, and spread recovery match live competition.",
-                bullets=("Identical 60Hz tick netcode", "Predictable bot proposals", "No matchmaking delay", "Instant weapon hot-swapping"),
+                bullets=("Full 5v5 ruleset", "Practice against AI bots", "No matchmaking delay", "Test all 3 loadouts"),
             ),
         ),
     ),
@@ -535,13 +558,13 @@ DEVLOG_ENTRIES = (
     DevlogEntry(
         version="v0.8.4",
         date="AUG 2026",
-        category="NETCODE",
-        title="Server Rewind Buffer & 60Hz Tick Authority",
-        summary="Transitioned hit validation from client-side confirmation to an authoritative server-side history rewind buffer.",
+        category="COMBAT",
+        title="Cross-Server Matchmaking & AI Continuity",
+        summary="Connected the Main Menu player hub to reserved 5v5 Battlefield Arena matches with seamless AI fill.",
         highlights=(
-            "Implemented 250ms circular state history on the server tick loop.",
-            "Client intent timestamp verification with anti-clock-drift limits.",
-            "Completely eliminated peekers-advantage hit spoofing under 120ms latency.",
+            "Solo players and squads enqueue together from the Main Menu hub.",
+            "AI combatants fill vacant or disconnected slots without interrupting match flow.",
+            "Disconnected players can rejoin active matches and resume control.",
         ),
     ),
     DevlogEntry(
@@ -648,7 +671,7 @@ def calculate_build_archetype(points: dict[str, int]) -> ArchetypeResult:
 I18N = {
     "EN": {
         "nav_home": "Home",
-        "nav_super_soldiers": "Battle Builds",
+        "nav_super_soldiers": "Revenants",
         "nav_heist_city": "Heist City",
         "nav_studio": "Studio",
         "hero_title": "WORLDS WITH CONSEQUENCE.",
@@ -672,7 +695,7 @@ I18N = {
     },
     "ES": {
         "nav_home": "Inicio",
-        "nav_super_soldiers": "Battle Builds",
+        "nav_super_soldiers": "Revenants",
         "nav_heist_city": "Heist City",
         "nav_studio": "Estudio",
         "hero_title": "MUNDOS CON CONSECUENCIA.",

@@ -54,6 +54,12 @@ def _load_local_json(filename: str) -> dict[str, Any] | None:
     return None
 
 
+@st.cache_data(show_spinner=False)
+def load_live_catalogs() -> dict[str, Any]:
+    """Load the authored live-Studio game catalogs (Revenants + Heist City)."""
+    return _load_local_json("live_catalogs.json") or {}
+
+
 @st.cache_data(ttl=300, show_spinner=False)
 def fetch_weapon_catalog() -> tuple[dict[str, Any], str]:
     """Fetch live authored weapon configs from Open Cloud with local snapshot fallback.
@@ -61,7 +67,7 @@ def fetch_weapon_catalog() -> tuple[dict[str, Any], str]:
     """
     sec = _get_secrets()
     api_key = sec.get("roblox_open_cloud_api_key")
-    universe_id = sec.get("roblox_universe_id", "4046514670")
+    universe_id = sec.get("roblox_universe_id", "10781325054")
 
     if api_key:
         url = (
@@ -92,7 +98,7 @@ def fetch_operator_catalog() -> tuple[dict[str, Any], str]:
     """
     sec = _get_secrets()
     api_key = sec.get("roblox_open_cloud_api_key")
-    universe_id = sec.get("roblox_universe_id", "4046514670")
+    universe_id = sec.get("roblox_universe_id", "10781325054")
 
     if api_key:
         url = (
@@ -123,7 +129,7 @@ def fetch_player_profile(user_id: str | int) -> tuple[dict[str, Any], str]:
     uid_str = str(user_id).strip()
     sec = _get_secrets()
     api_key = sec.get("roblox_open_cloud_api_key")
-    universe_id = sec.get("roblox_universe_id", "4046514670")
+    universe_id = sec.get("roblox_universe_id", "10781325054")
 
     if api_key and uid_str:
         url = (
@@ -161,7 +167,7 @@ def fetch_heist_player_profile(user_id: str | int) -> tuple[dict[str, Any], str]
     uid_str = str(user_id).strip()
     sec = _get_secrets()
     api_key = sec.get("roblox_open_cloud_api_key")
-    heist_universe_id = sec.get("roblox_heist_universe_id", "10772507321")
+    heist_universe_id = sec.get("roblox_heist_universe_id", "10770291029")
 
     if api_key and uid_str:
         url = (

@@ -490,10 +490,10 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
             f'''
             <div style="background:rgba(118,243,255,0.03);border:1px solid rgba(118,243,255,0.2);border-radius:10px;padding:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
                 <div>
-                    <div style="font-size:16px;font-weight:900;color:#F4F2EB;">LAUNCH BATTLE BUILDS ON ROBLOX</div>
-                    <div style="font-size:12px;color:#AEB4BC;">Universe ID: 4046514670 &bull; Direct deep link to production arena.</div>
+                    <div style="font-size:16px;font-weight:900;color:#F4F2EB;">LAUNCH REVENANTS ON ROBLOX</div>
+                    <div style="font-size:12px;color:#AEB4BC;">REVENANTS [5v5] &bull; Direct deep link to Roblox experience.</div>
                 </div>
-                <a href="https://www.roblox.com/games/4046514670" target="_blank" style="background:#76F3FF;color:#090A0C;font-weight:900;font-size:13px;padding:10px 20px;border-radius:8px;text-decoration:none;letter-spacing:0.04em;">
+                <a href="https://www.roblox.com/games/113021875210494" target="_blank" style="background:#F45338;color:#0B0E12;font-weight:900;font-size:13px;padding:10px 20px;border-radius:10px;text-decoration:none;letter-spacing:0.06em;">
                     OPEN IN ROBLOX &rarr;
                 </a>
             </div>

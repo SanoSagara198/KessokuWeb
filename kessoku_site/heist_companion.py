@@ -39,7 +39,7 @@ def render_heist_companion(user_info: dict[str, Any]) -> None:
                         </span>
                     </div>
                     <div style="font-size:12px;color:#AEB4BC;margin-top:4px;font-family:monospace;">
-                        HEIST CITY UNIVERSE: <strong>10772507321</strong> &bull; PLACE ID: <strong>103267062013348</strong> &bull; USER ID: {user_id}
+                        HEIST CITY &bull; LIVE PROFILE &bull; USER ID: {user_id}
                     </div>
                 </div>
                 <div style="text-align:right;">
@@ -128,9 +128,9 @@ def render_heist_companion(user_info: dict[str, Any]) -> None:
         for i, v_name in enumerate(owned_names):
             # Find vehicle spec if available
             spec = next((v for v in HEIST_VEHICLES if v.name == v_name), None)
-            role = spec.role if spec else "Personal Transport"
-            dur = spec.durability if spec else "Standard"
-            speed = spec.speed_tier if spec else "Tier 2"
+            role = spec.category if spec else "Personal Transport"
+            dur = f"{spec.grip} Grip" if spec else "Standard"
+            speed = f"{spec.max_speed} studs/s" if spec else "Standard"
             seats = spec.seats if spec else 4
 
             with g_cols[i % 3]:
@@ -153,7 +153,7 @@ def render_heist_companion(user_info: dict[str, Any]) -> None:
     # TAB 3: SKILLS
     with h_tabs[2]:
         st.markdown("#### 24-Skill Syndicate Progression")
-        st.caption("Authoritative allocation from HaistSkillProgression_v2.")
+        st.caption("Progression across Hacking, Combat, Driving, and Intelligence.")
         s_m1, s_m2, s_m3 = st.columns(3)
         s_m1.metric("AVAILABLE SKILL POINTS", f"{skills.get('availablePoints', 0)} PTS", "Unallocated", border=True)
         s_m2.metric("CURRENT SKILL XP", f"{skills.get('skillXP', 0):,} XP", "Toward Next Point", border=True)
@@ -209,7 +209,7 @@ def render_heist_companion(user_info: dict[str, Any]) -> None:
                 <div>
                     <div style="font-size:20px;font-weight:900;color:#F4F2EB;">LAUNCH NEWCITY HEIST EXPERIENCE</div>
                     <div style="font-size:13px;color:#AEB4BC;margin-top:4px;">
-                        Universe ID: <strong>10772507321</strong> &bull; Production Place ID: <strong>103267062013348</strong>
+                        Heist City &bull; Direct Roblox experience link.
                     </div>
                     <div style="font-size:12px;color:#D9DCE1;margin-top:8px;">
                         Direct launch into live police pursuit, traffic simulation, and syndicate crime network.
