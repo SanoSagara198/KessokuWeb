@@ -655,12 +655,17 @@ def render_rules(raw: str) -> str:
     return "".join(paragraphs)
 
 
-@st.cache_data(show_spinner=False)
-def local_art_data(relative_path: str, _v: int = 2) -> str:
-    """Embed bundled web-optimized art from aura_tcg_data/static so every card renders."""
+def local_art_data(relative_path: str) -> str:
+    """Embed bundled art and refresh the cached data when its file changes."""
     path = (ROOT / "static" / relative_path).resolve()
     if not path.is_file():
         return ""
+    return _cached_art_data(str(path), path.stat().st_mtime_ns)
+
+
+@st.cache_data(show_spinner=False)
+def _cached_art_data(path_string: str, modified_ns: int) -> str:
+    path = Path(path_string)
     mime = "image/jpeg" if path.suffix.lower() in {".jpg", ".jpeg"} else "image/png"
     return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
 
