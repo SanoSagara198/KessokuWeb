@@ -874,39 +874,49 @@ def aura_tcg_page() -> None:
 # ==================== PAGE: MYTHS & LEGENDS TCG ====================
 
 def myth_tcg_page() -> None:
+    import random as _rand
+    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html, inject_myth_styles as _inject_myth_styles
+
+    _inject_myth_styles()
     cards = load_myth_cards()
     by_civ = {c: sum(1 for x in cards if x.get("civ") == c) for c in ("Grecia", "Persia", "Mesopotamia", "Roma")}
     n_art = sum(1 for x in cards if x.get("art_file"))
 
-    _html(
+    high_pool = [c for c in cards if str(c.get("rarity", "")).lower() in {"mythic", "legend", "legendary", "rare", "epic"} and c.get("art_file")]
+    if len(high_pool) < 5:
+        high_pool = [c for c in cards if c.get("art_file")] or cards
+    hero_cards = _rand.sample(high_pool, min(5, len(high_pool)))
+    fan_poses = [(-24, 48, -110, 1), (-12, 16, -55, 2), (0, 0, 0, 3), (12, 16, 55, 4), (24, 48, 110, 5)]
+    fan_cards_html = "".join(
+        f'<div class="aura-fan-card" style="--deg:{deg}deg;--dy:{dy}px;--dx:{dx}px;--z:{z};">'
+        f'{_render_myth_card_html(mc, large=False)}</div>'
+        for mc, (deg, dy, dx, z) in zip(hero_cards, fan_poses)
+    )
+
+    st.html(
         f"""
         <div class="k-hero" style="--hero-accent:#F59E0B;">
           <div class="k-hero-glow"></div>
           <div>
             <div class="k-hero-bar">MYTHS &amp; LEGENDS TCG &bull; KESSOKU GAMES</div>
-            <h1 class="k-display">MYTHS &amp;<br>LEGENDS</h1>
+            <h1 class="k-display">MYTHS &amp; LEGENDS</h1>
             <p class="k-lede">
               Four ancient empires collide in fast 20-card tactical duels. Command deities, heroes, and relics from Grecia, Roma, Persia, and Mesopotamia — first to 3 victory points takes the battlefield.
             </p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>{len(cards):,}</strong> CARDS</span>
-              <span class="k-badge"><strong>4</strong> ANCIENT CIVILIZATIONS</span>
+              <span class="k-badge"><strong>4</strong> ANCIENT EMPIRES</span>
               <span class="k-badge"><strong>20-CARD</strong> DECKS</span>
               <span class="k-badge"><strong>FIRST TO 3</strong> POINTS</span>
             </div>
-          </div>
-          <div class="k-gadget" style="border-top:4px solid #F59E0B;">
-            <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#F59E0B;margin-bottom:10px;">CORE DUEL FORMAT</div>
-            <div style="display:grid;gap:8px;font-size:12px;color:#C6CFD9;">
-              <div>⚔️ <strong style="color:#F5F3EE;">20-Card Decks</strong> — Max 2 copies per card + 1 Unique Relic.</div>
-              <div>🏛️ <strong style="color:#F5F3EE;">18 Attack Types</strong> — Weakness (+20), Resistance (-20) &amp; Immunity.</div>
-              <div>🃏 <strong style="color:#F5F3EE;">Fast Tactics</strong> — 5-card opening hand, 3 Bench slots, 3 points to win.</div>
-            </div>
-            <div style="margin-top:14px;">
-              <a href="https://www.roblox.com/games/102297758969472" target="_blank" style="display:block;text-align:center;padding:10px 16px;border-radius:12px;background:#F59E0B;color:#0B0E12;font-weight:950;font-size:12px;letter-spacing:.1em;text-decoration:none;">
-                PLAY ON ROBLOX ↗
+            <div style="margin-top:1.5rem;">
+              <a href="https://www.roblox.com/games/102297758969472" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0B0E12;font-weight:950;font-size:13px;letter-spacing:.1em;text-decoration:none;box-shadow:0 12px 30px rgba(245,158,11,.35);">
+                PLAY MYTHS &amp; LEGENDS ON ROBLOX ↗
               </a>
             </div>
+          </div>
+          <div style="position:relative;height:360px;display:flex;align-items:center;justify-content:center;">
+            {fan_cards_html}
           </div>
         </div>
         """
