@@ -1245,8 +1245,7 @@ def inspect_card_dialog(card_id: str) -> None:
         f'<span class="k-chip">{esc("rarity").upper() or "BASIC"}</span>',
         f'<span class="k-chip">{esc("color").upper()}</span>',
     ]
-    if str(row.get("energy_cost", "")).strip():
-        chips.append(f'<span class="k-chip">COST {render_pips(esc("energy_cost"))}</span>')
+    cost = render_pips(esc("energy_cost")) if str(row.get("energy_cost", "")).strip() else ""
     if str(row.get("power", "")).strip():
         chips.append(f'<span class="k-chip">P/T {esc("power")}/{esc("toughness")}</span>')
     rules = render_pips(esc("rules_text")).replace("\n", "<br>")
@@ -1271,11 +1270,14 @@ def inspect_card_dialog(card_id: str) -> None:
         .aura-art-toggle-button .art-show-card, .aura-inspector-layout:has(.aura-art-toggle:checked) .aura-art-toggle-button .art-show-full {{display:none;}}
         .aura-inspector-layout:has(.aura-art-toggle:checked) .aura-art-toggle-button .art-show-card {{display:inline;}}
         .aura-inspector-card .aura-rules-content {{overflow-y:auto !important; scrollbar-width:thin; overscroll-behavior:contain;}}
-        .aura-inspector-details {{display:flex; flex-direction:column; align-items:stretch; min-width:0; max-width:100%; overflow-wrap:anywhere; border-top:4px solid #F43F5E; padding-top:16px; color:#F5F3EE;}}
+        .aura-inspector-details {{display:flex; flex-direction:column; align-items:stretch; min-width:0; max-width:100%; overflow-wrap:anywhere; color:#F5F3EE;}}
         .aura-inspector-details .inspector-chips {{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}}
         .aura-inspector-details .k-chip {{font-size:clamp(16px, 1.2vw, 19px) !important; padding:9px 14px !important;}}
-        .aura-inspector-details .inspector-kicker {{font-size:clamp(16px, 1.2vw, 19px); font-weight:900; letter-spacing:.1em; color:#F43F5E;}}
-        .aura-inspector-details h2 {{font-size:clamp(36px, 3.5vw, 54px) !important; line-height:1.1; margin:10px 0 18px;}}
+        .aura-inspector-details .inspector-kicker {{font-size:clamp(16px, 1.2vw, 19px); font-weight:900; letter-spacing:.1em; color:#F43F5E; border-bottom:4px solid #F43F5E; padding-bottom:16px;}}
+        .aura-inspector-title {{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin:10px 0 18px; font-size:clamp(36px, 3.5vw, 54px); line-height:1.1;}}
+        .aura-inspector-details h2 {{font-size:inherit !important; line-height:inherit; margin:0; min-width:0;}}
+        .aura-inspector-cost {{display:flex; flex-wrap:wrap; justify-content:flex-end; flex-shrink:0; gap:2px;}}
+        .aura-inspector-cost .inline-symbol {{width:1em; height:1em; font-size:inherit;}}
         .aura-inspector-details .inspector-rules {{font-size:clamp(24px, 2.1vw, 32px) !important; line-height:1.55 !important; white-space:normal;}}
         .aura-inspector-details .inspector-flavor {{font-size:clamp(21px, 1.7vw, 26px) !important; line-height:1.5; font-style:italic; color:#AEB7C2;}}
         @media (max-width: 700px) {{
@@ -1290,7 +1292,7 @@ def inspect_card_dialog(card_id: str) -> None:
           </div>
           <div class="aura-inspector-details">
             <div class="inspector-kicker">{html.escape(card_id)} &bull; {esc("card_type").upper()}</div>
-            <h2>{esc("name")}</h2>
+            <div class="aura-inspector-title"><h2>{esc("name")}</h2>{f'<div class="aura-inspector-cost">{cost}</div>' if cost else ""}</div>
             <div class="inspector-chips">{''.join(chips)}</div>
             {f'<p class="inspector-rules">{rules}</p>' if rules else ''}
             {f'<p class="inspector-flavor">{flavor}</p>' if flavor else ''}
@@ -1444,7 +1446,7 @@ def render_aura_tcg() -> None:
             for idx, r in enumerate(pulled_rows[:4]):
                 with row1[idx]:
                     uid = f"pk_{nonce}_{idx}_{r['id']}"
-                    card_markup = render_card_html(r, False, uid, in_deck_qty=st.session_state.deck_cards.get(r["id"], 0))
+                    card_markup = render_card_html(r, False, uid, in_deck_qty=st.session_state.deck_cards.get(r["id"], 0), show_inspect=False)
                     st.html(
                         f'<div class="aura-pull-slot" style="--delay:{idx * 0.12:.2f}s;">'
                         f'<div style="text-align:center;"><span class="aura-pull-tag" style="background:rgba(148,163,184,.2);color:#E2E8F0;">COMMON #{idx+1}</span></div>'
@@ -1464,7 +1466,7 @@ def render_aura_tcg() -> None:
                     badge_lbl = f"★ GUARANTEED {str(r['rarity']).upper()} ★" if is_rare else f"UNCOMMON #{j+1}"
                     with row2[j]:
                         uid = f"pk_{nonce}_{idx}_{r['id']}"
-                        card_markup = render_card_html(r, False, uid, in_deck_qty=st.session_state.deck_cards.get(r["id"], 0))
+                        card_markup = render_card_html(r, False, uid, in_deck_qty=st.session_state.deck_cards.get(r["id"], 0), show_inspect=False)
                         st.html(
                             f'<div class="aura-pull-slot{rar_cls}" style="--delay:{idx * 0.14:.2f}s;">'
                             f'<div style="text-align:center;"><span class="aura-pull-tag" style="{badge_style}">{badge_lbl}</span></div>'
