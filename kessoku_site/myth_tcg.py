@@ -690,10 +690,12 @@ def render_myth_tcg_viewer() -> None:
               border: 1px solid rgba(255,255,255,.12);
             }
             .ml-pack-img {
-              width: 185px; border-radius: 14px;
+              width: min(340px, 65vw); border-radius: 14px;
               box-shadow: 0 22px 48px rgba(0,0,0,.65), 0 0 28px rgba(245,158,11,.32);
               animation: mlPackFloat 3.4s ease-in-out infinite;
+              transition:filter .2s ease;
             }
+            .ml-pack-img:hover {filter:brightness(1.15) drop-shadow(0 0 18px rgba(245,158,11,.65)); animation-play-state:paused;}
             .ml-pull-wrap {
               opacity: 0;
               animation: mlCardDeal 0.72s cubic-bezier(.22,.82,.26,1) forwards;
@@ -716,12 +718,14 @@ def render_myth_tcg_viewer() -> None:
         if "myth_pack_nonce" not in st.session_state:
             st.session_state.myth_pack_nonce = 0
 
+        if "ml_pack_civ" not in st.session_state:
+            st.session_state.ml_pack_civ = "Grecia"
+
         mp1, mp2, mp3 = st.columns([1.3, 1.0, 1.0], gap="medium")
         with mp1:
             pack_civ = st.segmented_control(
                 "Choose Civilization Booster",
                 ["Grecia", "Roma", "Persia", "Mesopotamia"],
-                default="Grecia",
                 key="ml_pack_civ",
             ) or "Grecia"
         with mp2:
@@ -740,7 +744,7 @@ def render_myth_tcg_viewer() -> None:
         pack_uri = get_civ_pack_uri(pack_civ)
         civ_accent = CIV_COLORS.get(pack_civ, "#F59E0B")
 
-        if rip_myth:
+        if rip_myth or st.session_state.pop("myth_open_requested", False):
             pool = [c for c in cards if c.get("civ") == pack_civ]
             hits = [c for c in pool if c.get("max") or c.get("hab") or (c.get("hp") or 0) >= 130]
             normal = [c for c in pool if c not in hits]

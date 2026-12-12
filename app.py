@@ -1173,22 +1173,40 @@ def myth_tcg_page() -> None:
         th = CIV_THEME[civ_name]
         art_c = sum(1 for x in cards if x.get("civ") == civ_name and x.get("art_file"))
         pack_uri = get_civ_pack_uri(civ_name)
-        pack_img = (
-            f'<div style="display:flex;justify-content:center;margin-bottom:12px;">'
-            f'<img src="{pack_uri}" style="width:140px;border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.55);" alt="{civ_name} Pack"/>'
-            f'</div>'
-            if pack_uri
-            else ""
-        )
         with col:
+            if pack_uri:
+                st.html(f"""<style>
+                [class*="st-key-myth_feature_pack_{civ_name}"] button {{
+                  width:100%; height:clamp(300px, 25vw, 440px); border:0 !important;
+                  background:transparent url("{pack_uri}") center/contain no-repeat !important;
+                  filter:drop-shadow(0 14px 24px {th['accent']}66);
+                  transition:transform .22s ease, filter .22s ease; cursor:pointer;
+                }}
+                [class*="st-key-myth_feature_pack_{civ_name}"] button:hover,
+                [class*="st-key-myth_feature_pack_{civ_name}"] button:focus-visible {{
+                  background:transparent url("{pack_uri}") center/contain no-repeat !important;
+                  border-color:transparent !important; transform:translateY(-10px) rotate(-3deg) scale(1.05) !important;
+                  filter:drop-shadow(0 20px 30px {th['accent']}bb);
+                }}
+                [class*="st-key-myth_feature_pack_{civ_name}"] button:active {{
+                  background:transparent url("{pack_uri}") center/contain no-repeat !important;
+                  transform:scale(.97) !important;
+                }}
+                [class*="st-key-myth_feature_pack_{civ_name}"] button p {{
+                  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+                }}
+                </style>""")
+                if st.button(f"Open {civ_name} booster pack", key=f"myth_feature_pack_{civ_name}", width="stretch"):
+                    st.session_state.ml_pack_civ = civ_name
+                    st.session_state.myth_open_requested = True
+                    st.toast(f"{civ_name} pack opened! See your cards in Booster Pack Trial below.")
             _html(
                 f"""
                 <div class="k-accent-card" style="--accent:{th['accent']};text-align:center;">
-                  {pack_img}
-                  <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{th['accent']};">{th['tag']}</div>
-                  <h3 style="margin:6px 0 4px;font-size:22px;font-weight:950;color:#F5F3EE;">{civ_name.upper()}</h3>
-                  <div style="font-size:11px;font-weight:800;color:{th['accent']};margin-bottom:6px;">{by_civ[civ_name]} cards &bull; {art_c} illustrated</div>
-                  <p style="margin:0;font-size:12px;color:#9AA4B2;line-height:1.45;">{blurb}</p>
+                  <div style="font-size:clamp(13px, .85vw, 16px);font-weight:900;letter-spacing:.10em;color:{th['accent']};">{th['tag']} · CLICK PACK TO OPEN</div>
+                  <h3 style="margin:6px 0 4px;font-size:clamp(24px, 1.65vw, 32px);font-weight:950;color:#F5F3EE;">{civ_name.upper()}</h3>
+                  <div style="font-size:clamp(15px, 1vw, 19px);font-weight:800;color:{th['accent']};margin-bottom:10px;">{by_civ[civ_name]} cards &bull; {art_c} illustrated</div>
+                  <p style="margin:0;font-size:clamp(16px, 1.05vw, 20px);color:#C6CFD9;line-height:1.5;">{blurb}</p>
                 </div>
                 """
             )
