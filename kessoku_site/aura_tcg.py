@@ -1639,18 +1639,7 @@ def render_aura_tcg() -> None:
         "card_type", "power", "toughness", "rules_text", "flavor_text",
     ]
 
-    stat_l, stat_r = st.columns([2.2, 0.8])
-    with stat_l:
-        st.caption(f"Showing **{total_shown:,}** of **{len(df):,}** cards · Current Deck: **{deck_total}** cards")
-    with stat_r:
-        st.download_button(
-            "⬇ Export Filtered CSV",
-            data=filtered[export_cols].to_csv(index=False).encode("utf-8"),
-            file_name="aura_filtered_cards.csv",
-            mime="text/csv",
-            width="stretch",
-        )
-
+    st.caption(f"Showing **{total_shown:,}** of **{len(df):,}** cards · Current Deck: **{deck_total}** cards")
 
     with st.container():
         if total_shown == 0:
@@ -1700,10 +1689,9 @@ def render_aura_tcg() -> None:
         '<p class="k-sec-sub">Construct 40–200 card decks, test 7-card opening hands, inspect curves, and export directly to Roblox Luau.</p></div>',
         unsafe_allow_html=True,
     )
-    tab_deck, tab_analytics, tab_table = st.tabs([
+    tab_deck, tab_analytics = st.tabs([
         "🛠️ Deck Editor",
         "📊 Set Analytics",
-        "📋 CSV Table",
     ])
 
     if "deck_view_mode" not in st.session_state or st.session_state.deck_view_mode == "➕ Tap Cards to Add":
@@ -1977,13 +1965,3 @@ def render_aura_tcg() -> None:
             with c4:
                 st.subheader("Rarity Breakdown")
                 st.bar_chart(filtered["rarity"].str.capitalize().value_counts())
-
-    # -------------------- TAB 4: CSV TABLE --------------------
-    with tab_table:
-        st.dataframe(
-            filtered[export_cols],
-            width="stretch",
-            hide_index=True,
-            height=640,
-        )
-
