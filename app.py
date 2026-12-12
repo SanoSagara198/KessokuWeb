@@ -374,6 +374,45 @@ def home_page() -> None:
     st.markdown(MYTH_CSS, unsafe_allow_html=True)
     st.html("""
     <style>
+    [class*="st-key-home-tile-"] {position:relative}
+    [class*="st-key-home-tile-"] [data-testid="stElementContainer"]:has(.stButton) {
+      position:absolute; inset:0; z-index:5; width:100%; height:100%;
+    }
+    [class*="st-key-home-tile-"] .stButton {height:100%}
+    [class*="st-key-home-tile-"] .stButton button {
+      width:100%; height:100%; opacity:0; cursor:pointer;
+    }
+    [class*="st-key-home-tile-"]:has(button:focus-visible) .k-game-card {
+      outline:3px solid #ffb297; outline-offset:3px;
+    }
+    [class*="st-key-home-tile-"]:hover .k-game-card,
+    [class*="st-key-home-tile-"]:has(button:focus-visible) .k-game-card {
+      border-color:var(--accent); box-shadow:0 22px 55px rgba(0,0,0,.48),0 0 30px var(--soft);
+      transform:translateY(-5px);
+    }
+    .k-game-card {background:radial-gradient(ellipse at 80% 55%,var(--soft),transparent 60%),#0d1017;
+      min-height:390px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      align-items:center; gap:12px}
+    .k-game-card > .k-game-metrics {grid-column:1 / -1}
+    .k-game-card .k-game-title {font-size:clamp(1.6rem,2.5vw,2.6rem)}
+    @media(max-width:600px) {
+      .k-game-card {grid-template-columns:1fr; gap:0}
+      .k-game-card > .k-game-metrics {grid-column:auto}
+    }
+    .home-game-art > * {transition:transform .4s cubic-bezier(.2,.7,.2,1);transform-origin:center bottom}
+    [class*="st-key-home-tile-"]:hover .home-game-art > *:nth-child(odd),
+    [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > *:nth-child(odd) {
+      transform:translateY(-13px) rotate(-4deg) scale(1.06);
+    }
+    [class*="st-key-home-tile-"]:hover .home-game-art > *:nth-child(even),
+    [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > *:nth-child(even) {
+      transform:translateY(-19px) rotate(4deg) scale(1.08);
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .home-game-art > *, .k-game-card {transition:none!important}
+      [class*="st-key-home-tile-"]:hover .home-game-art > *,
+      [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > * {transform:none!important}
+    }
     .home-game-art {display:flex; justify-content:center; align-items:center; gap:8px;
       height:190px; overflow:hidden; margin:16px 0; position:relative; z-index:1}
     .home-game-photos img {width:31%; height:100%; object-fit:contain; min-width:0;
@@ -390,9 +429,6 @@ def home_page() -> None:
           <div>
             <h1 class="k-display">WE BUILD THE GAMES<br>WE WANT TO PLAY</h1>
             <p class="k-lede">Only in Roblox.</p>
-            <p class="k-lede">
-              An independent Roblox studio building competitive tactical action, living open-world cities, and two distinct trading card games — powered by Kessoku Companion live Roblox sync.
-            </p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>4</strong> ACTIVE WORLDS</span>
               <span class="k-badge"><strong>KESSOKU</strong> COMPANION</span>
@@ -413,15 +449,14 @@ def home_page() -> None:
     )
     _render_revenants_companion_showcase("#F45338")
     # 4-GAME PORTFOLIO (2x2 BIG VISUAL CARDS)
-    _render_section_head("OUR GAMES", "Four Original Roblox Worlds", "Explore live rosters, vehicle showrooms, full-art card viewers, and interactive deck builders.")
+    _render_section_head("", "OUR GAMES")
 
     r1_c1, r1_c2 = st.columns(2, gap="medium")
-    with r1_c1:
+    with r1_c1, st.container(key="home-tile-rev"):
         _html(
             f"""
             <div class="k-game-card" style="--accent:#F45338;--soft:rgba(244,83,56,.14);">
               <div class="k-game-orb"></div>
-              <div class="k-game-num">01</div>
               <div>
                 <div class="k-game-top">
                   <span>5V5 TACTICAL SHOOTER</span>
@@ -441,16 +476,14 @@ def home_page() -> None:
             </div>
             """
         )
-        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
-        if st.button("EXPLORE REVENANTS →", key="home_open_rev", width="stretch"):
+        if st.button("Open Revenants", key="home_tile_rev", width="stretch"):
             set_route("Revenants")
 
-    with r1_c2:
+    with r1_c2, st.container(key="home-tile-heist"):
         _html(
             f"""
             <div class="k-game-card" style="--accent:#FFB84D;--soft:rgba(255,184,77,.14);">
               <div class="k-game-orb"></div>
-              <div class="k-game-num">02</div>
               <div>
                 <div class="k-game-top">
                   <span>SYSTEMIC OPEN WORLD</span>
@@ -470,19 +503,17 @@ def home_page() -> None:
             </div>
             """
         )
-        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
-        if st.button("ENTER HEIST CITY →", key="home_open_hc", width="stretch"):
+        if st.button("Open Heist City", key="home_tile_heist", width="stretch"):
             set_route("Heist City")
 
     st.markdown("<div style='height:14px'></div>", unsafe_allow_html=True)
 
     r2_c1, r2_c2 = st.columns(2, gap="medium")
-    with r2_c1:
+    with r2_c1, st.container(key="home-tile-aura"):
         _html(
             f"""
             <div class="k-game-card" style="--accent:#F43F5E;--soft:rgba(244,63,94,.14);">
               <div class="k-game-orb"></div>
-              <div class="k-game-num">03</div>
               <div>
                 <div class="k-game-top">
                   <span>COMIC TRADING CARD GAME</span>
@@ -502,16 +533,14 @@ def home_page() -> None:
             </div>
             """
         )
-        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
-        if st.button("OPEN AURA! TCG →", key="home_open_aura", width="stretch"):
+        if st.button("Open Aura TCG", key="home_tile_aura", width="stretch"):
             set_route("Aura TCG")
 
-    with r2_c2:
+    with r2_c2, st.container(key="home-tile-myth"):
         _html(
             f"""
             <div class="k-game-card" style="--accent:#F59E0B;--soft:rgba(245,158,11,.14);">
               <div class="k-game-orb"></div>
-              <div class="k-game-num">04</div>
               <div>
                 <div class="k-game-top">
                   <span>MYTHOLOGICAL CARD BATTLER</span>
@@ -531,8 +560,7 @@ def home_page() -> None:
             </div>
             """
         )
-        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
-        if st.button("OPEN MYTHS & LEGENDS →", key="home_open_myth", width="stretch"):
+        if st.button("Open Myths & Legends", key="home_tile_myth", width="stretch"):
             set_route("Myths & Legends")
 
     # Studio Principles
