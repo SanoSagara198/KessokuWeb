@@ -1227,49 +1227,50 @@ def inspect_card_dialog(card_id: str) -> None:
         st.warning("That card could not be found.")
         return
     row = match.iloc[0]
-    left, right = st.columns([1, 1.15], gap="large")
-    with left:
-        st.html(
-            '''<style>
-            [data-testid="stDialog"]:has(.aura-inspector-details) [role="dialog"] {
-              width:min(94vw, 1500px) !important; max-width:1500px !important;
-              max-height:94dvh !important; overflow-y:auto !important;
-            }
-            .aura-inspector-card .aura-rules-content {overflow-y:auto !important; scrollbar-width:thin; overscroll-behavior:contain;}
-            .aura-inspector-details {overflow-wrap:anywhere;}
-            .aura-inspector-details .k-chip {font-size:clamp(16px, 1.2vw, 19px) !important; padding:9px 14px !important;}
-            .aura-inspector-details .inspector-kicker {font-size:clamp(16px, 1.2vw, 19px); font-weight:900; letter-spacing:.1em; color:#F43F5E;}
-            .aura-inspector-details h2 {font-size:clamp(36px, 3.5vw, 54px) !important; line-height:1.1; margin:10px 0 18px;}
-            .aura-inspector-details .inspector-rules {font-size:clamp(24px, 2.1vw, 32px) !important; line-height:1.55 !important;}
-            .aura-inspector-details .inspector-flavor {font-size:clamp(21px, 1.7vw, 26px) !important; line-height:1.5; font-style:italic; color:#AEB7C2;}
-            </style><div class="aura-inspector-card" style="width:min(100%, 560px, max(220px, calc((100dvh - 190px) * 5 / 7)));margin:0 auto;">'''
-            + render_card_html(row, False, f"dlg_{card_id}", show_inspect=False)
-            + "</div>"
-        )
-    with right:
-        def esc(key: str) -> str:
-            return html.escape(str(row.get(key, "") or ""))
+    def esc(key: str) -> str:
+        return html.escape(str(row.get(key, "") or ""))
 
-        chips = [
-            f'<span class="k-chip">{esc("set")} SET</span>',
-            f'<span class="k-chip">{esc("rarity").upper() or "BASIC"}</span>',
-            f'<span class="k-chip">{esc("color").upper()}</span>',
-        ]
-        if str(row.get("energy_cost", "")).strip():
-            chips.append(f'<span class="k-chip">COST {render_pips(esc("energy_cost"))}</span>')
-        if str(row.get("power", "")).strip():
-            chips.append(f'<span class="k-chip">P/T {esc("power")}/{esc("toughness")}</span>')
-        rules = render_pips(esc("rules_text")).replace("\n", "<br>")
-        flavor = esc("flavor_text")
-        st.html(
-            f"""<div class="aura-inspector-details" style="border-top:4px solid #F43F5E;padding-top:16px;color:#F5F3EE;">
-              <div class="inspector-kicker">{html.escape(card_id)} &bull; {esc("card_type").upper()}</div>
-              <h2>{esc("name")}</h2>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">{''.join(chips)}</div>
-              {f'<p class="inspector-rules">{rules}</p>' if rules else ''}
-              {f'<p class="inspector-flavor">{flavor}</p>' if flavor else ''}
-            </div>"""
-        )
+    chips = [
+        f'<span class="k-chip">{esc("set")} SET</span>',
+        f'<span class="k-chip">{esc("rarity").upper() or "BASIC"}</span>',
+        f'<span class="k-chip">{esc("color").upper()}</span>',
+    ]
+    if str(row.get("energy_cost", "")).strip():
+        chips.append(f'<span class="k-chip">COST {render_pips(esc("energy_cost"))}</span>')
+    if str(row.get("power", "")).strip():
+        chips.append(f'<span class="k-chip">P/T {esc("power")}/{esc("toughness")}</span>')
+    rules = render_pips(esc("rules_text")).replace("\n", "<br>")
+    flavor = esc("flavor_text")
+    card = render_card_html(row, False, f"dlg_{card_id}", show_inspect=False)
+    st.html(
+        f"""<style>
+        [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] {{
+          width:min(94vw, 1500px) !important; max-width:94vw !important;
+          max-height:94dvh !important; overflow-y:auto !important; overflow-x:hidden !important;
+        }}
+        .aura-inspector-layout {{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); gap:clamp(20px, 3vw, 48px); width:100%; min-width:0;}}
+        .aura-inspector-card {{width:min(100%, 560px, max(180px, calc((100dvh - 190px) * 5 / 7))); min-width:0; margin:0 auto;}}
+        .aura-inspector-card .aura-rules-content {{overflow-y:auto !important; scrollbar-width:thin; overscroll-behavior:contain;}}
+        .aura-inspector-details {{min-width:0; max-width:100%; overflow-wrap:anywhere; border-top:4px solid #F43F5E; padding-top:16px; color:#F5F3EE;}}
+        .aura-inspector-details .inspector-chips {{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}}
+        .aura-inspector-details .k-chip {{font-size:clamp(16px, 1.2vw, 19px) !important; padding:9px 14px !important;}}
+        .aura-inspector-details .inspector-kicker {{font-size:clamp(16px, 1.2vw, 19px); font-weight:900; letter-spacing:.1em; color:#F43F5E;}}
+        .aura-inspector-details h2 {{font-size:clamp(36px, 3.5vw, 54px) !important; line-height:1.1; margin:10px 0 18px;}}
+        .aura-inspector-details .inspector-rules {{font-size:clamp(24px, 2.1vw, 32px) !important; line-height:1.55 !important; white-space:normal;}}
+        .aura-inspector-details .inspector-flavor {{font-size:clamp(21px, 1.7vw, 26px) !important; line-height:1.5; font-style:italic; color:#AEB7C2;}}
+        @media (max-width: 700px) {{.aura-inspector-layout {{grid-template-columns:minmax(0, 1fr);}}}}
+        </style>
+        <div class="aura-inspector-layout">
+          <div class="aura-inspector-card">{card}</div>
+          <div class="aura-inspector-details">
+            <div class="inspector-kicker">{html.escape(card_id)} &bull; {esc("card_type").upper()}</div>
+            <h2>{esc("name")}</h2>
+            <div class="inspector-chips">{''.join(chips)}</div>
+            {f'<p class="inspector-rules">{rules}</p>' if rules else ''}
+            {f'<p class="inspector-flavor">{flavor}</p>' if flavor else ''}
+          </div>
+        </div>"""
+    )
 
 
 def render_aura_tcg() -> None:
