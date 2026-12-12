@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from kessoku_site.lazy_art import lazy_art_url
 
 import base64
 import html
@@ -676,13 +675,13 @@ def card_art(row: pd.Series) -> str:
         f"rares/{card_id}.jpg",
         f"rares/{card_id}.png",
     ):
-        art = lazy_art_url(ROOT / "static" / candidate)
+        art = local_art_data(candidate)
         if art:
             return art
     if bool(row.get("basic", False)):
         name = str(row["name"]).lower()
         variant = int(row.get("variant", 1) or 1)
-        return lazy_art_url(ROOT / "static" / f"lands/{name}_v{variant}.jpg")
+        return local_art_data(f"lands/{name}_v{variant}.jpg")
     return ""
 
 
