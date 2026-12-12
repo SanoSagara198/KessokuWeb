@@ -10,6 +10,8 @@ font = "sans serif"
 headless = true
 runOnSave = true
 maxUploadSize = 20
+# Serves ./static at /app/static (catalog weapon/operator images).
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false

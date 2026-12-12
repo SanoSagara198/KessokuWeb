@@ -6,6 +6,7 @@ from typing import Any
 import plotly.graph_objects as go
 import streamlit as st
 
+from kessoku_site.asset_picker import image_picker, operator_image, operator_options, weapon_image, weapon_options
 from kessoku_site.roblox_api import load_live_catalogs
 
 
@@ -32,14 +33,20 @@ def render_revenants_operators_gadget(accent: str = "#F45338") -> None:
         st.info("Operator catalog unavailable.")
         return
 
-    c_sel, c_lvl = st.columns([1.4, 1.0], gap="medium")
-    with c_sel:
-        op_names = [f"#{o['number']:02d} {o['name']} — {o['classification']}" for o in ops]
-        sel_idx = st.selectbox("Inspect Operator", range(len(ops)), index=6 if len(ops) > 6 else 0, format_func=lambda i: op_names[i], key="rev_op_sel")
-    with c_lvl:
-        rank_lvl = st.slider("Operator Rank Level", 1, 10, 1, key="rev_op_lvl")
+    default_op = ops[6]["name"] if len(ops) > 6 else ops[0]["name"]
+    sel_name = image_picker(
+        "Inspect Operator",
+        operator_options(ops),
+        default=default_op,
+        key="rev_op_pick",
+        tile=104,
+        ratio="3 / 4",
+        accent=accent,
+    )
+    rank_lvl = st.slider("Operator Rank Level", 1, 10, 1, key="rev_op_lvl")
 
-    op = ops[sel_idx]
+    op = next((o for o in ops if o["name"] == sel_name), ops[0])
+    op_img = operator_image(op["name"])
     op_accent = op.get("accent") or accent
     cur_hp = int(op["hp"]) + int(op["hpPerLevel"]) * (rank_lvl - 1)
     max_hp = int(op["hp"]) + int(op["hpPerLevel"]) * 9
@@ -53,8 +60,13 @@ def render_revenants_operators_gadget(accent: str = "#F45338") -> None:
                 <span style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{op_accent};">OPERATOR #{op['number']:02d}</span>
                 <span class="k-chip" style="border-color:{op_accent};color:{op_accent};">LVL {rank_lvl} / 10</span>
               </div>
-              <h2 style="margin:8px 0 2px;font-size:36px;font-weight:950;color:#F5F3EE;line-height:1;">{op['name'].upper()}</h2>
-              <div style="font-size:13px;font-weight:850;letter-spacing:.12em;color:#9AA4B2;margin-bottom:18px;">{op['classification']}</div>
+              <div style="display:flex;gap:16px;align-items:center;margin:8px 0 18px;">
+                {f'<img src="{op_img}" alt="{op["name"]}" style="width:112px;aspect-ratio:3/4;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));">' if op_img else ''}
+                <div>
+                  <h2 style="margin:0 0 2px;font-size:36px;font-weight:950;color:#F5F3EE;line-height:1;">{op['name'].upper()}</h2>
+                  <div style="font-size:13px;font-weight:850;letter-spacing:.12em;color:#9AA4B2;">{op['classification']}</div>
+                </div>
+              </div>
               {_bar_html("HEALTH (CURRENT RANK)", f"{cur_hp:,} HP", (cur_hp / 16500) * 100, op_accent)}
               {_bar_html("BASE HEALTH (LVL 1)", f"{op['hp']:,} HP", (op['hp'] / 7500) * 100, "#38BDF8")}
               {_bar_html("PASSIVE RECOVERY", f"{op['hpRecoveryPerSecond']} HP/s", (op['hpRecoveryPerSecond'] / 188) * 100, "#34D399")}
@@ -99,22 +111,6 @@ def render_revenants_operators_gadget(accent: str = "#F45338") -> None:
         )
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
-    # Compact Visual Roster Strip
-    cols = st.columns(5, gap="small")
-    for idx, o in enumerate(ops):
-        oc = o.get("accent") or accent
-        with cols[idx % 5]:
-            st.markdown(
-                f"""
-                <div class="k-op-card" style="--accent:{oc};padding:.8rem .9rem;">
-                  <div style="font-size:10px;font-weight:900;color:{oc};letter-spacing:.1em;">#{o['number']:02d} &bull; {o['hp']:,} HP</div>
-                  <div style="font-size:15px;font-weight:950;color:#F5F3EE;margin-top:2px;">{o['name']}</div>
-                  <div style="font-size:10px;color:#9AA4B2;letter-spacing:.06em;margin-top:2px;">{o['classification']}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
 
 # ==================== REVENANTS: 60 WEAPONS & 3-LOADOUT BUILDER ====================
 
@@ -143,9 +139,16 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
         if not filtered:
             st.warning("No weapons match.")
         else:
-            w_names = [f"{w['name']} ({w['sub']})" for w in filtered]
-            w_idx = st.selectbox("Inspect Weapon", range(len(filtered)), format_func=lambda i: w_names[i], key="rev_wep_pick")
-            w = filtered[w_idx]
+            w_name = image_picker(
+                "Inspect Weapon",
+                weapon_options(filtered),
+                key=f"rev_wep_pick_{sel_slot}",
+                tile=128,
+                ratio="16 / 9",
+                accent=accent,
+            )
+            w = next((x for x in filtered if x["name"] == w_name), filtered[0])
+            w_img = weapon_image(w["name"])
 
             left, right = st.columns([1.0, 1.15], gap="large")
             with left:
@@ -160,7 +163,8 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
                         <span style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{accent};">{w['slot'].upper()} &bull; {w['sub']}</span>
                         <span class="k-chip">{w.get('kind','Weapon').upper()}</span>
                       </div>
-                      <h2 style="margin:8px 0 14px;font-size:34px;font-weight:950;color:#F5F3EE;line-height:1;">{w['name']}</h2>
+                      <h2 style="margin:8px 0 10px;font-size:34px;font-weight:950;color:#F5F3EE;line-height:1;">{w['name']}</h2>
+                      {f'<img src="{w_img}" alt="{w["name"]}" style="display:block;width:100%;max-height:150px;object-fit:contain;margin:0 0 14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));">' if w_img else ''}
                       {_bar_html("DAMAGE", f"{w['dmg']:,}", min(100, (w['dmg'] / 6000) * 100), accent)}
                       {_bar_html("CADENCE / COOLDOWN", fire_lbl, min(100, (rpm / 1200) * 100) if rpm else 45, "#FFB84D")}
                       {_bar_html("CAPACITY", ammo_lbl, min(100, (w['ammo'] / 100) * 100) if w['ammo'] else 70, "#38BDF8")}
@@ -220,18 +224,13 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
         sec_map = {w["name"]: w for w in secs}
         spec_map = {w["name"]: w for w in specs}
 
-        op_list = list(op_map.keys())
-        main_list = list(main_map.keys())
-        sec_list = list(sec_map.keys())
-        spec_list = list(spec_map.keys())
-
         for i, (label, def_op, def_m, def_s, def_sp, col_hex) in enumerate(presets):
             with cols[i]:
                 st.markdown(f"<div style='font-size:12px;font-weight:950;letter-spacing:.14em;color:{col_hex};margin-bottom:6px;'>{label}</div>", unsafe_allow_html=True)
-                p_op = st.selectbox("Operator", op_list, index=op_list.index(def_op) if def_op in op_list else 0, key=f"ld_op_{i}")
-                p_m = st.selectbox("Main", main_list, index=main_list.index(def_m) if def_m in main_list else 0, key=f"ld_m_{i}")
-                p_s = st.selectbox("Secondary", sec_list, index=sec_list.index(def_s) if def_s in sec_list else 0, key=f"ld_s_{i}")
-                p_sp = st.selectbox("Special", spec_list, index=spec_list.index(def_sp) if def_sp in spec_list else 0, key=f"ld_sp_{i}")
+                p_op = image_picker("Operator", operator_options(ops), default=def_op, key=f"ld_op_{i}", layout="strip", tile=78, ratio="3 / 4", accent=col_hex)
+                p_m = image_picker("Main", weapon_options(mains), default=def_m, key=f"ld_m_{i}", layout="strip", tile=112, ratio="16 / 9", accent=col_hex)
+                p_s = image_picker("Secondary", weapon_options(secs), default=def_s, key=f"ld_s_{i}", layout="strip", tile=112, ratio="16 / 9", accent=col_hex)
+                p_sp = image_picker("Special", weapon_options(specs), default=def_sp, key=f"ld_sp_{i}", layout="strip", tile=96, ratio="4 / 3", accent=col_hex)
 
                 hp_val = op_map[p_op]["hp"]
                 spd_val = int((main_map[p_m]["spd"] + sec_map[p_s]["spd"]) / 2)
@@ -241,6 +240,9 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
                 st.markdown(
                     f"""
                     <div class="k-accent-card" style="--accent:{col_hex};margin-top:8px;">
+                      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+                        {"".join(f'<img src="{u}" alt="" style="height:44px;max-width:30%;object-fit:contain;">' for u in (operator_image(p_op), weapon_image(p_m), weapon_image(p_s), weapon_image(p_sp)) if u)}
+                      </div>
                       <div style="font-size:15px;font-weight:950;color:#F5F3EE;">{p_op} · {p_m}</div>
                       <div style="font-size:11px;color:#9AA4B2;margin:4px 0 10px;">{p_s} + {p_sp}</div>
                       <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:850;color:#E6ECF3;">

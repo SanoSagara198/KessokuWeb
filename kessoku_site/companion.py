@@ -6,6 +6,7 @@ from typing import Any
 
 import streamlit as st
 
+from kessoku_site.asset_picker import image_picker, operator_image_by_number, weapon_image
 from kessoku_site.auth import logout_user
 from kessoku_site.roblox_api import (
     MYTH_BANNERS,
@@ -359,49 +360,61 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
                 key=f"rev_edit_slot_{user_id}",
             )
             cur_lo = loadouts_list[slot_idx]
+            op_ids = [str(o["id"]) for o in unlocked_ops]
+            op_labels = {
+                str(o["id"]): f"{o.get('titleName') or o.get('name') or o.get('TitleName') or o['id']} (Lv.{int(op_levels.get(str(o['id']), 1))})"
+                for o in unlocked_ops
+            }
+            cur_op_id = str((cur_lo.get("Operator") or {}).get("id", op_ids[0]))
+            cur_main = str((cur_lo.get("Main") or {}).get("id", main_opts[0]))
+            cur_sec = str((cur_lo.get("Secondary") or {}).get("id", sec_opts[0]))
+            cur_sp1 = str((cur_lo.get("Special1") or {}).get("id", spec_opts[0]))
+            cur_sp2 = str((cur_lo.get("Special2") or {}).get("id", spec_opts[1]))
+
+            def _weapon_tiles(names: list[str]) -> list[dict]:
+                return [
+                    {
+                        "id": wn,
+                        "title": wn,
+                        "subtitle": str((weapons_catalog.get(wn) or {}).get("Subcategory") or ""),
+                        "image": weapon_image(wn),
+                    }
+                    for wn in names
+                ]
+
+            pick_key = f"{user_id}_{slot_idx}"
+            new_op_id = image_picker(
+                "Unlocked Operator",
+                [
+                    {
+                        "id": str(o["id"]),
+                        "title": op_labels[str(o["id"])],
+                        "subtitle": str(o.get("classification") or ""),
+                        "image": operator_image_by_number(o.get("number")),
+                    }
+                    for o in unlocked_ops
+                ],
+                default=cur_op_id,
+                key=f"rev_lo_op_{pick_key}",
+                layout="strip",
+                tile=96,
+                ratio="3 / 4",
+            )
+            new_main = image_picker("Primary Weapon (Main)", _weapon_tiles(main_opts), default=cur_main, key=f"rev_lo_main_{pick_key}", layout="strip", tile=124, ratio="16 / 9")
+            new_sec = image_picker("Secondary Weapon", _weapon_tiles(sec_opts), default=cur_sec, key=f"rev_lo_sec_{pick_key}", layout="strip", tile=124, ratio="16 / 9")
+            lc1, lc2 = st.columns(2)
+            with lc1:
+                new_sp1 = image_picker("Special Slot 1", _weapon_tiles(spec_opts), default=cur_sp1, key=f"rev_lo_sp1_{pick_key}", layout="strip", tile=100, ratio="4 / 3")
+            with lc2:
+                sp2_default = cur_sp2 if cur_sp2 in spec_opts else (spec_opts[1] if len(spec_opts) > 1 else spec_opts[0])
+                new_sp2 = image_picker("Special Slot 2 (must differ from Slot 1)", _weapon_tiles(spec_opts), default=sp2_default, key=f"rev_lo_sp2_{pick_key}", layout="strip", tile=100, ratio="4 / 3")
+
             with st.form(key=f"rev_loadout_edit_form_{user_id}_{slot_idx}"):
                 new_lo_name = st.text_input(
                     "Loadout Name (1–24 chars)",
                     value=str(cur_lo.get("DisplayName") or f"Loadout {slot_idx + 1}"),
                     max_chars=24,
                 )
-                op_ids = [str(o["id"]) for o in unlocked_ops]
-                op_labels = {
-                    str(o["id"]): f"{o.get('titleName') or o.get('name') or o.get('TitleName') or o['id']} (Lv.{int(op_levels.get(str(o['id']), 1))})"
-                    for o in unlocked_ops
-                }
-                cur_op_id = str((cur_lo.get("Operator") or {}).get("id", op_ids[0]))
-                op_idx = op_ids.index(cur_op_id) if cur_op_id in op_ids else 0
-                new_op_id = st.selectbox("Unlocked Operator", options=op_ids, index=op_idx, format_func=lambda x: op_labels[x])
-
-                lc1, lc2 = st.columns(2)
-                cur_main = str((cur_lo.get("Main") or {}).get("id", main_opts[0]))
-                cur_sec = str((cur_lo.get("Secondary") or {}).get("id", sec_opts[0]))
-                cur_sp1 = str((cur_lo.get("Special1") or {}).get("id", spec_opts[0]))
-                cur_sp2 = str((cur_lo.get("Special2") or {}).get("id", spec_opts[1]))
-
-                with lc1:
-                    new_main = st.selectbox(
-                        "Primary Weapon (Main)",
-                        options=main_opts,
-                        index=main_opts.index(cur_main) if cur_main in main_opts else 0,
-                    )
-                    new_sp1 = st.selectbox(
-                        "Special Slot 1",
-                        options=spec_opts,
-                        index=spec_opts.index(cur_sp1) if cur_sp1 in spec_opts else 0,
-                    )
-                with lc2:
-                    new_sec = st.selectbox(
-                        "Secondary Weapon",
-                        options=sec_opts,
-                        index=sec_opts.index(cur_sec) if cur_sec in sec_opts else 0,
-                    )
-                    new_sp2 = st.selectbox(
-                        "Special Slot 2 (must differ from Slot 1)",
-                        options=spec_opts,
-                        index=spec_opts.index(cur_sp2) if cur_sp2 in spec_opts else (1 if len(spec_opts) > 1 else 0),
-                    )
 
                 save_lo_btn = st.form_submit_button(
                     f"🎯 Save Loadout #{slot_idx + 1} to Roblox DataStore",
@@ -521,15 +534,13 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
                     }
                 )
             )
-            col_filter1, col_filter2 = st.columns([2, 3])
-            with col_filter1:
-                sel_cat = st.selectbox(
-                    "Weapon Category",
-                    ["ALL"] + categories,
-                    index=0,
-                    key="comp_cat_sel",
-                )
-            with col_filter2:
+            sel_cat = st.selectbox(
+                "Weapon Category",
+                ["ALL"] + categories,
+                index=0,
+                key="comp_cat_sel",
+            )
+            if True:
                 filtered_weapons = (
                     all_weapons
                     if sel_cat == "ALL"
@@ -544,11 +555,20 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
                         == sel_cat
                     ]
                 )
-                sel_weapon = st.selectbox(
+                sel_weapon = image_picker(
                     "Select Firearm / Equipment",
-                    filtered_weapons,
-                    index=0,
-                    key="comp_weap_sel",
+                    [
+                        {
+                            "id": wn,
+                            "title": wn,
+                            "subtitle": str(weapons_catalog[wn].get("Subcategory") or weapons_catalog[wn].get("Slot") or ""),
+                            "image": weapon_image(wn),
+                        }
+                        for wn in filtered_weapons
+                    ],
+                    key=f"comp_weap_pick_{sel_cat}",
+                    tile=124,
+                    ratio="16 / 9",
                 )
 
             weap_spec = weapons_catalog.get(sel_weapon, {})
