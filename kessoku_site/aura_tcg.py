@@ -703,8 +703,10 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
     name = html.escape(str(row["name"]))
     color = html.escape(str(row["color"]))
     basic = bool(row.get("basic", False))
+    card_type_str = str(row["card_type"])
+    is_land = basic or ("Land" in card_type_str)
     art = card_art(row)
-    subtype = str(row["card_type"]).split("—")[-1].strip().upper()
+    subtype = card_type_str.split("—")[-1].strip().upper()
     art_html = f'<img class="aura-art" src="{html.escape(art, quote=True)}" alt="" loading="lazy">' if art else f'<div class="aura-art-placeholder"><i></i><span>{html.escape(subtype)}</span></div>'
     tokens = re.findall(r"\{([^}]+)\}", str(row["energy_cost"]))
     pip_size = 82 / 750 * 100
@@ -720,46 +722,97 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
     name_size = max(25, min(62, int((name_w - 80) / max(len(str(row["name"])) * .51, 1)))) / 750 * 100
     raw = str(row["rules_text"])
     flavor = str(row["flavor_text"]).strip()
-    n = len(raw) + (0 if basic else len(flavor) * .7)
+    n = len(raw) + (0 if is_land else len(flavor) * .7)
     body_px, flavor_px = next((body, fl) for limit, body, fl in [(110,43,25), (190,38,23), (280,32,21), (380,28,19), (float("inf"),23,16)] if n < limit)
-    flavor_html = f'<div class="aura-divider"></div><div class="aura-flavor" style="font-size:{flavor_px / 750 * 100:.2f}cqw">“{html.escape(flavor)}”</div>' if flavor and not basic else ""
+    flavor_html = f'<div class="aura-divider"></div><div class="aura-flavor" style="font-size:{flavor_px / 750 * 100:.2f}cqw">“{html.escape(flavor)}”</div>' if flavor and not is_land else ""
     power = str(row["power"]).strip()
     stats = f'<div class="aura-stats"><span>{html.escape(power)}/{html.escape(str(row["toughness"]))}</span></div>' if power else ""
     number = f'{int(row["set_number"]):03d}/350' if not basic else ""
     qty = f'<div class="aura-qty">×{in_deck_qty}</div>' if in_deck_qty else ""
     checked = "checked" if flip_all else ""
     rarity = "basic" if basic else str(row["rarity"]).lower()
+    is_foil = rarity in {"rare", "mythic"} and not (is_land and not basic)
     safe_uid = html.escape(uid, quote=True)
+    back_src = local_art_data("aura_card_back_upright.png") or f"{ASSET_BASE}aura_card_back_upright.png"
+
+    # Land palette override for Basic Lands (CardBuilder.GetPalette)
+    land_color_cls = color
+    if basic and row.get("produces"):
+        land_color_cls = SYM_TO_COLOR.get(str(row.get("produces")), color)
+
     def face(inspect: bool = False) -> str:
         rules = re.sub(r"\(([^()]*)\)", lambda m: m.group(1) if re.match(r"\s*[+-]\d+\s*/\s*[+-]\d+", m.group(1)) else "", raw) if inspect else raw
         rules = re.sub(r" +([.,;:])", r"\1", rules)
-        length = len(rules) + (len(flavor) * .7 if flavor and not basic else 0)
-        body = next(body for limit, body in [(110,43), (190,38), (280,32), (380,28), (float("inf"),23)] if length < limit)
-        text_size = (body + (2 if inspect else 0)) / 750 * 100
-        card_type = str(row["card_type"])
-        type_size = max(15, min(32, int(540 / max(len(card_type) * .63, 1)))) / 750 * 100
-        rules_width = (532 if power else 612) / 710 * 100
         set_name = str(row["set"])
         icon_set = set_name if set_name in {"Alpha", "Beta", "Delta"} else "Alpha"
         icon_rarity = rarity if rarity in {"common", "uncommon", "rare"} else "rare"
         icon = local_art_data(f"icons/set_{icon_set}_{icon_rarity}.png")
-        type_label = html.escape(card_type.upper()).replace(" — ", " · ")
-        land_sigil = local_art_data(f"icons/sigil_{str(row.get('produces', 'W'))}.png") if basic else ""
-        land_overlay = f'<div class="aura-land-badge"><img src="{icon}" alt=""></div><img class="aura-land-sigil" src="{land_sigil}" alt="">' if basic else ""
-        medallion = f'<div class="aura-medallion"><img src="{icon}" alt="{html.escape(rarity)}"></div>' if not basic else ""
-        footer_icon = f'<img class="aura-footer-icon" src="{icon}" alt="">' if not basic else ""
+        type_label = html.escape(card_type_str.upper()).replace(" — ", " · ")
+
+        # Latest CardBuilder.luau buildV8 full-art layout for ALL Lands (Basic & Non-Basic)
+        if is_land:
+            entry_turned = ""
+            m_turn = re.search(r"(This landscape (?:comes into play|Pulls Up) Turned\.)", rules)
+            if m_turn:
+                entry_turned = m_turn.group(1)
+                rules = (rules[:m_turn.start()] + rules[m_turn.end():]).strip()
+
+            # Parse produced Energy sigils from "Add {...} to your Energy pool" or basic produces
+            produced: list[str] = []
+            for clause in re.findall(r"Add (.*?) to your Energy pool", rules):
+                for sym in re.findall(r"\{(\w+)\}", clause):
+                    if sym not in produced:
+                        produced.append(sym)
+            if not produced and row.get("produces"):
+                produced = [str(row.get("produces"))]
+
+            sigil_size = 18.13 if len(produced) <= 1 else 14.93
+            sigils_html = []
+            for sym in produced[:3]:
+                s_src, s_fb = symbol_asset(sym)
+                s_val = f'<span class="v8-sigil-val">{html.escape("◇" if sym == "C" else sym)}</span>' if s_fb else ""
+                sigils_html.append(f'<div class="v8-sigil" style="width:{sigil_size:.2f}cqw;height:{sigil_size:.2f}cqw;"><img src="{s_src}" alt="{html.escape(sym)}">{s_val}</div>')
+
+            v8_name_size = max(27, min(60, int(650 / max(len(str(row["name"])) * .51, 1)))) / 750 * 100
+            entry_div = f'<div class="v8-entry-rule">{html.escape(entry_turned)}</div>' if entry_turned else ""
+            collector_txt = f"{html.escape(set_name.upper())} · {number}" if number else html.escape(set_name.upper())
+            return (
+                f'<article class="card-face aura-front aura-v8-land aura-{html.escape(land_color_cls)} rarity-{html.escape(rarity)}{" aura-inspect-face" if inspect else ""}">'
+                f'{art_html}'
+                f'<div class="v8-land-sweep"></div>'
+                f'<div class="v8-top-shade"></div><div class="v8-low-shade"></div>'
+                f'<div class="v8-gold-rim"></div><div class="v8-inner-rim"></div>'
+                f'<div class="v8-set-badge"><img src="{icon}" alt=""></div>'
+                f'{entry_div}'
+                f'<div class="v8-sigils">{"".join(sigils_html)}</div>'
+                f'<div class="v8-rules">{render_rules(rules)}</div>'
+                f'<div class="v8-type-tab">{type_label}</div>'
+                f'<div class="v8-name-bar"><span style="font-size:{v8_name_size:.2f}cqw">{name.upper()}</span></div>'
+                f'<div class="v8-collector">{collector_txt}</div>'
+                f'{qty}</article>'
+            )
+
+        # Latest CardBuilder.Build layout for Creatures, Mudras, Mantras, Seals & Artifacts
+        length = len(rules) + (len(flavor) * .7 if flavor else 0)
+        body = next(body for limit, body in [(110,43), (190,38), (280,32), (380,28), (float("inf"),23)] if length < limit)
+        text_size = (body + (2 if inspect else 0)) / 750 * 100
+        type_size = max(15, min(32, int(540 / max(len(card_type_str) * .63, 1)))) / 750 * 100
+        rules_width = (532 if power else 612) / 710 * 100
+        medallion = f'<div class="aura-medallion"><img src="{icon}" alt="{html.escape(rarity)}"></div>'
+        footer_icon = f'<img class="aura-footer-icon" src="{icon}" alt="">'
+        foil_layer = '<div class="aura-rainbow-foil"></div>' if is_foil else ""
         return (
-            f'<article class="card-face aura-front aura-{color} rarity-{html.escape(rarity)}{" aura-basic" if basic else ""}{" aura-inspect-face" if inspect else ""}" style="--pip-size:{pip_size:.2f}cqw;--name-width:{name_width:.2f}%;--name-size:{name_size:.2f}cqw;--type-size:{type_size:.2f}cqw;--rules-width:{rules_width:.2f}%">'
-            f'{art_html}<div class="aura-halftone"></div><div class="aura-art-shade"></div><div class="aura-frame"></div>{land_overlay}'
+            f'<article class="card-face aura-front aura-{color} rarity-{html.escape(rarity)}{" aura-foil-rare" if is_foil else ""}{" aura-inspect-face" if inspect else ""}" style="--pip-size:{pip_size:.2f}cqw;--name-width:{name_width:.2f}%;--name-size:{name_size:.2f}cqw;--type-size:{type_size:.2f}cqw;--rules-width:{rules_width:.2f}%">'
+            f'{art_html}<div class="aura-halftone"></div><div class="aura-art-shade"></div>{foil_layer}<div class="aura-frame"></div>'
             f'<div class="aura-name"><span>{name}</span></div><div class="aura-costs">{pips}</div>'
-            f'<div class="aura-type"><span>{type_label}</span>{f"<b>★ {html.escape(rarity.upper())}</b>" if basic else ""}</div>{medallion}'
+            f'<div class="aura-type"><span>{type_label}</span></div>{medallion}'
             f'<div class="aura-rules"><div class="aura-rules-content" style="font-size:{text_size:.2f}cqw">{render_rules(rules)}{flavor_html}</div></div>'
-            f'<div class="aura-footer">{footer_icon}<span>{html.escape(str(row["set"]).upper())} · 1ST ED.</span><span>{number}</span></div>{stats}{qty}</article>'
+            f'<div class="aura-footer">{footer_icon}<span>{html.escape(set_name.upper())} · 1ST ED.</span><span>{number}</span></div>{stats}{qty}</article>'
         )
     return (
         f'<div class="aura-card-wrap"><label class="card-scene aura-card-scene{" compact" if compact else ""}" for="{safe_uid}">'
         f'<input class="flip-chk" type="checkbox" id="{safe_uid}" {checked}><div class="card-flipper">{face()}'
-        f'<div class="card-face aura-back"><img src="{ASSET_BASE}aura_card_back_upright.png" alt="Aura card back" loading="lazy"></div></div></label>'
+        f'<div class="card-face aura-back"><img src="{html.escape(back_src, quote=True)}" alt="Aura card back" loading="lazy"></div></div></label>'
         f'<input class="aura-inspect-toggle" type="checkbox" id="inspect_{safe_uid}">'
         f'<label class="aura-inspect-button" for="inspect_{safe_uid}">Inspect</label>'
         f'<div class="aura-inspect-overlay"><label class="aura-inspect-dismiss" for="inspect_{safe_uid}" aria-label="Close inspection"></label>'
@@ -942,6 +995,7 @@ def deck_to_luau(deck_name: str, deck_cards: dict[str, int]) -> str:
 def render_aura_tcg() -> None:
     # ==================== INIT STATE & LOAD DATA ====================
     kessoku_aura_fx = """<style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap');
     @keyframes auraBrowserDeal {
       0% { opacity: 0; transform: translateY(20px) scale(0.95); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
@@ -950,6 +1004,107 @@ def render_aura_tcg() -> None:
       0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
       30% { opacity: 0.55; }
       100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+    }
+    @keyframes auraLandRay {
+      0%, 100% { transform: translateX(-110%) rotate(25deg); opacity: 0; }
+      50% { transform: translateX(110%) rotate(25deg); opacity: 0.22; }
+    }
+    @keyframes auraFoilDrift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    /* Latest CardBuilder.luau: Oswald rules text + white P/T with crisp black outline + Rare Rainbow Foil */
+    .aura-rules-content { font-family: 'Oswald', 'Barlow Condensed', sans-serif !important; font-weight: 600 !important; letter-spacing: 0.01em; }
+    .aura-stats { color: #FFFFFF !important; }
+    .aura-stats span {
+      color: #FFFFFF !important;
+      -webkit-text-stroke: 0.52cqw #000000;
+      paint-order: stroke fill;
+      text-shadow: 0 0.4cqw 0.7cqw rgba(0,0,0,.95), -0.35cqw -0.35cqw 0 #000, 0.35cqw -0.35cqw 0 #000, -0.35cqw 0.35cqw 0 #000, 0.35cqw 0.35cqw 0 #000 !important;
+    }
+    .aura-rainbow-foil {
+      position: absolute; inset: 0; z-index: 4; pointer-events: none;
+      background: linear-gradient(125deg, transparent 15%, rgba(255,138,216,.24) 32%, rgba(255,211,110,.24) 44%, rgba(141,255,176,.22) 55%, rgba(122,223,255,.24) 66%, rgba(180,140,255,.24) 78%, transparent 92%);
+      background-size: 220% 220%;
+      mix-blend-mode: screen;
+      opacity: 0.55;
+      animation: auraFoilDrift 5.5s ease-in-out infinite;
+    }
+    /* Latest CardBuilder.luau buildV8 Full-Art Land Layout (Basic & Dual/Special Lands) */
+    .aura-v8-land { background: #0E0E12; }
+    .v8-land-sweep {
+      position: absolute; inset: -20%; z-index: 2; pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--glow, #FFD97A), transparent);
+      animation: auraLandRay 7s ease-in-out infinite;
+    }
+    .v8-top-shade {
+      position: absolute; left: 0; top: 0; width: 100%; height: 22.86%; z-index: 3; pointer-events: none;
+      background: linear-gradient(180deg, rgba(11,9,16,.52), transparent);
+    }
+    .v8-low-shade {
+      position: absolute; left: 0; top: 51.4%; width: 100%; height: 48.6%; z-index: 3; pointer-events: none;
+      background: linear-gradient(180deg, transparent 0%, rgba(11,9,16,.58) 38%, rgba(11,9,16,.90) 100%);
+    }
+    .v8-gold-rim {
+      position: absolute; inset: 0.93% 0.93% 0.67% 0.93%; z-index: 9; pointer-events: none;
+      border-radius: 3.4cqw; border: 0.95cqw solid #C9A04E;
+    }
+    .v8-inner-rim {
+      position: absolute; inset: 1.87% 1.87% 1.33% 1.87%; z-index: 9; pointer-events: none;
+      border-radius: 2.9cqw; border: 0.28cqw solid var(--glow, #F2C65C); opacity: 0.78;
+    }
+    .v8-set-badge {
+      position: absolute; left: 2.93%; top: 1.9%; width: 10.67%; aspect-ratio: 1; z-index: 10;
+      border-radius: 50%; background: rgba(11,9,16,.62); border: 0.26cqw solid rgba(255,255,255,.22);
+      display: grid; place-items: center;
+    }
+    .v8-set-badge img { width: 70%; height: 70%; object-fit: contain; }
+    .v8-entry-rule {
+      position: absolute; left: 5.33%; right: 5.33%; top: 40.95%; z-index: 10;
+      text-align: center; font-family: 'Oswald', sans-serif; font-size: 4.5cqw; font-weight: 600;
+      color: #FFFFFF; text-shadow: 0 0.35cqw 0.8cqw #000, 0 0 0.4cqw #000;
+    }
+    .v8-sigils {
+      position: absolute; left: 0; right: 0; top: 47.4%; z-index: 10;
+      display: flex; justify-content: center; align-items: center; gap: 3.5cqw;
+    }
+    .v8-sigil {
+      position: relative; display: grid; place-items: center;
+      filter: drop-shadow(0 0 2.4cqw var(--glow, #F2C65C));
+    }
+    .v8-sigil img { width: 100%; height: 100%; object-fit: contain; }
+    .v8-sigil-val {
+      position: absolute; font-family: 'Bangers', cursive; font-size: 7.5cqw; color: #3A342C;
+    }
+    .v8-rules {
+      position: absolute; left: 5.33%; right: 5.33%; top: 66.2%; bottom: 14.5%; z-index: 10;
+      display: flex; flex-direction: column; justify-content: flex-start; align-items: center; text-align: center;
+      font-family: 'Oswald', sans-serif; font-size: 4.55cqw; font-weight: 600; line-height: 1.18;
+      color: #FFFFFF; text-shadow: 0 0.35cqw 0.85cqw #000, 0 0 0.35cqw #000; overflow: hidden;
+    }
+    .v8-rules p { margin: 0 0 0.35em; color: #FFFFFF !important; font: inherit !important; }
+    .v8-rules .kw { color: #FFD97A !important; }
+    .v8-rules .rem { color: #D8CCB4 !important; font-size: 0.85em; }
+    .v8-type-tab {
+      position: absolute; left: 50%; top: 86.1%; transform: translateX(-50%); z-index: 12;
+      padding: 0.7cqw 3.2cqw; border-radius: 1.6cqw;
+      background: rgba(11,9,16,.92); border: 0.3cqw solid var(--glow, #F2C65C);
+      color: #FFF6DA; font-family: 'Montserrat', sans-serif; font-size: 2.7cqw; font-weight: 900;
+      letter-spacing: 0.06em; white-space: nowrap; max-width: 72%; overflow: hidden; text-overflow: ellipsis;
+    }
+    .v8-name-bar {
+      position: absolute; left: 3.2%; right: 3.2%; top: 88.95%; height: 7.05%; z-index: 11;
+      border-radius: 2.2cqw; background: rgba(11,9,16,.76); border: 0.42cqw solid var(--glow, #F2C65C);
+      display: flex; align-items: center; justify-content: center; padding: 0 3.5%;
+    }
+    .v8-name-bar span {
+      font-family: 'Bangers', Impact, sans-serif; color: #FFECAE; letter-spacing: 0.04em;
+      text-shadow: 0 0.35cqw 0.7cqw #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .v8-collector {
+      position: absolute; left: 0; right: 0; bottom: 0.75%; z-index: 11;
+      text-align: center; font-family: 'Montserrat', sans-serif; font-size: 1.85cqw; font-weight: 800;
+      letter-spacing: 0.1em; color: #CBBFA6;
     }
     .aura-card-scene {
       animation: auraBrowserDeal .46s cubic-bezier(.2,.8,.25,1) both;
@@ -964,7 +1119,7 @@ def render_aura_tcg() -> None:
       content: "";
       position: absolute;
       inset: 0;
-      z-index: 9;
+      z-index: 14;
       pointer-events: none;
       background: linear-gradient(108deg, transparent 30%, rgba(255,255,255,.32) 48%, rgba(253,224,71,.24) 54%, transparent 70%);
       transform: translateX(-140%) skewX(-24deg);
@@ -1153,6 +1308,81 @@ def render_aura_tcg() -> None:
                             inspect_card_dialog(r["id"])
 
 
+    def adjust_deck_card(cid: str, delta: int) -> None:
+        cur = st.session_state.deck_cards.get(cid, 0)
+        card = id_map[cid]
+        cap = MAX_DECK if bool(card["basic"]) else MAX_COPIES
+        nxt = max(0, min(cap, cur + delta))
+        if nxt == 0:
+            st.session_state.deck_cards.pop(cid, None)
+        else:
+            st.session_state.deck_cards[cid] = nxt
+
+    def render_interactive_card_grid(
+        cards_df: pd.DataFrame,
+        key_prefix: str,
+        cols_per_row: int = 4,
+        flip_cards: bool = False,
+    ) -> None:
+        """Render cards in a visual grid with instant 1-tap Add / Remove deck controls under each card."""
+        records = [row for _, row in cards_df.iterrows()]
+        for row_start in range(0, len(records), cols_per_row):
+            batch = records[row_start : row_start + cols_per_row]
+            cols = st.columns(cols_per_row, gap="medium")
+            for col_idx, row in enumerate(batch):
+                cid = str(row["id"])
+                is_basic = bool(row["basic"])
+                cap = MAX_DECK if is_basic else MAX_COPIES
+                qty = st.session_state.deck_cards.get(cid, 0)
+                with cols[col_idx]:
+                    st.html(
+                        render_card_html(
+                            row,
+                            flip_all=flip_cards,
+                            uid=f"{key_prefix}_{cid}_{row_start + col_idx}",
+                            in_deck_qty=qty,
+                            compact=True,
+                        )
+                    )
+                    if qty == 0:
+                        st.button(
+                            "➕ Add (+1)",
+                            key=f"{key_prefix}_add0_{cid}_{row_start + col_idx}",
+                            on_click=adjust_deck_card,
+                            args=(cid, 1),
+                            width="stretch",
+                            help=f"Add 1 copy of {row['name']}",
+                        )
+                    else:
+                        b1, b2, b3 = st.columns([1, 1.35, 1])
+                        with b1:
+                            st.button(
+                                "➖",
+                                key=f"{key_prefix}_sub_{cid}_{row_start + col_idx}",
+                                on_click=adjust_deck_card,
+                                args=(cid, -1),
+                                width="stretch",
+                                help="Remove 1 copy",
+                            )
+                        with b2:
+                            limit_txt = "∞" if is_basic else str(cap)
+                            st.markdown(
+                                f"<div style='text-align:center;font-weight:800;padding-top:6px;"
+                                f"font-family:Barlow Condensed,sans-serif;font-size:1.05rem;color:#FFE24A;'>"
+                                f"×{qty} / {limit_txt}</div>",
+                                unsafe_allow_html=True,
+                            )
+                        with b3:
+                            st.button(
+                                "➕",
+                                key=f"{key_prefix}_add_{cid}_{row_start + col_idx}",
+                                on_click=adjust_deck_card,
+                                args=(cid, 1),
+                                disabled=(qty >= cap),
+                                width="stretch",
+                                help="Add 1 copy",
+                            )
+
     # ==================== SECTION 2: CARD GALLERY ====================
     st.markdown(
         f'<div class="k-sec-head"><div><div class="k-sec-kicker">02 &bull; CARD GALLERY</div>'
@@ -1315,95 +1545,12 @@ def render_aura_tcg() -> None:
                 )
 
             page_df = filtered.iloc[start:end]
-            cards_html = "".join(
-                render_card_html(
-                    row,
-                    flip_all=flip_all,
-                    uid=f"c_{page_num}_{idx}",
-                    in_deck_qty=st.session_state.deck_cards.get(row["id"], 0),
-                )
-                for idx, (_, row) in enumerate(page_df.iterrows())
+            render_interactive_card_grid(
+                page_df,
+                key_prefix=f"gal_p{page_num}",
+                cols_per_row=4,
+                flip_cards=flip_all,
             )
-            st.html(f'<div class="aura-grid">{cards_html}</div>')
-
-    # -------------------- TAB 2: VISUAL GALLERY DECK EDITOR & AUTO-GENERATOR --------------------
-    def adjust_deck_card(cid: str, delta: int) -> None:
-        cur = st.session_state.deck_cards.get(cid, 0)
-        card = id_map[cid]
-        cap = MAX_DECK if bool(card["basic"]) else MAX_COPIES
-        nxt = max(0, min(cap, cur + delta))
-        if nxt == 0:
-            st.session_state.deck_cards.pop(cid, None)
-        else:
-            st.session_state.deck_cards[cid] = nxt
-
-
-    def render_interactive_card_grid(
-        cards_df: pd.DataFrame,
-        key_prefix: str,
-        cols_per_row: int = 4,
-        flip_cards: bool = False,
-    ) -> None:
-        """Render comic cards in a visual grid with instant 1-tap Add / Remove controls under each card."""
-        records = [row for _, row in cards_df.iterrows()]
-        for row_start in range(0, len(records), cols_per_row):
-            batch = records[row_start : row_start + cols_per_row]
-            cols = st.columns(cols_per_row, gap="medium")
-            for col_idx, row in enumerate(batch):
-                cid = str(row["id"])
-                is_basic = bool(row["basic"])
-                cap = MAX_DECK if is_basic else MAX_COPIES
-                qty = st.session_state.deck_cards.get(cid, 0)
-                with cols[col_idx]:
-                    st.html(
-                        render_card_html(
-                            row,
-                            flip_all=flip_cards,
-                            uid=f"{key_prefix}_{cid}_{row_start + col_idx}",
-                            in_deck_qty=qty,
-                            compact=True,
-                        )
-                    )
-                    if qty == 0:
-                        st.button(
-                            "➕ Add (+1)",
-                            key=f"{key_prefix}_add0_{cid}_{row_start + col_idx}",
-                            on_click=adjust_deck_card,
-                            args=(cid, 1),
-                            width="stretch",
-                            help=f"Add 1 copy of {row['name']}",
-                        )
-                    else:
-                        b1, b2, b3 = st.columns([1, 1.35, 1])
-                        with b1:
-                            st.button(
-                                "➖",
-                                key=f"{key_prefix}_sub_{cid}_{row_start + col_idx}",
-                                on_click=adjust_deck_card,
-                                args=(cid, -1),
-                                width="stretch",
-                                help="Remove 1 copy",
-                            )
-                        with b2:
-                            limit_txt = "∞" if is_basic else str(cap)
-                            st.markdown(
-                                f"<div style='text-align:center;font-weight:800;padding-top:6px;"
-                                f"font-family:Barlow Condensed,sans-serif;font-size:1.05rem;color:#FFE24A;'>"
-                                f"×{qty} / {limit_txt}</div>",
-                                unsafe_allow_html=True,
-                            )
-                        with b3:
-                            st.button(
-                                "➕",
-                                key=f"{key_prefix}_add_{cid}_{row_start + col_idx}",
-                                on_click=adjust_deck_card,
-                                args=(cid, 1),
-                                disabled=(qty >= cap),
-                                width="stretch",
-                                help="Add 1 copy",
-                            )
-
-
 
     # ==================== SECTION 3: DECK EDITOR & ANALYTICS ====================
     st.markdown(
@@ -1418,8 +1565,8 @@ def render_aura_tcg() -> None:
         "📋 CSV Table",
     ])
 
-    if "deck_view_mode" not in st.session_state:
-        st.session_state.deck_view_mode = "➕ Tap Cards to Add"
+    if "deck_view_mode" not in st.session_state or st.session_state.deck_view_mode == "➕ Tap Cards to Add":
+        st.session_state.deck_view_mode = "🃏 My Deck Gallery"
 
     with tab_deck:
         is_valid, total_cards, problems = validate_deck(st.session_state.deck_cards, id_map)
@@ -1481,10 +1628,25 @@ def render_aura_tcg() -> None:
                     st.session_state.test_hand = expanded[:OPENING_HAND]
                     st.session_state.deck_view_mode = "🃏 My Deck Gallery"
 
-        # --- Deck Editor Visual Mode Switcher ---
+        # --- Quick-Add Basic Lands Strip (always available without duplicating the full card gallery) ---
+        st.markdown("##### 🌿 Quick-Add Basic Lands (+2 per tap · Unlimited) &nbsp;·&nbsp; <span style='font-size:12px;color:#9AA4B2;font-weight:600;'>Tap ➕ on any card in Section 02 (Card Gallery) above to add cards here</span>", unsafe_allow_html=True)
+        land_cols = st.columns(5)
+        for col_widget, (cname, lid) in zip(land_cols, COLOR_TO_BASIC_ID.items()):
+            land_card = id_map[lid]
+            l_qty = st.session_state.deck_cards.get(lid, 0)
+            with col_widget:
+                st.button(
+                    f"➕ {land_card['name']} ({l_qty})",
+                    key=f"quickland_{lid}",
+                    on_click=adjust_deck_card,
+                    args=(lid, 2),
+                    width="stretch",
+                )
+
+        # --- Deck Editor Visual Mode Switcher (NO duplicate card album) ---
         v_col, c_col = st.columns([3.2, 1])
         with v_col:
-            view_options = ["➕ Tap Cards to Add", "🃏 My Deck Gallery", "📊 Curve, Table & Export"]
+            view_options = ["🃏 My Deck Gallery", "📊 Curve, Table & Export"]
             cur_idx = view_options.index(st.session_state.deck_view_mode) if st.session_state.deck_view_mode in view_options else 0
             chosen_view = st.radio(
                 "Deck Editor View",
@@ -1495,76 +1657,12 @@ def render_aura_tcg() -> None:
             )
             st.session_state.deck_view_mode = chosen_view
         with c_col:
-            grid_cols = st.select_slider("Cards / Row", options=[2, 3, 4], value=3, key="deck_grid_cols")
+            grid_cols = st.select_slider("Cards / Row", options=[2, 3, 4], value=4, key="deck_grid_cols")
 
-        # ==================== MODE 1: TAP-TO-ADD VISUAL CARD GALLERY ====================
-        if chosen_view == "➕ Tap Cards to Add":
-            # Quick-Add Basic Lands Strip (1 tap adds +2, visible right above card pool)
-            st.markdown("##### 🌿 Quick-Add Basic Lands (+2 per tap · Unlimited)")
-            land_cols = st.columns(5)
-            for col_widget, (cname, lid) in zip(land_cols, COLOR_TO_BASIC_ID.items()):
-                land_card = id_map[lid]
-                l_qty = st.session_state.deck_cards.get(lid, 0)
-                with col_widget:
-                    st.button(
-                        f"➕ {land_card['name']} ({l_qty})",
-                        key=f"quickland_{lid}",
-                        on_click=adjust_deck_card,
-                        args=(lid, 2),
-                        width="stretch",
-                    )
-
-            add_pool = filtered if len(filtered) > 0 else df
-            # Active filter color banner so users see active sidebar filters while picking
-            pool_pills = []
-            for col_name in color_options:
-                cnt = int(add_pool["color_list"].map(lambda cl, cn=col_name: cn in cl).sum())
-                if cnt > 0:
-                    bg, _ = COLOR_CHIP_STYLE[col_name]
-                    pool_pills.append(f'<span class="color-pill-stat" style="background:{bg};">{col_name}: {cnt}</span>')
-            pool_label = f"PICKER POOL ({' + '.join(selected_colors)})" if selected_colors else "PICKER POOL (ALL COLORS)"
-            st.html(
-                f'<div class="selected-filter-pane" style="background:{pane_bg};">'
-                f'<span class="selected-filter-title">{html.escape(pool_label)}:</span>'
-                f'{"".join(pool_pills)}</div>'
-            )
-
-            p_size_col, p_info_col, p_num_col = st.columns([1.2, 2.5, 1.1])
-            with p_size_col:
-                picker_page_size = st.selectbox("Show per page", [12, 16, 24], index=1, key="picker_ps")
-            picker_pages = max(1, math.ceil(len(add_pool) / picker_page_size))
-            with p_num_col:
-                picker_page = int(
-                    st.number_input(
-                        f"Picker Page (1–{picker_pages})",
-                        min_value=1,
-                        max_value=picker_pages,
-                        value=1,
-                        step=1,
-                        key="picker_pg",
-                    )
-                )
-            p_start = (picker_page - 1) * picker_page_size
-            p_end = min(p_start + picker_page_size, len(add_pool))
-            with p_info_col:
-                st.markdown(
-                    f"<div style='padding-top:30px;'>Tap <b>➕ Add</b> under any card to add a copy · "
-                    f"Showing <b>{p_start + 1}–{p_end}</b> of <b>{len(add_pool):,}</b> filtered cards "
-                    f"(use sidebar to search/filter)</div>",
-                    unsafe_allow_html=True,
-                )
-
-            render_interactive_card_grid(
-                add_pool.iloc[p_start:p_end],
-                key_prefix=f"pick_p{picker_page}",
-                cols_per_row=grid_cols,
-                flip_cards=flip_all,
-            )
-
-        # ==================== MODE 2: MY DECK VISUAL COMIC GALLERY ====================
-        elif chosen_view == "🃏 My Deck Gallery":
+        # ==================== MODE 1: MY DECK VISUAL COMIC GALLERY ====================
+        if chosen_view == "🃏 My Deck Gallery":
             if not st.session_state.deck_cards:
-                st.info("Your deck is empty! Click **⚡ Auto-Generate Deck** above or switch to **➕ Tap Cards to Add** to visually pick cards.")
+                st.info("Your deck is empty! Tap **➕** on cards in **02 • Card Gallery** above, tap a Basic Land button, or click **⚡ Auto-Generate Deck**.")
             else:
                 # Build ordered dataframe of chosen cards
                 chosen_ids = [cid for cid in st.session_state.deck_cards if cid in id_map]
