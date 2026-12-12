@@ -837,6 +837,36 @@ def aura_tcg_page() -> None:
                 """
             )
 
+    _render_section_head("EXPANSION BOOSTERS", "Three Collectible Sets", "Each expansion brings distinct color identities, mechanics, and full-art collectibles.")
+    ap1, ap2, ap3 = st.columns(3, gap="medium")
+    aura_packs = [
+        ("Alpha", "pack_alpha.png", "#F43F5E", "1ST EDITION", stats.get("alpha", 0), "Foundational set introducing the five Energy colors and core combat keywords."),
+        ("Beta", "pack_beta.png", "#38BDF8", "EXPANSION II", stats.get("beta", 0), "Expands multicolor synergies, tactical instants, and arena control tools."),
+        ("Delta", "pack_delta.png", "#FFB84D", "EXPANSION III", stats.get("delta", 0), "High-impact artifacts, late-game finishers, and combo enablers."),
+    ]
+    for col, (set_name, pack_file, p_accent, p_tag, p_count, p_blurb) in zip((ap1, ap2, ap3), aura_packs):
+        pack_uri = local_art_data(f"packs/{pack_file}") if "local_art_data" in dir() else ""
+        from kessoku_site.aura_tcg import local_art_data as _aura_art_data
+        pack_uri = _aura_art_data(f"packs/{pack_file}")
+        pack_img = (
+            f'<img src="{pack_uri}" alt="{set_name} Booster" '
+            f'style="width:130px;height:180px;object-fit:contain;margin:0 auto 10px;display:block;'
+            f'filter:drop-shadow(0 10px 22px {p_accent}44);">'
+            if pack_uri else ""
+        )
+        with col:
+            _html(
+                f"""
+                <div class="k-accent-card" style="--accent:{p_accent};text-align:center;">
+                  {pack_img}
+                  <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{p_accent};">{p_tag}</div>
+                  <h3 style="margin:6px 0 4px;font-size:22px;font-weight:950;color:#F5F3EE;">{set_name.upper()}</h3>
+                  <div style="font-size:11px;font-weight:800;color:{p_accent};margin-bottom:6px;">{p_count} cards</div>
+                  <p style="margin:0;font-size:12px;color:#9AA4B2;line-height:1.45;">{p_blurb}</p>
+                </div>
+                """
+            )
+
     _render_auth_box("aura_tcg", "#F43F5E")
     render_aura_tcg()
 
@@ -922,6 +952,19 @@ def myth_tcg_page() -> None:
                 </div>
                 """
             )
+
+    _render_section_head("FEATURED HIGH-RARITY CARDS", "Mythic & Rare Highlights", "Four high-rarity cards sampled from across the four ancient empires.")
+    import random as _rand
+    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html, inject_myth_styles as _inject_myth_styles
+    _inject_myth_styles()
+    high_pool = [c for c in cards if str(c.get("rarity", "")).lower() in {"mythic", "legend", "legendary", "rare", "epic"} and c.get("art_file")]
+    if len(high_pool) < 4:
+        high_pool = [c for c in cards if c.get("art_file")] or cards
+    featured_myth = _rand.sample(high_pool, min(4, len(high_pool)))
+    mf_cols = st.columns(4, gap="medium")
+    for col, mc in zip(mf_cols, featured_myth):
+        with col:
+            _html(_render_myth_card_html(mc, large=False))
 
     _render_auth_box("myth_tcg", "#F59E0B")
     render_myth_tcg_viewer()

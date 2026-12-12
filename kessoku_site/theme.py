@@ -86,12 +86,14 @@ a{{color:inherit;}}
 
 /* Bold Game-Studio Hero */
 .k-hero{{
-  min-height:min(54vh, 490px); position:relative; overflow:hidden;
+  min-height:510px; position:relative; overflow:hidden;
   display:grid; grid-template-columns:1.25fr .75fr; align-items:center; gap:2.5rem;
-  border:1px solid var(--line); border-radius:28px;
-  padding:clamp(1.8rem,4vw,3.8rem);
-  background:linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,255,255,.012) 60%);
-  isolation:isolate; box-shadow:var(--shadow); margin-bottom:1.25rem;
+  border:1px solid rgba(255,255,255,.11); border-radius:28px;
+  padding:clamp(2rem,4.2vw,3.8rem);
+  background:
+    radial-gradient(circle at 74% 48%, color-mix(in srgb, var(--hero-accent, var(--theme-accent)) 24%, transparent), transparent 36rem),
+    linear-gradient(115deg, #0D1017 0%, #111520 52%, #19131F 100%);
+  isolation:isolate; box-shadow:0 28px 72px rgba(0,0,0,.48); margin-bottom:1.25rem;
 }}
 .k-hero:before{{
   content:""; position:absolute; inset:0; z-index:-3;
