@@ -59,6 +59,22 @@ def _render_topbar() -> None:
         if uri
         else '<div class="k-logo-img" style="background:#F45338;display:grid;place-items:center;font-weight:950;color:#F5F3EE;">KS</div>'
     )
+    user = st.session_state.get("roblox_user")
+    if user:
+        mode_tag = "DEMO" if user.get("is_demo") else "OAUTH SYNC"
+        right_pill = (
+            f'<div class="k-live" style="border-color:rgba(52,211,153,.35);">'
+            f'<span class="k-dot" style="background:#34D399;box-shadow:0 0 10px #34D399;"></span>'
+            f'<span>KESSOKU COMPANION &bull; @{user.get("username", "Robloxian")} ({mode_tag})</span>'
+            f'</div>'
+        )
+    else:
+        right_pill = (
+            '<div class="k-live">'
+            '<span class="k-dot"></span>'
+            '<span>REVENANTS &bull; HEIST CITY &bull; AURA! TCG &bull; MYTHS &amp; LEGENDS</span>'
+            '</div>'
+        )
     _html(
         f"""
         <div class="k-topline">
@@ -69,10 +85,7 @@ def _render_topbar() -> None:
               <div class="k-sub">INDEPENDENT ROBLOX STUDIO &bull; EST. 2022</div>
             </div>
           </div>
-          <div class="k-live">
-            <span class="k-dot"></span>
-            <span>REVENANTS &bull; HEIST CITY &bull; AURA! TCG &bull; MYTHS &amp; LEGENDS</span>
-          </div>
+          {right_pill}
         </div>
         """
     )
@@ -135,6 +148,7 @@ def route_from_query() -> str:
 
 def set_route(route: str) -> None:
     st.query_params["view"] = route
+    st.session_state["_nav_sync_target"] = route
     st.rerun()
 
 
@@ -148,34 +162,9 @@ def navigation() -> str:
         icons=["house-fill", "crosshair", "car-front-fill", "lightning-charge-fill", "shield-shaded"],
         default_index=default_index,
         orientation="horizontal",
-        styles={
-            "container": {
-                "padding": "4px!important",
-                "background-color": "rgba(18,24,32,0.75)",
-                "border": "1px solid rgba(255,255,255,0.10)",
-                "border-radius": "16px",
-                "margin-bottom": "1.1rem",
-            },
-            "icon": {"color": "#9AA4B2", "font-size": "15px"},
-            "nav-link": {
-                "font-size": "12.5px",
-                "font-weight": "850",
-                "letter-spacing": ".06em",
-                "text-align": "center",
-                "margin": "0 3px",
-                "padding": "11px 12px",
-                "border-radius": "12px",
-                "background": "transparent",
-                "color": "#D5DCE6",
-            },
-            "nav-link-selected": {
-                "background-color": "#F45338",
-                "color": "#0B0E12",
-                "font-weight": "950",
-            },
-        },
+        key="main-nav-primary",
     )
-    if selected != default and default in options:
+    if selected != default and selected in options:
         st.query_params["view"] = selected
     return selected
 
@@ -183,38 +172,38 @@ def navigation() -> str:
 # ==================== PLAYER COMPANION WIDGETS ====================
 
 def _render_revenants_companion_showcase(accent: str = "#F45338") -> None:
-    """Explicit, highlighted showcase explaining what the Revenants Companion is, does, and why it's useful."""
+    """Highlighted showcase explaining what Kessoku Companion does across all Kessoku Games."""
     _html(
         f"""
         <div class="k-gadget" style="border:1px solid rgba(244,83,56,.38);border-top:4px solid {accent};background:linear-gradient(145deg, rgba(244,83,56,.10), rgba(14,19,26,.94) 55%);margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <span style="font-size:11px;font-weight:950;letter-spacing:.16em;color:{accent};">LIVE ROBLOX ACCOUNT INTEGRATION &bull; OFFICIAL WEB COMPANION</span>
-            <span class="k-chip" style="border-color:#34D399;color:#34D399;">OAUTH 2.0 VERIFIED</span>
+            <span style="font-size:11px;font-weight:950;letter-spacing:.16em;color:{accent};">LIVE ROBLOX ACCOUNT INTEGRATION &bull; KESSOKU COMPANION</span>
+            <span class="k-chip" style="border-color:#34D399;color:#34D399;">OAUTH 2.0 + LIVE DATASTORE SYNC</span>
           </div>
-          <h3 style="margin:8px 0 6px;font-size:28px;font-weight:950;color:#F5F3EE;">Revenants Live Player Companion</h3>
+          <h3 style="margin:8px 0 6px;font-size:28px;font-weight:950;color:#F5F3EE;">Kessoku Companion</h3>
           <p style="margin:0 0 16px;font-size:14px;color:#CFD7E2;line-height:1.55;max-width:80ch;">
-            Your out-of-game command center synced directly with your Roblox account. Sign in from any desktop or phone browser to inspect your real career record, review your 3 prepared loadouts, track operator &amp; weapon upgrade paths, and jump straight back into a 5v5 match.
+            One Roblox OAuth 2.0 sign-in automatically syncs and caches your live progression across Revenants, Heist City, Aura! TCG, and Myths &amp; Legends — and lets you safely edit legal loadouts, cosmetics, decks, and profile settings straight back to Roblox DataStore.
           </p>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
             <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #F45338;border-radius:12px;padding:12px;">
-              <div style="font-size:10px;font-weight:900;color:#F45338;letter-spacing:.1em;">01 &bull; CAREER TELEMETRY</div>
-              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">Real K/D &amp; Match History</div>
-              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Check eliminations, win rate, PvP streaks, and Zombie Descent high floors anywhere.</div>
+              <div style="font-size:10px;font-weight:900;color:#F45338;letter-spacing:.1em;">01 &bull; AUTO-SYNC &amp; CACHE</div>
+              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">Instant Game Lookup</div>
+              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Sign in once — opening any game automatically loads and caches your live Roblox DataStore profile.</div>
             </div>
             <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #38BDF8;border-radius:12px;padding:12px;">
-              <div style="font-size:10px;font-weight:900;color:#38BDF8;letter-spacing:.1em;">02 &bull; LOADOUT INSPECTOR</div>
-              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">All 3 Active Presets</div>
-              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Review your equipped Operators, Main/Secondary weapons, and Special gear before queuing.</div>
+              <div style="font-size:10px;font-weight:900;color:#38BDF8;letter-spacing:.1em;">02 &bull; LEGAL WEB EDITING</div>
+              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">Save Directly to Roblox</div>
+              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Customize loadouts, active garage vehicles, TCG decks, and unlocked cosmetics with strict legality checks.</div>
             </div>
             <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #FFB84D;border-radius:12px;padding:12px;">
-              <div style="font-size:10px;font-weight:900;color:#FFB84D;letter-spacing:.1em;">03 &bull; PROGRESSION &amp; WALLET</div>
-              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">Plan Your Next Upgrade</div>
-              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Track earned currency, rank milestones, and unlock progress across all 15 operators.</div>
+              <div style="font-size:10px;font-weight:900;color:#FFB84D;letter-spacing:.1em;">03 &bull; 4 CONNECTED WORLDS</div>
+              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">Unified Identity</div>
+              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Revenants, Heist City, Aura! TCG, and Myths &amp; Legends each have a tailored Kessoku Companion panel.</div>
             </div>
             <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #34D399;border-radius:12px;padding:12px;">
               <div style="font-size:10px;font-weight:900;color:#34D399;letter-spacing:.1em;">04 &bull; INSTANT LAUNCH</div>
               <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">One-Click Roblox Join</div>
-              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Read-only OAuth sign-in keeps your account safe with a direct deep link into Revenants.</div>
+              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Verified OAuth 2.0 identity keeps your account safe with direct deep links back into each game.</div>
             </div>
           </div>
         </div>
@@ -235,22 +224,33 @@ def _render_auth_box(game_key: str, accent: str) -> None:
             render_player_companion(user)
         return
 
+    auth_err = st.session_state.get("auth_error")
+    if auth_err:
+        st.error(auth_err)
+
+    view_for_game = {
+        "revenants": "Revenants",
+        "heist_city": "Heist City",
+        "aura_tcg": "Aura TCG",
+        "myth_tcg": "Myths & Legends",
+    }.get(game_key, "Home")
+
     auth_copy = {
         "revenants": (
-            "Connect Your Roblox Account to Revenants",
-            "Authenticate with official Roblox OAuth 2.0 (read-only profile access) or open the live demo profile right now to explore career K/D, equipped 3-loadout presets, unlocked operators, and match stats.",
+            "Kessoku Companion — Revenants",
+            "Authenticate with official Roblox OAuth 2.0 to automatically sync and cache your Revenants profile, inspect career K/D and all 3 loadouts, and save legal loadout & preference edits back to Roblox DataStore.",
         ),
         "aura_tcg": (
-            "Connect Your Roblox Account to Aura! TCG",
-            "Authenticate with official Roblox OAuth 2.0 (read-only profile access) or launch a demo profile to sync your Roblox identity with your Aura! TCG decklists and Luau exports.",
+            "Kessoku Companion — Aura! TCG",
+            "Authenticate with official Roblox OAuth 2.0 to automatically load and cache your Aura! TCG profile, owned card collection, and saved Roblox decks — and sync legal profile or deck updates directly back to Roblox.",
         ),
         "myth_tcg": (
-            "Connect Your Roblox Account to Myths & Legends",
-            "Authenticate with official Roblox OAuth 2.0 (read-only profile access) or launch a demo profile to link your Roblox profile with your Myths & Legends collection and booster pulls.",
+            "Kessoku Companion — Myths & Legends",
+            "Authenticate with official Roblox OAuth 2.0 to automatically load and cache your Myths & Legends profile, Civilizaciones collection, and career stats — and customize unlocked titles, banners, frames, and showcase cards live.",
         ),
         "heist_city": (
-            "Connect Your Roblox Account to Heist City",
-            "Sign in with Roblox OAuth 2.0 or launch a demo profile to inspect your wallet, owned vehicle garage, skill allocations, and completed jobs.",
+            "Kessoku Companion — Heist City",
+            "Authenticate with official Roblox OAuth 2.0 to automatically load and cache your Heist City wallet, gang standing, and owned garage — and save legal alias, gang, active vehicle, and preference changes live.",
         ),
     }
     title, desc = auth_copy.get(game_key, auth_copy["revenants"])
@@ -267,14 +267,13 @@ def _render_auth_box(game_key: str, accent: str) -> None:
             """
         )
     with c2:
-        auth_url = get_roblox_auth_url()
+        auth_url = get_roblox_auth_url(return_view=view_for_game)
         if auth_url:
             st.link_button("LOGIN WITH ROBLOX (OAUTH 2.0)", auth_url, width="stretch")
         else:
             st.caption("Official Roblox OAuth activates automatically when client credentials are configured.")
         if st.button("LAUNCH LIVE DEMO PROFILE →", key=f"demo_btn_{game_key}", width="stretch"):
-            login_as_demo()
-            st.rerun()
+            login_as_demo(rerun=True)
 
 
 # ==================== PAGE: HOME ====================
@@ -303,11 +302,11 @@ def home_page() -> None:
             <div class="k-hero-bar">KESSOKU GAMES &bull; ROBLOX STUDIO</div>
             <h1 class="k-display">PLAY BOLD.<br>COMPETE FAIR.</h1>
             <p class="k-lede">
-              An independent Roblox studio building competitive tactical action, living open-world cities, and two distinct trading card games — backed by live Roblox Web Companion tools.
+              An independent Roblox studio building competitive tactical action, living open-world cities, and two distinct trading card games — powered by Kessoku Companion live Roblox sync.
             </p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>4</strong> ACTIVE WORLDS</span>
-              <span class="k-badge"><strong>LIVE</strong> ROBLOX COMPANION</span>
+              <span class="k-badge"><strong>KESSOKU</strong> COMPANION</span>
               <span class="k-badge"><strong>MOBILE &bull; PC &bull; CONSOLE</strong></span>
               <span class="k-badge"><strong>NO PAYWALLS</strong></span>
             </div>
@@ -326,20 +325,20 @@ def home_page() -> None:
         ]
     )
 
-    # EXPLICIT REVENANTS COMPANION SPOTLIGHT ON HOME
+    # KESSOKU COMPANION SPOTLIGHT ON HOME
     _render_section_head(
         "CONNECTED EXPERIENCE",
-        "Revenants Live Web Companion",
-        "Stay connected to your Roblox progression outside the game — inspect real stats, loadouts, and upgrades from any browser.",
+        "Kessoku Companion",
+        "One Roblox OAuth 2.0 sign-in syncs, caches, and unlocks legal live editing across all four Kessoku Games worlds.",
     )
     _render_revenants_companion_showcase("#F45338")
     comp_c1, comp_c2 = st.columns([1.2, 1.0], gap="medium")
     with comp_c1:
-        if st.button("OPEN REVENANTS & LIVE COMPANION →", key="home_jump_companion", width="stretch"):
+        if st.button("OPEN REVENANTS & KESSOKU COMPANION →", key="home_jump_companion", width="stretch"):
             set_route("Revenants")
     with comp_c2:
-        if st.button("TRY COMPANION WITH DEMO PROFILE →", key="home_demo_companion", width="stretch"):
-            login_as_demo()
+        if st.button("TRY KESSOKU COMPANION (DEMO PROFILE) →", key="home_demo_companion", width="stretch"):
+            login_as_demo(rerun=False)
             set_route("Revenants")
 
     # 4-GAME PORTFOLIO (2x2 BIG VISUAL CARDS)
@@ -359,13 +358,13 @@ def home_page() -> None:
                 </div>
                 <h3 class="k-game-title">REVENANTS</h3>
                 <div class="k-game-tag">Accessible controls. Competitive depth.</div>
-                <p class="k-game-copy">4-minute 5v5 top-down battles, directional firing cone, 3 adaptive loadouts, physics cover, 10-floor Zombie Descent, and live Roblox Web Companion.</p>
+                <p class="k-game-copy">4-minute 5v5 top-down battles, directional firing cone, 3 adaptive loadouts, physics cover, 10-floor Zombie Descent, and Kessoku Companion live sync.</p>
               </div>
               <div class="k-game-metrics">
                 <span class="k-chip">5v5 PVP</span>
                 <span class="k-chip">15 OPERATORS</span>
                 <span class="k-chip">60 WEAPONS</span>
-                <span class="k-chip">WEB COMPANION</span>
+                <span class="k-chip">KESSOKU COMPANION</span>
               </div>
             </div>
             """
@@ -521,7 +520,7 @@ def revenants_page() -> None:
             <div class="k-hero-bar">REVENANTS [5V5] &bull; KESSOKU GAMES</div>
             <h1 class="k-display">REVENANTS</h1>
             <p class="k-lede">
-              Accessible controls. Competitive depth. A mobile-first top-down tactical shooter built around movement, three adaptive loadouts, physics-driven battlegrounds, and a live Roblox Web Companion.
+              Accessible controls. Competitive depth. A mobile-first top-down tactical shooter built around movement, three adaptive loadouts, physics-driven battlegrounds, and Kessoku Companion live sync.
             </p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>5v5</strong> TEAM COMBAT</span>
@@ -557,17 +556,16 @@ def revenants_page() -> None:
             (str(n_ops), "AUTHORED OPERATORS", "Distinct historical identities & HP profiles", "#F45338"),
             (str(n_weps), "AUTHORED WEAPONS", "15 Main · 27 Secondary · 18 Special", "#38BDF8"),
             ("3 SLOTS", "ADAPTIVE LOADOUTS", "Switch tactical specialization on respawn", "#FFB84D"),
-            ("LIVE SYNC", "ROBLOX WEB COMPANION", "OAuth 2.0 career stats & loadout tracker", "#34D399"),
+            ("LIVE SYNC", "KESSOKU COMPANION", "OAuth 2.0 career stats & live loadout editor", "#34D399"),
         ]
     )
 
-    # HIGHLIGHTED FLAGSHIP FEATURE: LIVE ROBLOX WEB COMPANION
+    # KESSOKU COMPANION — REVENANTS
     _render_section_head(
-        "OFFICIAL WEB COMPANION",
-        "Your Live Revenants Command Center",
-        "Connect your Roblox account to inspect real career telemetry, review all 3 loadouts, and plan upgrades from any browser.",
+        "KESSOKU COMPANION",
+        "Revenants Command Center",
+        "Connect your Roblox account to auto-sync career telemetry, edit unlocked loadouts, and save directly to Roblox DataStore.",
     )
-    _render_revenants_companion_showcase("#F45338")
     _render_auth_box("revenants", "#F45338")
 
     # 1. Interactive 15-Operator Roster & Stat Comparator
@@ -676,7 +674,7 @@ def heist_city_page() -> None:
     _render_section_head("FACTIONS & PLAYSTYLES", "Choose Your Crew & Combat Style", "Explore the 3 gang factions, 6 martial arts disciplines, 24 skills, and 60 city weapons.")
     render_heist_factions_and_playstyles("#FFB84D")
 
-    _render_section_head("COMPANION", "Heist City Player Profile", "Inspect your wallet, garage fleet, skill allocations, and completed jobs.")
+    _render_section_head("KESSOKU COMPANION", "Heist City Companion", "Auto-sync your live wallet, gang standing, owned garage, and legal profile settings.")
     _render_auth_box("heist_city", "#FFB84D")
 
 
@@ -844,9 +842,8 @@ def aura_tcg_page() -> None:
         ("Beta", "pack_beta.png", "#38BDF8", "EXPANSION II", stats.get("beta", 0), "Expands multicolor synergies, tactical instants, and arena control tools."),
         ("Delta", "pack_delta.png", "#FFB84D", "EXPANSION III", stats.get("delta", 0), "High-impact artifacts, late-game finishers, and combo enablers."),
     ]
+    from kessoku_site.aura_tcg import local_art_data as _aura_art_data
     for col, (set_name, pack_file, p_accent, p_tag, p_count, p_blurb) in zip((ap1, ap2, ap3), aura_packs):
-        pack_uri = local_art_data(f"packs/{pack_file}") if "local_art_data" in dir() else ""
-        from kessoku_site.aura_tcg import local_art_data as _aura_art_data
         pack_uri = _aura_art_data(f"packs/{pack_file}")
         pack_img = (
             f'<img src="{pack_uri}" alt="{set_name} Booster" '
@@ -867,6 +864,7 @@ def aura_tcg_page() -> None:
                 """
             )
 
+    _render_section_head("KESSOKU COMPANION", "Aura! TCG Companion", "Auto-sync your Roblox collection, saved decks, and legal in-game profile settings.")
     _render_auth_box("aura_tcg", "#F43F5E")
     render_aura_tcg()
 
@@ -893,6 +891,32 @@ def myth_tcg_page() -> None:
 
     st.html(
         f"""
+        <style>
+        .myth-fan-stage {{
+          position: relative;
+          height: 360px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }}
+        .myth-fan-stage .aura-fan-card {{
+          position: absolute;
+          width: 195px;
+          aspect-ratio: 5 / 7;
+          z-index: var(--z, 1);
+          transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--deg, 0deg));
+          transition: transform .25s ease, z-index .25s ease;
+          filter: drop-shadow(0 18px 32px rgba(0,0,0,.55));
+        }}
+        .myth-fan-stage .aura-fan-card:hover {{
+          z-index: 20;
+          transform: translate(var(--dx, 0px), calc(var(--dy, 0px) - 14px)) rotate(0deg) scale(1.06);
+        }}
+        .myth-fan-stage .cr-card {{
+          width: 100% !important;
+          height: 100% !important;
+        }}
+        </style>
         <div class="k-hero" style="--hero-accent:#F59E0B;">
           <div class="k-hero-glow"></div>
           <div>
@@ -913,7 +937,7 @@ def myth_tcg_page() -> None:
               </a>
             </div>
           </div>
-          <div style="position:relative;height:360px;display:flex;align-items:center;justify-content:center;">
+          <div class="myth-fan-stage">
             {fan_cards_html}
           </div>
         </div>
@@ -973,6 +997,7 @@ def myth_tcg_page() -> None:
         with col:
             _html(_render_myth_card_html(mc, large=False))
 
+    _render_section_head("KESSOKU COMPANION", "Myths & Legends Companion", "Auto-sync your Civilizaciones collection, career stats, and unlocked profile cosmetics.")
     _render_auth_box("myth_tcg", "#F59E0B")
     render_myth_tcg_viewer()
 
