@@ -9,50 +9,40 @@ LABELS = {"Aura TCG": "Aura! TCG"}
 NAVIGATION_CSS = """
 <style>
 .st-key-game-tabs {
- background: #101218;
- border-bottom: 1px solid #45424a;
+ padding:8px; border:1px solid rgba(255,255,255,.1); border-radius:18px;
+ background:linear-gradient(120deg,#161c25,#0d1118); box-shadow:0 12px 34px rgba(0,0,0,.24);
 }
-.st-key-game-tabs > [data-testid="stHorizontalBlock"] {gap:0}
-.st-key-game-tabs button, .st-key-game-tabs button:hover {
- position: relative;
- min-height: 54px;
- border: 0 !important;
- border-radius: 0 !important;
- background: transparent !important;
- color: #bfc0c8 !important;
- box-shadow: none !important;
- transform: none !important;
- padding: 8px 12px !important;
+.st-key-game-tabs > [data-testid="stHorizontalBlock"] {gap:8px !important; flex-wrap:nowrap !important;}
+.st-key-game-tabs [data-testid="stColumn"] {min-width:0 !important;}
+.st-key-game-tabs .stButton > button {
+ min-height:64px !important; border:1px solid transparent !important; border-radius:12px !important;
+ background:transparent !important; color:#c9d0db !important; box-shadow:none !important;
+ transform:none !important; padding:12px 14px !important; transition:background .18s ease,color .18s ease,border-color .18s ease !important;
 }
-.st-key-game-tabs [data-testid="stColumn"] + [data-testid="stColumn"] {
- border-left: 1px solid #2c2e36;
+.st-key-game-tabs .stButton > button p {color:inherit !important; font-size:clamp(15px,1.05vw,19px) !important; font-weight:750 !important; letter-spacing:.01em !important;}
+.st-key-game-tabs .stButton > button:hover {color:#fff !important; background:#252e3a !important; border-color:#3f4a59 !important;}
+.st-key-game-tabs .stButton > button[kind="primary"] {
+ color:#fff !important; background:linear-gradient(135deg,#8c312b,#dc593e) !important;
+ border-color:#ff9578 !important; box-shadow:0 6px 18px rgba(244,83,56,.25) !important;
 }
-.st-key-game-tabs button p {
- font-weight: 800;
- font-size: clamp(.8rem, 1.6vw, 1rem);
- letter-spacing: .02em !important;
+.st-key-game-tabs .stButton > button[kind="primary"] * {color:#fff !important;}
+.st-key-game-tabs .stButton > button:focus-visible, .st-key-mobile-game-tabs button:focus-visible {
+ outline:3px solid #ffbd9c !important; outline-offset:2px;
 }
-.st-key-game-tabs button:hover {color:#fff !important;background:#21232b !important}
-.st-key-game-tabs button[kind="primary"] {
- color:#fff !important;
- background:#28232a !important;
- clip-path:polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 12px);
- box-shadow: inset 0 3px #ff684a !important;
-}
-.st-key-game-tabs button:focus-visible, .st-key-mobile-game-tabs button:focus-visible {
- outline:2px solid #ffb29e !important;
- outline-offset:-5px;
-}
-.st-key-mobile-game-tabs {display:none !important}
-@media (max-width:760px) {
- .st-key-game-tabs {display:none !important}
- .st-key-mobile-game-tabs {display:flex !important;border-bottom:1px solid #45424a}
+.st-key-mobile-game-tabs {display:none !important;}
+@media (max-width:760px), (orientation:portrait) {
+ .st-key-game-tabs {display:none !important;}
+ .st-key-mobile-game-tabs {display:block !important;}
+ .st-key-mobile-game-tabs [data-testid="stPopover"] {width:100%;}
  .st-key-mobile-game-tabs [data-testid="stPopoverButton"] {
-  min-height:48px;
-  border-radius:8px 8px 0 0 !important;
-  border-top:3px solid #ff684a !important;
-  background:#28232a !important;
+  width:100% !important; min-height:60px !important; padding:12px 18px !important;
+  border-radius:14px !important; border:1px solid #f38a70 !important;
+  background:linear-gradient(120deg,#432927,#231e26) !important; color:#fff !important;
+  box-shadow:inset 4px 0 #ff7658,0 8px 24px rgba(0,0,0,.25) !important;
  }
+ .st-key-mobile-game-tabs [data-testid="stPopoverButton"] p {font-size:18px !important; font-weight:800 !important; color:#fff !important;}
+ [data-testid="stPopoverBody"]:has([class*="st-key-main-nav-primary_mobile_"]) {min-width:min(92vw, 360px);}
+ [class*="st-key-main-nav-primary_mobile_"] button {min-height:52px !important; font-size:16px !important; border-radius:10px !important;}
 }
 </style>
 """
@@ -93,7 +83,7 @@ def option_menu(
             with column:
                 tab(page, "desktop")
     with st.container(key="mobile-game-tabs"):
-        with st.popover(LABELS.get(current, current), key=f"game_menu_{current}"):
+        with st.popover(f"Explore · {LABELS.get(current, current)}", key=f"game_menu_{current}"):
             for page in options:
                 tab(page, "mobile")
 
