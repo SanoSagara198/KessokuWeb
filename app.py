@@ -1005,9 +1005,9 @@ def aura_tcg_page() -> None:
             _html(
                 f"""
                 <div class="k-accent-card" style="--accent:{c_hex};">
-                  <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{c_hex};">{kicker}</div>
-                  <h3 style="margin:6px 0 6px;font-size:21px;font-weight:950;color:#F5F3EE;">{title}</h3>
-                  <p style="margin:0;font-size:12.5px;color:#C6CFD9;line-height:1.5;">{desc}</p>
+                  <div style="font-size:clamp(13px, .85vw, 16px);font-weight:900;letter-spacing:.14em;color:{c_hex};">{kicker}</div>
+                  <h3 style="margin:6px 0 6px;font-size:clamp(23px, 1.5vw, 29px);font-weight:950;color:#F5F3EE;">{title}</h3>
+                  <p style="margin:0;font-size:clamp(16px, 1.05vw, 20px);color:#C6CFD9;line-height:1.5;">{desc}</p>
                 </div>
                 """
             )
@@ -1031,11 +1031,17 @@ def aura_tcg_page() -> None:
                   filter:drop-shadow(0 14px 24px {p_accent}66);
                   transition:transform .22s ease, filter .22s ease; cursor:pointer;
                 }}
-                [class*="st-key-aura_feature_pack_{set_name}"] button:hover {{
-                  transform:translateY(-10px) rotate(-3deg) scale(1.05);
+                [class*="st-key-aura_feature_pack_{set_name}"] button:hover,
+                [class*="st-key-aura_feature_pack_{set_name}"] button:focus-visible {{
+                  background:transparent url("{pack_uri}") center/contain no-repeat !important;
+                  border-color:transparent !important;
+                  transform:translateY(-10px) rotate(-3deg) scale(1.05) !important;
                   filter:drop-shadow(0 20px 30px {p_accent}bb);
                 }}
-                [class*="st-key-aura_feature_pack_{set_name}"] button:active {{transform:scale(.97);}}
+                [class*="st-key-aura_feature_pack_{set_name}"] button:active {{
+                  background:transparent url("{pack_uri}") center/contain no-repeat !important;
+                  transform:scale(.97) !important;
+                }}
                 [class*="st-key-aura_feature_pack_{set_name}"] button p {{
                   position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
                 }}
@@ -1047,10 +1053,10 @@ def aura_tcg_page() -> None:
             _html(
                 f"""
                 <div class="k-accent-card" style="--accent:{p_accent};text-align:center;">
-                  <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{p_accent};">{p_tag} · CLICK PACK TO OPEN</div>
-                  <h3 style="margin:6px 0 4px;font-size:22px;font-weight:950;color:#F5F3EE;">{set_name.upper()}</h3>
-                  <div style="font-size:11px;font-weight:800;color:{p_accent};margin-bottom:6px;">{p_count} cards</div>
-                  <p style="margin:0;font-size:12px;color:#9AA4B2;line-height:1.45;">{p_blurb}</p>
+                  <div style="font-size:clamp(13px, .85vw, 16px);font-weight:900;letter-spacing:.10em;color:{p_accent};">{p_tag} · CLICK PACK TO OPEN</div>
+                  <h3 style="margin:6px 0 4px;font-size:clamp(24px, 1.65vw, 32px);font-weight:950;color:#F5F3EE;">{set_name.upper()}</h3>
+                  <div style="font-size:clamp(15px, 1vw, 19px);font-weight:800;color:{p_accent};margin-bottom:10px;">{p_count} cards</div>
+                  <p style="margin:0;font-size:clamp(16px, 1.05vw, 20px);color:#C6CFD9;line-height:1.5;">{p_blurb}</p>
                 </div>
                 """
             )
