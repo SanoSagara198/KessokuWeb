@@ -667,6 +667,12 @@ def local_art_data(relative_path: str, _v: int = 2) -> str:
 
 def card_art(row: pd.Series) -> str:
     card_id = str(row["id"])
+    if bool(row.get("basic", False)):
+        name = str(row["name"]).lower()
+        variant = int(row.get("variant", 1) or 1)
+        set_name = str(row.get("set", "")).lower()
+        directory = f"lands/{set_name}" if set_name in {"beta", "delta"} else "lands"
+        return local_art_data(f"{directory}/{name}_v{variant}.jpg")
     slug = re.sub(r"[^a-z0-9]+", "_", str(row.get("name", "")).lower()).strip("_")
     for candidate in (
         f"card-art/{card_id}.jpg",
@@ -678,10 +684,6 @@ def card_art(row: pd.Series) -> str:
         art = local_art_data(candidate)
         if art:
             return art
-    if bool(row.get("basic", False)):
-        name = str(row["name"]).lower()
-        variant = int(row.get("variant", 1) or 1)
-        return local_art_data(f"lands/{name}_v{variant}.jpg")
     return ""
 
 
