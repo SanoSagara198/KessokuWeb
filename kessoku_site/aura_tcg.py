@@ -705,7 +705,7 @@ def get_aura_stats() -> dict[str, int]:
     }
 
 
-def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int = 0, compact: bool = False, show_inspect: bool = True) -> str:
+def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int = 0, compact: bool = False, show_inspect: bool = True, color_glow: bool = False) -> str:
     name = html.escape(str(row["name"]))
     color = html.escape(str(row["color"]))
     basic = bool(row.get("basic", False))
@@ -745,6 +745,9 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
     land_color_cls = color
     if basic and row.get("produces"):
         land_color_cls = SYM_TO_COLOR.get(str(row.get("produces")), color)
+
+    glow_colors = {"White": "#fff2b0", "Blue": "#58caff", "Black": "#c88aff", "Red": "#ff684d", "Green": "#7cf48a", "Multicolor": "#f6d46b", "Artifact": "#c6d6e5", "Land": "#d5b48a"}
+    glow_color = glow_colors.get(land_color_cls if basic else str(row.get("color", "")), "#d5b48a")
 
     def face(inspect: bool = False) -> str:
         rules = re.sub(r"\(([^()]*)\)", lambda m: m.group(1) if re.match(r"\s*[+-]\d+\s*/\s*[+-]\d+", m.group(1)) else "", raw) if inspect else raw
@@ -825,7 +828,7 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
         else ""
     )
     return (
-        f'<div class="aura-card-wrap"><label class="card-scene aura-card-scene{" compact" if compact else ""}" for="{safe_uid}">'
+        f'<div class="aura-card-wrap{" aura-color-glow" if color_glow else ""}" style="--card-glow:{glow_color};"><label class="card-scene aura-card-scene{" compact" if compact else ""}" for="{safe_uid}">'
         f'<input class="flip-chk" type="checkbox" id="{safe_uid}" {checked}><div class="card-flipper">{face()}'
         f'<div class="card-face aura-back"><img src="{html.escape(back_src, quote=True)}" alt="Aura card back" loading="lazy"></div></div></label>'
         f'{inspect_html}</div>'
@@ -1156,6 +1159,13 @@ KESSOKU_AURA_FX_CSS = """<style>
   filter: drop-shadow(0 18px 28px rgba(244,63,94,.28));
   z-index: 12;
 }
+.aura-card-wrap.aura-color-glow {
+  filter:drop-shadow(0 0 9px var(--card-glow));
+}
+.aura-card-wrap.aura-color-glow:hover {
+  filter:drop-shadow(0 0 14px var(--card-glow)) drop-shadow(0 6px 20px var(--card-glow));
+}
+.aura-inspector-card .aura-card-wrap.aura-color-glow:hover {transform:none;}
 .aura-card-wrap:has(.aura-inspect-toggle:checked) {
   animation: none !important;
   transform: none !important;
@@ -1241,7 +1251,7 @@ def inspect_card_dialog(card_id: str) -> None:
         chips.append(f'<span class="k-chip">P/T {esc("power")}/{esc("toughness")}</span>')
     rules = render_pips(esc("rules_text")).replace("\n", "<br>")
     flavor = esc("flavor_text")
-    card = render_card_html(row, False, f"dlg_{card_id}", show_inspect=False)
+    card = render_card_html(row, False, f"dlg_{card_id}", show_inspect=False, color_glow=True)
     st.html(
         f"""<style>
         [data-testid="stDialog"]:has(.aura-inspector-layout) > div:has([role="dialog"]) {{
@@ -1499,6 +1509,7 @@ def render_aura_tcg() -> None:
                             in_deck_qty=qty,
                             compact=True,
                             show_inspect=False,
+                            color_glow=True,
                         )
                     )
                     inspect_col, add_col = st.columns(2, gap="small")
