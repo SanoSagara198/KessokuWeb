@@ -285,7 +285,7 @@ def home_page() -> None:
             <div class="k-hero-bar">KESSOKU GAMES &bull; ROBLOX STUDIO</div>
             <h1 class="k-display">PLAY BOLD.<br>COMPETE FAIR.</h1>
             <p class="k-lede">
-              An independent two-person Roblox studio building competitive tactical action, living open-world cities, and two distinct trading card games — backed by live Roblox Web Companion tools.
+              An independent Roblox studio building competitive tactical action, living open-world cities, and two distinct trading card games — backed by live Roblox Web Companion tools.
             </p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>4</strong> ACTIVE WORLDS</span>
@@ -365,7 +365,7 @@ def home_page() -> None:
               <div>
                 <div class="k-game-top">
                   <span>SYSTEMIC OPEN WORLD</span>
-                  <span class="k-status-pill">CITY ALPHA</span>
+                  <span class="k-status-pill">UNDER DEVELOPMENT</span>
                 </div>
                 <h3 class="k-game-title">HEIST CITY</h3>
                 <div class="k-game-tag">Every street takes a side.</div>
@@ -443,13 +443,13 @@ def home_page() -> None:
         if st.button("OPEN MYTHS & LEGENDS →", key="home_open_myth", width="stretch"):
             set_route("Myths & Legends")
 
-    # Studio Duo & Principles
-    _render_section_head("KESSOKU GAMES", "Built by a Focused Duo", "Developing original Roblox experiences together since 2022.")
+    # Studio Principles
+    _render_section_head("KESSOKU GAMES", "Studio Principles", "Developing original Roblox experiences since 2022.")
 
     t1, t2, t3, t4 = st.columns(4, gap="medium")
     studio_cards = [
-        ("#F45338", "ENGINEERING", "@Sanosuke298", "Gameplay engineering, Luau architecture, multiplayer systems, persistence & technical production."),
-        ("#FFB84D", "DESIGN & UX", "@UchihaGuts", "Game design, combat balance, playtesting, user experience & interface direction."),
+        ("#F45338", "ENGINEERING", "Systems & Netcode", "Gameplay engineering, Luau architecture, multiplayer systems, persistence & technical production."),
+        ("#FFB84D", "DESIGN & UX", "Combat & Worldcraft", "Game design, combat balance, playtesting, user experience & interface direction."),
         ("#34D399", "FAIR PLAY", "Zero Paywalls", "No rarity power locks. Every operator, weapon, and upgrade is earnable through gameplay."),
         ("#38BDF8", "SAFE BY DESIGN", "Respectful Play", "Clean atmospheric presentation, minimal stylized UI feedback, built for competitive integrity."),
     ]
@@ -464,6 +464,28 @@ def home_page() -> None:
                 </div>
                 """
             )
+
+    # Community Section
+    _render_section_head("COMMUNITY", "Built Together With Our Players", "Our community is the heart of Kessoku Games — your feedback, matches, and ideas shape every update.")
+    _html(
+        """
+        <div class="k-hero" style="--hero-accent:#38BDF8;padding:26px 28px;margin-top:4px;">
+          <div class="k-hero-glow"></div>
+          <div>
+            <div class="k-hero-bar">KESSOKU GAMES &bull; ROBLOX COMMUNITY</div>
+            <h2 style="margin:8px 0 10px;font-size:28px;font-weight:950;color:#F5F3EE;">Join the Kessoku Games Community</h2>
+            <p class="k-lede" style="margin-bottom:0;">
+              Every playtest, balance suggestion, decklist, and bug report helps us build better games. Join our official Roblox group to stay connected, share feedback, and be part of what comes next.
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:flex-end;">
+            <a href="https://www.roblox.com/communities/35351759/Kessoku-Games" target="_blank" style="display:inline-block;text-align:center;padding:14px 24px;border-radius:12px;background:#38BDF8;color:#0B0E12;font-weight:950;font-size:13px;letter-spacing:.08em;text-decoration:none;white-space:nowrap;">
+              JOIN ROBLOX COMMUNITY ↗
+            </a>
+          </div>
+        </div>
+        """
+    )
 
 
 # ==================== PAGE: REVENANTS ====================
@@ -612,9 +634,9 @@ def heist_city_page() -> None:
               <div>📡 <strong style="color:#F5F3EE;">City Systems</strong> — Cameras, signals, ATMs, pursuits &amp; gang contracts.</div>
             </div>
             <div style="margin-top:14px;">
-              <a href="https://www.roblox.com/games/82753919440660" target="_blank" style="display:block;text-align:center;padding:10px 16px;border-radius:12px;background:#FFB84D;color:#0B0E12;font-weight:950;font-size:12px;letter-spacing:.1em;text-decoration:none;">
-                LAUNCH HEIST CITY ↗
-              </a>
+              <div style="display:block;text-align:center;padding:10px 16px;border-radius:12px;background:rgba(255,184,77,0.16);border:1px solid rgba(255,184,77,0.45);color:#FFB84D;font-weight:950;font-size:12px;letter-spacing:.1em;">
+                🚧 UNDER CONSTRUCTION — STILL IN DEVELOPMENT
+              </div>
             </div>
           </div>
         </div>
@@ -670,6 +692,11 @@ def aura_tcg_page() -> None:
               <div>🌑 <strong style="color:#A855F7;">Gloomfen (B)</strong> — Sacrifice, disruption &amp; recursion.</div>
               <div>🔥 <strong style="color:#F43F5E;">Cinderpeak (R)</strong> — Aggro bursts &amp; direct damage.</div>
               <div>🌿 <strong style="color:#34D399;">Wildgrove (G)</strong> — Ramp, towering creatures &amp; growth.</div>
+            </div>
+            <div style="margin-top:14px;">
+              <a href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank" style="display:block;text-align:center;padding:10px 16px;border-radius:12px;background:#F43F5E;color:#0B0E12;font-weight:950;font-size:12px;letter-spacing:.1em;text-decoration:none;">
+                PLAY ON ROBLOX ↗
+              </a>
             </div>
           </div>
         </div>

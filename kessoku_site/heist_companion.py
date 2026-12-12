@@ -207,17 +207,17 @@ def render_heist_companion(user_info: dict[str, Any]) -> None:
             f"""
             <div style="background:rgba(255,118,77,0.04);border:1px solid rgba(255,118,77,0.3);border-radius:12px;padding:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
                 <div>
-                    <div style="font-size:20px;font-weight:900;color:#F4F2EB;">LAUNCH NEWCITY HEIST EXPERIENCE</div>
+                    <div style="font-size:20px;font-weight:900;color:#F4F2EB;">HEIST CITY &bull; UNDER DEVELOPMENT</div>
                     <div style="font-size:13px;color:#AEB4BC;margin-top:4px;">
-                        Heist City &bull; Direct Roblox experience link.
+                        Heist City is currently under active development.
                     </div>
                     <div style="font-size:12px;color:#D9DCE1;margin-top:8px;">
-                        Direct launch into live police pursuit, traffic simulation, and syndicate crime network.
+                        Live police pursuit, traffic simulation, and syndicate crime network are being built.
                     </div>
                 </div>
-                <a href="https://www.roblox.com/games/103267062013348" target="_blank" style="background:#FF764D;color:#090A0C;font-weight:900;font-size:14px;padding:12px 24px;border-radius:8px;text-decoration:none;letter-spacing:0.04em;">
-                    PLAY HEIST CITY &rarr;
-                </a>
+                <div style="background:rgba(255,118,77,0.14);border:1px solid rgba(255,118,77,0.45);color:#FF764D;font-weight:900;font-size:13px;padding:12px 24px;border-radius:8px;letter-spacing:0.04em;">
+                    🚧 UNDER CONSTRUCTION
+                </div>
             </div>
             """,
             unsafe_allow_html=True,
