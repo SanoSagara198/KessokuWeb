@@ -994,261 +994,14 @@ def render_aura_tcg() -> None:
     if "test_hand" not in st.session_state:
         st.session_state.test_hand = []
 
-    # ==================== INLINE KESSOKU GLASS CONTROL DECK ====================
-    st.html(
-        """<div class="aura-control-deck">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
-            <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F43F5E;">⚡ CARD BROWSER CONTROLS &bull; CLICK ANY CARD TO FLIP &bull; HOVER FOR HOLO FOIL</span>
-            <span style="font-size:11px;color:#9AA4B2;font-weight:700;">ALPHA &middot; BETA &middot; DELTA &middot; CORE BASIC LANDS</span>
-          </div>
-        </div>"""
+    # ==================== SECTION 1: BOOSTER PACK OPENING TRIAL ====================
+    st.markdown(
+        '<div class="k-sec-head"><div><div class="k-sec-kicker">01 &bull; BOOSTER PACK TRIAL</div>'
+        '<h2 class="k-sec-title">Open a 7-Card Aura! Booster Pack</h2></div>'
+        '<p class="k-sec-sub">Choose Alpha, Beta, or Delta and rip open a pack — 4 Commons, 2 Uncommons, and 1 Guaranteed Rare Foil.</p></div>',
+        unsafe_allow_html=True,
     )
-    color_options = ["White", "Blue", "Black", "Red", "Green", "Multicolor", "Artifact", "Land"]
-    fc1, fc2, fc3, fc4 = st.columns([1.45, 1.05, 1.15, 1.0], gap="small")
-    with fc1:
-        search = st.text_input("Search Cards", placeholder="Name, ID, type, rules, or flavor...", key="aura_f_search")
-    with fc2:
-        selected_sets = st.multiselect(
-            "Sets",
-            ["Alpha", "Beta", "Delta", "Core"],
-            default=["Alpha", "Beta", "Delta", "Core"],
-            placeholder="All sets",
-            key="aura_f_sets",
-        )
-    with fc3:
-        selected_colors = st.multiselect("Energy Colors", color_options, placeholder="All colors", key="aura_f_colors")
-    with fc4:
-        selected_types = st.multiselect(
-            "Card Types",
-            ["Creature", "Mudra", "Mantra", "Seal", "Artifact", "Land"],
-            placeholder="All types",
-            key="aura_f_types",
-        )
-
-    fc5, fc6, fc7, fc8 = st.columns([1.0, 1.25, 0.9, 0.85], gap="small")
-    with fc5:
-        selected_rarities = st.multiselect(
-            "Rarities",
-            ["common", "uncommon", "rare"],
-            placeholder="All rarities",
-            key="aura_f_rarities",
-        )
-    with fc6:
-        sort_choice = st.selectbox(
-            "Sort By",
-            ["Set Order (Color Mix)", "Set Order (Sequential)", "Energy: Low → High", "Energy: High → Low", "Name: A → Z", "ATK: High → Low"],
-            key="aura_f_sort",
-        )
-    with fc7:
-        page_size = st.select_slider("Cards / Page", options=[16, 24, 48, 96], value=24, key="aura_f_psize")
-    with fc8:
-        st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-        flip_all = st.toggle("Card Backs", value=False, key="aura_f_flip")
-
-    # ==================== APPLY MULTI-FILTERS ====================
-    filtered = df.copy()
-    if selected_sets:
-        filtered = filtered[filtered["set"].isin(selected_sets)]
-    if selected_colors:
-        sel_set = set(selected_colors)
-        filtered = filtered[filtered["color_list"].map(lambda cl: bool(sel_set.intersection(cl)))]
-    if selected_types:
-        filtered = filtered[filtered["category"].isin(selected_types)]
-    if selected_rarities:
-        filtered = filtered[filtered["rarity"].str.lower().isin(selected_rarities)]
-
-    if selected_colors:
-        hexes = [COLOR_SOLID_HEX.get(c, "#263047") for c in selected_colors]
-        pane_bg = hexes[0] if len(hexes) == 1 else f"linear-gradient(135deg, {', '.join(hexes)})"
-    else:
-        pane_bg = "#1a1e2b"
-    if search.strip():
-        q = search.strip()
-        mask = (
-            filtered["name"].str.contains(q, case=False, na=False)
-            | filtered["id"].str.contains(q, case=False, na=False)
-            | filtered["card_type"].str.contains(q, case=False, na=False)
-            | filtered["rules_text"].str.contains(q, case=False, na=False)
-            | filtered["flavor_text"].str.contains(q, case=False, na=False)
-        )
-        filtered = filtered[mask]
-
-    if sort_choice == "Set Order (Color Mix)":
-        mix_colors = selected_colors if len(selected_colors) > 1 else []
-        if mix_colors:
-            filtered = interleave_by_color(filtered, mix_colors)
-    elif sort_choice == "Energy: Low → High":
-        filtered = filtered.sort_values(["energy_value", "name"], ascending=[True, True])
-    elif sort_choice == "Energy: High → Low":
-        filtered = filtered.sort_values(["energy_value", "name"], ascending=[False, True])
-    elif sort_choice == "Name: A → Z":
-        filtered = filtered.sort_values("name", ascending=True)
-    elif sort_choice == "ATK: High → Low":
-        filtered = filtered.sort_values(["atk_num", "name"], ascending=[False, True])
-
-    total_shown = len(filtered)
-    deck_total = sum(st.session_state.deck_cards.values())
-
-    export_cols = [
-        "id", "set", "name", "color", "rarity", "energy_cost",
-        "card_type", "power", "toughness", "rules_text", "flavor_text",
-    ]
-
-    stat_l, stat_r = st.columns([2.2, 0.8])
-    with stat_l:
-        st.caption(f"Showing **{total_shown:,}** of **{len(df):,}** cards · Current Deck: **{deck_total}** cards")
-    with stat_r:
-        st.download_button(
-            "⬇ Export Filtered CSV",
-            data=filtered[export_cols].to_csv(index=False).encode("utf-8"),
-            file_name="aura_filtered_cards.csv",
-            mime="text/csv",
-            width="stretch",
-        )
-
-    # ==================== MAIN TABS (STATIC LABELS SO STREAMLIT NEVER RESETS ACTIVE TAB ON RERUN!) ====================
-    tab_gallery, tab_pack, tab_deck, tab_analytics, tab_table = st.tabs([
-        "🃏 Comic Gallery",
-        "✨ Open Booster Pack",
-        "🛠️ Deck Editor",
-        "📊 Set Analytics",
-        "📋 CSV Table",
-    ])
-
-    # -------------------- TAB 1: COMIC GALLERY --------------------
-    with tab_gallery:
-        if total_shown == 0:
-            st.info("No cards match your current filters.")
-        else:
-            # Selected Filter Pane with selected color(s) as background + black-outlined labels!
-            pills = []
-            for col_name in color_options:
-                cnt = int(filtered["color_list"].map(lambda cl, cn=col_name: cn in cl).sum())
-                if cnt > 0:
-                    bg, _ = COLOR_CHIP_STYLE[col_name]
-                    pills.append(f'<span class="color-pill-stat" style="background:{bg};">{col_name}: {cnt}</span>')
-            filter_label = (
-                f"ACTIVE COLORS ({' + '.join(selected_colors)})"
-                if selected_colors else "ALL COLORS"
-            )
-            st.html(
-                f'<div class="selected-filter-pane" style="background:{pane_bg};">'
-                f'<span class="selected-filter-title">{html.escape(filter_label)}:</span>'
-                f'{"".join(pills)}</div>'
-            )
-
-            total_pages = max(1, math.ceil(total_shown / page_size))
-            col_info, col_page = st.columns([3, 1])
-            with col_page:
-                page_num = int(
-                    st.number_input(
-                        f"Page (1–{total_pages})",
-                        min_value=1,
-                        max_value=total_pages,
-                        value=1,
-                        step=1,
-                    )
-                )
-            start = (page_num - 1) * page_size
-            end = min(start + page_size, total_shown)
-            with col_info:
-                st.markdown(
-                    f"**Cards {start + 1}–{end}** of **{total_shown:,}** matching cards · "
-                    f"Page **{page_num}** / **{total_pages}**"
-                )
-
-            page_df = filtered.iloc[start:end]
-            cards_html = "".join(
-                render_card_html(
-                    row,
-                    flip_all=flip_all,
-                    uid=f"c_{page_num}_{idx}",
-                    in_deck_qty=st.session_state.deck_cards.get(row["id"], 0),
-                )
-                for idx, (_, row) in enumerate(page_df.iterrows())
-            )
-            st.html(f'<div class="aura-grid">{cards_html}</div>')
-
-    # -------------------- TAB 2: VISUAL GALLERY DECK EDITOR & AUTO-GENERATOR --------------------
-    def adjust_deck_card(cid: str, delta: int) -> None:
-        cur = st.session_state.deck_cards.get(cid, 0)
-        card = id_map[cid]
-        cap = MAX_DECK if bool(card["basic"]) else MAX_COPIES
-        nxt = max(0, min(cap, cur + delta))
-        if nxt == 0:
-            st.session_state.deck_cards.pop(cid, None)
-        else:
-            st.session_state.deck_cards[cid] = nxt
-
-
-    def render_interactive_card_grid(
-        cards_df: pd.DataFrame,
-        key_prefix: str,
-        cols_per_row: int = 4,
-        flip_cards: bool = False,
-    ) -> None:
-        """Render comic cards in a visual grid with instant 1-tap Add / Remove controls under each card."""
-        records = [row for _, row in cards_df.iterrows()]
-        for row_start in range(0, len(records), cols_per_row):
-            batch = records[row_start : row_start + cols_per_row]
-            cols = st.columns(cols_per_row, gap="medium")
-            for col_idx, row in enumerate(batch):
-                cid = str(row["id"])
-                is_basic = bool(row["basic"])
-                cap = MAX_DECK if is_basic else MAX_COPIES
-                qty = st.session_state.deck_cards.get(cid, 0)
-                with cols[col_idx]:
-                    st.html(
-                        render_card_html(
-                            row,
-                            flip_all=flip_cards,
-                            uid=f"{key_prefix}_{cid}_{row_start + col_idx}",
-                            in_deck_qty=qty,
-                            compact=True,
-                        )
-                    )
-                    if qty == 0:
-                        st.button(
-                            "➕ Add (+1)",
-                            key=f"{key_prefix}_add0_{cid}_{row_start + col_idx}",
-                            on_click=adjust_deck_card,
-                            args=(cid, 1),
-                            width="stretch",
-                            help=f"Add 1 copy of {row['name']}",
-                        )
-                    else:
-                        b1, b2, b3 = st.columns([1, 1.35, 1])
-                        with b1:
-                            st.button(
-                                "➖",
-                                key=f"{key_prefix}_sub_{cid}_{row_start + col_idx}",
-                                on_click=adjust_deck_card,
-                                args=(cid, -1),
-                                width="stretch",
-                                help="Remove 1 copy",
-                            )
-                        with b2:
-                            limit_txt = "∞" if is_basic else str(cap)
-                            st.markdown(
-                                f"<div style='text-align:center;font-weight:800;padding-top:6px;"
-                                f"font-family:Barlow Condensed,sans-serif;font-size:1.05rem;color:#FFE24A;'>"
-                                f"×{qty} / {limit_txt}</div>",
-                                unsafe_allow_html=True,
-                            )
-                        with b3:
-                            st.button(
-                                "➕",
-                                key=f"{key_prefix}_add_{cid}_{row_start + col_idx}",
-                                on_click=adjust_deck_card,
-                                args=(cid, 1),
-                                disabled=(qty >= cap),
-                                width="stretch",
-                                help="Add 1 copy",
-                            )
-
-
-    # -------------------- TAB 2: ANIMATED BOOSTER PACK OPENER --------------------
-    with tab_pack:
+    with st.container():
         st.html(
             """<style>
             @keyframes auraPackFloat {
@@ -1398,6 +1151,272 @@ def render_aura_tcg() -> None:
                         )
                         if st.button(f"🔍 Inspect · {r['name'][:18]}", key=f"pk_insp_{nonce}_{idx}", width="stretch"):
                             inspect_card_dialog(r["id"])
+
+
+    # ==================== SECTION 2: CARD GALLERY ====================
+    st.markdown(
+        f'<div class="k-sec-head"><div><div class="k-sec-kicker">02 &bull; CARD GALLERY</div>'
+        f'<h2 class="k-sec-title">Browse All {len(df):,} Full-Art Cards</h2></div>'
+        f'<p class="k-sec-sub">Filter by set, Energy color, type, or rarity — click any card to flip or inspect enlarged artwork.</p></div>',
+        unsafe_allow_html=True,
+    )
+    # ==================== INLINE KESSOKU GLASS CONTROL DECK ====================
+    st.html(
+        """<div class="aura-control-deck">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
+            <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F43F5E;">⚡ CARD BROWSER CONTROLS &bull; CLICK ANY CARD TO FLIP &bull; HOVER FOR HOLO FOIL</span>
+            <span style="font-size:11px;color:#9AA4B2;font-weight:700;">ALPHA &middot; BETA &middot; DELTA &middot; CORE BASIC LANDS</span>
+          </div>
+        </div>"""
+    )
+    color_options = ["White", "Blue", "Black", "Red", "Green", "Multicolor", "Artifact", "Land"]
+    fc1, fc2, fc3, fc4 = st.columns([1.45, 1.05, 1.15, 1.0], gap="small")
+    with fc1:
+        search = st.text_input("Search Cards", placeholder="Name, ID, type, rules, or flavor...", key="aura_f_search")
+    with fc2:
+        selected_sets = st.multiselect(
+            "Sets",
+            ["Alpha", "Beta", "Delta", "Core"],
+            default=["Alpha", "Beta", "Delta", "Core"],
+            placeholder="All sets",
+            key="aura_f_sets",
+        )
+    with fc3:
+        selected_colors = st.multiselect("Energy Colors", color_options, placeholder="All colors", key="aura_f_colors")
+    with fc4:
+        selected_types = st.multiselect(
+            "Card Types",
+            ["Creature", "Mudra", "Mantra", "Seal", "Artifact", "Land"],
+            placeholder="All types",
+            key="aura_f_types",
+        )
+
+    fc5, fc6, fc7, fc8 = st.columns([1.0, 1.25, 0.9, 0.85], gap="small")
+    with fc5:
+        selected_rarities = st.multiselect(
+            "Rarities",
+            ["common", "uncommon", "rare"],
+            placeholder="All rarities",
+            key="aura_f_rarities",
+        )
+    with fc6:
+        sort_choice = st.selectbox(
+            "Sort By",
+            ["Set Order (Color Mix)", "Set Order (Sequential)", "Energy: Low → High", "Energy: High → Low", "Name: A → Z", "ATK: High → Low"],
+            key="aura_f_sort",
+        )
+    with fc7:
+        page_size = st.select_slider("Cards / Page", options=[16, 24, 48, 96], value=24, key="aura_f_psize")
+    with fc8:
+        st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+        flip_all = st.toggle("Card Backs", value=False, key="aura_f_flip")
+
+    # ==================== APPLY MULTI-FILTERS ====================
+    filtered = df.copy()
+    if selected_sets:
+        filtered = filtered[filtered["set"].isin(selected_sets)]
+    if selected_colors:
+        sel_set = set(selected_colors)
+        filtered = filtered[filtered["color_list"].map(lambda cl: bool(sel_set.intersection(cl)))]
+    if selected_types:
+        filtered = filtered[filtered["category"].isin(selected_types)]
+    if selected_rarities:
+        filtered = filtered[filtered["rarity"].str.lower().isin(selected_rarities)]
+
+    if selected_colors:
+        hexes = [COLOR_SOLID_HEX.get(c, "#263047") for c in selected_colors]
+        pane_bg = hexes[0] if len(hexes) == 1 else f"linear-gradient(135deg, {', '.join(hexes)})"
+    else:
+        pane_bg = "#1a1e2b"
+    if search.strip():
+        q = search.strip()
+        mask = (
+            filtered["name"].str.contains(q, case=False, na=False)
+            | filtered["id"].str.contains(q, case=False, na=False)
+            | filtered["card_type"].str.contains(q, case=False, na=False)
+            | filtered["rules_text"].str.contains(q, case=False, na=False)
+            | filtered["flavor_text"].str.contains(q, case=False, na=False)
+        )
+        filtered = filtered[mask]
+
+    if sort_choice == "Set Order (Color Mix)":
+        mix_colors = selected_colors if len(selected_colors) > 1 else []
+        if mix_colors:
+            filtered = interleave_by_color(filtered, mix_colors)
+    elif sort_choice == "Energy: Low → High":
+        filtered = filtered.sort_values(["energy_value", "name"], ascending=[True, True])
+    elif sort_choice == "Energy: High → Low":
+        filtered = filtered.sort_values(["energy_value", "name"], ascending=[False, True])
+    elif sort_choice == "Name: A → Z":
+        filtered = filtered.sort_values("name", ascending=True)
+    elif sort_choice == "ATK: High → Low":
+        filtered = filtered.sort_values(["atk_num", "name"], ascending=[False, True])
+
+    total_shown = len(filtered)
+    deck_total = sum(st.session_state.deck_cards.values())
+
+    export_cols = [
+        "id", "set", "name", "color", "rarity", "energy_cost",
+        "card_type", "power", "toughness", "rules_text", "flavor_text",
+    ]
+
+    stat_l, stat_r = st.columns([2.2, 0.8])
+    with stat_l:
+        st.caption(f"Showing **{total_shown:,}** of **{len(df):,}** cards · Current Deck: **{deck_total}** cards")
+    with stat_r:
+        st.download_button(
+            "⬇ Export Filtered CSV",
+            data=filtered[export_cols].to_csv(index=False).encode("utf-8"),
+            file_name="aura_filtered_cards.csv",
+            mime="text/csv",
+            width="stretch",
+        )
+
+
+    with st.container():
+        if total_shown == 0:
+            st.info("No cards match your current filters.")
+        else:
+            # Selected Filter Pane with selected color(s) as background + black-outlined labels!
+            pills = []
+            for col_name in color_options:
+                cnt = int(filtered["color_list"].map(lambda cl, cn=col_name: cn in cl).sum())
+                if cnt > 0:
+                    bg, _ = COLOR_CHIP_STYLE[col_name]
+                    pills.append(f'<span class="color-pill-stat" style="background:{bg};">{col_name}: {cnt}</span>')
+            filter_label = (
+                f"ACTIVE COLORS ({' + '.join(selected_colors)})"
+                if selected_colors else "ALL COLORS"
+            )
+            st.html(
+                f'<div class="selected-filter-pane" style="background:{pane_bg};">'
+                f'<span class="selected-filter-title">{html.escape(filter_label)}:</span>'
+                f'{"".join(pills)}</div>'
+            )
+
+            total_pages = max(1, math.ceil(total_shown / page_size))
+            col_info, col_page = st.columns([3, 1])
+            with col_page:
+                page_num = int(
+                    st.number_input(
+                        f"Page (1–{total_pages})",
+                        min_value=1,
+                        max_value=total_pages,
+                        value=1,
+                        step=1,
+                    )
+                )
+            start = (page_num - 1) * page_size
+            end = min(start + page_size, total_shown)
+            with col_info:
+                st.markdown(
+                    f"**Cards {start + 1}–{end}** of **{total_shown:,}** matching cards · "
+                    f"Page **{page_num}** / **{total_pages}**"
+                )
+
+            page_df = filtered.iloc[start:end]
+            cards_html = "".join(
+                render_card_html(
+                    row,
+                    flip_all=flip_all,
+                    uid=f"c_{page_num}_{idx}",
+                    in_deck_qty=st.session_state.deck_cards.get(row["id"], 0),
+                )
+                for idx, (_, row) in enumerate(page_df.iterrows())
+            )
+            st.html(f'<div class="aura-grid">{cards_html}</div>')
+
+    # -------------------- TAB 2: VISUAL GALLERY DECK EDITOR & AUTO-GENERATOR --------------------
+    def adjust_deck_card(cid: str, delta: int) -> None:
+        cur = st.session_state.deck_cards.get(cid, 0)
+        card = id_map[cid]
+        cap = MAX_DECK if bool(card["basic"]) else MAX_COPIES
+        nxt = max(0, min(cap, cur + delta))
+        if nxt == 0:
+            st.session_state.deck_cards.pop(cid, None)
+        else:
+            st.session_state.deck_cards[cid] = nxt
+
+
+    def render_interactive_card_grid(
+        cards_df: pd.DataFrame,
+        key_prefix: str,
+        cols_per_row: int = 4,
+        flip_cards: bool = False,
+    ) -> None:
+        """Render comic cards in a visual grid with instant 1-tap Add / Remove controls under each card."""
+        records = [row for _, row in cards_df.iterrows()]
+        for row_start in range(0, len(records), cols_per_row):
+            batch = records[row_start : row_start + cols_per_row]
+            cols = st.columns(cols_per_row, gap="medium")
+            for col_idx, row in enumerate(batch):
+                cid = str(row["id"])
+                is_basic = bool(row["basic"])
+                cap = MAX_DECK if is_basic else MAX_COPIES
+                qty = st.session_state.deck_cards.get(cid, 0)
+                with cols[col_idx]:
+                    st.html(
+                        render_card_html(
+                            row,
+                            flip_all=flip_cards,
+                            uid=f"{key_prefix}_{cid}_{row_start + col_idx}",
+                            in_deck_qty=qty,
+                            compact=True,
+                        )
+                    )
+                    if qty == 0:
+                        st.button(
+                            "➕ Add (+1)",
+                            key=f"{key_prefix}_add0_{cid}_{row_start + col_idx}",
+                            on_click=adjust_deck_card,
+                            args=(cid, 1),
+                            width="stretch",
+                            help=f"Add 1 copy of {row['name']}",
+                        )
+                    else:
+                        b1, b2, b3 = st.columns([1, 1.35, 1])
+                        with b1:
+                            st.button(
+                                "➖",
+                                key=f"{key_prefix}_sub_{cid}_{row_start + col_idx}",
+                                on_click=adjust_deck_card,
+                                args=(cid, -1),
+                                width="stretch",
+                                help="Remove 1 copy",
+                            )
+                        with b2:
+                            limit_txt = "∞" if is_basic else str(cap)
+                            st.markdown(
+                                f"<div style='text-align:center;font-weight:800;padding-top:6px;"
+                                f"font-family:Barlow Condensed,sans-serif;font-size:1.05rem;color:#FFE24A;'>"
+                                f"×{qty} / {limit_txt}</div>",
+                                unsafe_allow_html=True,
+                            )
+                        with b3:
+                            st.button(
+                                "➕",
+                                key=f"{key_prefix}_add_{cid}_{row_start + col_idx}",
+                                on_click=adjust_deck_card,
+                                args=(cid, 1),
+                                disabled=(qty >= cap),
+                                width="stretch",
+                                help="Add 1 copy",
+                            )
+
+
+
+    # ==================== SECTION 3: DECK EDITOR & ANALYTICS ====================
+    st.markdown(
+        '<div class="k-sec-head"><div><div class="k-sec-kicker">03 &bull; DECK EDITOR</div>'
+        '<h2 class="k-sec-title">Deck Builder, Hand Simulator &amp; Analytics</h2></div>'
+        '<p class="k-sec-sub">Construct 40–200 card decks, test 7-card opening hands, inspect curves, and export directly to Roblox Luau.</p></div>',
+        unsafe_allow_html=True,
+    )
+    tab_deck, tab_analytics, tab_table = st.tabs([
+        "🛠️ Deck Editor",
+        "📊 Set Analytics",
+        "📋 CSV Table",
+    ])
 
     if "deck_view_mode" not in st.session_state:
         st.session_state.deck_view_mode = "➕ Tap Cards to Add"

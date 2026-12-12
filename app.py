@@ -703,11 +703,6 @@ def aura_tcg_page() -> None:
                 """
             )
 
-    _render_section_head(
-        "INTERACTIVE VIEWER & DECK EDITOR",
-        "Browse All Cards & Build Your Deck",
-        "Click any card to flip, inspect enlarged artwork, filter by set or Energy color, and export your deck.",
-    )
     render_aura_tcg()
 
 
@@ -793,11 +788,6 @@ def myth_tcg_page() -> None:
                 """
             )
 
-    _render_section_head(
-        "CARD PREVIEWER & 20-CARD DECK BUILDER",
-        f"Explore {len(cards):,} Cards ({n_art} Illustrated)",
-        "Inspect attacks, weaknesses, resistances, and historical sources — or auto-build a 20-card deck and test your 5-card opening hand.",
-    )
     render_myth_tcg_viewer()
 
 

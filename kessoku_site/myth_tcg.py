@@ -633,106 +633,19 @@ def render_myth_tcg_viewer() -> None:
 
     id_map = {c["id"]: c for c in cards}
 
-    tab_browse, tab_pack, tab_deck = st.tabs(
-        [
-            f"🃏 CARD PREVIEWER ({len(cards):,})",
-            "✨ OPEN BOOSTER PACK (5 CARDS)",
-            f"⚔️ 20-CARD DECK BUILDER ({sum(st.session_state.myth_deck.values())}/{DECK_SIZE})",
-        ]
+    # ==================== SECTION 1: BOOSTER PACK OPENING TRIAL ====================
+    _html(
+        """
+        <div class="k-sec-head">
+          <div>
+            <div class="k-sec-kicker">01 &bull; BOOSTER PACK TRIAL</div>
+            <h2 class="k-sec-title">Open a 5-Card Civilization Booster</h2>
+          </div>
+          <p class="k-sec-sub">Pick an ancient empire and rip open a foil booster to preview live pulls with authentic Roblox card frames &amp; artwork.</p>
+        </div>
+        """
     )
-
-    with tab_browse:
-        _html(
-            """
-            <div class="ml-control-deck">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F59E0B;">🏛️ CIVILIZACIONES CARD BROWSER &bull; HOVER FOR HOLO FOIL &bull; CLICK INSPECT FOR FULL DETAILS</span>
-                <span style="font-size:11px;color:#9AA4B2;font-weight:700;">GRECIA &middot; ROMA &middot; PERSIA &middot; MESOPOTAMIA</span>
-              </div>
-            </div>
-            """
-        )
-        f1, f2, f3, f4 = st.columns([1.4, 1.1, 1.0, 1.0], gap="small")
-        with f1:
-            q = st.text_input("Search Cards", placeholder="Leónidas, Hércules, Tritón, Escipión, Fuego...", key="ml_search")
-        with f2:
-            sel_civs = st.multiselect("Civilization", ["Grecia", "Roma", "Persia", "Mesopotamia"], default=[], placeholder="All 4 civilizations", key="ml_civ")
-        with f3:
-            all_cats = sorted({str(c.get("cat") or "") for c in cards if c.get("cat")})
-            sel_cats = st.multiselect("Category", all_cats, default=[], placeholder="All categories", key="ml_cat")
-        with f4:
-            all_secs = sorted({str(c.get("sec") or "") for c in cards if c.get("sec")})
-            sel_secs = st.multiselect("Attack Type", all_secs, default=[], placeholder="All 18 types", key="ml_sec")
-
-        n_art = sum(1 for c in cards if c.get("art_file"))
-        o1, o2, o3 = st.columns([1.0, 1.0, 1.0], gap="small")
-        with o1:
-            only_art = st.toggle(f"Illustrated Cards Only ({n_art})", value=True, key="ml_art_only")
-        with o2:
-            sort_by = st.selectbox("Sort By", ["Illustrated First", "HP (High → Low)", "Name (A–Z)", "ID"], key="ml_sort")
-        with o3:
-            page_size = st.select_slider("Cards Per Page", options=[8, 12, 16, 24], value=12, key="ml_psize")
-
-        filt = list(cards)
-        if sel_civs:
-            filt = [c for c in filt if c.get("civ") in sel_civs]
-        if sel_cats:
-            filt = [c for c in filt if c.get("cat") in sel_cats]
-        if sel_secs:
-            filt = [c for c in filt if c.get("sec") in sel_secs]
-        if only_art:
-            filt = [c for c in filt if c.get("art_file")]
-        if q.strip():
-            ql = q.strip().lower()
-            filt = [
-                c for c in filt
-                if ql in str(c.get("name", "")).lower()
-                or ql in str(c.get("id", "")).lower()
-                or ql in str(c.get("eff", "")).lower()
-                or ql in str(c.get("lore", "")).lower()
-                or any(ql in str(a.get("n", "")).lower() or ql in str(a.get("e", "")).lower() for a in (c.get("atks") or []))
-            ]
-
-        if sort_by == "Illustrated First":
-            filt.sort(key=lambda c: (0 if c.get("art_file") else 1, c.get("civ", ""), c.get("id", "")))
-        elif sort_by == "HP (High → Low)":
-            filt.sort(key=lambda c: -(int(c.get("hp") or 0)))
-        elif sort_by == "Name (A–Z)":
-            filt.sort(key=lambda c: str(c.get("name", "")))
-        else:
-            filt.sort(key=lambda c: str(c.get("id", "")))
-
-        if not filt:
-            st.warning("No cards match those filters.")
-        else:
-            total_pages = max(1, (len(filt) + page_size - 1) // page_size)
-            p1, p2 = st.columns([1.8, 0.7])
-            with p1:
-                st.caption(f"Showing {len(filt):,} cards · Click **INSPECT** on any card to open the full-size Card Inspector modal.")
-            with p2:
-                page = st.number_input("Page", min_value=1, max_value=total_pages, value=1, step=1, key="ml_page")
-
-            start = (page - 1) * page_size
-            chunk = filt[start : start + page_size]
-
-            cols = st.columns(4, gap="medium")
-            for idx, c in enumerate(chunk):
-                with cols[idx % 4]:
-                    _html(_render_card_html(c, large=False, delay_s=(idx % 8) * 0.05))
-                    st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
-                    b1, b2 = st.columns([1.15, 0.85], gap="small")
-                    with b1:
-                        if st.button("🔍 INSPECT", key=f"ml_in_{c['id']}", width="stretch"):
-                            _inspect_myth_dialog(c)
-                    with b2:
-                        qty = st.session_state.myth_deck.get(c["id"], 0)
-                        lbl = f"+ ({qty})" if qty else "+ DECK"
-                        if st.button(lbl, key=f"ml_add_{c['id']}", width="stretch"):
-                            if qty < MAX_COPIES and sum(st.session_state.myth_deck.values()) < DECK_SIZE:
-                                st.session_state.myth_deck[c["id"]] = qty + 1
-                                st.rerun()
-
-    with tab_pack:
+    with st.container():
         _html(
             """
             <style>
@@ -871,7 +784,124 @@ def render_myth_tcg_viewer() -> None:
                     if st.button("🔍 INSPECT", key=f"ml_pk_in_{nonce}_{idx}_{c['id']}", width="stretch"):
                         _inspect_myth_dialog(c)
 
-    with tab_deck:
+
+    # ==================== SECTION 2: CARD GALLERY ====================
+    _html(
+        f"""
+        <div class="k-sec-head">
+          <div>
+            <div class="k-sec-kicker">02 &bull; CARD GALLERY</div>
+            <h2 class="k-sec-title">Explore All {len(cards):,} Cards</h2>
+          </div>
+          <p class="k-sec-sub">Filter by civilization, category, or attack type — click INSPECT on any card for full attacks, matchups &amp; lore.</p>
+        </div>
+        """
+    )
+    with st.container():
+        _html(
+            """
+            <div class="ml-control-deck">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F59E0B;">🏛️ CIVILIZACIONES CARD BROWSER &bull; HOVER FOR HOLO FOIL &bull; CLICK INSPECT FOR FULL DETAILS</span>
+                <span style="font-size:11px;color:#9AA4B2;font-weight:700;">GRECIA &middot; ROMA &middot; PERSIA &middot; MESOPOTAMIA</span>
+              </div>
+            </div>
+            """
+        )
+        f1, f2, f3, f4 = st.columns([1.4, 1.1, 1.0, 1.0], gap="small")
+        with f1:
+            q = st.text_input("Search Cards", placeholder="Leónidas, Hércules, Tritón, Escipión, Fuego...", key="ml_search")
+        with f2:
+            sel_civs = st.multiselect("Civilization", ["Grecia", "Roma", "Persia", "Mesopotamia"], default=[], placeholder="All 4 civilizations", key="ml_civ")
+        with f3:
+            all_cats = sorted({str(c.get("cat") or "") for c in cards if c.get("cat")})
+            sel_cats = st.multiselect("Category", all_cats, default=[], placeholder="All categories", key="ml_cat")
+        with f4:
+            all_secs = sorted({str(c.get("sec") or "") for c in cards if c.get("sec")})
+            sel_secs = st.multiselect("Attack Type", all_secs, default=[], placeholder="All 18 types", key="ml_sec")
+
+        n_art = sum(1 for c in cards if c.get("art_file"))
+        o1, o2, o3 = st.columns([1.0, 1.0, 1.0], gap="small")
+        with o1:
+            only_art = st.toggle(f"Illustrated Cards Only ({n_art})", value=True, key="ml_art_only")
+        with o2:
+            sort_by = st.selectbox("Sort By", ["Illustrated First", "HP (High → Low)", "Name (A–Z)", "ID"], key="ml_sort")
+        with o3:
+            page_size = st.select_slider("Cards Per Page", options=[8, 12, 16, 24], value=12, key="ml_psize")
+
+        filt = list(cards)
+        if sel_civs:
+            filt = [c for c in filt if c.get("civ") in sel_civs]
+        if sel_cats:
+            filt = [c for c in filt if c.get("cat") in sel_cats]
+        if sel_secs:
+            filt = [c for c in filt if c.get("sec") in sel_secs]
+        if only_art:
+            filt = [c for c in filt if c.get("art_file")]
+        if q.strip():
+            ql = q.strip().lower()
+            filt = [
+                c for c in filt
+                if ql in str(c.get("name", "")).lower()
+                or ql in str(c.get("id", "")).lower()
+                or ql in str(c.get("eff", "")).lower()
+                or ql in str(c.get("lore", "")).lower()
+                or any(ql in str(a.get("n", "")).lower() or ql in str(a.get("e", "")).lower() for a in (c.get("atks") or []))
+            ]
+
+        if sort_by == "Illustrated First":
+            filt.sort(key=lambda c: (0 if c.get("art_file") else 1, c.get("civ", ""), c.get("id", "")))
+        elif sort_by == "HP (High → Low)":
+            filt.sort(key=lambda c: -(int(c.get("hp") or 0)))
+        elif sort_by == "Name (A–Z)":
+            filt.sort(key=lambda c: str(c.get("name", "")))
+        else:
+            filt.sort(key=lambda c: str(c.get("id", "")))
+
+        if not filt:
+            st.warning("No cards match those filters.")
+        else:
+            total_pages = max(1, (len(filt) + page_size - 1) // page_size)
+            p1, p2 = st.columns([1.8, 0.7])
+            with p1:
+                st.caption(f"Showing {len(filt):,} cards · Click **INSPECT** on any card to open the full-size Card Inspector modal.")
+            with p2:
+                page = st.number_input("Page", min_value=1, max_value=total_pages, value=1, step=1, key="ml_page")
+
+            start = (page - 1) * page_size
+            chunk = filt[start : start + page_size]
+
+            cols = st.columns(4, gap="medium")
+            for idx, c in enumerate(chunk):
+                with cols[idx % 4]:
+                    _html(_render_card_html(c, large=False, delay_s=(idx % 8) * 0.05))
+                    st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
+                    b1, b2 = st.columns([1.15, 0.85], gap="small")
+                    with b1:
+                        if st.button("🔍 INSPECT", key=f"ml_in_{c['id']}", width="stretch"):
+                            _inspect_myth_dialog(c)
+                    with b2:
+                        qty = st.session_state.myth_deck.get(c["id"], 0)
+                        lbl = f"+ ({qty})" if qty else "+ DECK"
+                        if st.button(lbl, key=f"ml_add_{c['id']}", width="stretch"):
+                            if qty < MAX_COPIES and sum(st.session_state.myth_deck.values()) < DECK_SIZE:
+                                st.session_state.myth_deck[c["id"]] = qty + 1
+                                st.rerun()
+
+
+    # ==================== SECTION 3: 20-CARD DECK EDITOR ====================
+    _html(
+        f"""
+        <div class="k-sec-head">
+          <div>
+            <div class="k-sec-kicker">03 &bull; DECK EDITOR</div>
+            <h2 class="k-sec-title">20-Card Deck Builder ({sum(st.session_state.myth_deck.values())}/{DECK_SIZE})</h2>
+          </div>
+          <p class="k-sec-sub">Auto-build a civilization starter, fine-tune up to 2 copies per card, and test your 5-card opening hand.</p>
+        </div>
+        """
+    )
+    with st.container():
         deck: dict[str, int] = st.session_state.myth_deck
         total_cards = sum(deck.values())
 
