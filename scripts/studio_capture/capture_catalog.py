@@ -36,7 +36,10 @@ OVERRIDES: dict[str, dict] = {
     "Gas Grenade": {"flip": True},  # label text read mirrored from the default side
     "Claymore": {"flip": True},  # show the front face
     "Turret": {"upright": True},  # side view instead of top-down
-    "AspisShield": {"flip": True},  # face, not the inside grips
+    "AspisShield": {"flip": True, "roll": -90},  # face (not the grips), lambda pointing up
+    # Authored upside down: roll upright, then view the other side so the muzzle points right.
+    "1911": {"roll": 180, "flip": True},
+    "P08": {"roll": 180, "flip": True},
     "Shield": {"upright": True, "yaw": 24, "tilt": -6},  # riot shield stands upright
     "Python .357": {"fit": "visible"},  # invisible helper parts inflate the bounds
     # Headgear meshes reach past the rig's bounding box; frame them taller.

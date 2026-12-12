@@ -292,6 +292,10 @@ local function cameraBasis(item, subject, cf, size)
 	local tilt = CFrame.fromAxisAngle(right, math.rad(item.tilt or defTilt)) * CFrame.fromAxisAngle(up, math.rad(item.yaw or defYaw))
 	back = (tilt * back).Unit
 	up = (tilt * up).Unit
+	if item.roll then
+		-- Spin the frame around the view axis (e.g. 180 for models authored upside down).
+		up = (CFrame.fromAxisAngle(back, math.rad(item.roll)) * up).Unit
+	end
 	right = up:Cross(back).Unit
 	return right, up, back
 end
@@ -406,6 +410,8 @@ _G.KessokuStage = function(MODE, ITEMS, OPTS)
 	preload(ITEMS)
 	local missing = {}
 	task.spawn(function()
+		-- Aim the camera at the backdrop first, or a fresh stage's start card is off-screen.
+		frameItem(stage, ITEMS[1])
 		setBackdrop(stage, MAGENTA)
 		task.wait(2.5)
 		for _, item in ipairs(ITEMS) do
