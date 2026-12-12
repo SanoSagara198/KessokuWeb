@@ -338,21 +338,39 @@ def _html(markup: str) -> None:
     st.markdown("".join(line.strip() for line in markup.splitlines()), unsafe_allow_html=True)
 
 
+def _file_stamp(p: Path) -> tuple[int, int]:
+    """(mtime_ns, size) of a file, or (0, 0). Passed into the cached loaders so a file that
+    changes on disk (e.g. a new deploy) gets a fresh cache entry instead of the stale one."""
+    try:
+        st_ = p.stat()
+        return st_.st_mtime_ns, st_.st_size
+    except OSError:
+        return 0, 0
+
+
 @st.cache_data(show_spinner=False)
-def load_myth_cards() -> list[dict[str, Any]]:
+def _load_myth_cards_cached(stamp: tuple[int, int]) -> list[dict[str, Any]]:
     path = ROOT / "cards.json"
     if not path.is_file():
         return []
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@st.cache_data(show_spinner=False)
-def _myth_asset_b64(rel_path: str) -> str:
+def load_myth_cards() -> list[dict[str, Any]]:
+    return _load_myth_cards_cached(_file_stamp(ROOT / "cards.json"))
+
+
+@st.cache_data(show_spinner=False, max_entries=2000)
+def _myth_asset_b64_cached(rel_path: str, stamp: tuple[int, int]) -> str:
     p = (STATIC_DIR / rel_path).resolve()
     if not p.is_file():
         return ""
     mime = "image/jpeg" if p.suffix.lower() in {".jpg", ".jpeg"} else "image/png"
     return f"data:{mime};base64,{base64.b64encode(p.read_bytes()).decode('ascii')}"
+
+
+def _myth_asset_b64(rel_path: str) -> str:
+    return _myth_asset_b64_cached(rel_path, _file_stamp((STATIC_DIR / rel_path).resolve()))
 
 
 def get_civ_pack_uri(civ_name: str) -> str:
