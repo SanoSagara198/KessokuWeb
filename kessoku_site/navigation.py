@@ -110,7 +110,7 @@ def option_menu(
                     _ROUTE_BADGES.get(opt, opt.upper()),
                     key=f"{nav_key}_tab_{idx}",
                     type="primary" if is_active else "secondary",
-                    use_container_width=True,
+                    width="stretch",
                 ):
                     if not is_active:
                         st.session_state[nav_key] = opt
