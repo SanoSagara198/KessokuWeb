@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from kessoku_site.lazy_art import lazy_art_url
+
 import base64
 import html
 import json
@@ -464,9 +466,9 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
     content_h = "29.5%" if is_creature else "28.5%"
 
     art_file = card.get("art_file") or ""
-    art_src = _myth_asset_b64(f"card-art/{art_file}") if art_file else ""
+    art_src = lazy_art_url(STATIC_DIR / "card-art" / art_file) if art_file else ""
     if art_src:
-        art_inner = f'<img src="{art_src}" alt="{name}"/>'
+        art_inner = f'<img src="{art_src}" alt="{name}" loading="lazy"/>'
     else:
         sec_disc = _energy_disc(card.get("sec") or ("Soporte" if not is_creature else "Incoloro"), 15.0)
         art_inner = (

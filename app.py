@@ -7,7 +7,7 @@ import streamlit as st
 from streamlit_option_menu import option_menu
 
 from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
-from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, login_as_demo
+from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, login_as_demo, logout_user
 from kessoku_site.companion import render_player_companion, render_tcg_companion
 from kessoku_site.heist_companion import render_heist_companion
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
@@ -59,6 +59,7 @@ def _render_topbar() -> None:
         if uri
         else '<div class="k-logo-img" style="background:#F45338;display:grid;place-items:center;font-weight:950;color:#F5F3EE;">KS</div>'
     )
+    st.html('<style>[data-testid="stHeader"] {pointer-events:none}</style>')
     user = st.session_state.get("roblox_user")
     brand_col, test_col, login_col = st.columns([5, 2, 2], vertical_alignment="center")
     with brand_col:
@@ -69,12 +70,17 @@ def _render_topbar() -> None:
         </div></div>
         """)
     with test_col:
-        if st.button("Show Test profile", key="header_test_profile", width="stretch"):
+        if not user and st.button("Show Test profile", key="header_test_profile", width="stretch"):
             login_as_demo(rerun=False)
             set_route("Revenants")
     with login_col:
-        if user and not user.get("is_demo"):
-            st.caption(f"Connected as @{user.get('username', 'Robloxian')}")
+        if user:
+            with st.popover(f"@{user.get('username', 'Robloxian')}", width="stretch"):
+                st.caption("Test profile" if user.get("is_demo") else "Roblox account")
+                if st.button("Open Companion", key="header_companion", width="stretch"):
+                    set_route("Revenants")
+                if st.button("Sign out", key="header_logout", width="stretch"):
+                    logout_user()
         else:
             auth_url = get_roblox_auth_url(return_view=route_from_query())
             if auth_url:
@@ -331,15 +337,6 @@ def home_page() -> None:
         "One Roblox OAuth 2.0 sign-in syncs, caches, and unlocks legal live editing across all four Kessoku Games worlds.",
     )
     _render_revenants_companion_showcase("#F45338")
-    comp_c1, comp_c2 = st.columns([1.2, 1.0], gap="medium")
-    with comp_c1:
-        if st.button("OPEN REVENANTS & KESSOKU COMPANION →", key="home_jump_companion", width="stretch"):
-            set_route("Revenants")
-    with comp_c2:
-        if st.button("TRY KESSOKU COMPANION (DEMO PROFILE) →", key="home_demo_companion", width="stretch"):
-            login_as_demo(rerun=False)
-            set_route("Revenants")
-
     # 4-GAME PORTFOLIO (2x2 BIG VISUAL CARDS)
     _render_section_head("OUR GAMES", "Four Original Roblox Worlds", "Explore live rosters, vehicle showrooms, full-art card viewers, and interactive deck builders.")
 

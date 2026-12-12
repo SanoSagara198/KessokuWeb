@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from kessoku_site.lazy_art import lazy_art_url
+
 import base64
 import html
 import json
@@ -674,13 +676,13 @@ def card_art(row: pd.Series) -> str:
         f"rares/{card_id}.jpg",
         f"rares/{card_id}.png",
     ):
-        art = local_art_data(candidate)
+        art = lazy_art_url(ROOT / "static" / candidate)
         if art:
             return art
     if bool(row.get("basic", False)):
         name = str(row["name"]).lower()
         variant = int(row.get("variant", 1) or 1)
-        return local_art_data(f"lands/{name}_v{variant}.jpg")
+        return lazy_art_url(ROOT / "static" / f"lands/{name}_v{variant}.jpg")
     return ""
 
 
@@ -705,7 +707,7 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
     is_land = basic or ("Land" in card_type_str)
     art = card_art(row)
     subtype = card_type_str.split("—")[-1].strip().upper()
-    art_html = f'<img class="aura-art" src="{html.escape(art, quote=True)}" alt="" loading="lazy">' if art else f'<div class="aura-art-placeholder"><i></i><span>{html.escape(subtype)}</span></div>'
+    art_html = f'<div class="aura-art-placeholder"><i></i><span>{html.escape(subtype)}</span></div><img class="aura-art" src="{html.escape(art, quote=True)}" alt="" loading="lazy">' if art else f'<div class="aura-art-placeholder"><i></i><span>{html.escape(subtype)}</span></div>'
     tokens = re.findall(r"\{([^}]+)\}", str(row["energy_cost"]))
     pip_size = 82 / 750 * 100
     def cost_icon(token: str) -> str:

@@ -57,7 +57,7 @@ def test_full_site():
     at = AppTest.from_file(APP_PY, default_timeout=TIMEOUT)
     _show(at, "Home")
     _no_exceptions(at, "Home")
-    assert _has_button(at, "home_demo_companion"), "Home should offer the demo Companion button"
+    assert _has_button(at, "header_test_profile"), "Header should offer the test profile button"
     at.session_state["lang"] = "ES"
     at.run(timeout=TIMEOUT)
     _no_exceptions(at, "Home (ES)")
