@@ -665,7 +665,17 @@ def heist_city_page() -> None:
 # ==================== PAGE: AURA! TCG ====================
 
 def aura_tcg_page() -> None:
+    from kessoku_site.aura_tcg import load_cards, render_card_html
+
     stats = get_aura_stats()
+    df_aura = load_cards()
+    land_ids = ["L-W", "L-U", "L-B", "L-R", "L-G"]
+    land_rows = {r["id"]: r for _, r in df_aura[df_aura["id"].isin(land_ids)].iterrows()}
+    land_cards_html = "".join(
+        f'<div style="min-width:0;">{render_card_html(land_rows[lid], False, f"hero_land_{lid}", compact=True)}</div>'
+        for lid in land_ids
+        if lid in land_rows
+    )
 
     _html(
         f"""
@@ -686,12 +696,8 @@ def aura_tcg_page() -> None:
           </div>
           <div class="k-gadget" style="border-top:4px solid #F43F5E;">
             <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#F43F5E;margin-bottom:10px;">FIVE BASIC LANDS &amp; ENERGY POOLS</div>
-            <div style="display:grid;gap:7px;font-size:12px;color:#C6CFD9;">
-              <div>☀️ <strong style="color:#FDE047;">Sunfield (W)</strong> — Order, shields &amp; radiant tempo.</div>
-              <div>🌊 <strong style="color:#38BDF8;">Tidepool (U)</strong> — Control, draw engines &amp; counters.</div>
-              <div>🌑 <strong style="color:#A855F7;">Gloomfen (B)</strong> — Sacrifice, disruption &amp; recursion.</div>
-              <div>🔥 <strong style="color:#F43F5E;">Cinderpeak (R)</strong> — Aggro bursts &amp; direct damage.</div>
-              <div>🌿 <strong style="color:#34D399;">Wildgrove (G)</strong> — Ramp, towering creatures &amp; growth.</div>
+            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;">
+              {land_cards_html}
             </div>
             <div style="margin-top:14px;">
               <a href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank" style="display:block;text-align:center;padding:10px 16px;border-radius:12px;background:#F43F5E;color:#0B0E12;font-weight:950;font-size:12px;letter-spacing:.1em;text-decoration:none;">
