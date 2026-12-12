@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 from streamlit_option_menu import option_menu
 
 from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
@@ -1256,6 +1257,14 @@ def terms_page() -> None:
 _render_topbar()
 
 current_view = route_from_query()
+previous_view = st.session_state.get("_scroll_route")
+st.session_state["_scroll_route"] = current_view
+if previous_view is not None and previous_view != current_view:
+    components.html("""<script>
+      const page = window.parent.document;
+      page.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"]').forEach(el => el.scrollTo({top: 0, behavior: 'instant'}));
+      window.parent.scrollTo({top: 0, behavior: 'instant'});
+    </script>""", height=0, width=0)
 if current_view not in {"Aura TCG", "Myths & Legends"}:
     st.session_state["_hero_art_active_view"] = current_view
 if current_view == "Privacy":
