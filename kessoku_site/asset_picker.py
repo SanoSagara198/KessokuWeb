@@ -35,7 +35,8 @@ def catalog_image_url(group: str, name: str, game: str = "revenants") -> str | N
     rel = _index(game).get(group, {}).get(name)
     if not rel:
         return None
-    return f"/app/static/catalog/{game}/{rel}"
+    # Relative, so it resolves under Streamlit Cloud's /~/+/ app prefix as well as locally.
+    return f"app/static/catalog/{game}/{rel}"
 
 
 def weapon_image(name: str, game: str = "revenants") -> str | None:
