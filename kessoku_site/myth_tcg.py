@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import html
+import io
 import json
 import random
 import re
@@ -12,6 +13,7 @@ from typing import Any
 
 import plotly.graph_objects as go
 import streamlit as st
+from PIL import Image, ImageOps
 
 from kessoku_site.icon_filter import filter_icon_url, icon_filter
 
@@ -374,6 +376,29 @@ def _myth_asset_b64(rel_path: str) -> str:
     return _myth_asset_b64_cached(rel_path, _file_stamp((STATIC_DIR / rel_path).resolve()))
 
 
+@st.cache_data(show_spinner=False, max_entries=2000)
+def _myth_thumbnail_cached(rel_path: str, stamp: tuple[int, int], max_size: int) -> str:
+    """Compact artwork for small cards; originals remain available for inspection."""
+    path = (STATIC_DIR / rel_path).resolve()
+    if not path.is_file():
+        return ""
+    try:
+        with Image.open(path) as source:
+            image = ImageOps.exif_transpose(source)
+            image.thumbnail((max_size, max_size), Image.Resampling.LANCZOS)
+            if image.mode not in ("RGB", "RGBA"):
+                image = image.convert("RGBA" if "transparency" in image.info else "RGB")
+            output = io.BytesIO()
+            image.save(output, format="WEBP", quality=82, method=4)
+        return "data:image/webp;base64," + base64.b64encode(output.getvalue()).decode("ascii")
+    except (OSError, ValueError):
+        return _myth_asset_b64(rel_path)
+
+
+def _myth_thumbnail(rel_path: str, max_size: int = 512) -> str:
+    return _myth_thumbnail_cached(rel_path, _file_stamp((STATIC_DIR / rel_path).resolve()), max_size)
+
+
 def get_civ_pack_uri(civ_name: str) -> str:
     theme = CIV_THEME.get(civ_name)
     if not theme:
@@ -433,7 +458,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
 
     # Frame overlay (full opacity 1.0 just like CardRenderer.CivFrames)
     theme = CIV_THEME.get(civ, CIV_THEME["Grecia"])
-    frame_src = _myth_asset_b64(f"card-frames/png/{theme['frame']}")
+    frame_src = (_myth_asset_b64 if large else _myth_thumbnail)(f"card-frames/png/{theme['frame']}")
     frame_html = f'<img src="{frame_src}" class="cr-civ-frame" alt=""/>' if frame_src else ""
 
     # Header: stage/faction pill + evolvesFrom + name + MAX badge + PS HP
@@ -465,7 +490,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
     content_h = "29.5%" if is_creature else "28.5%"
 
     art_file = card.get("art_file") or ""
-    art_src = _myth_asset_b64(f"card-art/{art_file}") if art_file else ""
+    art_src = (_myth_asset_b64 if large else _myth_thumbnail)(f"card-art/{art_file}") if art_file else ""
     if art_src:
         art_inner = f'<img src="{art_src}" alt="{name}" loading="lazy"/>'
     else:
