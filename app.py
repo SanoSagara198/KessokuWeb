@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import json
 import random
+import re
 import html
 from urllib.parse import urlparse
 from pathlib import Path
@@ -811,14 +812,40 @@ def heist_city_page() -> None:
     _render_auth_box("heist_city", "#FFB84D")
 
 
+def _choose_page_art(view: str, candidates: list[str]) -> str:
+    """Keep artwork stable during widget reruns and rotate it on page entry."""
+    if not candidates:
+        return ""
+    art_key = f"_hero_art_{view}"
+    if st.session_state.get("_hero_art_active_view") != view or st.session_state.get(art_key) not in candidates:
+        previous = st.session_state.get(art_key)
+        choices = [candidate for candidate in candidates if candidate != previous] or candidates
+        st.session_state[art_key] = random.choice(choices)
+    st.session_state["_hero_art_active_view"] = view
+    return st.session_state[art_key]
+
+
 # ==================== PAGE: AURA! TCG ====================
 
 def aura_tcg_page() -> None:
-    from kessoku_site.aura_tcg import inject_aura_styles, load_cards, render_card_html
+    from kessoku_site.aura_tcg import card_art, inject_aura_styles, load_cards, render_card_html
 
     inject_aura_styles()
     stats = get_aura_stats()
     df_aura = load_cards()
+    aura_static = ROOT / "kessoku_site" / "aura_tcg_data" / "static"
+    def has_aura_art(row):
+        card_id = str(row["id"])
+        slug = re.sub(r"[^a-z0-9]+", "_", str(row.get("name", "")).lower()).strip("_")
+        names = [f"card-art/{card_id}.jpg", f"card-art/{card_id}.png",
+                 f"card-art/{slug}.jpg", f"rares/{card_id}.jpg", f"rares/{card_id}.png"]
+        if bool(row.get("basic", False)):
+            names.append(f"lands/{str(row['name']).lower()}_v{int(row.get('variant', 1) or 1)}.jpg")
+        return any((aura_static / name).is_file() for name in names)
+    aura_candidates = [str(row["id"]) for _, row in df_aura.iterrows() if has_aura_art(row)]
+    aura_art_id = _choose_page_art("Aura TCG", aura_candidates)
+    aura_art_row = df_aura[df_aura["id"] == aura_art_id]
+    aura_background = card_art(aura_art_row.iloc[0]) if not aura_art_row.empty else ""
     land_ids = ["L-W", "L-U", "L-B", "L-R", "L-G"]
     land_rows = {r["id"]: r for _, r in df_aura[df_aura["id"].isin(land_ids)].iterrows()}
     fan_poses = [
@@ -848,10 +875,12 @@ def aura_tcg_page() -> None:
           border: 1px solid rgba(255,255,255,.11);
           overflow: hidden;
           padding: clamp(2rem, 4.2vw, 3.8rem);
-          background:
-            radial-gradient(circle at 74% 48%, rgba(244,63,94,.24), transparent 36rem),
-            radial-gradient(circle at 58% 82%, rgba(253,224,71,.12), transparent 28rem),
-            linear-gradient(115deg, #0D1017 0%, #111520 52%, #19131F 100%);
+          background-image:
+            linear-gradient(90deg, rgba(11,14,20,.96), rgba(11,14,20,.7) 50%, rgba(11,14,20,.28)),
+            url("{aura_background}");
+          background-color: #111520;
+          background-size: cover;
+          background-position: center 40%;
           box-shadow: 0 28px 72px rgba(0,0,0,.48);
           margin-bottom: 1.25rem;
           display: flex;
@@ -1006,10 +1035,14 @@ def aura_tcg_page() -> None:
 
 def myth_tcg_page() -> None:
     import random as _rand
-    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html
+    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html, _myth_asset_b64, STATIC_DIR
     cards = load_myth_cards()
     by_civ = {c: sum(1 for x in cards if x.get("civ") == c) for c in ("Grecia", "Persia", "Mesopotamia", "Roma")}
     n_art = sum(1 for x in cards if x.get("art_file"))
+    myth_candidates = [str(card["art_file"]) for card in cards
+                       if card.get("art_file") and (STATIC_DIR / "card-art" / card["art_file"]).is_file()]
+    myth_art_file = _choose_page_art("Myths & Legends", myth_candidates)
+    myth_background = _myth_asset_b64(f"card-art/{myth_art_file}") if myth_art_file else ""
 
     high_pool = [c for c in cards if str(c.get("rarity", "")).lower() in {"mythic", "legend", "legendary", "rare", "epic"} and c.get("art_file")]
     if len(high_pool) < 5:
@@ -1025,6 +1058,13 @@ def myth_tcg_page() -> None:
     st.html(
         f"""
         <style>
+        .myth-hero {{
+          background-image: linear-gradient(90deg, rgba(11,14,20,.96), rgba(11,14,20,.72) 50%, rgba(11,14,20,.32)),
+            url("{myth_background}");
+          background-color:#111520;
+          background-size:cover;
+          background-position:center;
+        }}
         .myth-fan-stage {{
           position: relative;
           height: 360px;
@@ -1050,7 +1090,7 @@ def myth_tcg_page() -> None:
           height: 100% !important;
         }}
         </style>
-        <div class="k-hero" style="--hero-accent:#F59E0B;">
+        <div class="k-hero myth-hero" style="--hero-accent:#F59E0B;">
           <div class="k-hero-glow"></div>
           <div>
             <div class="k-hero-bar">MYTHS &amp; LEGENDS TCG &bull; KESSOKU GAMES</div>
@@ -1162,6 +1202,8 @@ def terms_page() -> None:
 _render_topbar()
 
 current_view = route_from_query()
+if current_view not in {"Aura TCG", "Myths & Legends"}:
+    st.session_state["_hero_art_active_view"] = current_view
 if current_view == "Privacy":
     privacy_page()
 elif current_view == "Terms":
