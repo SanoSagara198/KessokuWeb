@@ -12,6 +12,8 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from kessoku_site.icon_filter import filter_icon_url, icon_filter
+
 
 ROOT = Path(__file__).parent / 'aura_tcg_data'
 # Streamlit Cloud can keep a running server with static serving disabled after a deploy.
@@ -1517,35 +1519,9 @@ def render_aura_tcg() -> None:
         </div>"""
     )
     color_options = ["White", "Blue", "Black", "Red", "Green", "Multicolor", "Artifact", "Land"]
-    fc1, fc2, fc3, fc4 = st.columns([1.45, 1.05, 1.15, 1.0], gap="small")
+    fc1, fc6, fc7, fc8 = st.columns([1.6, 1.25, 0.9, 0.7], gap="small")
     with fc1:
         search = st.text_input("Search Cards", placeholder="Name, ID, type, rules, or flavor...", key="aura_f_search")
-    with fc2:
-        selected_sets = st.multiselect(
-            "Sets",
-            ["Alpha", "Beta", "Delta", "Core"],
-            default=["Alpha", "Beta", "Delta", "Core"],
-            placeholder="All sets",
-            key="aura_f_sets",
-        )
-    with fc3:
-        selected_colors = st.multiselect("Energy Colors", color_options, placeholder="All colors", key="aura_f_colors")
-    with fc4:
-        selected_types = st.multiselect(
-            "Card Types",
-            ["Creature", "Mudra", "Mantra", "Seal", "Artifact", "Land"],
-            placeholder="All types",
-            key="aura_f_types",
-        )
-
-    fc5, fc6, fc7, fc8 = st.columns([1.0, 1.25, 0.9, 0.85], gap="small")
-    with fc5:
-        selected_rarities = st.multiselect(
-            "Rarities",
-            ["common", "uncommon", "rare"],
-            placeholder="All rarities",
-            key="aura_f_rarities",
-        )
     with fc6:
         sort_choice = st.selectbox(
             "Sort By",
@@ -1557,6 +1533,54 @@ def render_aura_tcg() -> None:
     with fc8:
         st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
         flip_all = st.toggle("Card Backs", value=False, key="aura_f_flip")
+
+    # Multi-select icon filters: any number on at once, none on = no filter.
+    set_counts = df["set"].value_counts().to_dict()
+    rarity_counts = df["rarity"].str.lower().value_counts().to_dict()
+    type_counts = df["category"].value_counts().to_dict()
+    color_counts = Counter(c for cl in df["color_list"] for c in cl)
+    accent_f = "#F43F5E"
+    fr1, fr2 = st.columns([1.0, 1.0], gap="medium")
+    with fr1:
+        selected_sets = icon_filter(
+            "Sets",
+            [
+                {"id": sn, "title": sn, "image": filter_icon_url("aura", f"set-{sn.lower()}"), "count": set_counts.get(sn, 0)}
+                for sn in ["Alpha", "Beta", "Delta", "Core"]
+            ],
+            key="aura_f_sets_icons",
+            accent=accent_f,
+        )
+    with fr2:
+        selected_rarities = icon_filter(
+            "Rarities",
+            [
+                {"id": r, "title": r.title(), "image": filter_icon_url("aura", f"rarity-{r}"), "count": rarity_counts.get(r, 0)}
+                for r in ["common", "uncommon", "rare"]
+            ],
+            key="aura_f_rarities_icons",
+            accent=accent_f,
+        )
+    selected_colors = icon_filter(
+        "Energy Colors",
+        [
+            {"id": c, "title": c, "image": filter_icon_url("aura", f"color-{c.lower()}"), "count": color_counts.get(c, 0)}
+            for c in color_options
+        ],
+        key="aura_f_colors_icons",
+        accent=accent_f,
+    )
+    type_glyph = {"Creature": "🐉", "Mudra": "🙏", "Mantra": "🕉️", "Seal": "📜", "Artifact": "⚱️", "Land": "⛰️"}
+    type_color = {"Creature": "#7C2D12", "Mudra": "#1E3A8A", "Mantra": "#4C1D95", "Seal": "#713F12", "Artifact": "#334155", "Land": "#14532D"}
+    selected_types = icon_filter(
+        "Card Types",
+        [
+            {"id": t, "title": t, "icon": type_glyph[t], "color": type_color[t], "count": type_counts.get(t, 0)}
+            for t in ["Creature", "Mudra", "Mantra", "Seal", "Artifact", "Land"]
+        ],
+        key="aura_f_types_icons",
+        accent=accent_f,
+    )
 
     # ==================== APPLY MULTI-FILTERS ====================
     filtered = df.copy()

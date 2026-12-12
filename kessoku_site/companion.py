@@ -8,6 +8,7 @@ import streamlit as st
 
 from kessoku_site.asset_picker import image_picker, operator_image_by_number, weapon_image
 from kessoku_site.auth import logout_user
+from kessoku_site.icon_filter import icon_filter
 from kessoku_site.roblox_api import (
     MYTH_BANNERS,
     MYTH_ELEMENTS,
@@ -406,8 +407,10 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
             with lc1:
                 new_sp1 = image_picker("Special Slot 1", _weapon_tiles(spec_opts), default=cur_sp1, key=f"rev_lo_sp1_{pick_key}", layout="strip", tile=100, ratio="4 / 3")
             with lc2:
-                sp2_default = cur_sp2 if cur_sp2 in spec_opts else (spec_opts[1] if len(spec_opts) > 1 else spec_opts[0])
-                new_sp2 = image_picker("Special Slot 2 (must differ from Slot 1)", _weapon_tiles(spec_opts), default=sp2_default, key=f"rev_lo_sp2_{pick_key}", layout="strip", tile=100, ratio="4 / 3")
+                # Slot 2 never offers Slot 1's pick, so the two specials always differ.
+                spec_opts_2 = [w for w in spec_opts if w != new_sp1] or spec_opts
+                sp2_default = cur_sp2 if cur_sp2 in spec_opts_2 else spec_opts_2[0]
+                new_sp2 = image_picker("Special Slot 2 (must differ from Slot 1)", _weapon_tiles(spec_opts_2), default=sp2_default, key=f"rev_lo_sp2_{pick_key}", layout="strip", tile=100, ratio="4 / 3")
 
             with st.form(key=f"rev_loadout_edit_form_{user_id}_{slot_idx}"):
                 new_lo_name = st.text_input(
@@ -534,27 +537,23 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
                     }
                 )
             )
-            sel_cat = st.selectbox(
+            def _w_cat(w: str) -> str:
+                d = weapons_catalog[w]
+                return d.get("Subcategory") or d.get("BaseCategory") or d.get("Slot", "Main")
+
+            cat_first: dict[str, str] = {}
+            for w in all_weapons:
+                cat_first.setdefault(_w_cat(w), w)
+            sel_cats = icon_filter(
                 "Weapon Category",
-                ["ALL"] + categories,
-                index=0,
-                key="comp_cat_sel",
+                [
+                    {"id": c, "title": c, "image": weapon_image(cat_first[c]), "photo": True, "count": sum(1 for w in all_weapons if _w_cat(w) == c)}
+                    for c in categories
+                ],
+                key="comp_cat_icons",
             )
             if True:
-                filtered_weapons = (
-                    all_weapons
-                    if sel_cat == "ALL"
-                    else [
-                        w
-                        for w in all_weapons
-                        if (
-                            weapons_catalog[w].get("Subcategory")
-                            or weapons_catalog[w].get("BaseCategory")
-                            or weapons_catalog[w].get("Slot", "Main")
-                        )
-                        == sel_cat
-                    ]
-                )
+                filtered_weapons = [w for w in all_weapons if not sel_cats or _w_cat(w) in sel_cats] or all_weapons
                 sel_weapon = image_picker(
                     "Select Firearm / Equipment",
                     [
@@ -566,7 +565,7 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
                         }
                         for wn in filtered_weapons
                     ],
-                    key=f"comp_weap_pick_{sel_cat}",
+                    key="comp_weap_pick",
                     tile=124,
                     ratio="16 / 9",
                 )
@@ -864,8 +863,10 @@ def render_aura_companion(user_info: dict[str, Any], accent: str = "#F43F5E") ->
                     )
                 with dc2:
                     if st.button("Load in Builder", key=f"aura_load_deck_{user_id}_{d_key}", width="stretch"):
-                        st.session_state["aura_deck"] = {str(k): int(v) for k, v in d_cards.items() if int(v) > 0}
-                        st.session_state["aura_deck_name"] = str(d_name)
+                        # The web Deck Builder (aura_tcg.render_aura_tcg) reads deck_cards / deck_name.
+                        st.session_state["deck_cards"] = {str(k): int(v) for k, v in d_cards.items() if int(v) > 0}
+                        st.session_state["deck_name"] = str(d_name)
+                        st.session_state["deck_view_mode"] = "🃏 My Deck Gallery"
                         st.success(f"Loaded '{d_name}' into the Aura! TCG Deck Builder below.")
         else:
             st.info("No saved decks found in Roblox yet. Build a legal 40–200 card deck below and sync it!")
@@ -918,7 +919,7 @@ def render_aura_companion(user_info: dict[str, Any], accent: str = "#F43F5E") ->
                     st.error(msg)
 
         # Save current web Deck Builder deck to AuraDecks_v1 (strictly validated against owned collection)
-        cur_builder_deck = st.session_state.get("aura_deck", {})
+        cur_builder_deck = st.session_state.get("deck_cards", {})
         if isinstance(cur_builder_deck, dict) and cur_builder_deck:
             st.divider()
             st.markdown("##### Sync Current Web Deck Builder List to Roblox (`AuraDecks_v1`)")
@@ -929,7 +930,7 @@ def render_aura_companion(user_info: dict[str, Any], accent: str = "#F43F5E") ->
             )
             sync_deck_name = st.text_input(
                 "Target Deck Name (1–32 chars)",
-                value=str(st.session_state.get("aura_deck_name", "Kessoku Web Deck")),
+                value=str(st.session_state.get("deck_name", "Kessoku Web Deck")),
                 max_chars=32,
                 key=f"aura_sync_deck_name_{user_id}",
             )

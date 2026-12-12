@@ -12,6 +12,8 @@ from typing import Any
 import plotly.graph_objects as go
 import streamlit as st
 
+from kessoku_site.icon_filter import filter_icon_url, icon_filter
+
 ROOT = Path(__file__).parent / "myth_tcg_data"
 STATIC_DIR = ROOT / "static"
 
@@ -806,17 +808,52 @@ def render_myth_tcg_viewer() -> None:
             </div>
             """
         )
-        f1, f2, f3, f4 = st.columns([1.4, 1.1, 1.0, 1.0], gap="small")
-        with f1:
-            q = st.text_input("Search Cards", placeholder="Leónidas, Hércules, Tritón, Escipión, Fuego...", key="ml_search")
+        q = st.text_input("Search Cards", placeholder="Leónidas, Hércules, Tritón, Escipión, Fuego...", key="ml_search")
+        # Multi-select icon filters: any number on at once, none on = no filter.
+        civ_counts = Counter(str(c.get("civ") or "") for c in cards)
+        cat_counts = Counter(str(c.get("cat") or "") for c in cards)
+        sec_counts = Counter(str(c.get("sec") or "") for c in cards)
+        accent_f = "#F59E0B"
+        f2, f3 = st.columns([1.0, 1.25], gap="medium")
         with f2:
-            sel_civs = st.multiselect("Civilization", ["Grecia", "Roma", "Persia", "Mesopotamia"], default=[], placeholder="All 4 civilizations", key="ml_civ")
+            sel_civs = icon_filter(
+                "Civilization",
+                [
+                    {"id": cv, "title": cv, "image": filter_icon_url("myth", f"civ-{cv.lower()}"), "count": civ_counts.get(cv, 0)}
+                    for cv in ["Grecia", "Roma", "Persia", "Mesopotamia"]
+                ],
+                key="ml_civ_icons",
+                accent=accent_f,
+            )
         with f3:
-            all_cats = sorted({str(c.get("cat") or "") for c in cards if c.get("cat")})
-            sel_cats = st.multiselect("Category", all_cats, default=[], placeholder="All categories", key="ml_cat")
-        with f4:
-            all_secs = sorted({str(c.get("sec") or "") for c in cards if c.get("sec")})
-            sel_secs = st.multiselect("Attack Type", all_secs, default=[], placeholder="All 18 types", key="ml_sec")
+            cat_glyph = {"Criatura": "🐉", "Soporte": "✨", "Equipable": "🗡️", "Campo": "🏛️", "Objeto": "🏺"}
+            all_cats = sorted(k for k in cat_counts if k)
+            sel_cats = icon_filter(
+                "Category",
+                [
+                    {"id": ct, "title": ct, "icon": cat_glyph.get(ct, "◆"), "color": CIV_COLORS.get(ct, "#7C2D12"), "count": cat_counts.get(ct, 0)}
+                    for ct in all_cats
+                ],
+                key="ml_cat_icons",
+                accent=accent_f,
+            )
+        all_secs = sorted(k for k in sec_counts if k)
+        sel_secs = icon_filter(
+            "Attack Type",
+            [
+                {
+                    "id": sc,
+                    "title": sc,
+                    "image": filter_icon_url("myth", f"element-{sc.lower()}"),
+                    "color": ELEMENTS.get(sc, ELEMENTS["Incoloro"])["color"],
+                    "count": sec_counts.get(sc, 0),
+                }
+                for sc in all_secs
+            ],
+            key="ml_sec_icons",
+            accent=accent_f,
+            size=44,
+        )
 
         n_art = sum(1 for c in cards if c.get("art_file"))
         o1, o2, o3 = st.columns([1.0, 1.0, 1.0], gap="small")

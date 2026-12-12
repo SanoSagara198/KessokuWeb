@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from kessoku_site.asset_picker import image_picker, operator_image, operator_options, weapon_image, weapon_options
+from kessoku_site.icon_filter import icon_filter
 from kessoku_site.roblox_api import load_live_catalogs
 
 
@@ -127,13 +128,35 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
 
     with tab_armory:
         slots = ["Main", "Secondary", "Special"]
-        c1, c2 = st.columns([1.0, 1.4], gap="medium")
+        slot_icon = {"Main": "M416", "Secondary": "Katana", "Special": "Frag Grenade"}
+        c1, c2 = st.columns([1.0, 2.6], gap="medium")
         with c1:
-            sel_slot = st.segmented_control("Slot", slots, default="Main", key="rev_wep_slot") or "Main"
-        slot_weps = [w for w in weapons if w.get("slot") == sel_slot]
+            sel_slots = icon_filter(
+                "Slot",
+                [
+                    {"id": s, "title": s, "image": weapon_image(slot_icon[s]), "photo": True, "count": sum(1 for w in weapons if w.get("slot") == s)}
+                    for s in slots
+                ],
+                key="rev_wep_slots",
+                default=["Main"],
+                accent=accent,
+            )
+        slot_weps = [w for w in weapons if not sel_slots or w.get("slot") in sel_slots]
         subs = sorted({str(w.get("sub", "")) for w in slot_weps if w.get("sub")})
         with c2:
-            sel_subs = st.multiselect("Category", subs, default=[], placeholder=f"All {sel_slot} categories ({len(slot_weps)} items)", key="rev_wep_sub")
+            sub_first = {}
+            for w in slot_weps:
+                sub_first.setdefault(str(w.get("sub", "")), w["name"])
+            sel_subs = icon_filter(
+                "Category",
+                [
+                    {"id": sb, "title": sb, "image": weapon_image(sub_first[sb]), "photo": True, "count": sum(1 for w in slot_weps if w.get("sub") == sb)}
+                    for sb in subs
+                ],
+                key="rev_wep_subs",
+                accent=accent,
+            )
+        slot_label = " + ".join(sel_slots) if sel_slots else "ALL"
 
         filtered = [w for w in slot_weps if not sel_subs or w.get("sub") in sel_subs]
         if not filtered:
@@ -142,7 +165,7 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
             w_name = image_picker(
                 "Inspect Weapon",
                 weapon_options(filtered),
-                key=f"rev_wep_pick_{sel_slot}",
+                key="rev_wep_pick",
                 tile=128,
                 ratio="16 / 9",
                 accent=accent,
@@ -196,7 +219,7 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
                     )
                 )
                 fig.update_layout(
-                    title=dict(text=f"{sel_slot.upper()} DAMAGE PROFILE", font=dict(size=12, color="#9AA4B2")),
+                    title=dict(text=f"{slot_label.upper()} DAMAGE PROFILE", font=dict(size=12, color="#9AA4B2")),
                     paper_bgcolor="rgba(0,0,0,0)",
                     plot_bgcolor="rgba(12,16,22,0.45)",
                     xaxis=dict(tickangle=-35, tickfont=dict(color="#F5F3EE", size=10)),
@@ -212,9 +235,9 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
         specs = [w for w in weapons if w.get("slot") == "Special"]
 
         presets = [
-            ("LOADOUT 01", "Samurai", "M82", "Katana", "Molotov", "#F45338"),
-            ("LOADOUT 02", "Commando", "M416", "Deagle .50", "Medkit", "#38BDF8"),
-            ("LOADOUT 03", "Marine", "AA-12", "Legion Shield", "Adrenaline", "#FFB84D"),
+            ("LOADOUT 01", "Samurai", "M82", "Katana", "Molotov", "Smoke Grenade", "#F45338"),
+            ("LOADOUT 02", "Commando", "M416", "Deagle .50", "Medkit", "Flash Grenade", "#38BDF8"),
+            ("LOADOUT 03", "Marine", "AA-12", "Legion Shield", "Adrenaline", "Shield", "#FFB84D"),
         ]
         cols = st.columns(3, gap="medium")
         loadout_scores: list[tuple[str, str, int, int, int]] = []
@@ -224,13 +247,16 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
         sec_map = {w["name"]: w for w in secs}
         spec_map = {w["name"]: w for w in specs}
 
-        for i, (label, def_op, def_m, def_s, def_sp, col_hex) in enumerate(presets):
+        for i, (label, def_op, def_m, def_s, def_sp, def_sp2, col_hex) in enumerate(presets):
             with cols[i]:
                 st.markdown(f"<div style='font-size:12px;font-weight:950;letter-spacing:.14em;color:{col_hex};margin-bottom:6px;'>{label}</div>", unsafe_allow_html=True)
                 p_op = image_picker("Operator", operator_options(ops), default=def_op, key=f"ld_op_{i}", layout="strip", tile=78, ratio="3 / 4", accent=col_hex)
                 p_m = image_picker("Main", weapon_options(mains), default=def_m, key=f"ld_m_{i}", layout="strip", tile=112, ratio="16 / 9", accent=col_hex)
                 p_s = image_picker("Secondary", weapon_options(secs), default=def_s, key=f"ld_s_{i}", layout="strip", tile=112, ratio="16 / 9", accent=col_hex)
-                p_sp = image_picker("Special", weapon_options(specs), default=def_sp, key=f"ld_sp_{i}", layout="strip", tile=96, ratio="4 / 3", accent=col_hex)
+                p_sp = image_picker("Special 1", weapon_options(specs), default=def_sp, key=f"ld_sp_{i}", layout="strip", tile=96, ratio="4 / 3", accent=col_hex)
+                # The two special slots must hold different items, so slot 2 never offers slot 1's pick.
+                specs_2 = [w for w in specs if w["name"] != p_sp]
+                p_sp2 = image_picker("Special 2", weapon_options(specs_2), default=def_sp2, key=f"ld_sp2_{i}", layout="strip", tile=96, ratio="4 / 3", accent=col_hex)
 
                 hp_val = op_map[p_op]["hp"]
                 spd_val = int((main_map[p_m]["spd"] + sec_map[p_s]["spd"]) / 2)
@@ -241,10 +267,11 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
                     f"""
                     <div class="k-accent-card" style="--accent:{col_hex};margin-top:8px;">
                       <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
-                        {"".join(f'<img src="{u}" alt="" style="height:44px;max-width:30%;object-fit:contain;">' for u in (operator_image(p_op), weapon_image(p_m), weapon_image(p_s), weapon_image(p_sp)) if u)}
+                        {"".join(f'<img src="{u}" alt="" style="height:44px;max-width:26%;object-fit:contain;">' for u in (operator_image(p_op), weapon_image(p_m), weapon_image(p_s)) if u)}
+                        {_special_pair_html(weapon_image(p_sp), weapon_image(p_sp2))}
                       </div>
                       <div style="font-size:15px;font-weight:950;color:#F5F3EE;">{p_op} · {p_m}</div>
-                      <div style="font-size:11px;color:#9AA4B2;margin:4px 0 10px;">{p_s} + {p_sp}</div>
+                      <div style="font-size:11px;color:#9AA4B2;margin:4px 0 10px;">{p_s} + {p_sp} + {p_sp2}</div>
                       <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:850;color:#E6ECF3;">
                         <span>❤️ {hp_val:,} HP</span>
                         <span>🏃 {spd_val} SPD</span>
@@ -271,6 +298,17 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
                         """,
                         unsafe_allow_html=True,
                     )
+
+
+def _special_pair_html(first: str | None, second: str | None) -> str:
+    """Both special items overlapped on a diagonal, so two slots take the room of one."""
+    imgs = [u for u in (first, second) if u]
+    if not imgs:
+        return ""
+    style = "position:absolute;width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));"
+    spots = ["left:0;top:0;", "right:0;bottom:0;"]
+    inner = "".join(f'<img src="{u}" alt="" style="{style}{spots[n]}">' for n, u in enumerate(imgs))
+    return f'<div style="position:relative;flex:none;width:62px;height:50px;">{inner}</div>'
 
 
 # ==================== REVENANTS: AIMING CONE & EVOLVING PHYSICS BATTLEFIELD ====================
