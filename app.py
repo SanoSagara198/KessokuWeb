@@ -855,13 +855,14 @@ def aura_tcg_page() -> None:
         (12, 16, 55, 4),
         (24, 48, 110, 5),
     ]
+    fan_glows = {"L-W": "#fff2b0", "L-U": "#58caff", "L-B": "#c88aff", "L-R": "#ff684d", "L-G": "#7cf48a"}
     fan_cards_html = []
     for idx, lid in enumerate(land_ids):
         if lid in land_rows:
             deg, dy, dx, z = fan_poses[idx]
             card_markup = render_card_html(land_rows[lid], False, f"hero_land_{lid}", compact=True, show_inspect=False)
             fan_cards_html.append(
-                f'<div class="aura-fan-card" style="--deg:{deg}deg;--dy:{dy}px;--dx:{dx}px;--z:{z};">'
+                f'<div class="aura-fan-card" style="--deg:{deg}deg;--dy:{dy}px;--dx:{dx}px;--z:{z};--fan-glow:{fan_glows[lid]};">'
                 f'{card_markup}</div>'
             )
 
@@ -935,7 +936,7 @@ def aura_tcg_page() -> None:
         .aura-fan-card:hover {{
           transform: translateX(var(--dx)) translateY(calc(var(--dy) - 34px)) rotate(calc(var(--deg) * 0.45)) scale(1.11);
           z-index: 30 !important;
-          filter: drop-shadow(0 28px 48px rgba(244,63,94,.5));
+          filter: drop-shadow(0 0 20px var(--fan-glow)) drop-shadow(0 12px 32px var(--fan-glow));
         }}
         .aura-fan-card:hover .aura-card-wrap {{
           transform: none !important;
