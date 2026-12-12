@@ -875,9 +875,7 @@ def aura_tcg_page() -> None:
 
 def myth_tcg_page() -> None:
     import random as _rand
-    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html, inject_myth_styles as _inject_myth_styles
-
-    _inject_myth_styles()
+    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html
     cards = load_myth_cards()
     by_civ = {c: sum(1 for x in cards if x.get("civ") == c) for c in ("Grecia", "Persia", "Mesopotamia", "Roma")}
     n_art = sum(1 for x in cards if x.get("art_file"))
@@ -965,8 +963,7 @@ def myth_tcg_page() -> None:
 
     _render_section_head("FEATURED HIGH-RARITY CARDS", "Mythic & Rare Highlights", "Four high-rarity cards sampled from across the four ancient empires.")
     import random as _rand
-    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html, inject_myth_styles as _inject_myth_styles
-    _inject_myth_styles()
+    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html
     high_pool = [c for c in cards if str(c.get("rarity", "")).lower() in {"mythic", "legend", "legendary", "rare", "epic"} and c.get("art_file")]
     if len(high_pool) < 4:
         high_pool = [c for c in cards if c.get("art_file")] or cards
