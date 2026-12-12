@@ -1233,13 +1233,16 @@ def inspect_card_dialog(card_id: str) -> None:
             '''<style>
             [data-testid="stDialog"]:has(.aura-inspector-details) [role="dialog"] {
               width:min(94vw, 1500px) !important; max-width:1500px !important;
+              max-height:94dvh !important; overflow-y:auto !important;
             }
-            .aura-inspector-details .k-chip {font-size:15px !important; padding:8px 12px !important;}
-            .aura-inspector-details .inspector-kicker {font-size:15px; font-weight:900; letter-spacing:.12em; color:#F43F5E;}
-            .aura-inspector-details h2 {font-size:clamp(32px, 3vw, 48px) !important; line-height:1.1; margin:10px 0 18px;}
-            .aura-inspector-details .inspector-rules {font-size:clamp(21px, 1.8vw, 27px) !important; line-height:1.55 !important;}
-            .aura-inspector-details .inspector-flavor {font-size:clamp(19px, 1.5vw, 23px) !important; line-height:1.5; font-style:italic; color:#AEB7C2;}
-            </style><div style="max-width:560px;margin:0 auto;">'''
+            .aura-inspector-card .aura-rules-content {overflow-y:auto !important; scrollbar-width:thin; overscroll-behavior:contain;}
+            .aura-inspector-details {overflow-wrap:anywhere;}
+            .aura-inspector-details .k-chip {font-size:clamp(16px, 1.2vw, 19px) !important; padding:9px 14px !important;}
+            .aura-inspector-details .inspector-kicker {font-size:clamp(16px, 1.2vw, 19px); font-weight:900; letter-spacing:.1em; color:#F43F5E;}
+            .aura-inspector-details h2 {font-size:clamp(36px, 3.5vw, 54px) !important; line-height:1.1; margin:10px 0 18px;}
+            .aura-inspector-details .inspector-rules {font-size:clamp(24px, 2.1vw, 32px) !important; line-height:1.55 !important;}
+            .aura-inspector-details .inspector-flavor {font-size:clamp(21px, 1.7vw, 26px) !important; line-height:1.5; font-style:italic; color:#AEB7C2;}
+            </style><div class="aura-inspector-card" style="width:min(100%, 560px, max(220px, calc((100dvh - 190px) * 5 / 7)));margin:0 auto;">'''
             + render_card_html(row, False, f"dlg_{card_id}", show_inspect=False)
             + "</div>"
         )
