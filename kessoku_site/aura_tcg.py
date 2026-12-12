@@ -1211,6 +1211,48 @@ def inject_aura_styles() -> None:
     st.html(build_ui_texture_css() + COMIC_CSS.replace("/app/static/", ASSET_BASE) + KESSOKU_AURA_FX_CSS)
 
 
+@st.dialog("Aura! TCG — Card Inspector", width="large")
+def inspect_card_dialog(card_id: str) -> None:
+    """Large view of one card plus its details (used by the booster pull Inspect buttons)."""
+    df = load_cards()
+    match = df[df["id"] == card_id]
+    if match.empty:
+        st.warning("That card could not be found.")
+        return
+    row = match.iloc[0]
+    left, right = st.columns([1, 1.15], gap="large")
+    with left:
+        st.html(
+            '<div style="max-width:380px;margin:0 auto;">'
+            + render_card_html(row, False, f"dlg_{card_id}", show_inspect=False)
+            + "</div>"
+        )
+    with right:
+        def esc(key: str) -> str:
+            return html.escape(str(row.get(key, "") or ""))
+
+        chips = [
+            f'<span class="k-chip">{esc("set")} SET</span>',
+            f'<span class="k-chip">{esc("rarity").upper() or "BASIC"}</span>',
+            f'<span class="k-chip">{esc("color").upper()}</span>',
+        ]
+        if str(row.get("energy_cost", "")).strip():
+            chips.append(f'<span class="k-chip">COST {esc("energy_cost")}</span>')
+        if str(row.get("power", "")).strip():
+            chips.append(f'<span class="k-chip">P/T {esc("power")}/{esc("toughness")}</span>')
+        rules = esc("rules_text").replace("\n", "<br>")
+        flavor = esc("flavor_text")
+        st.html(
+            f"""<div style="border-top:4px solid #F43F5E;padding-top:10px;color:#F5F3EE;">
+              <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#F43F5E;">{html.escape(card_id)} &bull; {esc("card_type").upper()}</div>
+              <h2 style="margin:6px 0 10px;font-size:28px;font-weight:950;">{esc("name")}</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">{''.join(chips)}</div>
+              {f'<p style="font-size:15px;line-height:1.55;">{rules}</p>' if rules else ''}
+              {f'<p style="font-style:italic;color:#AEB7C2;font-size:14px;">{flavor}</p>' if flavor else ''}
+            </div>"""
+        )
+
+
 def render_aura_tcg() -> None:
     # ==================== INIT STATE & LOAD DATA ====================
     inject_aura_styles()
