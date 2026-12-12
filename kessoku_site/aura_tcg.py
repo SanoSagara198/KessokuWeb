@@ -1461,46 +1461,33 @@ def render_aura_tcg() -> None:
                             uid=f"{key_prefix}_{cid}_{row_start + col_idx}",
                             in_deck_qty=qty,
                             compact=True,
+                            show_inspect=False,
                         )
                     )
-                    if qty == 0:
+                    inspect_col, add_col = st.columns(2, gap="small")
+                    with inspect_col:
+                        if st.button("🔍 Inspect", key=f"card_inspect_{key_prefix}_{cid}_{row_start + col_idx}", width="stretch"):
+                            inspect_card_dialog(cid)
+                    with add_col:
                         st.button(
-                            "➕ Add (+1)",
-                            key=f"{key_prefix}_add0_{cid}_{row_start + col_idx}",
+                            f"＋ Add ({qty})" if qty else "＋ Add",
+                            key=f"card_add_{key_prefix}_{cid}_{row_start + col_idx}",
                             on_click=adjust_deck_card,
                             args=(cid, 1),
+                            disabled=(qty >= cap),
                             width="stretch",
                             help=f"Add 1 copy of {row['name']}",
                         )
-                    else:
-                        b1, b2, b3 = st.columns([1, 1.35, 1])
-                        with b1:
-                            st.button(
-                                "➖",
-                                key=f"{key_prefix}_sub_{cid}_{row_start + col_idx}",
-                                on_click=adjust_deck_card,
-                                args=(cid, -1),
-                                width="stretch",
-                                help="Remove 1 copy",
-                            )
-                        with b2:
-                            limit_txt = "∞" if is_basic else str(cap)
-                            st.markdown(
-                                f"<div style='text-align:center;font-weight:800;padding-top:6px;"
-                                f"font-family:Barlow Condensed,sans-serif;font-size:1.05rem;color:#FFE24A;'>"
-                                f"×{qty} / {limit_txt}</div>",
-                                unsafe_allow_html=True,
-                            )
-                        with b3:
-                            st.button(
-                                "➕",
-                                key=f"{key_prefix}_add_{cid}_{row_start + col_idx}",
-                                on_click=adjust_deck_card,
-                                args=(cid, 1),
-                                disabled=(qty >= cap),
-                                width="stretch",
-                                help="Add 1 copy",
-                            )
+                    if qty:
+                        limit_txt = "∞" if is_basic else str(cap)
+                        st.button(
+                            f"− Remove · {qty} / {limit_txt}",
+                            key=f"card_remove_{key_prefix}_{cid}_{row_start + col_idx}",
+                            on_click=adjust_deck_card,
+                            args=(cid, -1),
+                            width="stretch",
+                            help="Remove 1 copy",
+                        )
 
     # ==================== SECTION 2: CARD GALLERY ====================
     st.markdown(
@@ -1666,17 +1653,9 @@ def render_aura_tcg() -> None:
             )
 
             total_pages = max(1, math.ceil(total_shown / page_size))
-            col_info, col_page = st.columns([3, 1])
+            col_info, col_page = st.container(), st.container()
             with col_page:
-                page_num = int(
-                    st.number_input(
-                        f"Page (1–{total_pages})",
-                        min_value=1,
-                        max_value=total_pages,
-                        value=1,
-                        step=1,
-                    )
-                )
+                page_num = st.pills("Choose a page", options=list(range(1, total_pages + 1)), default=1, key="aura_gallery_page") or 1
             start = (page_num - 1) * page_size
             end = min(start + page_size, total_shown)
             with col_info:

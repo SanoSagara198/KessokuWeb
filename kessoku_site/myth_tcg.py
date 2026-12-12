@@ -916,11 +916,11 @@ def render_myth_tcg_viewer() -> None:
             st.warning("No cards match those filters.")
         else:
             total_pages = max(1, (len(filt) + page_size - 1) // page_size)
-            p1, p2 = st.columns([1.8, 0.7])
+            p1, p2 = st.container(), st.container()
             with p1:
                 st.caption(f"Showing {len(filt):,} cards · Click **INSPECT** on any card to open the full-size Card Inspector modal.")
             with p2:
-                page = st.number_input("Page", min_value=1, max_value=total_pages, value=1, step=1, key="ml_page")
+                page = st.pills("Choose a page", options=list(range(1, total_pages + 1)), default=1, key="ml_gallery_page") or 1
 
             start = (page - 1) * page_size
             chunk = filt[start : start + page_size]
@@ -932,12 +932,12 @@ def render_myth_tcg_viewer() -> None:
                     st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
                     b1, b2 = st.columns([1.15, 0.85], gap="small")
                     with b1:
-                        if st.button("🔍 INSPECT", key=f"ml_in_{c['id']}", width="stretch"):
+                        if st.button("🔍 INSPECT", key=f"card_inspect_myth_{c['id']}", width="stretch"):
                             _inspect_myth_dialog(c)
                     with b2:
                         qty = st.session_state.myth_deck.get(c["id"], 0)
-                        lbl = f"+ ({qty})" if qty else "+ DECK"
-                        if st.button(lbl, key=f"ml_add_{c['id']}", width="stretch"):
+                        lbl = f"＋ Add ({qty})" if qty else "＋ Add"
+                        if st.button(lbl, key=f"card_add_myth_{c['id']}", width="stretch"):
                             if qty < MAX_COPIES and sum(st.session_state.myth_deck.values()) < DECK_SIZE:
                                 st.session_state.myth_deck[c["id"]] = qty + 1
                                 st.rerun()

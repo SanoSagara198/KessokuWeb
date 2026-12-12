@@ -65,6 +65,25 @@ body,.stApp {{
 h1,h2,h3,h4,p{{letter-spacing:-.02em;}}
 a{{color:inherit;}}
 
+/* Card browser actions */
+[class*="st-key-card_inspect_"] button,
+[class*="st-key-card_add_"] button {{
+  min-height:2.7rem; border-radius:12px; font-weight:800; letter-spacing:.02em;
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}}
+[class*="st-key-card_inspect_"] button {{
+  background:linear-gradient(135deg,#242833,#11151c); color:#f6eee0;
+  border:1px solid rgba(255,225,166,.4);
+}}
+[class*="st-key-card_add_"] button {{
+  background:linear-gradient(135deg,#ffe39a,#e6a93e); color:#21180d;
+  border:1px solid #ffeab5; box-shadow:0 4px 16px rgba(235,174,71,.22);
+}}
+[class*="st-key-card_inspect_"] button:hover,
+[class*="st-key-card_add_"] button:hover {{
+  transform:translateY(-2px); border-color:#fff0c5; box-shadow:0 7px 20px rgba(235,174,71,.35);
+}}
+
 /* Sticky Studio Topbar with Official KSSK Logo */
 .k-topline{{
   position:sticky; top:.45rem; z-index:50;
