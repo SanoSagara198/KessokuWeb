@@ -286,8 +286,6 @@ div[data-testid="stMetric"]{{
   [data-testid="stHorizontalBlock"]{{flex-wrap:wrap;row-gap:1rem;}}
   [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{{flex:1 1 calc(50% - 1rem) !important;min-width:calc(50% - 1rem) !important;}}
   /* Nav tabs stay in one row and scroll sideways */
-  [class*="st-key-main-nav-"] [data-testid="stHorizontalBlock"]{{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}}
-  [class*="st-key-main-nav-"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{{flex:1 0 auto !important;min-width:8.5rem !important;}}
   [data-testid="stPlotlyChart"],[data-testid="stDataFrame"]{{max-width:100%;overflow-x:auto;}}
 }}
 @media(max-width:640px){{
