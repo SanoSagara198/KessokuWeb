@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import base64
 import json
+import random
+import html
 from urllib.parse import urlparse
 from pathlib import Path
 
@@ -323,6 +325,10 @@ def _render_auth_box(game_key: str, accent: str) -> None:
 # ==================== PAGE: HOME ====================
 
 def home_page() -> None:
+    from kessoku_site.asset_picker import operator_image, vehicle_image
+    from kessoku_site.aura_tcg import inject_aura_styles, load_cards, render_card_html
+    from kessoku_site.myth_tcg import MYTH_CSS, _render_card_html
+
     catalogs = load_live_catalogs()
     rev = catalogs.get("revenants", {})
     hc = catalogs.get("heist_city", {})
@@ -338,13 +344,52 @@ def home_page() -> None:
         else ""
     )
 
+    operator_art = [operator_image(op["name"]) for op in rev.get("operators", [])]
+    vehicle_art = [vehicle_image(car["id"]) for car in hc.get("vehicles", [])]
+    def photo_strip(images):
+        return '<div class="home-game-art home-game-photos">' + "".join(
+            f'<img src="{html.escape(src, quote=True)}" alt="" loading="lazy">'
+            for src in [image for image in images if image][:3]
+        ) + "</div>"
+
+    land_ids = ("L-W", "L-U", "L-B", "L-R", "L-G")
+    lands = load_cards()
+    land_rows = {row["id"]: row for _, row in lands[lands["id"].isin(land_ids)].iterrows()}
+    land_art = '<div class="home-game-art home-game-cards">' + "".join(
+        '<div>' + render_card_html(land_rows[cid], False, "home_" + cid, compact=True, show_inspect=False) + '</div>'
+        for cid in land_ids if cid in land_rows
+    ) + '</div>'
+
+    illustrated = [card for card in myth_cards if card.get("art_file")]
+    rare = [card for card in illustrated if str(card.get("rarity", "")).lower() in
+            {"mythic", "legend", "legendary", "rare", "epic"}]
+    if len(rare) < 4:
+        rare = [card for card in illustrated if " MAX" in str(card.get("name", "")).upper()]
+    pool = rare if len(rare) >= 4 else illustrated
+    chosen = random.Random(2026).sample(pool, min(4, len(pool)))
+    myth_art = '<div class="home-game-art home-game-cards">' + "".join(
+        '<div>' + _render_card_html(card, large=False) + '</div>' for card in chosen
+    ) + '</div>'
+    inject_aura_styles()
+    st.markdown(MYTH_CSS, unsafe_allow_html=True)
+    st.html("""
+    <style>
+    .home-game-art {display:flex; justify-content:center; align-items:center; gap:8px;
+      height:190px; overflow:hidden; margin:16px 0; position:relative; z-index:1}
+    .home-game-photos img {width:31%; height:100%; object-fit:contain; min-width:0;
+      filter:drop-shadow(0 9px 10px rgba(0,0,0,.45))}
+    .home-game-cards > div {width:19%; max-width:125px; flex:0 1 125px; min-width:0}
+    .home-game-cards .cr-card, .home-game-cards .aura-card-wrap {width:100%!important}
+    @media(max-width:600px){.home-game-art{height:150px;gap:4px}}
+    </style>
+    """)
     _html(
         f"""
         <div class="k-hero" style="--hero-accent:#F45338;">
           <div class="k-hero-glow"></div>
           <div>
-            <div class="k-hero-bar">KESSOKU GAMES &bull; ROBLOX STUDIO</div>
-            <h1 class="k-display">PLAY BOLD.<br>COMPETE FAIR.</h1>
+            <h1 class="k-display">WE BUILD THE GAMES<br>WE WANT TO PLAY</h1>
+            <p class="k-lede">Only in Roblox.</p>
             <p class="k-lede">
               An independent Roblox studio building competitive tactical action, living open-world cities, and two distinct trading card games — powered by Kessoku Companion live Roblox sync.
             </p>
@@ -360,15 +405,6 @@ def home_page() -> None:
         """
     )
 
-    _render_kpis(
-        [
-            (f"{len(rev.get('operators', []))} / {len(rev.get('weapons', []))}", "REVENANTS ROSTER", "Authored operators & tactical weapons", "#F45338"),
-            (str(len(hc.get("vehicles", []))), "HEIST CITY FLEET", "Authored cars, 3 factions & 6 martial arts", "#FFB84D"),
-            (f"{aura['total']:,}", "AURA! TCG CARDS", "Alpha, Beta, Delta & Core — all with art", "#F43F5E"),
-            (f"{len(myth_cards):,}", "MYTHS & LEGENDS", "Grecia, Roma, Persia & Mesopotamia cards", "#F59E0B"),
-        ]
-    )
-
     # KESSOKU COMPANION SPOTLIGHT ON HOME
     _render_section_head(
         "CONNECTED EXPERIENCE",
@@ -382,7 +418,7 @@ def home_page() -> None:
     r1_c1, r1_c2 = st.columns(2, gap="medium")
     with r1_c1:
         _html(
-            """
+            f"""
             <div class="k-game-card" style="--accent:#F45338;--soft:rgba(244,83,56,.14);">
               <div class="k-game-orb"></div>
               <div class="k-game-num">01</div>
@@ -395,6 +431,7 @@ def home_page() -> None:
                 <div class="k-game-tag">Accessible controls. Competitive depth.</div>
                 <p class="k-game-copy">4-minute 5v5 top-down battles, directional firing cone, 3 adaptive loadouts, physics cover, 10-floor Zombie Descent, and Kessoku Companion live sync.</p>
               </div>
+              {photo_strip(operator_art)}
               <div class="k-game-metrics">
                 <span class="k-chip">5v5 PVP</span>
                 <span class="k-chip">15 OPERATORS</span>
@@ -410,7 +447,7 @@ def home_page() -> None:
 
     with r1_c2:
         _html(
-            """
+            f"""
             <div class="k-game-card" style="--accent:#FFB84D;--soft:rgba(255,184,77,.14);">
               <div class="k-game-orb"></div>
               <div class="k-game-num">02</div>
@@ -423,6 +460,7 @@ def home_page() -> None:
                 <div class="k-game-tag">Every street takes a side.</div>
                 <p class="k-game-copy">Drive 71 authored vehicles, master 6 martial arts disciplines, specialize across 24 skills, and run jobs for Dark Eye, Blindsight, or Obsessives.</p>
               </div>
+              {photo_strip(vehicle_art)}
               <div class="k-game-metrics">
                 <span class="k-chip">71 CARS</span>
                 <span class="k-chip">3 FACTIONS</span>
@@ -454,6 +492,7 @@ def home_page() -> None:
                 <div class="k-game-tag">Every draw shifts momentum.</div>
                 <p class="k-game-copy">Build 40–200 card decks across {aura['total']:,} full-art cards in Alpha, Beta, and Delta sets with Energy curves, opening-hand testing, and Roblox Luau export.</p>
               </div>
+              {land_art}
               <div class="k-game-metrics">
                 <span class="k-chip">{aura['total']:,} FULL-ART CARDS</span>
                 <span class="k-chip">5 ENERGY COLORS</span>
@@ -482,6 +521,7 @@ def home_page() -> None:
                 <div class="k-game-tag">Four ancient empires. One tactical arena.</div>
                 <p class="k-game-copy">Fast 20-card tactical duels across {len(myth_cards):,} cards from Grecia, Roma, Persia, and Mesopotamia with 18 attack types, evolutions, and Unique Relics.</p>
               </div>
+              {myth_art}
               <div class="k-game-metrics">
                 <span class="k-chip">{len(myth_cards):,} CARDS</span>
                 <span class="k-chip">4 CIVILIZATIONS</span>
