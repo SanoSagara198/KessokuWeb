@@ -699,7 +699,7 @@ def get_aura_stats() -> dict[str, int]:
     }
 
 
-def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int = 0, compact: bool = False) -> str:
+def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int = 0, compact: bool = False, show_inspect: bool = True) -> str:
     name = html.escape(str(row["name"]))
     color = html.escape(str(row["color"]))
     basic = bool(row.get("basic", False))
@@ -809,15 +809,20 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
             f'<div class="aura-rules"><div class="aura-rules-content" style="font-size:{text_size:.2f}cqw">{render_rules(rules)}{flavor_html}</div></div>'
             f'<div class="aura-footer">{footer_icon}<span>{html.escape(set_name.upper())} · 1ST ED.</span><span>{number}</span></div>{stats}{qty}</article>'
         )
+    inspect_html = (
+        f'<input class="aura-inspect-toggle" type="checkbox" id="inspect_{safe_uid}">'
+        f'<label class="aura-inspect-button" for="inspect_{safe_uid}">🔍 Inspect</label>'
+        f'<div class="aura-inspect-overlay"><label class="aura-inspect-dismiss" for="inspect_{safe_uid}" aria-label="Close inspection"></label>'
+        f'<div class="aura-inspect-panel"><label class="aura-inspect-close" for="inspect_{safe_uid}">Close ✕</label>'
+        f'<div class="aura-inspect-card">{face(True)}</div></div></div>'
+        if show_inspect
+        else ""
+    )
     return (
         f'<div class="aura-card-wrap"><label class="card-scene aura-card-scene{" compact" if compact else ""}" for="{safe_uid}">'
         f'<input class="flip-chk" type="checkbox" id="{safe_uid}" {checked}><div class="card-flipper">{face()}'
         f'<div class="card-face aura-back"><img src="{html.escape(back_src, quote=True)}" alt="Aura card back" loading="lazy"></div></div></label>'
-        f'<input class="aura-inspect-toggle" type="checkbox" id="inspect_{safe_uid}">'
-        f'<label class="aura-inspect-button" for="inspect_{safe_uid}">Inspect</label>'
-        f'<div class="aura-inspect-overlay"><label class="aura-inspect-dismiss" for="inspect_{safe_uid}" aria-label="Close inspection"></label>'
-        f'<div class="aura-inspect-panel"><label class="aura-inspect-close" for="inspect_{safe_uid}">Close ✕</label>'
-        f'<div class="aura-inspect-card">{face(True)}</div></div></div></div>'
+        f'{inspect_html}</div>'
     )
 
 
@@ -992,153 +997,224 @@ def deck_to_luau(deck_name: str, deck_cards: dict[str, int]) -> str:
     return "\n".join(lines)
 
 
+KESSOKU_AURA_FX_CSS = """<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap');
+@keyframes auraBrowserDeal {
+  0% { opacity: 0; transform: translateY(20px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes auraHoloSweep {
+  0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  30% { opacity: 0.55; }
+  100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+}
+@keyframes auraLandRay {
+  0%, 100% { transform: translateX(-110%) rotate(25deg); opacity: 0; }
+  50% { transform: translateX(110%) rotate(25deg); opacity: 0.22; }
+}
+@keyframes auraFoilDrift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+/* Full-bleed edge-to-edge artwork on every card & Inspect zoom (beats Streamlit img defaults) */
+.aura-front .aura-art,
+.aura-v8-land .aura-art,
+.aura-inspect-card .aura-art {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+/* Crisp inline Energy & Turn symbols everywhere (including v8 full-art lands) */
+.inline-symbol {
+  display: inline-block !important;
+  position: relative !important;
+  width: 1.15em !important;
+  height: 1.15em !important;
+  vertical-align: -0.22em !important;
+  white-space: nowrap;
+  margin: 0 0.06em;
+}
+.inline-symbol img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+/* Latest CardBuilder.luau: Oswald rules text + white P/T with crisp black outline + Rare Rainbow Foil */
+.aura-rules-content { font-family: 'Oswald', 'Barlow Condensed', sans-serif !important; font-weight: 600 !important; letter-spacing: 0.01em; }
+.aura-stats { color: #FFFFFF !important; }
+.aura-stats span {
+  color: #FFFFFF !important;
+  -webkit-text-stroke: 0.52cqw #000000;
+  paint-order: stroke fill;
+  text-shadow: 0 0.4cqw 0.7cqw rgba(0,0,0,.95), -0.35cqw -0.35cqw 0 #000, 0.35cqw -0.35cqw 0 #000, -0.35cqw 0.35cqw 0 #000, 0.35cqw 0.35cqw 0 #000 !important;
+}
+.aura-rainbow-foil {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: linear-gradient(125deg, transparent 15%, rgba(255,138,216,.24) 32%, rgba(255,211,110,.24) 44%, rgba(141,255,176,.22) 55%, rgba(122,223,255,.24) 66%, rgba(180,140,255,.24) 78%, transparent 92%);
+  background-size: 220% 220%;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  animation: auraFoilDrift 5.5s ease-in-out infinite;
+}
+/* Latest CardBuilder.luau buildV8 Full-Art Land Layout (Basic & Dual/Special Lands) */
+.aura-v8-land { background: #0E0E12 !important; }
+.v8-land-sweep {
+  position: absolute; inset: -20%; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--glow, #FFD97A), transparent);
+  animation: auraLandRay 7s ease-in-out infinite;
+}
+.v8-top-shade {
+  position: absolute; left: 0; top: 0; width: 100%; height: 22.86%; z-index: 3; pointer-events: none;
+  background: linear-gradient(180deg, rgba(11,9,16,.52), transparent);
+}
+.v8-low-shade {
+  position: absolute; left: 0; top: 51.4%; width: 100%; height: 48.6%; z-index: 3; pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, rgba(11,9,16,.62) 38%, rgba(11,9,16,.92) 100%);
+}
+.v8-gold-rim {
+  position: absolute; inset: 0.93% 0.93% 0.67% 0.93%; z-index: 9; pointer-events: none;
+  border-radius: 3.4cqw; border: 0.95cqw solid #C9A04E;
+}
+.v8-inner-rim {
+  position: absolute; inset: 1.87% 1.87% 1.33% 1.87%; z-index: 9; pointer-events: none;
+  border-radius: 2.9cqw; border: 0.28cqw solid var(--glow, #F2C65C); opacity: 0.78;
+}
+.v8-set-badge {
+  position: absolute; left: 2.93%; top: 1.9%; width: 10.67%; aspect-ratio: 1; z-index: 10;
+  border-radius: 50%; background: rgba(11,9,16,.68); border: 0.26cqw solid rgba(255,255,255,.24);
+  display: grid; place-items: center;
+}
+.v8-set-badge img { width: 70% !important; height: 70% !important; object-fit: contain !important; }
+.v8-entry-rule {
+  position: absolute; left: 5.33%; right: 5.33%; top: 41.5%; z-index: 10;
+  text-align: center; font-family: 'Oswald', sans-serif; font-size: 4.3cqw; font-weight: 600;
+  color: #FFFFFF; text-shadow: 0 0.35cqw 0.8cqw #000, 0 0 0.4cqw #000;
+}
+.v8-sigils {
+  position: absolute; left: 0; right: 0; top: 50.5%; z-index: 10;
+  display: flex; justify-content: center; align-items: center; gap: 3.5cqw;
+}
+.v8-sigil {
+  position: relative; display: grid; place-items: center;
+  filter: drop-shadow(0 0 2.6cqw var(--glow, #F2C65C));
+}
+.v8-sigil img { width: 100% !important; height: 100% !important; object-fit: contain !important; }
+.v8-sigil-val {
+  position: absolute; font-family: 'Bangers', cursive; font-size: 7.5cqw; color: #3A342C;
+}
+.v8-rules {
+  position: absolute; left: 5.33%; right: 5.33%; top: 69.2%; bottom: 16%; z-index: 10;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  font-family: 'Oswald', sans-serif; font-size: 4.4cqw; font-weight: 600; line-height: 1.2;
+  color: #FFFFFF; text-shadow: 0 0.35cqw 0.85cqw #000, 0 0 0.35cqw #000; overflow: hidden;
+}
+.v8-rules p { margin: 0 0 0.25em; color: #FFFFFF !important; font: inherit !important; }
+.v8-rules .kw { color: #FFD97A !important; }
+.v8-rules .rem { color: #D8CCB4 !important; font-size: 0.84em; }
+.v8-type-tab {
+  position: absolute; left: 50%; top: 85.5%; transform: translateX(-50%); z-index: 12;
+  padding: 0.65cqw 3.2cqw; border-radius: 1.5cqw;
+  background: rgba(11,9,16,.94); border: 0.3cqw solid var(--glow, #F2C65C);
+  color: #FFF6DA; font-family: 'Montserrat', sans-serif; font-size: 2.6cqw; font-weight: 900;
+  letter-spacing: 0.06em; white-space: nowrap; max-width: 74%; overflow: hidden; text-overflow: ellipsis;
+}
+.v8-name-bar {
+  position: absolute; left: 3.2%; right: 3.2%; top: 88.8%; height: 7.2%; z-index: 11;
+  border-radius: 2.2cqw; background: rgba(11,9,16,.78); border: 0.42cqw solid var(--glow, #F2C65C);
+  display: flex; align-items: center; justify-content: center; padding: 0 3.5%;
+}
+.v8-name-bar span {
+  font-family: 'Bangers', Impact, sans-serif; color: #FFECAE; letter-spacing: 0.04em;
+  text-shadow: 0 0.35cqw 0.7cqw #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v8-collector {
+  position: absolute; left: 0; right: 0; bottom: 0.7%; z-index: 11;
+  text-align: center; font-family: 'Montserrat', sans-serif; font-size: 1.85cqw; font-weight: 800;
+  letter-spacing: 0.1em; color: #CBBFA6;
+}
+/* Hover lift on wrapper so Inspect button rides WITH the card and ALWAYS stays clickable above it */
+.aura-card-wrap {
+  animation: auraBrowserDeal .46s cubic-bezier(.2,.8,.25,1) both;
+  transition: transform .22s cubic-bezier(.2,.8,.25,1), filter .22s ease;
+}
+.aura-card-wrap:hover {
+  transform: translateY(-7px) scale(1.022);
+  filter: drop-shadow(0 18px 28px rgba(244,63,94,.28));
+  z-index: 12;
+}
+.aura-card-wrap:has(.aura-inspect-toggle:checked) {
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+  z-index: 999999 !important;
+}
+.aura-card-scene { transition: none !important; }
+.aura-card-scene:hover { transform: none !important; filter: none !important; z-index: auto !important; }
+.aura-inspect-button {
+  position: absolute !important;
+  right: 8px !important;
+  top: 10px !important;
+  z-index: 40 !important;
+  pointer-events: auto !important;
+  padding: 5px 10px !important;
+  border-radius: 99px !important;
+  background: rgba(11,14,18,.92) !important;
+  border: 1.5px solid #FDE047 !important;
+  color: #FFF6DA !important;
+  font: 800 11px Montserrat, sans-serif !important;
+  letter-spacing: .05em !important;
+  text-transform: uppercase;
+  box-shadow: 0 4px 14px rgba(0,0,0,.65) !important;
+  opacity: 0.92 !important;
+  transition: transform .15s ease, background .15s ease, opacity .15s ease !important;
+}
+.aura-inspect-button:hover {
+  opacity: 1 !important;
+  background: #F43F5E !important;
+  border-color: #FFFFFF !important;
+  color: #FFFFFF !important;
+  transform: scale(1.06);
+}
+.aura-card-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 30%, rgba(255,255,255,.32) 48%, rgba(253,224,71,.24) 54%, transparent 70%);
+  transform: translateX(-140%) skewX(-24deg);
+  opacity: 0;
+}
+.aura-card-wrap:hover .aura-card-face::after {
+  animation: auraHoloSweep .85s ease forwards;
+}
+.aura-control-deck {
+  background: linear-gradient(160deg, rgba(244,63,94,.08), rgba(16,22,30,.88) 55%);
+  border: 1px solid rgba(255,255,255,.11);
+  border-top: 3px solid #F43F5E;
+  border-radius: 18px;
+  padding: 14px 16px 6px;
+  margin-bottom: 14px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.28);
+}
+</style>"""
+
+
+def inject_aura_styles() -> None:
+    st.html(build_ui_texture_css() + COMIC_CSS.replace("/app/static/", ASSET_BASE) + KESSOKU_AURA_FX_CSS)
+
+
 def render_aura_tcg() -> None:
     # ==================== INIT STATE & LOAD DATA ====================
-    kessoku_aura_fx = """<style>
-    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap');
-    @keyframes auraBrowserDeal {
-      0% { opacity: 0; transform: translateY(20px) scale(0.95); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes auraHoloSweep {
-      0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
-      30% { opacity: 0.55; }
-      100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
-    }
-    @keyframes auraLandRay {
-      0%, 100% { transform: translateX(-110%) rotate(25deg); opacity: 0; }
-      50% { transform: translateX(110%) rotate(25deg); opacity: 0.22; }
-    }
-    @keyframes auraFoilDrift {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-    /* Latest CardBuilder.luau: Oswald rules text + white P/T with crisp black outline + Rare Rainbow Foil */
-    .aura-rules-content { font-family: 'Oswald', 'Barlow Condensed', sans-serif !important; font-weight: 600 !important; letter-spacing: 0.01em; }
-    .aura-stats { color: #FFFFFF !important; }
-    .aura-stats span {
-      color: #FFFFFF !important;
-      -webkit-text-stroke: 0.52cqw #000000;
-      paint-order: stroke fill;
-      text-shadow: 0 0.4cqw 0.7cqw rgba(0,0,0,.95), -0.35cqw -0.35cqw 0 #000, 0.35cqw -0.35cqw 0 #000, -0.35cqw 0.35cqw 0 #000, 0.35cqw 0.35cqw 0 #000 !important;
-    }
-    .aura-rainbow-foil {
-      position: absolute; inset: 0; z-index: 4; pointer-events: none;
-      background: linear-gradient(125deg, transparent 15%, rgba(255,138,216,.24) 32%, rgba(255,211,110,.24) 44%, rgba(141,255,176,.22) 55%, rgba(122,223,255,.24) 66%, rgba(180,140,255,.24) 78%, transparent 92%);
-      background-size: 220% 220%;
-      mix-blend-mode: screen;
-      opacity: 0.55;
-      animation: auraFoilDrift 5.5s ease-in-out infinite;
-    }
-    /* Latest CardBuilder.luau buildV8 Full-Art Land Layout (Basic & Dual/Special Lands) */
-    .aura-v8-land { background: #0E0E12; }
-    .v8-land-sweep {
-      position: absolute; inset: -20%; z-index: 2; pointer-events: none;
-      background: linear-gradient(90deg, transparent, var(--glow, #FFD97A), transparent);
-      animation: auraLandRay 7s ease-in-out infinite;
-    }
-    .v8-top-shade {
-      position: absolute; left: 0; top: 0; width: 100%; height: 22.86%; z-index: 3; pointer-events: none;
-      background: linear-gradient(180deg, rgba(11,9,16,.52), transparent);
-    }
-    .v8-low-shade {
-      position: absolute; left: 0; top: 51.4%; width: 100%; height: 48.6%; z-index: 3; pointer-events: none;
-      background: linear-gradient(180deg, transparent 0%, rgba(11,9,16,.58) 38%, rgba(11,9,16,.90) 100%);
-    }
-    .v8-gold-rim {
-      position: absolute; inset: 0.93% 0.93% 0.67% 0.93%; z-index: 9; pointer-events: none;
-      border-radius: 3.4cqw; border: 0.95cqw solid #C9A04E;
-    }
-    .v8-inner-rim {
-      position: absolute; inset: 1.87% 1.87% 1.33% 1.87%; z-index: 9; pointer-events: none;
-      border-radius: 2.9cqw; border: 0.28cqw solid var(--glow, #F2C65C); opacity: 0.78;
-    }
-    .v8-set-badge {
-      position: absolute; left: 2.93%; top: 1.9%; width: 10.67%; aspect-ratio: 1; z-index: 10;
-      border-radius: 50%; background: rgba(11,9,16,.62); border: 0.26cqw solid rgba(255,255,255,.22);
-      display: grid; place-items: center;
-    }
-    .v8-set-badge img { width: 70%; height: 70%; object-fit: contain; }
-    .v8-entry-rule {
-      position: absolute; left: 5.33%; right: 5.33%; top: 40.95%; z-index: 10;
-      text-align: center; font-family: 'Oswald', sans-serif; font-size: 4.5cqw; font-weight: 600;
-      color: #FFFFFF; text-shadow: 0 0.35cqw 0.8cqw #000, 0 0 0.4cqw #000;
-    }
-    .v8-sigils {
-      position: absolute; left: 0; right: 0; top: 47.4%; z-index: 10;
-      display: flex; justify-content: center; align-items: center; gap: 3.5cqw;
-    }
-    .v8-sigil {
-      position: relative; display: grid; place-items: center;
-      filter: drop-shadow(0 0 2.4cqw var(--glow, #F2C65C));
-    }
-    .v8-sigil img { width: 100%; height: 100%; object-fit: contain; }
-    .v8-sigil-val {
-      position: absolute; font-family: 'Bangers', cursive; font-size: 7.5cqw; color: #3A342C;
-    }
-    .v8-rules {
-      position: absolute; left: 5.33%; right: 5.33%; top: 66.2%; bottom: 14.5%; z-index: 10;
-      display: flex; flex-direction: column; justify-content: flex-start; align-items: center; text-align: center;
-      font-family: 'Oswald', sans-serif; font-size: 4.55cqw; font-weight: 600; line-height: 1.18;
-      color: #FFFFFF; text-shadow: 0 0.35cqw 0.85cqw #000, 0 0 0.35cqw #000; overflow: hidden;
-    }
-    .v8-rules p { margin: 0 0 0.35em; color: #FFFFFF !important; font: inherit !important; }
-    .v8-rules .kw { color: #FFD97A !important; }
-    .v8-rules .rem { color: #D8CCB4 !important; font-size: 0.85em; }
-    .v8-type-tab {
-      position: absolute; left: 50%; top: 86.1%; transform: translateX(-50%); z-index: 12;
-      padding: 0.7cqw 3.2cqw; border-radius: 1.6cqw;
-      background: rgba(11,9,16,.92); border: 0.3cqw solid var(--glow, #F2C65C);
-      color: #FFF6DA; font-family: 'Montserrat', sans-serif; font-size: 2.7cqw; font-weight: 900;
-      letter-spacing: 0.06em; white-space: nowrap; max-width: 72%; overflow: hidden; text-overflow: ellipsis;
-    }
-    .v8-name-bar {
-      position: absolute; left: 3.2%; right: 3.2%; top: 88.95%; height: 7.05%; z-index: 11;
-      border-radius: 2.2cqw; background: rgba(11,9,16,.76); border: 0.42cqw solid var(--glow, #F2C65C);
-      display: flex; align-items: center; justify-content: center; padding: 0 3.5%;
-    }
-    .v8-name-bar span {
-      font-family: 'Bangers', Impact, sans-serif; color: #FFECAE; letter-spacing: 0.04em;
-      text-shadow: 0 0.35cqw 0.7cqw #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .v8-collector {
-      position: absolute; left: 0; right: 0; bottom: 0.75%; z-index: 11;
-      text-align: center; font-family: 'Montserrat', sans-serif; font-size: 1.85cqw; font-weight: 800;
-      letter-spacing: 0.1em; color: #CBBFA6;
-    }
-    .aura-card-scene {
-      animation: auraBrowserDeal .46s cubic-bezier(.2,.8,.25,1) both;
-      transition: transform .22s cubic-bezier(.2,.8,.25,1), filter .22s ease;
-    }
-    .aura-card-scene:hover {
-      transform: translateY(-7px) scale(1.022);
-      filter: drop-shadow(0 18px 28px rgba(244,63,94,.28));
-      z-index: 6;
-    }
-    .aura-card-face::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 14;
-      pointer-events: none;
-      background: linear-gradient(108deg, transparent 30%, rgba(255,255,255,.32) 48%, rgba(253,224,71,.24) 54%, transparent 70%);
-      transform: translateX(-140%) skewX(-24deg);
-      opacity: 0;
-    }
-    .aura-card-scene:hover .aura-card-face::after {
-      animation: auraHoloSweep .85s ease forwards;
-    }
-    .aura-control-deck {
-      background: linear-gradient(160deg, rgba(244,63,94,.08), rgba(16,22,30,.88) 55%);
-      border: 1px solid rgba(255,255,255,.11);
-      border-top: 3px solid #F43F5E;
-      border-radius: 18px;
-      padding: 14px 16px 6px;
-      margin-bottom: 14px;
-      box-shadow: 0 12px 30px rgba(0,0,0,.28);
-    }
-    </style>"""
-    st.html(build_ui_texture_css() + COMIC_CSS.replace("/app/static/", ASSET_BASE) + kessoku_aura_fx)
+    inject_aura_styles()
     df = load_cards()
     id_map = {row["id"]: row for _, row in df.iterrows()}
 

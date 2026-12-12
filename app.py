@@ -225,20 +225,34 @@ def _render_revenants_companion_showcase(accent: str = "#F45338") -> None:
 def _render_auth_box(game_key: str, accent: str) -> None:
     user = st.session_state.get("roblox_user")
     if user:
-        if game_key == "revenants":
-            render_player_companion(user)
-        else:
+        if game_key == "heist_city":
             render_heist_companion(user)
+        else:
+            render_player_companion(user)
         return
+
+    auth_copy = {
+        "revenants": (
+            "Connect Your Roblox Account to Revenants",
+            "Authenticate with official Roblox OAuth 2.0 (read-only profile access) or open the live demo profile right now to explore career K/D, equipped 3-loadout presets, unlocked operators, and match stats.",
+        ),
+        "aura_tcg": (
+            "Connect Your Roblox Account to Aura! TCG",
+            "Authenticate with official Roblox OAuth 2.0 (read-only profile access) or launch a demo profile to sync your Roblox identity with your Aura! TCG decklists and Luau exports.",
+        ),
+        "myth_tcg": (
+            "Connect Your Roblox Account to Myths & Legends",
+            "Authenticate with official Roblox OAuth 2.0 (read-only profile access) or launch a demo profile to link your Roblox profile with your Myths & Legends collection and booster pulls.",
+        ),
+        "heist_city": (
+            "Connect Your Roblox Account to Heist City",
+            "Sign in with Roblox OAuth 2.0 or launch a demo profile to inspect your wallet, owned vehicle garage, skill allocations, and completed jobs.",
+        ),
+    }
+    title, desc = auth_copy.get(game_key, auth_copy["revenants"])
 
     c1, c2 = st.columns([1.45, 0.95], gap="large")
     with c1:
-        title = "Connect Your Roblox Account to Revenants" if game_key == "revenants" else "Connect Your Roblox Account to Heist City"
-        desc = (
-            "Authenticate with official Roblox OAuth 2.0 (read-only profile access) or open the live demo profile right now to explore career K/D, equipped 3-loadout presets, unlocked operators, and match stats."
-            if game_key == "revenants"
-            else "Sign in with Roblox OAuth 2.0 or launch a demo profile to inspect your wallet, owned vehicle garage, skill allocations, and completed jobs."
-        )
         _html(
             f"""
             <div class="k-gadget" style="border-left:4px solid {accent};">
@@ -665,23 +679,114 @@ def heist_city_page() -> None:
 # ==================== PAGE: AURA! TCG ====================
 
 def aura_tcg_page() -> None:
-    from kessoku_site.aura_tcg import load_cards, render_card_html
+    from kessoku_site.aura_tcg import inject_aura_styles, load_cards, render_card_html
 
+    inject_aura_styles()
     stats = get_aura_stats()
     df_aura = load_cards()
     land_ids = ["L-W", "L-U", "L-B", "L-R", "L-G"]
     land_rows = {r["id"]: r for _, r in df_aura[df_aura["id"].isin(land_ids)].iterrows()}
-    land_cards_html = "".join(
-        f'<div style="min-width:0;">{render_card_html(land_rows[lid], False, f"hero_land_{lid}", compact=True)}</div>'
-        for lid in land_ids
-        if lid in land_rows
-    )
+    fan_poses = [
+        (-24, 48, -110, 1),
+        (-12, 16, -55, 2),
+        (0, 0, 0, 3),
+        (12, 16, 55, 4),
+        (24, 48, 110, 5),
+    ]
+    fan_cards_html = []
+    for idx, lid in enumerate(land_ids):
+        if lid in land_rows:
+            deg, dy, dx, z = fan_poses[idx]
+            card_markup = render_card_html(land_rows[lid], False, f"hero_land_{lid}", compact=True, show_inspect=False)
+            fan_cards_html.append(
+                f'<div class="aura-fan-card" style="--deg:{deg}deg;--dy:{dy}px;--dx:{dx}px;--z:{z};">'
+                f'{card_markup}</div>'
+            )
 
-    _html(
+    st.html(
         f"""
-        <div class="k-hero" style="--hero-accent:#F43F5E;">
-          <div class="k-hero-glow"></div>
-          <div>
+        <style>
+        .aura-hero-fan-banner {{
+          position: relative;
+          min-height: 510px;
+          border-radius: 28px;
+          border: 1px solid rgba(255,255,255,.11);
+          overflow: hidden;
+          padding: clamp(2rem, 4.2vw, 3.8rem);
+          background:
+            radial-gradient(circle at 74% 48%, rgba(244,63,94,.24), transparent 36rem),
+            radial-gradient(circle at 58% 82%, rgba(253,224,71,.12), transparent 28rem),
+            linear-gradient(115deg, #0D1017 0%, #111520 52%, #19131F 100%);
+          box-shadow: 0 28px 72px rgba(0,0,0,.48);
+          margin-bottom: 1.25rem;
+          display: flex;
+          align-items: center;
+        }}
+        .aura-hero-scrim {{
+          position: absolute; inset: 0; z-index: 4; pointer-events: none;
+          background: linear-gradient(95deg, rgba(11,14,20,.96) 0%, rgba(11,14,20,.88) 38%, rgba(11,14,20,.38) 60%, rgba(11,14,20,.08) 100%);
+        }}
+        .aura-hero-copy {{
+          position: relative; z-index: 10; max-width: 540px;
+        }}
+        .aura-hero-cta {{
+          display: inline-block; margin-top: 1.45rem;
+          padding: 13px 26px; border-radius: 14px;
+          background: linear-gradient(90deg, #F43F5E, #FF6B4A);
+          color: #0B0E12 !important; font-weight: 950; font-size: 13px;
+          letter-spacing: .12em; text-decoration: none;
+          box-shadow: 0 12px 30px rgba(244,63,94,.42);
+          transition: transform .18s ease, box-shadow .18s ease;
+        }}
+        .aura-hero-cta:hover {{
+          transform: translateY(-2px);
+          box-shadow: 0 18px 40px rgba(244,63,94,.6);
+        }}
+        .aura-hand-fan {{
+          position: absolute;
+          right: clamp(2%, 6vw, 8%);
+          bottom: -24px;
+          width: clamp(460px, 52vw, 720px);
+          height: 450px;
+          z-index: 5;
+          display: flex;
+          justify-content: center;
+          align-items: flex-end;
+          pointer-events: none;
+        }}
+        .aura-fan-card {{
+          position: absolute;
+          bottom: 24px;
+          width: clamp(175px, 16.5vw, 232px);
+          transform-origin: 50% 118%;
+          transform: translateX(var(--dx)) translateY(var(--dy)) rotate(var(--deg));
+          z-index: var(--z);
+          pointer-events: auto;
+          filter: drop-shadow(0 22px 36px rgba(0,0,0,.68));
+          transition: transform .28s cubic-bezier(.2,.82,.25,1), filter .25s ease, z-index 0s;
+        }}
+        .aura-fan-card .aura-card-wrap {{
+          animation: none !important;
+        }}
+        .aura-fan-card:hover {{
+          transform: translateX(var(--dx)) translateY(calc(var(--dy) - 34px)) rotate(calc(var(--deg) * 0.45)) scale(1.11);
+          z-index: 30 !important;
+          filter: drop-shadow(0 28px 48px rgba(244,63,94,.5));
+        }}
+        .aura-fan-card:hover .aura-card-wrap {{
+          transform: none !important;
+          filter: none !important;
+        }}
+        @media (max-width: 980px) {{
+          .aura-hero-fan-banner {{ min-height: 620px; align-items: flex-start; }}
+          .aura-hand-fan {{ right: 50%; transform: translateX(50%); width: 100%; height: 290px; bottom: -10px; }}
+          .aura-fan-card {{ width: 135px; }}
+        }}
+        </style>
+        <div class="aura-hero-fan-banner" style="--hero-accent:#F43F5E;">
+          <div class="aura-hand-fan">{"".join(fan_cards_html)}</div>
+          <div class="aura-hero-scrim"></div>
+          <div class="aura-hero-copy">
             <div class="k-hero-bar">AURA! TCG &bull; KESSOKU GAMES</div>
             <h1 class="k-display">AURA! TCG</h1>
             <p class="k-lede">
@@ -693,17 +798,9 @@ def aura_tcg_page() -> None:
               <span class="k-badge"><strong>40–200</strong> DECK SIZE</span>
               <span class="k-badge"><strong>7-CARD</strong> OPENING HAND</span>
             </div>
-          </div>
-          <div class="k-gadget" style="border-top:4px solid #F43F5E;">
-            <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#F43F5E;margin-bottom:10px;">FIVE BASIC LANDS &amp; ENERGY POOLS</div>
-            <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;">
-              {land_cards_html}
-            </div>
-            <div style="margin-top:14px;">
-              <a href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank" style="display:block;text-align:center;padding:10px 16px;border-radius:12px;background:#F43F5E;color:#0B0E12;font-weight:950;font-size:12px;letter-spacing:.1em;text-decoration:none;">
-                PLAY ON ROBLOX ↗
-              </a>
-            </div>
+            <a class="aura-hero-cta" href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank">
+              PLAY AURA! TCG ON ROBLOX ↗
+            </a>
           </div>
         </div>
         """
@@ -736,6 +833,7 @@ def aura_tcg_page() -> None:
                 """
             )
 
+    _render_auth_box("aura_tcg", "#F43F5E")
     render_aura_tcg()
 
 
@@ -821,6 +919,7 @@ def myth_tcg_page() -> None:
                 """
             )
 
+    _render_auth_box("myth_tcg", "#F59E0B")
     render_myth_tcg_viewer()
 
 
