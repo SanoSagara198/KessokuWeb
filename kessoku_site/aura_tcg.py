@@ -680,9 +680,6 @@ def card_art(row: pd.Series) -> str:
     if bool(row.get("basic", False)):
         name = str(row["name"]).lower()
         variant = int(row.get("variant", 1) or 1)
-        if name == "gloomfen" and variant == 4: variant = 1
-        if name == "cinderpeak" and variant > 2: variant -= 2
-        if name == "wildgrove": variant = 1
         return local_art_data(f"lands/{name}_v{variant}.jpg")
     return ""
 
