@@ -355,7 +355,7 @@ def home_page() -> None:
     land_ids = ("L-W", "L-U", "L-B", "L-R", "L-G")
     lands = load_cards()
     land_rows = {row["id"]: row for _, row in lands[lands["id"].isin(land_ids)].iterrows()}
-    land_art = '<div class="home-game-art home-game-cards">' + "".join(
+    land_art = '<div class="home-game-art home-game-cards home-aura-fan">' + "".join(
         '<div>' + render_card_html(land_rows[cid], False, "home_" + cid, compact=True, show_inspect=False) + '</div>'
         for cid in land_ids if cid in land_rows
     ) + '</div>'
@@ -367,7 +367,7 @@ def home_page() -> None:
         rare = [card for card in illustrated if " MAX" in str(card.get("name", "")).upper()]
     pool = rare if len(rare) >= 4 else illustrated
     chosen = random.Random(2026).sample(pool, min(4, len(pool)))
-    myth_art = '<div class="home-game-art home-game-cards">' + "".join(
+    myth_art = '<div class="home-game-art home-game-cards home-myth-fan">' + "".join(
         '<div>' + _render_card_html(card, large=False) + '</div>' for card in chosen
     ) + '</div>'
     inject_aura_styles()
@@ -399,27 +399,57 @@ def home_page() -> None:
       .k-game-card {grid-template-columns:1fr; gap:0}
       .k-game-card > .k-game-metrics {grid-column:auto}
     }
-    .home-game-art > * {transition:transform .4s cubic-bezier(.2,.7,.2,1);transform-origin:center bottom}
-    [class*="st-key-home-tile-"]:hover .home-game-art > *:nth-child(odd),
-    [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > *:nth-child(odd) {
-      transform:translateY(-13px) rotate(-4deg) scale(1.06);
+    .st-key-home-tile-aura .k-game-card {
+      font-family:"Chakra Petch","Segoe UI",sans-serif;
     }
-    [class*="st-key-home-tile-"]:hover .home-game-art > *:nth-child(even),
-    [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > *:nth-child(even) {
-      transform:translateY(-19px) rotate(4deg) scale(1.08);
+    .st-key-home-tile-aura .k-game-title,
+    .st-key-home-tile-aura .k-game-copy,
+    .st-key-home-tile-aura .k-game-tag {
+      font-family:"Chakra Petch","Segoe UI",sans-serif;
+    }
+    .home-game-art {
+      position:relative; width:100%; height:235px; margin:0;
+      overflow:visible; display:block; z-index:1; pointer-events:none;
+    }
+    .home-game-art > * {
+      position:absolute; left:50%; bottom:12px; margin:0;
+      transform-origin:50% 110%; z-index:var(--fan-z,1);
+      transform:translateX(calc(-50% + var(--fan-x,0px)))
+                translateY(var(--fan-y,0px)) rotate(var(--fan-angle,0deg));
+      transition:transform .35s cubic-bezier(.2,.82,.25,1), filter .35s ease;
+      filter:drop-shadow(0 12px 14px rgba(0,0,0,.55));
+    }
+    .home-game-cards > div {width:36%; max-width:145px}
+    .home-game-cards .cr-card, .home-game-cards .aura-card-wrap {width:100%!important; animation:none!important}
+    .home-aura-fan > :nth-child(1) {--fan-x:-62%; --fan-y:20px; --fan-angle:-24deg; --fan-z:1}
+    .home-aura-fan > :nth-child(2) {--fan-x:-31%; --fan-y:6px; --fan-angle:-12deg; --fan-z:2}
+    .home-aura-fan > :nth-child(3) {--fan-x:0%; --fan-y:0px; --fan-angle:0deg; --fan-z:3}
+    .home-aura-fan > :nth-child(4) {--fan-x:31%; --fan-y:6px; --fan-angle:12deg; --fan-z:4}
+    .home-aura-fan > :nth-child(5) {--fan-x:62%; --fan-y:20px; --fan-angle:24deg; --fan-z:5}
+    .home-myth-fan > :nth-child(1) {--fan-x:-48%; --fan-y:15px; --fan-angle:-18deg; --fan-z:1}
+    .home-myth-fan > :nth-child(2) {--fan-x:-16%; --fan-y:1px; --fan-angle:-6deg; --fan-z:2}
+    .home-myth-fan > :nth-child(3) {--fan-x:16%; --fan-y:1px; --fan-angle:6deg; --fan-z:3}
+    .home-myth-fan > :nth-child(4) {--fan-x:48%; --fan-y:15px; --fan-angle:18deg; --fan-z:4}
+    .home-game-photos img {width:46%; height:82%; object-fit:contain}
+    .home-game-photos > :nth-child(1) {--fan-x:-52%; --fan-y:12px; --fan-z:1}
+    .home-game-photos > :nth-child(2) {--fan-x:0%; --fan-y:0px; --fan-z:3}
+    .home-game-photos > :nth-child(3) {--fan-x:52%; --fan-y:12px; --fan-z:2}
+    [class*="st-key-home-tile-"]:hover .home-game-art > *,
+    [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > * {
+      transform:translateX(calc(-50% + var(--fan-x,0px)))
+                translateY(calc(var(--fan-y,0px) - 18px))
+                rotate(calc(var(--fan-angle,0deg) * .65)) scale(1.06);
+      filter:drop-shadow(0 20px 20px rgba(0,0,0,.65));
     }
     @media(prefers-reduced-motion:reduce) {
       .home-game-art > *, .k-game-card {transition:none!important}
       [class*="st-key-home-tile-"]:hover .home-game-art > *,
-      [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > * {transform:none!important}
+      [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > * {
+        transform:translateX(calc(-50% + var(--fan-x,0px)))
+                  translateY(var(--fan-y,0px)) rotate(var(--fan-angle,0deg));
+      }
     }
-    .home-game-art {display:flex; justify-content:center; align-items:center; gap:8px;
-      height:190px; overflow:hidden; margin:16px 0; position:relative; z-index:1}
-    .home-game-photos img {width:31%; height:100%; object-fit:contain; min-width:0;
-      filter:drop-shadow(0 9px 10px rgba(0,0,0,.45))}
-    .home-game-cards > div {width:19%; max-width:125px; flex:0 1 125px; min-width:0}
-    .home-game-cards .cr-card, .home-game-cards .aura-card-wrap {width:100%!important}
-    @media(max-width:600px){.home-game-art{height:150px;gap:4px}}
+    @media(max-width:600px){.home-game-art{height:175px}.home-game-cards > div{width:32%}}
     </style>
     """)
     _html(
