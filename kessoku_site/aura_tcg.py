@@ -746,7 +746,7 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
         rules = re.sub(r" +([.,;:])", r"\1", rules)
         set_name = str(row["set"])
         icon_set = set_name if set_name in {"Alpha", "Beta", "Delta"} else "Alpha"
-        icon_rarity = rarity if rarity in {"common", "uncommon", "rare"} else "rare"
+        icon_rarity = "common" if basic else rarity if rarity in {"common", "uncommon", "rare"} else "rare"
         icon = local_art_data(f"icons/set_{icon_set}_{icon_rarity}.png")
         type_label = html.escape(card_type_str.upper()).replace(" — ", " · ")
 
