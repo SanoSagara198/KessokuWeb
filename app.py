@@ -1022,18 +1022,32 @@ def aura_tcg_page() -> None:
     from kessoku_site.aura_tcg import local_art_data as _aura_art_data
     for col, (set_name, pack_file, p_accent, p_tag, p_count, p_blurb) in zip((ap1, ap2, ap3), aura_packs):
         pack_uri = _aura_art_data(f"packs/{pack_file}")
-        pack_img = (
-            f'<img src="{pack_uri}" alt="{set_name} Booster" '
-            f'style="width:130px;height:180px;object-fit:contain;margin:0 auto 10px;display:block;'
-            f'filter:drop-shadow(0 10px 22px {p_accent}44);">'
-            if pack_uri else ""
-        )
         with col:
+            if pack_uri:
+                st.html(f"""<style>
+                [class*="st-key-aura_feature_pack_{set_name}"] button {{
+                  width:100%; height:clamp(300px, 29vw, 440px); border:0 !important;
+                  background:transparent url("{pack_uri}") center/contain no-repeat !important;
+                  filter:drop-shadow(0 14px 24px {p_accent}66);
+                  transition:transform .22s ease, filter .22s ease; cursor:pointer;
+                }}
+                [class*="st-key-aura_feature_pack_{set_name}"] button:hover {{
+                  transform:translateY(-10px) rotate(-3deg) scale(1.05);
+                  filter:drop-shadow(0 20px 30px {p_accent}bb);
+                }}
+                [class*="st-key-aura_feature_pack_{set_name}"] button:active {{transform:scale(.97);}}
+                [class*="st-key-aura_feature_pack_{set_name}"] button p {{
+                  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+                }}
+                </style>""")
+                if st.button(f"Open {set_name} booster pack", key=f"aura_feature_pack_{set_name}", width="stretch"):
+                    st.session_state.aura_pack_set = set_name
+                    st.session_state.aura_open_requested = True
+                    st.toast(f"{set_name} pack opened! See your cards in Booster Pack Trial below.")
             _html(
                 f"""
                 <div class="k-accent-card" style="--accent:{p_accent};text-align:center;">
-                  {pack_img}
-                  <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{p_accent};">{p_tag}</div>
+                  <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{p_accent};">{p_tag} · CLICK PACK TO OPEN</div>
                   <h3 style="margin:6px 0 4px;font-size:22px;font-weight:950;color:#F5F3EE;">{set_name.upper()}</h3>
                   <div style="font-size:11px;font-weight:800;color:{p_accent};margin-bottom:6px;">{p_count} cards</div>
                   <p style="margin:0;font-size:12px;color:#9AA4B2;line-height:1.45;">{p_blurb}</p>

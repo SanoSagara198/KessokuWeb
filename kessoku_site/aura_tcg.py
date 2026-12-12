@@ -1319,10 +1319,12 @@ def render_aura_tcg() -> None:
               border: 1px solid rgba(255,255,255,.12);
             }
             .aura-pack-foil {
-              width: 190px; border-radius: 14px;
+              width: min(340px, 65vw); border-radius: 14px;
               box-shadow: 0 22px 48px rgba(0,0,0,.65), 0 0 30px rgba(244,63,94,.32);
               animation: auraPackFloat 3.4s ease-in-out infinite;
+              transition:filter .2s ease;
             }
+            .aura-pack-foil:hover {filter:brightness(1.15) drop-shadow(0 0 18px rgba(244,63,94,.65)); animation-play-state:paused;}
             .aura-pull-slot {
               opacity: 0;
               animation: auraCardReveal 0.72s cubic-bezier(.22,.82,.26,1) forwards;
@@ -1371,7 +1373,7 @@ def render_aura_tcg() -> None:
         pack_img_uri = local_art_data(f"packs/pack_{pack_set.lower()}.png")
         pack_img_tag = f'<img src="{pack_img_uri}" class="aura-pack-foil" alt="{pack_set} Booster Pack"/>' if pack_img_uri else ""
 
-        if rip_pack:
+        if rip_pack or st.session_state.pop("aura_open_requested", False):
             set_df = df[(df["set"] == pack_set) & (~df["basic"])]
             commons = set_df[set_df["rarity"].str.lower() == "common"]["id"].tolist()
             uncommons = set_df[set_df["rarity"].str.lower() == "uncommon"]["id"].tolist()
