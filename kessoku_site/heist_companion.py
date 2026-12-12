@@ -3,7 +3,7 @@ from __future__ import annotations
 import streamlit as st
 from typing import Any
 
-from kessoku_site.roblox_api import fetch_heist_player_profile
+from kessoku_site.roblox_api import get_cached_game_profile
 from kessoku_site.vehicles import HEIST_VEHICLES
 
 
@@ -13,7 +13,7 @@ def render_heist_companion(user_info: dict[str, Any]) -> None:
     user_id = raw_uid if raw_uid else "2725352577"
     username = user_info.get("username", "KessokuDev")
 
-    profile_data, source = fetch_heist_player_profile(user_id)
+    profile_data, source = get_cached_game_profile("heist_city", user_id)
     progress = profile_data.get("Progress", {})
     skills = profile_data.get("Skills", {})
 

@@ -138,6 +138,7 @@ def login_as_demo() -> None:
 
 
 def logout_user() -> None:
-    """Clear user session."""
+    """Clear user session and cached player profiles."""
     st.session_state["roblox_user"] = None
+    st.session_state.pop("kessoku_player_cache", None)
     st.rerun()

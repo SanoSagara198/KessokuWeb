@@ -8,7 +8,7 @@ from streamlit_option_menu import option_menu
 
 from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
 from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, login_as_demo
-from kessoku_site.companion import render_player_companion
+from kessoku_site.companion import render_player_companion, render_tcg_companion
 from kessoku_site.heist_companion import render_heist_companion
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
 from kessoku_site.roblox_api import load_live_catalogs
@@ -127,7 +127,7 @@ def _render_footer() -> None:
 
 def route_from_query() -> str:
     route = st.query_params.get("view", "Home")
-    if route in {"Super Soldiers", "Battle Builds"}:
+    if route in {"Super Soldiers", "Battle Builds", "Kessoku Companion"}:
         route = "Revenants"
     valid = {"Home", "Revenants", "Heist City", "Aura TCG", "Myths & Legends", "Privacy", "Terms"}
     return route if route in valid else "Home"
@@ -227,6 +227,10 @@ def _render_auth_box(game_key: str, accent: str) -> None:
     if user:
         if game_key == "heist_city":
             render_heist_companion(user)
+        elif game_key == "aura_tcg":
+            render_tcg_companion(user, "aura_tcg", "Aura! TCG", accent)
+        elif game_key == "myth_tcg":
+            render_tcg_companion(user, "myth_tcg", "Myths & Legends", accent)
         else:
             render_player_companion(user)
         return
@@ -256,7 +260,7 @@ def _render_auth_box(game_key: str, accent: str) -> None:
         _html(
             f"""
             <div class="k-gadget" style="border-left:4px solid {accent};">
-              <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{accent};">PLAYER COMPANION ACCESS</div>
+              <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{accent};">KESSOKU COMPANION ACCESS</div>
               <h3 style="margin:6px 0 6px;font-size:22px;font-weight:950;color:#F5F3EE;">{title}</h3>
               <p style="margin:0;font-size:13px;color:#9AA4B2;line-height:1.5;">{desc}</p>
             </div>

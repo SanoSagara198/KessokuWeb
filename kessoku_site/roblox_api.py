@@ -19,7 +19,14 @@ def _get_secrets() -> dict[str, str]:
         # Check Streamlit runtime secrets first
         for key in (
             "roblox_open_cloud_api_key",
+            "roblox_revenants_api_key",
+            "roblox_heist_api_key",
+            "roblox_aura_api_key",
+            "roblox_myth_api_key",
             "roblox_universe_id",
+            "roblox_heist_universe_id",
+            "roblox_aura_universe_id",
+            "roblox_myth_universe_id",
             "roblox_client_id",
             "roblox_client_secret",
             "roblox_redirect_uri",
@@ -193,3 +200,96 @@ def fetch_heist_player_profile(user_id: str | int) -> tuple[dict[str, Any], str]
         return default_cached, "snapshot"
 
     return {}, "none"
+
+
+def _fetch_datastore_entry(
+    universe_id: str,
+    datastore_name: str,
+    entry_key: str,
+    api_key: str | None,
+) -> dict[str, Any] | None:
+    """Fetch a single Standard DataStore entry from Roblox Open Cloud."""
+    if not (api_key and universe_id and entry_key):
+        return None
+    url = (
+        f"https://apis.roblox.com/datastores/v1/universes/{universe_id}/"
+        f"standard-datastores/datastore/entries/entry"
+        f"?datastoreName={datastore_name}&entryKey={entry_key}"
+    )
+    req = urllib.request.Request(url, headers={"x-api-key": api_key})
+    try:
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            if isinstance(data, dict) and data:
+                return data
+    except Exception:
+        pass
+    return None
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def fetch_aura_player_profile(user_id: str | int) -> tuple[dict[str, Any], str]:
+    """Fetch live Aura! TCG player profile from Open Cloud with local snapshot fallback."""
+    uid_str = str(user_id).strip()
+    sec = _get_secrets()
+    api_key = sec.get("roblox_aura_api_key") or sec.get("roblox_open_cloud_api_key")
+    universe_id = sec.get("roblox_aura_universe_id", "")
+
+    for ds_name in ("PlayerDataStore", "AuraPlayerData_v1", "PlayerProgress_v1"):
+        for key in (uid_str, f"u{uid_str}", f"Player_{uid_str}"):
+            data = _fetch_datastore_entry(universe_id, ds_name, key, api_key)
+            if data:
+                return data, "live"
+
+    cached = _load_local_json(f"aura_player_{uid_str}.json")
+    if cached:
+        return cached, "snapshot"
+    return {}, "none"
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def fetch_myth_player_profile(user_id: str | int) -> tuple[dict[str, Any], str]:
+    """Fetch live Myths & Legends player profile from Open Cloud with local snapshot fallback."""
+    uid_str = str(user_id).strip()
+    sec = _get_secrets()
+    api_key = sec.get("roblox_myth_api_key") or sec.get("roblox_open_cloud_api_key")
+    universe_id = sec.get("roblox_myth_universe_id", "")
+
+    for ds_name in ("PlayerDataStore", "MythPlayerData_v1", "PlayerProgress_v1"):
+        for key in (uid_str, f"u{uid_str}", f"Player_{uid_str}"):
+            data = _fetch_datastore_entry(universe_id, ds_name, key, api_key)
+            if data:
+                return data, "live"
+
+    cached = _load_local_json(f"myth_player_{uid_str}.json")
+    if cached:
+        return cached, "snapshot"
+    return {}, "none"
+
+
+def get_cached_game_profile(
+    game_key: str,
+    user_id: str | int,
+    force_refresh: bool = False,
+) -> tuple[dict[str, Any], str]:
+    """Session-cached per-game player profile lookup so opening a game doesn't re-hit APIs."""
+    uid_str = str(user_id).strip()
+    cache_key = f"{game_key}:{uid_str}"
+    cache: dict[str, tuple[dict[str, Any], str]] = st.session_state.setdefault("kessoku_player_cache", {})
+
+    if not force_refresh and cache_key in cache:
+        return cache[cache_key]
+
+    if game_key == "revenants":
+        result = fetch_player_profile(uid_str)
+    elif game_key == "heist_city":
+        result = fetch_heist_player_profile(uid_str)
+    elif game_key == "aura_tcg":
+        result = fetch_aura_player_profile(uid_str)
+    elif game_key == "myth_tcg":
+        result = fetch_myth_player_profile(uid_str)
+    else:
+        result = ({}, "none")
+
+    cache[cache_key] = result
+    return result

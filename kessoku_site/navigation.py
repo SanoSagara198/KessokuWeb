@@ -14,50 +14,82 @@ NAVIGATION_CSS = r"""
   position: sticky;
   top: 4.6rem;
   z-index: 49;
-  padding: .5rem;
-  margin: 0 0 1rem;
-  border: 1px solid rgba(255,255,255,.11);
-  border-radius: 18px;
-  background: rgba(7,8,10,.84);
-  -webkit-backdrop-filter: blur(24px) saturate(135%);
-  backdrop-filter: blur(24px) saturate(135%);
-  box-shadow: 0 16px 44px rgba(0,0,0,.25);
+  padding: .55rem;
+  margin: 0 0 1.15rem;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(14,16,22,.88), rgba(7,8,12,.92));
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+  box-shadow: 0 18px 48px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.08);
+  transition: box-shadow .3s ease, border-color .3s ease;
+}
+
+[class*="st-key-main-nav-"]:hover {
+  border-color: rgba(255,255,255,.22);
+  box-shadow: 0 22px 54px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.12);
 }
 
 [class*="st-key-main-nav-"] [data-testid="stPills"] > div {
   display: flex;
   flex-wrap: wrap;
-  gap: .42rem;
+  gap: .48rem;
   width: 100%;
 }
 
 [class*="st-key-main-nav-"] [data-testid="stPills"] button {
+  position: relative;
+  overflow: hidden;
   flex: 1 1 10.5rem;
-  min-height: 2.65rem;
+  min-height: 2.75rem;
   justify-content: center;
-  border: 1px solid rgba(255,255,255,.10) !important;
-  border-radius: 12px !important;
-  background: rgba(255,255,255,.025) !important;
+  border: 1px solid rgba(255,255,255,.11) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.018)) !important;
   color: #cfd3d9 !important;
-  font-size: .70rem !important;
+  font-size: .71rem !important;
   font-weight: 850 !important;
-  letter-spacing: .075em !important;
-  transition: transform .16s ease, border-color .16s ease,
-              background .16s ease, color .16s ease !important;
+  letter-spacing: .085em !important;
+  text-transform: uppercase;
+  transition: transform .26s cubic-bezier(.22,1,.36,1),
+              border-color .24s ease,
+              background .24s ease,
+              color .24s ease,
+              box-shadow .26s cubic-bezier(.22,1,.36,1) !important;
+}
+
+[class*="st-key-main-nav-"] [data-testid="stPills"] button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.14) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform .55s cubic-bezier(.22,1,.36,1);
+  pointer-events: none;
 }
 
 [class*="st-key-main-nav-"] [data-testid="stPills"] button:hover {
-  transform: translateY(-1px);
-  border-color: rgba(255,255,255,.36) !important;
-  background: rgba(255,255,255,.075) !important;
+  transform: translateY(-2px) scale(1.015);
+  border-color: rgba(118,243,255,.45) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04)) !important;
   color: #fff !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.32), 0 0 16px rgba(118,243,255,.12);
+}
+
+[class*="st-key-main-nav-"] [data-testid="stPills"] button:hover::after {
+  transform: translateX(120%);
+}
+
+[class*="st-key-main-nav-"] [data-testid="stPills"] button:active {
+  transform: translateY(0) scale(.985);
 }
 
 [class*="st-key-main-nav-"] [data-testid="stPills"] button[aria-pressed="true"] {
   border-color: #f4f2eb !important;
-  background: #f4f2eb !important;
+  background: linear-gradient(135deg, #ffffff 0%, #ebe7dc 100%) !important;
   color: #07080a !important;
-  box-shadow: 0 8px 24px rgba(0,0,0,.26);
+  box-shadow: 0 10px 28px rgba(244,242,235,.22), 0 4px 12px rgba(0,0,0,.32);
+  transform: translateY(-1px);
 }
 
 [class*="st-key-main-nav-"] [data-testid="stPills"] button:focus-visible {

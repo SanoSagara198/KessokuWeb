@@ -9,8 +9,8 @@ import streamlit as st
 from kessoku_site.auth import logout_user
 from kessoku_site.roblox_api import (
     fetch_operator_catalog,
-    fetch_player_profile,
     fetch_weapon_catalog,
+    get_cached_game_profile,
 )
 
 
@@ -32,8 +32,8 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
     avatar_url = user_info.get("avatar_url")
     is_demo = user_info.get("is_demo", False)
 
-    # 1. Fetch player profile from API or verified local fallback
-    profile, source = fetch_player_profile(user_id)
+    # 1. Fetch player profile from session cache / API or verified local fallback
+    profile, source = get_cached_game_profile("revenants", user_id)
     weapons_catalog, _ = fetch_weapon_catalog()
     operators_catalog, _ = fetch_operator_catalog()
 
@@ -500,3 +500,58 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
             ''',
             unsafe_allow_html=True,
         )
+
+
+def render_tcg_companion(user_info: dict[str, Any], game_key: str, game_title: str, accent: str) -> None:
+    """Render the Kessoku Companion card for Aura! TCG or Myths & Legends."""
+    raw_uid = str(user_info.get("user_id", "2725352577")).strip()
+    user_id = raw_uid if raw_uid else "2725352577"
+    username = user_info.get("username", "KessokuDev")
+    display_name = user_info.get("display_name", username)
+    avatar_url = user_info.get("avatar_url")
+
+    profile, source = get_cached_game_profile(game_key, user_id)
+    badge_color = "#76F3FF" if source == "live" else "#FFB84D"
+    badge_label = (
+        "🟢 LIVE ROBLOX DATASTORE"
+        if source == "live"
+        else ("⚡ VERIFIED PRODUCTION SNAPSHOT" if source == "snapshot" else "🔗 OAUTH CONNECTED • READY FOR LIVE SYNC")
+    )
+
+    avatar_html = (
+        f'<img src="{avatar_url}" style="width:52px;height:52px;border-radius:50%;border:2px solid {accent};object-fit:cover;" alt="{username}"/>'
+        if avatar_url
+        else f'<div style="width:52px;height:52px;border-radius:50%;border:2px solid {accent};display:grid;place-items:center;font-weight:900;color:#F5F3EE;background:rgba(255,255,255,0.06);">{username[:2].upper()}</div>'
+    )
+
+    c1, c2 = st.columns([4, 1])
+    with c1:
+        st.markdown(
+            f"""
+            <div style="background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.12);border-left:4px solid {accent};border-radius:14px;padding:18px 20px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:14px;">
+                {avatar_html}
+                <div>
+                  <div style="font-size:10.5px;font-weight:900;letter-spacing:.12em;color:{accent};">KESSOKU COMPANION &bull; {game_title.upper()}</div>
+                  <div style="font-size:20px;font-weight:950;color:#F5F3EE;line-height:1.2;">{display_name} <span style="font-size:12px;color:#9AA4B2;font-weight:700;">@{username}</span></div>
+                  <div style="font-size:11px;color:{badge_color};font-weight:800;margin-top:4px;">{badge_label}</div>
+                </div>
+              </div>
+              <div style="font-size:11.5px;color:#9AA4B2;text-align:right;">
+                <div>User ID: <strong style="color:#F5F3EE;">{user_id}</strong></div>
+                <div>Profile keys synced: <strong style="color:#F5F3EE;">{len(profile) if isinstance(profile, dict) else 0}</strong></div>
+              </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with c2:
+        if st.button("🔄 Refresh Sync", key=f"refresh_{game_key}_{user_id}", width="stretch"):
+            get_cached_game_profile(game_key, user_id, force_refresh=True)
+            st.rerun()
+        if st.button("Sign Out", key=f"logout_{game_key}_{user_id}", width="stretch"):
+            logout_user()
+
+    if profile:
+        with st.expander(f"Inspect {game_title} DataStore Profile (Cached)", expanded=False):
+            st.json(profile)
