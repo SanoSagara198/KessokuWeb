@@ -1264,9 +1264,9 @@ def inspect_card_dialog(card_id: str) -> None:
           position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
         }}
         [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] > button[aria-label="Close"] {{
-          top:0; right:-48px; width:36px; height:36px; color:#F43F5E; background:transparent; z-index:2;
+          top:0; right:-48px; width:36px; height:36px; color:#fff; background:linear-gradient(145deg, #ff7181 0%, #e82546 48%, #a50d29 100%); border:2px solid #08080b; border-radius:8px; box-shadow:inset 0 1px 0 #ffadb5, inset 0 -3px 0 #79091e, 0 3px 7px #0009; z-index:2;
         }}
-        [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] > button[aria-label="Close"] svg {{width:22px; height:22px;}}
+        [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] > button[aria-label="Close"] svg {{width:22px; height:22px; overflow:visible; filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);}}
         [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] > h2[slot="title"] + div {{
           max-height:calc(100dvh - 96px); overflow-y:auto; overflow-x:hidden;
         }}
