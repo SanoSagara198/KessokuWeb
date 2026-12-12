@@ -2,7 +2,7 @@
 
 **Effective Date:** 29 October 2026  
 **Last Updated:** 29 October 2026  
-**Website:** [Kessoku Games Platform](https://kessokuweb.streamlit.app) / [GitHub Repository](https://github.com/SanoSagara198/kessokuweb)
+**Website:** [Kessoku Games Platform](https://k-games.streamlit.app) / [GitHub Repository](https://github.com/SanoSagara198/kessokuweb)
 
 Kessoku Games ("we", "our", or "the Studio") develops systemic gaming experiences on the Roblox platform, including **Battle Builds** and **Heist City**. This Privacy Policy explains how our web application and companion tools collect, use, and protect your information when you access our website or connect your Roblox account via Roblox OAuth 2.0.
 

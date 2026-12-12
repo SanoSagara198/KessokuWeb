@@ -2,7 +2,7 @@
 
 **Effective Date:** 29 October 2026  
 **Last Updated:** 29 October 2026  
-**Website:** [Kessoku Games Platform](https://kessokuweb.streamlit.app) / [GitHub Repository](https://github.com/SanoSagara198/kessokuweb)
+**Website:** [Kessoku Games Platform](https://k-games.streamlit.app) / [GitHub Repository](https://github.com/SanoSagara198/kessokuweb)
 
 Welcome to Kessoku Games. These Terms of Service ("Terms") govern your access to and use of the Kessoku Games website, offline companion tools, and related web services ("Services"). By accessing our Services or connecting your Roblox account, you agree to comply with and be bound by these Terms.
 

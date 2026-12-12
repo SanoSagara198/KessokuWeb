@@ -135,7 +135,6 @@ COMIC_CSS = """<style>
   background-size: 18px 18px, 100% 100%;
   font-family: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
 }
-.block-container { max-width: 100% !important; padding-left: 2rem !important; padding-right: 2rem !important; }
 button[kind="primary"], button[data-testid="stBaseButton-primary"] {
   color: #0a0b10 !important; font-weight: 800 !important;
   border: 2.5px solid #0a0b10 !important; box-shadow: 3px 3px 0 #0a0b10 !important;
