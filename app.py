@@ -4,8 +4,7 @@ import base64
 from pathlib import Path
 
 import streamlit as st
-from kessoku_site.navigation import GAMES, PAGES, masthead
-from kessoku_site.hub import community, tools_page, news
+from streamlit_option_menu import option_menu
 
 from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
 from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, login_as_demo
@@ -51,6 +50,45 @@ def _logo_data_uri() -> str:
         b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
         return f"data:image/png;base64,{b64}"
     return ""
+
+
+def _render_topbar() -> None:
+    uri = _logo_data_uri()
+    logo_html = (
+        f'<img src="{uri}" class="k-logo-img" alt="Kessoku Games"/>'
+        if uri
+        else '<div class="k-logo-img" style="background:#F45338;display:grid;place-items:center;font-weight:950;color:#F5F3EE;">KS</div>'
+    )
+    user = st.session_state.get("roblox_user")
+    if user:
+        mode_tag = "DEMO" if user.get("is_demo") else "OAUTH SYNC"
+        right_pill = (
+            f'<div class="k-live" style="border-color:rgba(52,211,153,.35);">'
+            f'<span class="k-dot" style="background:#34D399;box-shadow:0 0 10px #34D399;"></span>'
+            f'<span>KESSOKU COMPANION &bull; @{user.get("username", "Robloxian")} ({mode_tag})</span>'
+            f'</div>'
+        )
+    else:
+        right_pill = (
+            '<div class="k-live">'
+            '<span class="k-dot"></span>'
+            '<span>REVENANTS &bull; HEIST CITY &bull; AURA! TCG &bull; MYTHS &amp; LEGENDS</span>'
+            '</div>'
+        )
+    _html(
+        f"""
+        <div class="k-topline">
+          <div class="k-brand">
+            {logo_html}
+            <div>
+              <div class="k-word">KESSOKU GAMES</div>
+              <div class="k-sub">INDEPENDENT ROBLOX STUDIO &bull; EST. 2022</div>
+            </div>
+          </div>
+          {right_pill}
+        </div>
+        """
+    )
 
 
 def _render_section_head(kicker: str, title: str, subtitle: str = "") -> None:
@@ -104,12 +142,31 @@ def route_from_query() -> str:
     route = st.query_params.get("view", "Home")
     if route in {"Super Soldiers", "Battle Builds", "Kessoku Companion"}:
         route = "Revenants"
-    return route if route in PAGES else "Home"
+    valid = {"Home", "Revenants", "Heist City", "Aura TCG", "Myths & Legends", "Privacy", "Terms"}
+    return route if route in valid else "Home"
 
 
 def set_route(route: str) -> None:
     st.query_params["view"] = route
+    st.session_state["_nav_sync_target"] = route
     st.rerun()
+
+
+def navigation() -> str:
+    default = route_from_query()
+    options = ["Home", "Revenants", "Heist City", "Aura TCG", "Myths & Legends"]
+    default_index = options.index(default) if default in options else 0
+    selected = option_menu(
+        menu_title=None,
+        options=options,
+        icons=["house-fill", "crosshair", "car-front-fill", "lightning-charge-fill", "shield-shaded"],
+        default_index=default_index,
+        orientation="horizontal",
+        key="main-nav-primary",
+    )
+    if selected != default and selected in options:
+        st.query_params["view"] = selected
+    return selected
 
 
 # ==================== PLAYER COMPANION WIDGETS ====================
@@ -222,11 +279,71 @@ def _render_auth_box(game_key: str, accent: str) -> None:
 # ==================== PAGE: HOME ====================
 
 def home_page() -> None:
+    catalogs = load_live_catalogs()
+    rev = catalogs.get("revenants", {})
+    hc = catalogs.get("heist_city", {})
     aura = get_aura_stats()
     myth_cards = load_myth_cards()
-    st.title("Find your next game")
-    st.write("Team up for a quick match, explore a city or build a deck to challenge a friend.")
+    uri = _logo_data_uri()
+
+    logo_block = (
+        f'<div style="display:flex;justify-content:center;align-items:center;">'
+        f'<img src="{uri}" style="width:min(240px, 60vw);border-radius:36px;box-shadow:0 28px 70px rgba(244,83,56,.38), 0 0 0 2px rgba(255,255,255,.15);" alt="Kessoku Games Logo"/>'
+        f'</div>'
+        if uri
+        else ""
+    )
+
+    _html(
+        f"""
+        <div class="k-hero" style="--hero-accent:#F45338;">
+          <div class="k-hero-glow"></div>
+          <div>
+            <div class="k-hero-bar">KESSOKU GAMES &bull; ROBLOX STUDIO</div>
+            <h1 class="k-display">PLAY BOLD.<br>COMPETE FAIR.</h1>
+            <p class="k-lede">
+              An independent Roblox studio building competitive tactical action, living open-world cities, and two distinct trading card games — powered by Kessoku Companion live Roblox sync.
+            </p>
+            <div class="k-hero-badges">
+              <span class="k-badge"><strong>4</strong> ACTIVE WORLDS</span>
+              <span class="k-badge"><strong>KESSOKU</strong> COMPANION</span>
+              <span class="k-badge"><strong>MOBILE &bull; PC &bull; CONSOLE</strong></span>
+              <span class="k-badge"><strong>NO PAYWALLS</strong></span>
+            </div>
+          </div>
+          <div>{logo_block}</div>
+        </div>
+        """
+    )
+
+    _render_kpis(
+        [
+            (f"{len(rev.get('operators', []))} / {len(rev.get('weapons', []))}", "REVENANTS ROSTER", "Authored operators & tactical weapons", "#F45338"),
+            (str(len(hc.get("vehicles", []))), "HEIST CITY FLEET", "Authored cars, 3 factions & 6 martial arts", "#FFB84D"),
+            (f"{aura['total']:,}", "AURA! TCG CARDS", "Alpha, Beta, Delta & Core — all with art", "#F43F5E"),
+            (f"{len(myth_cards):,}", "MYTHS & LEGENDS", "Grecia, Roma, Persia & Mesopotamia cards", "#F59E0B"),
+        ]
+    )
+
+    # KESSOKU COMPANION SPOTLIGHT ON HOME
+    _render_section_head(
+        "CONNECTED EXPERIENCE",
+        "Kessoku Companion",
+        "One Roblox OAuth 2.0 sign-in syncs, caches, and unlocks legal live editing across all four Kessoku Games worlds.",
+    )
+    _render_revenants_companion_showcase("#F45338")
+    comp_c1, comp_c2 = st.columns([1.2, 1.0], gap="medium")
+    with comp_c1:
+        if st.button("OPEN REVENANTS & KESSOKU COMPANION →", key="home_jump_companion", width="stretch"):
+            set_route("Revenants")
+    with comp_c2:
+        if st.button("TRY KESSOKU COMPANION (DEMO PROFILE) →", key="home_demo_companion", width="stretch"):
+            login_as_demo(rerun=False)
+            set_route("Revenants")
+
     # 4-GAME PORTFOLIO (2x2 BIG VISUAL CARDS)
+    _render_section_head("OUR GAMES", "Four Original Roblox Worlds", "Explore live rosters, vehicle showrooms, full-art card viewers, and interactive deck builders.")
+
     r1_c1, r1_c2 = st.columns(2, gap="medium")
     with r1_c1:
         _html(
@@ -343,14 +460,6 @@ def home_page() -> None:
         if st.button("OPEN MYTHS & LEGENDS →", key="home_open_myth", width="stretch"):
             set_route("Myths & Legends")
 
-    st.subheader("Beyond the game")
-    for col, page, label in zip(st.columns(3), ("Community","Tools","Profile"),
-                                ("Weekly challenges","Explore player tools","Open Companion")):
-        if col.button(label, width="stretch"):
-            set_route(page)
-
-
-def studio():
     # Studio Principles
     _render_section_head("KESSOKU GAMES", "Studio Principles", "Developing original Roblox experiences since 2022.")
 
@@ -917,20 +1026,26 @@ def terms_page() -> None:
 
 # ==================== MAIN ROUTER ====================
 
+_render_topbar()
+
 current_view = route_from_query()
-masthead(current_view, _logo_data_uri())
+if current_view == "Privacy":
+    privacy_page()
+elif current_view == "Terms":
+    terms_page()
+else:
+    view = navigation()
+    if view == "Home":
+        home_page()
+    elif view == "Revenants":
+        revenants_page()
+    elif view == "Heist City":
+        heist_city_page()
+    elif view == "Aura TCG":
+        aura_tcg_page()
+    elif view == "Myths & Legends":
+        myth_tcg_page()
+    else:
+        home_page()
 
-
-def profile():
-    st.title("Kessoku Companion")
-    game = st.selectbox("Game profile", GAMES)
-    _render_auth_box(dict(zip(GAMES, ("revenants", "heist_city", "aura_tcg", "myth_tcg")))[game], "#F45338")
-
-
-{
-    "Home": home_page, "Revenants": revenants_page, "Heist City": heist_city_page,
-    "Aura TCG": aura_tcg_page, "Myths & Legends": myth_tcg_page,
-    "Community": community, "Tools": tools_page, "Studio": studio, "News": news,
-    "Profile": profile, "Privacy": privacy_page, "Terms": terms_page,
-}[current_view]()
 _render_footer()
