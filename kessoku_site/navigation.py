@@ -43,6 +43,10 @@ NAVIGATION_CSS = """
  .st-key-mobile-game-tabs [data-testid="stPopoverButton"] p {font-size:18px !important; font-weight:800 !important; color:#fff !important;}
  [data-testid="stPopoverBody"]:has([class*="st-key-main-nav-primary_mobile_"]) {min-width:min(92vw, 360px);}
  [class*="st-key-main-nav-primary_mobile_"] button {min-height:52px !important; font-size:16px !important; border-radius:10px !important;}
+ [data-testid="stPopoverBody"] [class*="st-key-main-nav-primary_mobile_"] button[kind="primary"] {
+  background:linear-gradient(135deg,#8c312b,#dc593e) !important; border-color:#ff9578 !important; color:#fff !important;
+ }
+ [data-testid="stPopoverBody"] [class*="st-key-main-nav-primary_mobile_"] button[kind="primary"] * {color:#fff !important;}
 }
 </style>
 """
