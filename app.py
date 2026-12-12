@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import base64
+import json
+from urllib.parse import urlparse
 from pathlib import Path
 
 import streamlit as st
@@ -75,12 +77,49 @@ def _render_topbar() -> None:
             set_route("Revenants")
     with login_col:
         if user:
-            with st.popover(f"@{user.get('username', 'Robloxian')}", width="stretch"):
-                st.caption("Test profile" if user.get("is_demo") else "Roblox account")
-                if st.button("Open Companion", key="header_companion", width="stretch"):
-                    set_route("Revenants")
-                if st.button("Sign out", key="header_logout", width="stretch"):
-                    logout_user()
+            username = str(user.get("username") or "Robloxian")
+            display_name = str(user.get("display_name") or username)
+            avatar_url = str(user.get("avatar_url") or "")
+            parsed_avatar = urlparse(avatar_url)
+            if parsed_avatar.scheme != "https" or not parsed_avatar.netloc:
+                avatar_url = ""
+            avatar_background = f"url({json.dumps(avatar_url)})" if avatar_url else "none"
+            st.html(f"""
+            <style>
+            .st-key-profile-menu [data-testid="stPopoverButton"] {{
+              min-height: 58px; border: 1px solid rgba(255,255,255,.14);
+              border-radius: 14px; background: #181a20; padding: 8px 12px;
+              color: #f5f3ee; box-shadow: 0 4px 18px rgba(0,0,0,.2);
+            }}
+            .st-key-profile-menu [data-testid="stPopoverButton"]:hover {{
+              background: #22242b; border-color: rgba(255,120,80,.65);
+            }}
+            .st-key-profile-menu [data-testid="stPopoverButton"]:focus-visible {{
+              outline: 2px solid #ff987c; outline-offset: 3px;
+            }}
+            .st-key-profile-menu [data-testid="stPopoverButton"]::before {{
+              content: ""; width: 36px; height: 36px; flex: 0 0 36px;
+              border-radius: 50%; border: 1px solid rgba(255,255,255,.2);
+              background: #373943 {avatar_background} center / cover no-repeat;
+              margin-right: 10px;
+            }}
+            .st-key-profile-menu [data-testid="stPopoverButton"] p {{
+              overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+              font-size: 14px; font-weight: 700; text-transform: none;
+              letter-spacing: 0;
+            }}
+            </style>
+            """)
+            with st.container(key="profile-menu"):
+                with st.popover(display_name, width="stretch"):
+                    if avatar_url:
+                        st.image(avatar_url, width=64)
+                    st.subheader(display_name)
+                    st.caption(f"@{username} · " + ("Test profile" if user.get("is_demo") else "Roblox account"))
+                    if st.button("Open Companion", key="header_companion", width="stretch"):
+                        set_route("Revenants")
+                    if st.button("Sign out", key="header_logout", width="stretch"):
+                        logout_user()
         else:
             auth_url = get_roblox_auth_url(return_view=route_from_query())
             if auth_url:
