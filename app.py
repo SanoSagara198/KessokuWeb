@@ -184,7 +184,7 @@ def _render_revenants_companion_showcase(accent: str = "#F45338") -> None:
           <p style="margin:0 0 16px;font-size:14px;color:#CFD7E2;line-height:1.55;max-width:80ch;">
             One Roblox OAuth 2.0 sign-in automatically syncs and caches your live progression across Revenants, Heist City, Aura! TCG, and Myths &amp; Legends — and lets you safely edit legal loadouts, cosmetics, decks, and profile settings straight back to Roblox DataStore.
           </p>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
             <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #F45338;border-radius:12px;padding:12px;">
               <div style="font-size:10px;font-weight:900;color:#F45338;letter-spacing:.1em;">01 &bull; AUTO-SYNC &amp; CACHE</div>
               <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">Instant Game Lookup</div>

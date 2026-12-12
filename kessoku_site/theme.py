@@ -59,7 +59,7 @@ body,.stApp {{
 [data-testid="stHeader"]{{background:transparent;}}
 [data-testid="stToolbar"],[data-testid="stDecoration"]{{display:none;}}
 [data-testid="stSidebar"]{{background:#0C1016; border-right:1px solid var(--line);}}
-.block-container{{max-width:1460px;padding-top:.7rem;padding-bottom:4.5rem;}}
+.block-container{{max-width:100%;padding-top:.7rem;padding-bottom:4.5rem;padding-left:2rem;padding-right:2rem;}}
 *{{box-sizing:border-box;}}
 ::selection{{background:var(--theme-glow);color:#fff;}}
 h1,h2,h3,h4,p{{letter-spacing:-.02em;}}
@@ -277,9 +277,23 @@ div[data-testid="stMetric"]{{
 }}
 
 @keyframes kPulse{{0%,100%{{opacity:.5;transform:scale(1)}}50%{{opacity:1;transform:scale(1.25)}}}}
-@media(max-width:980px){{
+@media(max-width:980px),(orientation:portrait){{
+  .block-container{{padding-left:1rem;padding-right:1rem;}}
   .k-hero{{grid-template-columns:1fr;}}
   .k-kpi-grid{{grid-template-columns:repeat(2,1fr);}}
   .k-loop-grid{{grid-template-columns:repeat(2,1fr);}}
+  /* Content columns wrap two-up instead of squeezing side by side */
+  [data-testid="stHorizontalBlock"]{{flex-wrap:wrap;row-gap:1rem;}}
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{{flex:1 1 calc(50% - 1rem) !important;min-width:calc(50% - 1rem) !important;}}
+  /* Nav tabs stay in one row and scroll sideways */
+  [class*="st-key-main-nav-"] [data-testid="stHorizontalBlock"]{{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}}
+  [class*="st-key-main-nav-"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{{flex:1 0 auto !important;min-width:8.5rem !important;}}
+  [data-testid="stPlotlyChart"],[data-testid="stDataFrame"]{{max-width:100%;overflow-x:auto;}}
+}}
+@media(max-width:640px){{
+  .block-container{{padding-left:.6rem;padding-right:.6rem;}}
+  [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]{{flex-basis:100% !important;min-width:100% !important;}}
+  .k-kpi-grid,.k-loop-grid{{grid-template-columns:1fr 1fr;}}
+  .k-display{{font-size:clamp(2.2rem,11vw,3.4rem) !important;}}
 }}
 </style>"""
