@@ -1239,10 +1239,10 @@ def inspect_card_dialog(card_id: str) -> None:
             f'<span class="k-chip">{esc("color").upper()}</span>',
         ]
         if str(row.get("energy_cost", "")).strip():
-            chips.append(f'<span class="k-chip">COST {esc("energy_cost")}</span>')
+            chips.append(f'<span class="k-chip">COST {render_pips(esc("energy_cost"))}</span>')
         if str(row.get("power", "")).strip():
             chips.append(f'<span class="k-chip">P/T {esc("power")}/{esc("toughness")}</span>')
-        rules = esc("rules_text").replace("\n", "<br>")
+        rules = render_pips(esc("rules_text")).replace("\n", "<br>")
         flavor = esc("flavor_text")
         st.html(
             f"""<div style="border-top:4px solid #F43F5E;padding-top:10px;color:#F5F3EE;">
