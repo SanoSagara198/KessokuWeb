@@ -60,35 +60,34 @@ def _render_topbar() -> None:
         else '<div class="k-logo-img" style="background:#F45338;display:grid;place-items:center;font-weight:950;color:#F5F3EE;">KS</div>'
     )
     user = st.session_state.get("roblox_user")
-    if user:
-        mode_tag = "DEMO" if user.get("is_demo") else "OAUTH SYNC"
-        right_pill = (
-            f'<div class="k-live" style="border-color:rgba(52,211,153,.35);">'
-            f'<span class="k-dot" style="background:#34D399;box-shadow:0 0 10px #34D399;"></span>'
-            f'<span>KESSOKU COMPANION &bull; @{user.get("username", "Robloxian")} ({mode_tag})</span>'
-            f'</div>'
-        )
-    else:
-        right_pill = (
-            '<div class="k-live">'
-            '<span class="k-dot"></span>'
-            '<span>REVENANTS &bull; HEIST CITY &bull; AURA! TCG &bull; MYTHS &amp; LEGENDS</span>'
-            '</div>'
-        )
-    _html(
-        f"""
-        <div class="k-topline">
-          <div class="k-brand">
-            {logo_html}
-            <div>
-              <div class="k-word">KESSOKU GAMES</div>
-              <div class="k-sub">INDEPENDENT ROBLOX STUDIO &bull; EST. 2022</div>
-            </div>
-          </div>
-          {right_pill}
-        </div>
-        """
-    )
+    brand_col, test_col, login_col = st.columns([5, 2, 2], vertical_alignment="center")
+    with brand_col:
+        _html(f"""
+        <div class="k-brand">{logo_html}<div>
+          <div class="k-word">KESSOKU GAMES</div>
+          <div class="k-sub">INDEPENDENT ROBLOX STUDIO &bull; EST. 2022</div>
+        </div></div>
+        """)
+    with test_col:
+        if st.button("Show Test profile", key="header_test_profile", width="stretch"):
+            login_as_demo(rerun=False)
+            set_route("Revenants")
+    with login_col:
+        if user and not user.get("is_demo"):
+            st.caption(f"Connected as @{user.get('username', 'Robloxian')}")
+        else:
+            auth_url = get_roblox_auth_url(return_view=route_from_query())
+            if auth_url:
+                with st.container(key="roblox-login"):
+                    st.link_button("Login to Roblox", auth_url, width="stretch")
+                st.html("""<style>
+                .st-key-roblox-login a::before {
+                  content:""; width:15px; height:15px; display:inline-block;
+                  background:currentColor; transform:rotate(15deg);
+                  mask:linear-gradient(#000 0 0) center/5px 5px no-repeat,linear-gradient(#000 0 0);
+                  mask-composite:exclude; margin-right:9px; flex:none;
+                }
+                </style>""")
 
 
 def _render_section_head(kicker: str, title: str, subtitle: str = "") -> None:
