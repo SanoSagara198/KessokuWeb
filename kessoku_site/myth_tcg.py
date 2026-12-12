@@ -187,7 +187,7 @@ MYTH_CSS = """
 }
 .cr-civ-frame {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: fill; pointer-events: none; z-index: 4;
+  object-fit: fill !important; pointer-events: none; z-index: 4;
 }
 .cr-header {
   position: absolute;
