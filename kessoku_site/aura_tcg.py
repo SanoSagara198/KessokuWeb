@@ -1244,8 +1244,11 @@ def inspect_card_dialog(card_id: str) -> None:
     card = render_card_html(row, False, f"dlg_{card_id}", show_inspect=False)
     st.html(
         f"""<style>
+        [data-testid="stDialog"]:has(.aura-inspector-layout) > div:has([role="dialog"]) {{
+          width:min(94vw, 1500px) !important; max-width:calc(100% - 32px) !important;
+        }}
         [data-testid="stDialog"]:has(.aura-inspector-layout) [role="dialog"] {{
-          width:min(94vw, 1500px) !important; max-width:94vw !important;
+          width:100% !important; max-width:100% !important; box-sizing:border-box;
           max-height:94dvh !important; overflow-y:auto !important; overflow-x:hidden !important;
         }}
         .aura-inspector-layout {{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); gap:clamp(20px, 3vw, 48px); width:100%; min-width:0;}}
