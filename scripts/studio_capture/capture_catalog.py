@@ -51,7 +51,7 @@ HEIST_OVERRIDES: dict[str, dict] = {
     "Gas Grenade": {"flip": True},  # label text read mirrored from the default side
     "Turret": {"upright": True},  # side view instead of top-down
     "Railgun": {"fit": "visible"},  # invisible emitter parts made it shoot from above
-    "HC_001": {"fill": 0.7},  # roof antenna reached the crop edge
+    "HC_001": {"fill": 0.62},  # tall roof antenna: leave headroom so it is not cropped
 }
 REVENANTS_OVERRIDES: dict[str, dict] = {
     "Gas Grenade": {"flip": True},  # label text read mirrored from the default side
