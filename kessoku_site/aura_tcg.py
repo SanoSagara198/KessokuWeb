@@ -1254,7 +1254,7 @@ def inspect_card_dialog(card_id: str) -> None:
         .aura-inspector-layout {{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); gap:clamp(20px, 3vw, 48px); width:100%; min-width:0;}}
         .aura-inspector-card {{position:relative; width:min(100%, 560px, max(180px, calc((100dvh - 190px) * 5 / 7))); min-width:0; margin:0 auto;}}
         .aura-art-toggle {{position:absolute; width:1px; height:1px; opacity:0;}}
-        .aura-art-toggle-button {{position:absolute; z-index:30; left:4%; bottom:3%; cursor:pointer; padding:10px 13px; border:1px solid #f2cc77; border-radius:9px; background:rgba(12,14,20,.92); color:#fff4d1; font:800 clamp(11px,1vw,15px) Montserrat,sans-serif; letter-spacing:.04em; box-shadow:0 3px 12px #0009;}}
+        .aura-art-toggle-button {{display:table; position:relative; z-index:30; margin:10px 0 0 auto; cursor:pointer; padding:10px 13px; border:1px solid #f2cc77; border-radius:9px; background:rgba(12,14,20,.92); color:#fff4d1; font:800 clamp(11px,1vw,15px) Montserrat,sans-serif; letter-spacing:.04em; box-shadow:0 3px 12px #0009;}}
         .aura-art-toggle-button:hover {{background:#6a4b1c;}}
         .aura-art-toggle:focus-visible ~ .aura-art-toggle-button {{outline:3px solid #fff; outline-offset:3px;}}
         .aura-art-toggle:checked ~ .aura-card-wrap .aura-front > :not(.aura-art):not(.aura-art-placeholder):not(.aura-frame):not(.v8-gold-rim):not(.v8-inner-rim) {{display:none !important;}}
