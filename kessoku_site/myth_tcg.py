@@ -109,10 +109,10 @@ MYTH_CSS = """
   width: 100%;
   aspect-ratio: 630 / 880;
   container-type: inline-size;
-  border-radius: 4.76cqw;
+  border-radius: 16px;
   overflow: hidden;
   background: linear-gradient(135deg, var(--cr-light), var(--cr-base) 50%, var(--cr-dark));
-  border: var(--cr-stroke-w, 0.95cqw) solid var(--cr-stroke);
+  border: var(--cr-stroke-w, 3px) solid var(--cr-stroke);
   box-shadow: 0 14px 34px rgba(0,0,0,.46);
   transition: transform .22s cubic-bezier(.2,.8,.25,1), box-shadow .22s ease;
   animation: crCardEntry .48s cubic-bezier(.2,.8,.25,1) both;
@@ -408,7 +408,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
 
     is_max = bool(card.get("max")) or ("MAX" in str(card.get("name", "")))
     stroke_col = "#E6C35C" if is_max else _lerp_hex(base_col, "#000000", 0.55)
-    stroke_w = "1.45cqw" if is_max else "0.95cqw"
+    stroke_w = "4px" if is_max else "3px"
 
     # Frame overlay (full opacity 1.0 just like CardRenderer.CivFrames)
     theme = CIV_THEME.get(civ, CIV_THEME["Grecia"])
@@ -720,9 +720,7 @@ def render_myth_tcg_viewer() -> None:
         civ_accent = CIV_COLORS.get(pack_civ, "#F59E0B")
 
         if rip_myth:
-            civ_pool = [c for c in cards if c.get("civ") == pack_civ]
-            art_pool = [c for c in civ_pool if c.get("art_file")]
-            pool = art_pool if len(art_pool) >= 5 else civ_pool
+            pool = [c for c in cards if c.get("civ") == pack_civ]
             hits = [c for c in pool if c.get("max") or c.get("hab") or (c.get("hp") or 0) >= 130]
             normal = [c for c in pool if c not in hits]
             picks: list[dict[str, Any]] = []
