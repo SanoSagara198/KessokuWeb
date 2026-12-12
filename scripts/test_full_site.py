@@ -8,7 +8,8 @@ from streamlit.testing.v1 import AppTest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from kessoku_site.hub import parse_deck, probability
+from kessoku_site.hub import probability
+from kessoku_site.deck_exchange import parse_deck
 from kessoku_site.navigation import PAGES
 
 

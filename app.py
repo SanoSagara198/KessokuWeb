@@ -4,7 +4,7 @@ import base64
 from pathlib import Path
 
 import streamlit as st
-from kessoku_site.navigation import GAMES, PAGES, masthead
+from kessoku_site.navigation import GAMES, PAGES, masthead, set_route as navigate
 from kessoku_site.hub import community, tools_page, news
 
 from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
@@ -108,7 +108,7 @@ def route_from_query() -> str:
 
 
 def set_route(route: str) -> None:
-    st.query_params["view"] = route
+    navigate(route)
     st.rerun()
 
 
@@ -757,7 +757,9 @@ def aura_tcg_page() -> None:
 
     _render_section_head("KESSOKU COMPANION", "Aura! TCG Companion", "Auto-sync your Roblox collection, saved decks, and legal in-game profile settings.")
     _render_auth_box("aura_tcg", "#F43F5E")
+    st.button("Share or compare a deck", on_click=navigate, args=("Tools", "Deck exchange", "aura"))
     render_aura_tcg()
+    st.button("Open Deck exchange", key="aura_exchange", on_click=navigate, args=("Tools", "Deck exchange", "aura"))
 
 
 # ==================== PAGE: MYTHS & LEGENDS TCG ====================
@@ -890,7 +892,9 @@ def myth_tcg_page() -> None:
 
     _render_section_head("KESSOKU COMPANION", "Myths & Legends Companion", "Auto-sync your Civilizaciones collection, career stats, and unlocked profile cosmetics.")
     _render_auth_box("myth_tcg", "#F59E0B")
+    st.button("Share or compare a deck", on_click=navigate, args=("Tools", "Deck exchange", "myth"))
     render_myth_tcg_viewer()
+    st.button("Open Deck exchange", key="myth_exchange", on_click=navigate, args=("Tools", "Deck exchange", "myth"))
 
 
 # ==================== LEGAL PAGES ====================

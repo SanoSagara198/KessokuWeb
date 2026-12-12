@@ -1,11 +1,10 @@
 """Public challenges and planning tools. No client entry awards progression."""
-import json
 from datetime import datetime, timezone
 from math import comb
 
 import streamlit as st
 
-from . import aura_tcg, myth_tcg
+from .deck_exchange import exchange
 from .city_atlas import render_city_atlas
 from .navigation import GAMES, set_route
 from .roblox_api import load_live_catalogs
@@ -60,52 +59,6 @@ def odds():
                   x_label="Cards drawn", y_label="Chance (%)")
 
 
-def parse_deck(raw, aura, catalog):
-    data = json.loads(raw)
-    if not isinstance(data, dict) or not data:
-        raise ValueError("Use a nonempty JSON object of card IDs and quantities.")
-    for card, count in data.items():
-        if card not in catalog or type(count) is not int or count < 1:
-            raise ValueError("Check the game, card IDs and positive integer quantities.")
-    if aura:
-        _, _, problems = aura_tcg.validate_deck(data, catalog)
-        if problems:
-            raise ValueError(problems[0])
-    elif sum(data.values()) != myth_tcg.DECK_SIZE or max(data.values()) > myth_tcg.MAX_COPIES:
-        raise ValueError("Use 20 cards and at most two copies of each.")
-    return data
-
-
-def exchange():
-    game = st.radio("Game", GAMES[2:], horizontal=True)
-    aura = game == GAMES[2]
-    key = "deck_cards" if aura else "myth_deck"
-    rows = aura_tcg.load_cards().to_dict("records") if aura else myth_tcg.load_myth_cards()
-    catalog = {row["id"]: row for row in rows}
-    current = st.session_state.get(key, {})
-    if current:
-        st.write("Current draft")
-        st.code(json.dumps(current, sort_keys=True), language="json", wrap_lines=True)
-    else:
-        st.caption("Build a deck first or paste a complete list below.")
-    st.button("Open builder", on_click=set_route, args=(game,))
-    raw = st.text_area("Paste a deck to compare or remix (JSON)", key="exchange_"+key, max_chars=12000)
-    if not raw.strip():
-        return
-    try:
-        other = parse_deck(raw, aura, catalog)
-    except (ValueError, RecursionError) as exc:
-        st.error(str(exc))
-        return
-    st.dataframe([{"Card": catalog.get(cid, {}).get("name", cid), "Current": current.get(cid,0),
-                   "Imported": other.get(cid,0), "Change": other.get(cid,0)-current.get(cid,0)}
-                  for cid in sorted(current.keys() | other.keys())], hide_index=True)
-    if st.button("Replace session draft with imported deck"):
-        st.session_state[key] = other
-        set_route(game)
-        st.rerun()
-
-
 def squad():
     ops = load_live_catalogs().get("revenants", {}).get("operators", [])
     if not ops:
@@ -122,7 +75,12 @@ def tools_page():
     st.title("Player tools")
     tools = {"Squad planner": squad, "City atlas": render_city_atlas, "Vehicle comparison": render_heist_vehicle_showroom,
              "Draw probability": odds, "Deck exchange": exchange}
-    tool = st.selectbox("Choose a tool", list(tools))
+    requested = st.query_params.get("tool")
+    options = list(tools)
+    index = options.index(requested) if requested in tools else 0
+    tool = st.selectbox("Choose a tool", options, index=index, key="tool_picker")
+    if tool != options[index]:
+        st.query_params.from_dict({"view": "Tools", "tool": tool})
     st.subheader(tool)
     tools[tool]()
 
@@ -130,8 +88,8 @@ def tools_page():
 def news():
     st.title("Studio news")
     st.subheader("Bring a deck to your next game")
-    st.write("Open Deck exchange in Player tools to copy a draft from either card game. Send the list to a friend so they can compare it with their own and try a variation.")
-    st.button("Player tools", on_click=set_route, args=("Tools",))
+    st.write("Share a complete deck by link. Friends can compare it with their collection, try a variation and keep the original list.")
+    st.button("Open Deck exchange", on_click=set_route, args=("Tools", "Deck exchange"))
     st.subheader("Four games, four weekly challenges")
     st.write("Try one activity per game. Track your progress in Community during your visit.")
     st.button("View challenges", on_click=set_route, args=("Community",))

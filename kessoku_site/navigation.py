@@ -38,8 +38,13 @@ STYLE = """
 """
 
 
-def set_route(page):
-    st.query_params["view"] = page
+def set_route(page, tool=None, game=None):
+    params = {"view": page}
+    if tool:
+        params["tool"] = tool
+    if game:
+        params["game"] = game
+    st.query_params.from_dict(params)
 
 
 def masthead(current, logo):
