@@ -4,6 +4,7 @@ from typing import Any
 
 import streamlit as st
 
+from kessoku_site.asset_picker import image_picker, vehicle_image
 from kessoku_site.auth import logout_user
 from kessoku_site.roblox_api import (
     HEIST_LEGAL_ACCENTS,
@@ -198,13 +199,14 @@ def render_heist_companion(user_info: dict[str, Any]) -> None:
                 is_impounded = bool(v.get("impounded", False))
                 extra = veh_lookup.get(model.lower())
                 extra_txt = f" · {extra.max_speed} studs/s" if extra else ""
+                thumb = vehicle_image(extra.id) if extra else vehicle_image(model)
                 st.markdown(
                     f"""
                     <div style="background:rgba(255,255,255,0.03);border:1px solid {'#FFB84D' if is_active else 'rgba(255,255,255,0.1)'};border-radius:10px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                        <div>
+                        <div style="display:flex;align-items:center;gap:12px;">{f'<img src="{thumb}" alt="" style="width:110px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));">' if thumb else ''}<div>
                             <div style="font-size:15px;font-weight:900;color:#F4F2EB;">{model} <span style="font-size:11px;color:#FFB84D;">[{vclass}]</span></div>
                             <div style="font-size:12px;color:#AEB4BC;">Condition: {cond}% &bull; Insurance: {ins} &bull; {loc}{extra_txt}</div>
-                        </div>
+                        </div></div>
                         <div style="text-align:right;">
                             <div style="font-size:13px;font-weight:900;color:#8CFFAA;">${val:,}</div>
                             <div style="font-size:11px;font-weight:800;color:{'#FF5252' if is_impounded else ('#FFB84D' if is_active else '#9AA4B2')};">
@@ -236,6 +238,36 @@ def render_heist_companion(user_info: dict[str, Any]) -> None:
             if isinstance(v, dict) and v.get("id") and not v.get("impounded", False)
         ]
 
+        # Active vehicle is picked from photos above the form (clickable pickers can't live in a form).
+        new_active_vid = None
+        if eligible_vehicles:
+            spec_by_key = {}
+            for spec in HEIST_VEHICLES:
+                spec_by_key[spec.name.lower()] = spec
+                spec_by_key[spec.id.lower()] = spec
+            v_tiles = []
+            for v in eligible_vehicles:
+                spec = spec_by_key.get(str(v.get("model", "")).lower()) or spec_by_key.get(str(v["id"]).lower())
+                v_tiles.append(
+                    {
+                        "id": str(v["id"]),
+                        "title": str(v.get("model", "Vehicle")),
+                        "subtitle": f"{v.get('class', 'STREET')} • {v.get('condition', 100)}%",
+                        # Catalog cars are keyed by HC id; other owned cars (starters) by model name.
+                        "image": vehicle_image(spec.id) if spec else vehicle_image(str(v.get("model", ""))),
+                    }
+                )
+            new_active_vid = image_picker(
+                "Active Garage Vehicle (Owned & Non-Impounded)",
+                v_tiles,
+                default=active_vehicle_id,
+                key=f"heist_active_vehicle_{user_id}",
+                layout="strip",
+                tile=150,
+                ratio="16 / 10",
+                accent="#FFB84D",
+            )
+
         with st.form(key=f"heist_profile_edit_{user_id}"):
             hc1, hc2, hc3 = st.columns(3)
             with hc1:
@@ -253,21 +285,6 @@ def render_heist_companion(user_info: dict[str, Any]) -> None:
                     options=gang_opts,
                     index=gang_opts.index(cur_g),
                     format_func=lambda g: g.replace("_", " ").title(),
-                )
-
-            new_active_vid = None
-            if eligible_vehicles:
-                v_ids = [str(v["id"]) for v in eligible_vehicles]
-                v_labels = {
-                    str(v["id"]): f"{v.get('model', 'Vehicle')} ({v.get('class', 'STREET')} • {v.get('condition', 100)}%)"
-                    for v in eligible_vehicles
-                }
-                v_idx = v_ids.index(active_vehicle_id) if active_vehicle_id in v_ids else 0
-                new_active_vid = st.selectbox(
-                    "Active Garage Vehicle (Owned & Non-Impounded)",
-                    options=v_ids,
-                    index=v_idx,
-                    format_func=lambda x: v_labels[x],
                 )
 
             st.markdown("##### Driving & Visual Preferences")

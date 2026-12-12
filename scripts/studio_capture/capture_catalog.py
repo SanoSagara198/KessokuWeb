@@ -1,6 +1,7 @@
-"""Batch-photograph Revenants weapons and operators from Roblox Studio.
+"""Batch-photograph catalog assets (weapons, operators, vehicles) from Roblox Studio.
 
-Workflow (Studio open on the REVENANTS place, Edit mode, nobody touching it):
+Workflow (Studio open on the game's place, Edit mode, nobody touching it). Every command
+takes an optional `--game revenants|heist_city` (default revenants):
 
   1. py -3 capture_catalog.py items            -> prints the Lua ITEMS table for stage.luau
   2. py -3 capture_catalog.py watch            -> start in the background before step 3
@@ -27,12 +28,32 @@ import wincap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "kessoku_site" / "data" / "live_catalogs.json"
-OUT = ROOT / "static" / "catalog" / "revenants"
 RAW = Path(__file__).parent / "_raw"
-WINDOW = "REVENANTS"
 
-# Per-item camera tweaks found while reviewing the contact sheet.
-OVERRIDES: dict[str, dict] = {
+# Studio window title fragment and output folder per game.
+GAMES = {
+    "revenants": {"window": "REVENANTS", "out": ROOT / "static" / "catalog" / "revenants"},
+    "heist_city": {"window": "HeistCity", "out": ROOT / "static" / "catalog" / "heist_city"},
+}
+GAME = "revenants"
+if "--game" in sys.argv:
+    _i = sys.argv.index("--game")
+    GAME = sys.argv[_i + 1]
+    del sys.argv[_i : _i + 2]
+OUT = GAMES[GAME]["out"]
+WINDOW = GAMES[GAME]["window"]
+GROUPS = {"weapon": "weapons", "operator": "operators", "vehicle": "vehicles"}
+
+# Per-item camera tweaks found while reviewing the contact sheet, per game.
+HEIST_OVERRIDES: dict[str, dict] = {
+    "1911": {"roll": 180, "flip": True},  # authored upside down, like the Revenants copy
+    "P08": {"roll": 180, "flip": True},
+    "Gas Grenade": {"flip": True},  # label text read mirrored from the default side
+    "Turret": {"upright": True},  # side view instead of top-down
+    "Railgun": {"fit": "visible"},  # invisible emitter parts made it shoot from above
+    "HC_001": {"fill": 0.7},  # roof antenna reached the crop edge
+}
+REVENANTS_OVERRIDES: dict[str, dict] = {
     "Gas Grenade": {"flip": True},  # label text read mirrored from the default side
     "Claymore": {"flip": True},  # show the front face
     "Turret": {"upright": True},  # side view instead of top-down
@@ -55,14 +76,31 @@ def slug(name: str) -> str:
 
 
 def items() -> list[dict]:
-    rev = json.loads(CATALOG.read_text(encoding="utf-8"))["revenants"]
-    out = [{"kind": "weapon", "name": w["name"]} for w in rev["weapons"]]
-    out += [{"kind": "operator", "name": o["name"], "number": o["number"]} for o in rev["operators"]]
+    data = json.loads(CATALOG.read_text(encoding="utf-8"))
+    if GAME == "heist_city":
+        hc = data["heist_city"]
+        out = [{"kind": "weapon", "name": w["id"], "folder": "ReplicatedStorage.Assets.WeaponModels"} for w in hc["weapons"]]
+        out += [{"kind": "vehicle", "name": v["id"], "folder": "ServerStorage.Vehicles"} for v in hc["vehicles"]]
+        # Non-catalog cars in ServerStorage.Vehicles (starter cars etc.) that players can own;
+        # keyed by model name so the Companion garage can show them.
+        extra = json.loads((Path(__file__).parent / "heist_extra_vehicles.json").read_text(encoding="utf-8"))
+        out += [{"kind": "vehicle", "name": n, "folder": "ServerStorage.Vehicles", "extra": True} for n in extra]
+        overrides = HEIST_OVERRIDES
+    else:
+        rev = data["revenants"]
+        out = [{"kind": "weapon", "name": w["name"]} for w in rev["weapons"]]
+        out += [{"kind": "operator", "name": o["name"], "number": o["number"]} for o in rev["operators"]]
+        overrides = REVENANTS_OVERRIDES
     for it in out:
-        it.update(OVERRIDES.get(it["name"], {}))
-    if len(sys.argv) > 2:  # optional subset: names separated by commas
-        wanted = {n.strip() for n in sys.argv[2].split(",")}
-        out = [it for it in out if it["name"] in wanted]
+        it.update(overrides.get(it["name"], {}))
+    if len(sys.argv) > 2:  # optional subset: names separated by commas, or @extra / @catalog
+        if sys.argv[2] == "@extra":
+            out = [it for it in out if it.get("extra")]
+        elif sys.argv[2] == "@catalog":
+            out = [it for it in out if not it.get("extra")]
+        else:
+            wanted = {n.strip() for n in sys.argv[2].split(",")}
+            out = [it for it in out if it["name"] in wanted]
     return out
 
 
@@ -116,21 +154,34 @@ def watch(timeout: float = 900) -> None:
 def process() -> None:
     lst = items()
     frames = sorted(RAW.glob("*.png"))
-    phases = "".join(f.stem.split("_")[1] for f in frames)
-    expected = "WB" * len(lst)
-    if phases != expected:
-        raise SystemExit(f"frame sequence mismatch: got {len(frames)} ({phases[:40]}...), expected {len(expected)}")
+    phases = [f.stem.split("_")[1] for f in frames]
+    # Pair each white frame with the black one after it. A hold the watcher missed (e.g. a
+    # subject covering the sampled corner) leaves a lone frame: skip that item, keep the rest.
+    pairs: list[tuple[Path, Path] | None] = []
+    k = 0
+    while k < len(frames):
+        if phases[k] == "W" and k + 1 < len(frames) and phases[k + 1] == "B":
+            pairs.append((frames[k], frames[k + 1]))
+            k += 2
+        else:
+            pairs.append(None)
+            k += 1
+    if len(pairs) != len(lst):
+        raise SystemExit(f"frame sequence mismatch: {len(pairs)} holds for {len(lst)} items ({''.join(phases[:40])}...)")
     index_path = OUT / "index.json"
-    index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {"weapons": {}, "operators": {}}
-    for i, it in enumerate(lst):
-        w = Image.open(frames[2 * i]).convert("RGB")
-        b = Image.open(frames[2 * i + 1]).convert("RGB")
+    index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {}
+    for it, pair in zip(lst, pairs):
+        if pair is None:
+            print(f"{it['name']:<22} SKIPPED (frame missed; reshoot it)")
+            continue
+        w = Image.open(pair[0]).convert("RGB")
+        b = Image.open(pair[1]).convert("RGB")
         img = matte.matte_crops(w, b)
-        group = "weapons" if it["kind"] == "weapon" else "operators"
+        group = GROUPS[it["kind"]]
         dest = OUT / group / f"{slug(it['name'])}.webp"
         dest.parent.mkdir(parents=True, exist_ok=True)
         img.save(dest, "WEBP", quality=90, method=4)
-        index[group][it["name"]] = f"{group}/{dest.name}"
+        index.setdefault(group, {})[it["name"]] = f"{group}/{dest.name}"
         if it.get("number") is not None:
             index.setdefault("operators_by_number", {})[str(it["number"])] = f"{group}/{dest.name}"
         print(f"{it['name']:<22} {img.size[0]}x{img.size[1]} {dest.stat().st_size // 1024} KB")

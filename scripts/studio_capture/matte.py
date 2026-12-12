@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 
 # Region of the Studio window that holds the 3D viewport subject area (window pixels).
-# The stage frames each subject inside the central ~62% of the viewport, so this box
+# The stage frames each subject inside the central part of the viewport; this box (80% x 84%)
 # leaves out the view-selector cube and plugin toasts docked in the corners.
 VIEWPORT = (3, 97, 1549, 960)
 
@@ -14,7 +14,7 @@ VIEWPORT = (3, 97, 1549, 960)
 def subject_box(win_size: tuple[int, int]) -> tuple[int, int, int, int]:
     x0, y0, x1, y1 = VIEWPORT
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    hw, hh = (x1 - x0) * 0.33, (y1 - y0) * 0.335
+    hw, hh = (x1 - x0) * 0.40, (y1 - y0) * 0.42
     return int(cx - hw), int(cy - hh), int(cx + hw), int(cy + hh)
 
 

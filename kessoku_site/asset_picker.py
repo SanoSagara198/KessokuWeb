@@ -43,6 +43,17 @@ def weapon_image(name: str, game: str = "revenants") -> str | None:
     return catalog_image_url("weapons", name, game)
 
 
+def vehicle_image(key: str) -> str | None:
+    """Studio capture of a Heist City vehicle: catalog cars by HC_### id, other cars in
+    ServerStorage.Vehicles (starter cars) by model name."""
+    return catalog_image_url("vehicles", key, "heist_city")
+
+
+def heist_weapon_image(name: str) -> str | None:
+    """Heist City's own weapon model capture, else the Revenants model of the same name."""
+    return catalog_image_url("weapons", name, "heist_city") or weapon_image(name)
+
+
 def operator_image(name: str, game: str = "revenants") -> str | None:
     return catalog_image_url("operators", name, game)
 

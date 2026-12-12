@@ -3,7 +3,8 @@
 --
 -- Running this chunk installs _G.KessokuStage(MODE, ITEMS, OPTS):
 --   MODE  = "test" | "run" | "restore"
---   ITEMS = { {kind = "weapon"|"operator", name = "...", number = n?, flip = bool?, yaw = n?, tilt = n?}, ... }
+--   ITEMS = { {kind = "weapon"|"operator"|"vehicle", name = "...", number = n?, folder = "Service.Path"?,
+--             flip = bool?, yaw = n?, tilt = n?, roll = n?, elev = n? (vehicles)}, ... }
 --   OPTS  = { holdW = seconds on white, holdB = seconds on black, backdrop = "white"|"black" (test) }
 --
 -- Every item is shown twice, on a pure white and a pure black unlit backdrop, so the
@@ -25,7 +26,22 @@ local MAGENTA = Color3.fromRGB(255, 0, 255)
 
 local cam = workspace.CurrentCamera
 
+local function resolvePath(path)
+	local node = game
+	for part in string.gmatch(path, "[^%.]+") do
+		node = node and node:FindFirstChild(part)
+	end
+	return node
+end
+
 local function findSource(item)
+	if item.folder then
+		-- Generic source: item.folder is a dotted path from game; the model name may be
+		-- written with or without spaces (e.g. "Smoke Grenade" vs "SmokeGrenade").
+		local folder = resolvePath(item.folder)
+		local model = item.model or item.name
+		return folder and (folder:FindFirstChild(model) or folder:FindFirstChild((model:gsub("%s+", ""))))
+	end
 	if item.kind == "operator" then
 		return RS.AvatarAssets.Rigs:FindFirstChild(tostring(item.number))
 	end
@@ -247,6 +263,19 @@ end
 -- Pick a camera basis. Weapons: look along the thinnest axis with the longest axis horizontal.
 -- Operators: face the rig from the front with a slight three-quarter turn.
 local function cameraBasis(item, subject, cf, size)
+	if item.kind == "vehicle" then
+		-- Front three-quarter view from slightly above. Catalog vehicles face their
+		-- AssetRoot's LookVector.
+		local root = subject:FindFirstChild("AssetRoot") or subject:FindFirstChildWhichIsA("VehicleSeat", true)
+		local fwd = root and root.CFrame.LookVector or cf.LookVector
+		fwd = Vector3.new(fwd.X, 0, fwd.Z).Unit
+		local h = (CFrame.fromAxisAngle(Vector3.yAxis, math.rad(item.yaw or 38)) * fwd).Unit
+		local e = math.rad(item.elev or 16)
+		local back = (h * math.cos(e) + Vector3.yAxis * math.sin(e)).Unit
+		local right = Vector3.yAxis:Cross(back).Unit
+		local up = back:Cross(right).Unit
+		return right, up, back
+	end
 	if item.kind == "operator" then
 		local root = subject:FindFirstChild("HumanoidRootPart")
 		local look = root and root.CFrame.LookVector or cf.LookVector
@@ -333,8 +362,10 @@ local function frameItem(stage, item)
 	local vp = cam.ViewportSize
 	local aspect = vp.X / vp.Y
 	local tanV = math.tan(math.rad(FOV / 2))
-	local distV = halfH / (tanV * FILL)
-	local distH = halfW / (tanV * aspect * FILL)
+	-- Box corners overshoot rounded silhouettes (cars) seen at an angle, so those fill more.
+	local fill = item.fill or (item.kind == "vehicle" and 0.8 or FILL)
+	local distV = halfH / (tanV * fill)
+	local distH = halfW / (tanV * aspect * fill)
 	local dist = math.max(distV, distH) + depth
 
 	local camPos = center + back * dist
@@ -353,7 +384,9 @@ local function frameItem(stage, item)
 	local r = math.max(halfW, halfH, depth) * 2 + 2
 	local function aim(name, offset, range)
 		local holder = stage[name]
-		holder.CFrame = CFrame.lookAt(center + offset * r, center)
+		-- Light Range caps at 60 studs, so big subjects (vehicles) get lights placed closer.
+		local rr = math.min(r, 22)
+		holder.CFrame = CFrame.lookAt(center + offset * rr, center)
 		holder:FindFirstChildWhichIsA("Light").Range = math.min(60, range * r)
 	end
 	aim("Key", (-right * 0.9 + up * 0.8 + back * 1.0), 3)

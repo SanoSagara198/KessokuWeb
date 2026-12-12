@@ -6,7 +6,7 @@ from typing import Any
 import plotly.graph_objects as go
 import streamlit as st
 
-from kessoku_site.asset_picker import image_picker, operator_image, operator_options, weapon_image, weapon_options
+from kessoku_site.asset_picker import heist_weapon_image, image_picker, operator_image, operator_options, weapon_image, weapon_options
 from kessoku_site.icon_filter import icon_filter
 from kessoku_site.roblox_api import load_live_catalogs
 
@@ -528,23 +528,19 @@ def render_heist_factions_and_playstyles(accent: str = "#FFB84D") -> None:
     with t_arsenal:
         if hc_weps:
             subs = sorted({str(w.get("sub", "")) for w in hc_weps if w.get("sub")})
-            # Icon = a captured city weapon from that category; categories with no capture
-            # fall back to a matching Revenants model or a glyph.
+            # Icon = the Studio capture of the category's first city weapon.
             sub_img: dict[str, str | None] = {}
             for w in hc_weps:
                 sb = str(w.get("sub", ""))
                 if not sub_img.get(sb):
-                    sub_img[sb] = weapon_image(w["id"])
-            fallback_img = {"SHOTGUNS": "KSG-12"}
-            glyph = {"BOWS": "🏹", "PROTOTYPES": "⚡"}
+                    sub_img[sb] = heist_weapon_image(w["id"])
             options = []
             for sb in subs:
-                img = sub_img.get(sb) or (weapon_image(fallback_img[sb]) if sb in fallback_img else None)
                 opt = {"id": sb, "title": sb, "count": sum(1 for w in hc_weps if w.get("sub") == sb)}
-                if img:
-                    opt.update(image=img, photo=True)
+                if sub_img.get(sb):
+                    opt.update(image=sub_img[sb], photo=True)
                 else:
-                    opt.update(icon=glyph.get(sb, "🔫"), color="rgba(255,184,77,.22)")
+                    opt.update(icon="🔫", color="rgba(255,184,77,.22)")
                 options.append(opt)
             sel_sub = icon_filter("Weapon Category", options, key="hc_wep_subs", accent=accent, all_label=f"All {len(hc_weps)}")
             filt = [w for w in hc_weps if not sel_sub or w.get("sub") in sel_sub]
@@ -555,7 +551,7 @@ def render_heist_factions_and_playstyles(accent: str = "#FFB84D") -> None:
                         f"""
                         <div class="k-op-card" style="--accent:{accent};padding:.8rem .9rem;">
                           <div style="font-size:10px;font-weight:850;color:{accent};letter-spacing:.08em;">{w.get('sub','WEAPON')}</div>
-                          <div style="font-size:15px;font-weight:900;color:#F5F3EE;margin:3px 0 6px;">{w['id']}</div>
+                          {f'<img src="{heist_weapon_image(w["id"])}" alt="" loading="lazy" style="display:block;width:100%;height:70px;object-fit:contain;margin:6px 0 2px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));">' if heist_weapon_image(w["id"]) else ''}<div style="font-size:15px;font-weight:900;color:#F5F3EE;margin:3px 0 6px;">{w['id']}</div>
                           <div style="font-size:11px;color:#C6CFD9;font-weight:700;">💥 {w.get('dmg',0):,} &bull; 📦 {w.get('mag',0)} &bull; 🎯 {w.get('rng',0)}m</div>
                         </div>
                         """,

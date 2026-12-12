@@ -6,6 +6,8 @@ import plotly.graph_objects as go
 import streamlit as st
 from pydantic import BaseModel, ConfigDict
 
+from kessoku_site.asset_picker import image_picker, vehicle_image
+from kessoku_site.icon_filter import icon_filter
 from kessoku_site.roblox_api import load_live_catalogs
 
 
@@ -127,6 +129,16 @@ def _stat_bar(label: str, val: int, max_val: int, unit: str, color: str) -> str:
     )
 
 
+def _vehicle_img_html(v: VehicleSpec, style: str) -> str:
+    url = vehicle_image(v.id)
+    if not url:
+        return ""
+    return (
+        f'<img src="{url}" alt="{v.name}" loading="lazy" style="display:block;width:100%;object-fit:contain;'
+        f'filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));{style}">'
+    )
+
+
 def render_heist_vehicle_showroom(accent: str = "#FFB84D") -> None:
     """Visual showroom & telemetry comparator for Heist City's authored HC_* fleet."""
     fleet = HEIST_VEHICLES
@@ -135,15 +147,20 @@ def render_heist_vehicle_showroom(accent: str = "#FFB84D") -> None:
         return
 
     all_classes = sorted({v.category for v in fleet})
-    c1, c2, c3 = st.columns([1.4, 1.2, 0.9], gap="medium")
-    with c1:
-        sel_classes = st.multiselect(
-            "Vehicle Class",
-            all_classes,
-            default=[],
-            placeholder=f"All {len(all_classes)} classes ({len(fleet)} authored cars)",
-            key="hc_car_classes",
-        )
+    class_img: dict[str, str | None] = {}
+    for v in fleet:
+        if not class_img.get(v.category):
+            class_img[v.category] = vehicle_image(v.id)
+    class_opts = []
+    for cl in all_classes:
+        opt: dict[str, Any] = {"id": cl, "title": cl, "count": sum(1 for v in fleet if v.category == cl)}
+        if class_img.get(cl):
+            opt.update(image=class_img[cl], photo=True)
+        else:
+            opt.update(icon="🚗", color="rgba(255,184,77,.22)")
+        class_opts.append(opt)
+    sel_classes = icon_filter("Vehicle Class", class_opts, key="hc_car_class_icons", accent=accent, all_label=f"All {len(fleet)}")
+    c2, c3 = st.columns([1.6, 0.9], gap="medium")
     with c2:
         query = st.text_input("Search Fleet", placeholder="Mustang, Gallardo, Falcon, Bus, Ambulance...", key="hc_car_search")
     with c3:
@@ -163,23 +180,22 @@ def render_heist_vehicle_showroom(accent: str = "#FFB84D") -> None:
         st.warning("No vehicles match those filters.")
         return
 
-    # Big Interactive 2-Car Visual Comparator
-    names = [f"{v.name} ({v.category})" for v in filtered]
-    sel_a, sel_b = st.columns(2, gap="medium")
-    with sel_a:
-        idx_a = st.selectbox("Primary Vehicle", range(len(filtered)), format_func=lambda i: names[i], key="hc_cmp_a")
-    with sel_b:
-        default_b = min(1, len(filtered) - 1)
-        idx_b = st.selectbox(
-            "Compare Against (Optional)",
-            [-1] + list(range(len(filtered))),
-            index=default_b + 1 if len(filtered) > 1 else 0,
-            format_func=lambda i: "— None —" if i == -1 else names[i],
-            key="hc_cmp_b",
-        )
-
-    v1 = filtered[idx_a]
-    v2 = filtered[idx_b] if idx_b >= 0 else None
+    # Big Interactive 2-Car Visual Comparator: pick each car from a strip of photos.
+    tiles = [{"id": v.id, "title": v.name, "subtitle": v.category.upper(), "image": vehicle_image(v.id)} for v in filtered]
+    id_a = image_picker("Primary Vehicle", tiles, key="hc_cmp_a_pick", layout="strip", tile=150, ratio="16 / 10", accent=accent)
+    v1 = next(v for v in filtered if v.id == id_a)
+    others = [t for t in tiles if t["id"] != id_a]
+    id_b = image_picker(
+        "Compare Against (Optional)",
+        [{"id": "__none__", "title": "— None —", "subtitle": "NO COMPARISON"}] + others,
+        default=others[0]["id"] if others else "__none__",
+        key="hc_cmp_b_pick",
+        layout="strip",
+        tile=150,
+        ratio="16 / 10",
+        accent="#38BDF8",
+    )
+    v2 = next((v for v in filtered if v.id == id_b), None)
 
     left, right = st.columns([1.05, 0.95], gap="large")
     with left:
@@ -194,7 +210,7 @@ def render_heist_vehicle_showroom(accent: str = "#FFB84D") -> None:
                 <span class="k-chip" style="color:{rar_col};border-color:{rar_col};">{v1.rarity}</span>
               </div>
               <h3 style="margin:10px 0 8px;font-size:28px;font-weight:950;color:#F5F3EE;line-height:1.1;">{v1.name}</h3>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+              {_vehicle_img_html(v1, "max-height:190px;margin:4px 0 12px;")}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
                 <span class="k-chip">{v1.seats} SEATS</span>
                 {vp_badge}
                 {emg_badge}
@@ -225,7 +241,7 @@ def render_heist_vehicle_showroom(accent: str = "#FFB84D") -> None:
                     <span>{v.category.upper()}</span>
                     <span>{v.rarity}</span>
                   </div>
-                  <div style="font-size:16px;font-weight:900;color:#F5F3EE;margin:4px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{v.name}</div>
+                  {_vehicle_img_html(v, "height:96px;margin:6px 0 2px;")}<div style="font-size:16px;font-weight:900;color:#F5F3EE;margin:4px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{v.name}</div>
                   <div style="display:flex;gap:12px;font-size:11px;color:#C6CFD9;font-weight:700;">
                     <span>⚡ {v.max_speed} SPD</span>
                     <span>🛞 {v.grip} GRIP</span>
