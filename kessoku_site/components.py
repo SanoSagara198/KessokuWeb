@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import base64
+from functools import lru_cache
 from html import escape
+from pathlib import Path
 from typing import Any
 
 import streamlit as st
@@ -134,6 +136,12 @@ def _project_signature(game: Game) -> str:
     return f"<div class='k-project-signature' style='--accent:{game.accent}'>{body}</div>"
 
 
+@lru_cache(maxsize=1)
+def _brand_logo_b64() -> str:
+    path = Path(__file__).resolve().parent.parent / "assets" / "brand" / "kssk_logo.png"
+    return base64.b64encode(path.read_bytes()).decode("ascii")
+
+
 def topbar() -> None:
     st.markdown(POLISH_CSS, unsafe_allow_html=True)
     st.markdown(CAMPAIGN_CSS, unsafe_allow_html=True)
@@ -141,7 +149,7 @@ def topbar() -> None:
     st.markdown(
         """
         <div class="k-topline">
-          <div class="k-brand"><div class="k-mark"><span>K</span></div><div><div class="k-word">KESSOKU</div><div class="k-sub">SYSTEMIC WORLDS ON ROBLOX &bull; ARGENTINA</div></div></div>
+          <div class="k-brand"><img class="k-logo" src="data:image/png;base64,{logo}" alt="KSSK — Kessoku Games"><div><div class="k-sub">SYSTEMIC WORLDS ON ROBLOX &bull; ARGENTINA</div></div></div>
           <div class="k-live" style="display:flex;align-items:center;gap:12px;font-family:monospace;font-size:11px;flex-wrap:wrap;">
             <span style="color:#76F3FF;display:flex;align-items:center;gap:6px;"><span class="k-dot" style="background:#76F3FF;box-shadow:0 0 8px #76F3FF;"></span> 60Hz SERVER AUTHORITY</span>
             <span style="color:rgba(255,255,255,0.25);">|</span>
@@ -164,7 +172,7 @@ def topbar() -> None:
             <span>OFFLINE COMPANION / LIVE ROBLOX DATASTORE</span>
           </div>
         </div>
-        """,
+        """.replace("{logo}", _brand_logo_b64()),
         unsafe_allow_html=True,
     )
 
