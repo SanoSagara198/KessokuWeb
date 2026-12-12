@@ -840,14 +840,28 @@ def aura_tcg_page() -> None:
         names = [f"card-art/{card_id}.jpg", f"card-art/{card_id}.png",
                  f"card-art/{slug}.jpg", f"rares/{card_id}.jpg", f"rares/{card_id}.png"]
         if bool(row.get("basic", False)):
-            names.append(f"lands/{str(row['name']).lower()}_v{int(row.get('variant', 1) or 1)}.jpg")
+            set_name = str(row.get("set", "")).lower()
+            directory = f"lands/{set_name}" if set_name in {"beta", "delta"} else "lands"
+            names = [f"{directory}/{str(row['name']).lower()}_v{int(row.get('variant', 1) or 1)}.jpg"]
         return any((aura_static / name).is_file() for name in names)
     aura_candidates = [str(row["id"]) for _, row in df_aura.iterrows() if has_aura_art(row)]
+    entering_aura = st.session_state.get("_hero_art_active_view") != "Aura TCG"
     aura_art_id = _choose_page_art("Aura TCG", aura_candidates)
     aura_art_row = df_aura[df_aura["id"] == aura_art_id]
     aura_background = card_art(aura_art_row.iloc[0]) if not aura_art_row.empty else ""
     land_ids = ["L-W", "L-U", "L-B", "L-R", "L-G"]
-    land_rows = {r["id"]: r for _, r in df_aura[df_aura["id"].isin(land_ids)].iterrows()}
+    land_rows = {}
+    for lid in land_ids:
+        color = lid[-1]
+        candidates = df_aura[(df_aura["basic"] == True) & (df_aura["produces"] == color) & (df_aura["set"].isin(["Alpha", "Beta", "Delta"]))]
+        choices = [str(row["id"]) for _, row in candidates.iterrows() if has_aura_art(row)]
+        key = f"_aura_fan_land_{color}"
+        previous = st.session_state.get(key)
+        if choices and (entering_aura or previous not in choices):
+            st.session_state[key] = random.choice([choice for choice in choices if choice != previous] or choices)
+        selected = candidates[candidates["id"] == st.session_state.get(key)]
+        if not selected.empty:
+            land_rows[lid] = selected.iloc[0]
     fan_poses = [
         (-24, 48, -110, 1),
         (-12, 16, -55, 2),
