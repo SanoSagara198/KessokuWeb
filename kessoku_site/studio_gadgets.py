@@ -528,7 +528,25 @@ def render_heist_factions_and_playstyles(accent: str = "#FFB84D") -> None:
     with t_arsenal:
         if hc_weps:
             subs = sorted({str(w.get("sub", "")) for w in hc_weps if w.get("sub")})
-            sel_sub = st.multiselect("Weapon Category", subs, default=[], placeholder=f"All {len(hc_weps)} authored city weapons", key="hc_wep_sub")
+            # Icon = a captured city weapon from that category; categories with no capture
+            # fall back to a matching Revenants model or a glyph.
+            sub_img: dict[str, str | None] = {}
+            for w in hc_weps:
+                sb = str(w.get("sub", ""))
+                if not sub_img.get(sb):
+                    sub_img[sb] = weapon_image(w["id"])
+            fallback_img = {"SHOTGUNS": "KSG-12"}
+            glyph = {"BOWS": "🏹", "PROTOTYPES": "⚡"}
+            options = []
+            for sb in subs:
+                img = sub_img.get(sb) or (weapon_image(fallback_img[sb]) if sb in fallback_img else None)
+                opt = {"id": sb, "title": sb, "count": sum(1 for w in hc_weps if w.get("sub") == sb)}
+                if img:
+                    opt.update(image=img, photo=True)
+                else:
+                    opt.update(icon=glyph.get(sb, "🔫"), color="rgba(255,184,77,.22)")
+                options.append(opt)
+            sel_sub = icon_filter("Weapon Category", options, key="hc_wep_subs", accent=accent, all_label=f"All {len(hc_weps)}")
             filt = [w for w in hc_weps if not sel_sub or w.get("sub") in sel_sub]
             wcols = st.columns(4, gap="small")
             for idx, w in enumerate(filt[:24]):
