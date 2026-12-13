@@ -565,7 +565,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
 
     cid_esc = html.escape(str(card.get("id", "")))
     civ_esc = html.escape(civ.upper())
-    extra_style = "max-width:540px;margin:0 auto;" if large else ""
+    extra_style = "max-width:620px;margin:0 auto 48px;" if large else ""
     max_cls = " is-max" if is_max else ""
 
     return (
@@ -606,17 +606,17 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
     [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] > button[aria-label="Close"] {{top:0; right:-48px; width:36px; height:36px; color:#fff; background:linear-gradient(145deg,#ff7181,#e82546 48%,#a50d29); border:2px solid #08080b; border-radius:8px; box-shadow:inset 0 1px 0 #ffadb5,inset 0 -3px 0 #79091e,0 3px 7px #0009; z-index:2;}}
     [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] > button[aria-label="Close"] svg {{width:22px; height:22px; filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);}}
     [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] > h2[slot="title"] + div {{max-height:calc(100dvh - 64px); min-height:min(700px,calc(100dvh - 64px)); overflow-y:auto; overflow-x:hidden;}}
-    .myth-details {{color:#f5f3ee; font-size:clamp(18px,1.35vw,22px); overflow-wrap:anywhere;}}
-    .myth-kicker {{font-size:clamp(17px,1.35vw,21px); font-weight:900; letter-spacing:.1em; color:{accent}; border-bottom:4px solid {accent}; padding-bottom:14px;}}
+    .myth-details {{color:#f5f3ee; font-size:clamp(21px,1.6vw,26px); overflow-wrap:anywhere;}}
+    .myth-kicker {{font-size:clamp(19px,1.5vw,23px); font-weight:900; letter-spacing:.1em; color:{accent}; border-bottom:4px solid {accent}; padding-bottom:14px;}}
     .myth-details h2 {{font-size:clamp(36px,3.4vw,52px); line-height:1.1; margin:14px 0;}}
     .myth-chips {{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;}}
-    .myth-chips .k-chip {{font-size:clamp(15px,1.1vw,18px) !important; padding:8px 12px !important;}}
+    .myth-chips .k-chip {{font-size:clamp(17px,1.25vw,20px) !important; padding:8px 12px !important;}}
     .myth-section {{margin:15px 0; padding:12px 14px; background:rgba(15,14,17,.55); border-left:3px solid {accent}; border-radius:0 8px 8px 0; line-height:1.5;}}
     .myth-attack-head,.myth-icons {{display:flex; align-items:center; flex-wrap:wrap; gap:6px;}}
-    .myth-details .cr-disc {{--d-sz:34px !important; flex:none;}}
+    .myth-details .cr-disc {{--d-sz:40px !important; flex:none;}}
     .myth-matchups {{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:18px 0;}}
     .myth-matchup {{padding:10px; background:rgba(15,14,17,.65); border:1px solid #ffffff25; border-radius:8px;}}
-    .myth-matchup-label {{font-size:14px; font-weight:900; letter-spacing:.06em; color:#c9c1b9; margin-bottom:8px;}}
+    .myth-matchup-label {{font-size:16px; font-weight:900; letter-spacing:.06em; color:#c9c1b9; margin-bottom:8px;}}
     @media(max-width:767px) {{
       [data-testid="stDialog"]:has(.myth-inspector-marker) > div:has([role="dialog"]) {{width:calc(100vw - 32px) !important; max-width:calc(100% - 32px) !important;}}
       [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] > button[aria-label="Close"] {{top:-42px; right:0;}}
@@ -625,7 +625,7 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
     </style><span class="myth-inspector-marker"></span>
     """)
     st.markdown(MYTH_CSS, unsafe_allow_html=True)
-    left, right = st.columns([1.05, 1.15], gap="large")
+    left, right = st.columns([1.05, 1.15], gap="small")
     with left:
         _html(_render_card_html(card, large=True))
     with right:
