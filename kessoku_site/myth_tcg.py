@@ -592,56 +592,73 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
 
 @st.dialog("Myths & Legends — Card Inspector", width="large")
 def _inspect_myth_dialog(card: dict[str, Any]) -> None:
+    civ = str(card.get("civ") or "Grecia")
+    accent = CIV_COLORS.get(civ, "#F59E0B")
+    art_file = card.get("art_file") or ""
+    art = _myth_thumbnail(f"card-art/{art_file}", 1000) if art_file else ""
+    backdrop = f'url("{art}")' if art else "none"
+    _html(f"""
+    <style>
+    [data-testid="stDialog"]:has(.myth-inspector-marker) > div:has([role="dialog"]) {{width:min(calc(100vw - 104px),1400px) !important; max-width:calc(100% - 104px) !important; overflow:visible !important;}}
+    [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] {{position:relative; width:100% !important; max-width:100% !important; max-height:none !important; overflow:visible !important; background:#141316; isolation:isolate;}}
+    [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"]::before {{content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; background:linear-gradient(90deg,rgba(15,14,17,.94),rgba(15,14,17,.84)),{backdrop} center 30% / cover; pointer-events:none;}}
+    [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] > h2[slot="title"] {{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}}
+    [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] > button[aria-label="Close"] {{top:0; right:-48px; width:36px; height:36px; color:#fff; background:linear-gradient(145deg,#ff7181,#e82546 48%,#a50d29); border:2px solid #08080b; border-radius:8px; box-shadow:inset 0 1px 0 #ffadb5,inset 0 -3px 0 #79091e,0 3px 7px #0009; z-index:2;}}
+    [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] > button[aria-label="Close"] svg {{width:22px; height:22px; filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);}}
+    [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] > h2[slot="title"] + div {{max-height:calc(100dvh - 64px); min-height:min(700px,calc(100dvh - 64px)); overflow-y:auto; overflow-x:hidden;}}
+    .myth-details {{color:#f5f3ee; overflow-wrap:anywhere;}}
+    .myth-kicker {{font-size:clamp(14px,1.2vw,18px); font-weight:900; letter-spacing:.1em; color:{accent}; border-bottom:4px solid {accent}; padding-bottom:14px;}}
+    .myth-details h2 {{font-size:clamp(30px,3vw,46px); line-height:1.1; margin:14px 0;}}
+    .myth-chips {{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;}}
+    .myth-section {{margin:15px 0; padding:12px 14px; background:rgba(15,14,17,.55); border-left:3px solid {accent}; border-radius:0 8px 8px 0; line-height:1.5;}}
+    .myth-attack-head,.myth-icons {{display:flex; align-items:center; flex-wrap:wrap; gap:6px;}}
+    .myth-details .cr-disc {{--d-sz:25px !important; flex:none;}}
+    .myth-matchups {{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:18px 0;}}
+    .myth-matchup {{padding:10px; background:rgba(15,14,17,.65); border:1px solid #ffffff25; border-radius:8px;}}
+    .myth-matchup-label {{font-size:11px; font-weight:900; letter-spacing:.06em; color:#c9c1b9; margin-bottom:8px;}}
+    @media(max-width:767px) {{
+      [data-testid="stDialog"]:has(.myth-inspector-marker) > div:has([role="dialog"]) {{width:calc(100vw - 32px) !important; max-width:calc(100% - 32px) !important;}}
+      [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] > button[aria-label="Close"] {{top:-42px; right:0;}}
+      .myth-matchups {{grid-template-columns:1fr;}}
+    }}
+    </style><span class="myth-inspector-marker"></span>
+    """)
     st.markdown(MYTH_CSS, unsafe_allow_html=True)
     left, right = st.columns([1.05, 1.15], gap="large")
     with left:
         _html(_render_card_html(card, large=True))
     with right:
-        civ = str(card.get("civ") or "Grecia")
-        accent = CIV_COLORS.get(civ, "#F59E0B")
-        weak_txt = ", ".join(card.get("weak") or []) or "None"
-        res_txt = ", ".join(card.get("res") or []) or "None"
-        imm_txt = ", ".join(card.get("imm") or []) or "None"
-        facs = ", ".join(card.get("fac") or []) or "—"
-        evo = card.get("evo") or "—"
-        lore = card.get("lore") or ""
-
-        _html(
-            f"""
-            <div style="border-top:4px solid {accent};padding-top:10px;">
-              <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{accent};">{html.escape(str(card['id']))} &bull; {html.escape(civ.upper())} &bull; {html.escape(str(card.get('cat','')).upper())}</div>
-              <h2 style="margin:6px 0 10px;font-size:28px;font-weight:950;color:#F5F3EE;">{html.escape(str(card['name']))}</h2>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-                <span class="k-chip" style="border-color:{accent};color:{accent};">{html.escape(str(card.get('stage') or card.get('cat')))}</span>
-                {f'<span class="k-chip">HP: {int(card["hp"])} PS</span>' if card.get("hp") else ''}
-                {f'<span class="k-chip">FACTION: {html.escape(facs)}</span>' if facs != '—' else ''}
-                {f'<span class="k-chip">EVOLVES FROM: {html.escape(str(evo))}</span>' if evo != '—' else ''}
-                {f'<span class="k-chip">KO POINTS: {int(card["pts"])}</span>' if card.get("pts") else ''}
-              </div>
-            </div>
-            """
-        )
-
+        esc = lambda value: html.escape(str(value))
+        facs = ", ".join(card.get("fac") or [])
+        chips = [esc(card.get("stage") or card.get("cat") or "")]
+        if card.get("hp"):
+            chips.append(f'HP: {int(card["hp"])} PS')
+        if facs:
+            chips.append(f'FACTION: {esc(facs)}')
+        if card.get("evo"):
+            chips.append(f'EVOLVES FROM: {esc(card["evo"])}')
+        if card.get("pts"):
+            chips.append(f'KO POINTS: {int(card["pts"])}')
+        details = [f'<div class="myth-kicker">{esc(card.get("id", ""))} &bull; {esc(civ.upper())} &bull; {esc(str(card.get("cat") or "").upper())}</div>', f'<h2>{esc(card.get("name") or "")}</h2>', '<div class="myth-chips">' + ''.join(f'<span class="k-chip">{chip}</span>' for chip in chips) + '</div>']
         hab = card.get("hab")
         if isinstance(hab, dict) and (hab.get("Nombre") or hab.get("Efecto")):
-            st.markdown(f"**Ability — {hab.get('Nombre', '')}:** {hab.get('Efecto', '')}")
-
-        for a in (card.get("atks") or []):
-            dmg = f" — **{int(a['d'])} DMG**" if isinstance(a.get("d"), (int, float)) and a["d"] > 0 else ""
-            atype = f" `[{a['t']}]`" if a.get("t") else ""
-            st.markdown(f"- **{a.get('n', 'Attack')}**{atype}{dmg}: {a.get('e') or 'Direct strike.'}")
-
+            details.append(f'<div class="myth-section"><strong>Ability — {esc(hab.get("Nombre") or "")}</strong><br>{esc(hab.get("Efecto") or "")}</div>')
+        for attack in card.get("atks") or []:
+            costs = ''.join(_energy_disc(cost) for cost in _cost_order(attack.get("cost")))
+            atype = _energy_disc(attack.get("t")) if attack.get("t") else ""
+            damage = f'<strong>{int(attack["d"])} DMG</strong>' if isinstance(attack.get("d"), (int, float)) and attack["d"] > 0 else ""
+            details.append(f'<div class="myth-section"><div class="myth-attack-head">{costs} <strong>{esc(attack.get("n") or "Attack")}</strong> {atype} {damage}</div>{esc(attack.get("e") or "Direct strike.")}</div>')
         if card.get("eff"):
-            st.markdown(f"**Card Effect:** {card['eff']}")
-
+            details.append(f'<div class="myth-section"><strong>Card Effect</strong><br>{esc(card["eff"])}</div>')
         if card.get("cat") in {"Criatura", "Fosil"}:
-            m1, m2, m3 = st.columns(3)
-            m1.metric("WEAK (+20)", weak_txt)
-            m2.metric("RESIST (−20)", res_txt)
-            m3.metric("IMMUNE", imm_txt)
-
-        if lore:
-            st.caption(f"📜 Historical Source: {lore}")
+            boxes = []
+            for label, key in (("WEAK (+20)", "weak"), ("RESIST (−20)", "res"), ("IMMUNE", "imm")):
+                icons = ''.join(_energy_disc(item) for item in card.get(key) or []) or '—'
+                boxes.append(f'<div class="myth-matchup"><div class="myth-matchup-label">{label}</div><div class="myth-icons">{icons}</div></div>')
+            details.append('<div class="myth-matchups">' + ''.join(boxes) + '</div>')
+        if card.get("lore"):
+            details.append(f'<p>📜 Historical Source: {esc(card["lore"])}</p>')
+        _html('<div class="myth-details">' + ''.join(details) + '</div>')
 
         st.divider()
         deck = st.session_state.setdefault("myth_deck", {})
