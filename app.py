@@ -661,7 +661,9 @@ _REV_HERO_CSS = """
 .rev-hero .k-hero-bar { flex-wrap:wrap; }
 /* One line on landscape screens; the mode tag drops below the name on vertical ones. */
 .rev-title { white-space:nowrap; }
-.rev-mode { color:#F45338; white-space:nowrap; font-size:.5em; letter-spacing:-.03em; margin-left:.1em; }
+.rev-tags { white-space:nowrap; font-size:.5em; margin-left:.1em; }
+.rev-mode { color:#F45338; letter-spacing:-.03em; }
+.rev-tags .rev-mode + .rev-mode { margin-left:.15em; }
 .rev-status {
   padding:.28rem .62rem; border-radius:99px; background:#F45338; color:#0B0E12;
   font-size:.62rem; letter-spacing:.1em;
@@ -741,7 +743,8 @@ _REV_HERO_CSS = """
 @media (max-width:980px), (orientation:portrait) {
   .rev-hero { grid-template-columns:1fr; gap:0; }
   .rev-title { white-space:normal; }
-  .rev-mode { display:block; font-size:1em; letter-spacing:inherit; margin-left:0; }
+  .rev-tags { display:block; font-size:1em; margin-left:0; }
+  .rev-mode { letter-spacing:inherit; }
   .rev-squad { min-height:300px; margin:0 calc(-1 * var(--pad)) calc(-1 * var(--pad)); --w:clamp(96px,24vw,170px); }
   .rev-squad:before { height:300px; bottom:40px; }
   .rev-op { bottom:30px; }
@@ -782,7 +785,7 @@ def _render_revenants_hero(operators: list[dict]) -> None:
           <div class="k-hero-glow"></div>
           <div class="rev-copy">
             <div class="k-hero-bar">5V5 TACTICAL SHOOTER &bull; KESSOKU GAMES <span class="rev-status">CLOSED BETA</span></div>
-            <h1 class="k-display rev-title">REVENANTS <span class="rev-mode">[5v5 PVP]</span></h1>
+            <h1 class="k-display rev-title">REVENANTS <span class="rev-tags"><span class="rev-mode">[5v5]</span> <span class="rev-mode">[PVP]</span></span></h1>
             <p class="k-lede">
               Accessible controls. Competitive depth. Four-minute 5v5 top-down battles with cone-based auto-aim,
               three adaptive loadouts, physics-driven battlegrounds, and squads that queue together.

@@ -172,6 +172,32 @@ _ARMORY_CSS = """
 .st-key-rev-armory-main, .st-key-rev-roster { --slot-accent:#F45338; }
 .st-key-rev-armory-secondary { --slot-accent:#38BDF8; }
 .st-key-rev-armory-special { --slot-accent:#FFB84D; }
+/* Each weapon panel's header is a full-width toggle: closed it is a single line. */
+[class*="st-key-rev_toggle_"] button {
+  display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:12px; width:100%;
+  min-height:0; padding:0 !important; border:0 !important; background:transparent !important;
+  box-shadow:none !important; color:#F5F3EE !important; text-align:left; cursor:pointer;
+}
+[class*="st-key-rev_toggle_"] button::before {
+  grid-column:1 / -1; margin-bottom:4px;
+  font-size:11px; font-weight:900; letter-spacing:.14em; color:var(--slot-accent);
+}
+.st-key-rev_toggle_main button::before { content:"MAIN SLOT"; }
+.st-key-rev_toggle_secondary button::before { content:"SECONDARY SLOT"; }
+.st-key-rev_toggle_special button::before { content:"SPECIAL SLOT"; }
+[class*="st-key-rev_toggle_"] button > div { justify-self:stretch; justify-content:flex-start; width:100%; }
+[class*="st-key-rev_toggle_"] button > div * { text-align:left !important; justify-content:flex-start !important; }
+[class*="st-key-rev_toggle_"] button p {
+  margin:0; font-size:26px !important; font-weight:950 !important; line-height:1.1; letter-spacing:-.01em;
+}
+[class*="st-key-rev_toggle_"] button::after {
+  content:"\\25BE"; display:grid; place-items:center; width:34px; height:34px; border-radius:50%;
+  border:1px solid color-mix(in srgb, var(--slot-accent) 55%, transparent);
+  color:var(--slot-accent); font-size:18px; line-height:1;
+  transition:transform .2s ease, background-color .2s ease;
+}
+[class*="st-key-rev_toggle_"] button:hover::after { background-color:color-mix(in srgb, var(--slot-accent) 18%, transparent); }
+[class*="st-key-rev_toggle_"] button:focus-visible { outline:2px solid var(--slot-accent) !important; outline-offset:4px; border-radius:8px; }
 </style>
 """
 
@@ -182,17 +208,31 @@ def _render_armory_compartment(slot: str, slot_weps: list[dict[str, Any]]) -> No
         return
     color, title = _ARMORY_SLOTS[slot]
     key = slot.lower()
-    with st.container(key=f"rev-armory-{key}"):
-        _html(
-            f"""
-            <div style="margin-bottom:10px;">
-              <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{color};">{slot.upper()} SLOT</div>
-              <h3 style="margin:4px 0 0;font-size:26px;font-weight:950;color:#F5F3EE;">{title} <span style="color:{color};">&middot; {len(slot_weps)}</span></h3>
-            </div>
-            """
+    open_key = f"rev_armory_open_{key}"
+    is_open = bool(st.session_state.get(open_key, False))
+
+    def _toggle() -> None:
+        st.session_state[open_key] = not st.session_state.get(open_key, False)
+
+    def _header() -> None:
+        st.button(
+            f"{title} · {len(slot_weps)}",
+            key=f"rev_toggle_{key}",
+            on_click=_toggle,
+            help=f"{'Hide' if is_open else 'Show'} {title.lower()}",
+            width="stretch",
         )
+
+    with st.container(key=f"rev-armory-{key}"):
+        if not is_open:
+            _header()
+            return
+        # Open: the chevron points up, and the header leads the left column so the
+        # inspector card on the right starts level with it.
+        st.html(f"<style>.st-key-rev_toggle_{key} button::after{{transform:rotate(180deg);}}</style>")
         pick_col, inspect_col = st.columns([1.45, 1.0], gap="large")
         with pick_col:
+            _header()
             subs = sorted({str(w.get("sub", "")) for w in slot_weps if w.get("sub")})
             sub_first: dict[str, str] = {}
             for w in slot_weps:
