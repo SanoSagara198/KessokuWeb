@@ -438,7 +438,7 @@ function update(dt) {
 }
 function draw() {
   ctx.clearRect(0, 0, W, H);
-  const pad = 10, top = 30;
+  const pad = 10, top = 10;
   const s = Math.min((W - 2 * pad) / WORLD_W, (H - top - pad) / WORLD_H);
   const ox = (W - WORLD_W * s) / 2, oy = top;
   const X = x => ox + x * s, Y = y => oy + (WORLD_H - y) * s;
@@ -489,13 +489,14 @@ function draw() {
     ctx.font = '800 9px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(245,243,238,.75)';
     ctx.fillText(d.style, X(d.x), Y(d.y) + rad + 11);
   }
-  ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#9AA4B2';
-  ctx.fillText('Each operator fires only when an enemy is inside its own aim cone', ox, 18);
   ctx.font = '900 12px system-ui, sans-serif'; ctx.textAlign = 'right';
-  ctx.fillStyle = RED; ctx.fillText(`RED ${score.red}`, ox + WORLD_W * s, 18);
+  const scoreX = ox + WORLD_W * s - 8, scoreY = oy + 18;
+  const scoreWidth = ctx.measureText(`BLUE ${score.blue}  ·  RED ${score.red}`).width;
+  ctx.fillStyle = 'rgba(12,16,22,.82)'; ctx.fillRect(scoreX - scoreWidth - 8, oy + 4, scoreWidth + 14, 20);
+  ctx.fillStyle = RED; ctx.fillText(`RED ${score.red}`, scoreX, scoreY);
   const redW = ctx.measureText(`RED ${score.red}`).width;
-  ctx.fillStyle = '#9AA4B2'; ctx.fillText('\u00b7', ox + WORLD_W * s - redW - 6, 18);
-  ctx.fillStyle = BLUE; ctx.fillText(`BLUE ${score.blue}`, ox + WORLD_W * s - redW - 16, 18);
+  ctx.fillStyle = '#9AA4B2'; ctx.fillText('\u00b7', scoreX - redW - 6, scoreY);
+  ctx.fillStyle = BLUE; ctx.fillText(`BLUE ${score.blue}`, scoreX - redW - 16, scoreY);
 }
 dots.forEach(newWaypoint);
 run(dt => { update(dt); draw(); });
