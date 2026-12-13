@@ -423,7 +423,8 @@
         "rng": 1000,
         "kind": "Melee",
         "cd": 0.4,
-        "dmg": 4600
+        "dmg": 4600,
+        "enabled": false
       },
       {
         "sub": "AXES",
@@ -468,7 +469,8 @@
         "rng": 1000,
         "kind": "Melee",
         "cd": 0.4,
-        "dmg": 4600
+        "dmg": 4600,
+        "enabled": false
       },
       {
         "sub": "AXES",
@@ -483,7 +485,8 @@
         "rng": 1000,
         "kind": "Melee",
         "cd": 0.4,
-        "dmg": 4600
+        "dmg": 4600,
+        "enabled": false
       },
       {
         "sub": "AXES",
@@ -498,7 +501,8 @@
         "rng": 1000,
         "kind": "Melee",
         "cd": 0.4,
-        "dmg": 4600
+        "dmg": 4600,
+        "enabled": false
       },
       {
         "sub": "GAUNTLETS",
@@ -513,7 +517,8 @@
         "rng": 1000,
         "kind": "Melee",
         "cd": 0.4,
-        "dmg": 6000
+        "dmg": 6000,
+        "enabled": false
       },
       {
         "sub": "HAMMERS",
@@ -528,7 +533,8 @@
         "rng": 1000,
         "kind": "Melee",
         "cd": 0.4,
-        "dmg": 6000
+        "dmg": 6000,
+        "enabled": false
       },
       {
         "sub": "HAMMERS",
@@ -543,7 +549,8 @@
         "rng": 1000,
         "kind": "Melee",
         "cd": 0.4,
-        "dmg": 5000
+        "dmg": 5000,
+        "enabled": false
       },
       {
         "sub": "HAMMERS",
@@ -603,7 +610,8 @@
         "rng": 1000,
         "kind": "Melee",
         "cd": 0.4,
-        "dmg": 2400
+        "dmg": 2400,
+        "enabled": false
       },
       {
         "sub": "PISTOLS",
@@ -618,7 +626,8 @@
         "rng": 45,
         "kind": "Firearm",
         "cd": 0.25,
-        "dmg": 300
+        "dmg": 300,
+        "enabled": false
       },
       {
         "sub": "PISTOLS",
@@ -663,7 +672,8 @@
         "rng": 45,
         "kind": "Firearm",
         "cd": 0.25,
-        "dmg": 300
+        "dmg": 300,
+        "enabled": false
       },
       {
         "sub": "PISTOLS",
@@ -678,7 +688,8 @@
         "rng": 45,
         "kind": "Firearm",
         "cd": 0.25,
-        "dmg": 300
+        "dmg": 300,
+        "enabled": false
       },
       {
         "sub": "PISTOLS",
@@ -693,7 +704,8 @@
         "rng": 45,
         "kind": "Firearm",
         "cd": 0.25,
-        "dmg": 300
+        "dmg": 300,
+        "enabled": false
       },
       {
         "sub": "PISTOLS",
@@ -873,7 +885,8 @@
         "rng": 45,
         "kind": "Special",
         "cd": 0.2,
-        "dmg": 700
+        "dmg": 700,
+        "enabled": false
       },
       {
         "sub": "GRENADES",
@@ -1053,7 +1066,8 @@
         "rng": 40,
         "kind": "Special",
         "cd": 1,
-        "dmg": 5000
+        "dmg": 5000,
+        "enabled": false
       },
       {
         "sub": "UTILITY",
@@ -1068,7 +1082,8 @@
         "rng": 0,
         "kind": "Special",
         "cd": 0,
-        "dmg": 0
+        "dmg": 0,
+        "enabled": false
       }
     ],
     "abilities": [

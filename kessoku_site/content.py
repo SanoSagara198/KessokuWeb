@@ -36,7 +36,7 @@ SUPER_SOLDIERS = Game(
     status="CLOSED BETA",
     features=(
         ("Directional Aiming Cone", "Cone-based automatic firing removes trigger clutter while preserving directional aiming and deliberate fire control."),
-        ("Three Adaptive Loadouts", "Combine 15 historical operators, 60 weapons, and tactical gear into three loadouts you can switch on respawn."),
+        ("Three Adaptive Loadouts", "Combine 15 historical operators, 45 weapons, and tactical gear into three loadouts you can switch on respawn."),
         ("Physics Battlegrounds", "Movable arena objects create fresh cover lines and tactical situations inside familiar maps."),
         ("Match Continuity", "Cross-server matchmaking with AI substitution fills vacant or disconnected slots until returning players resume control."),
         ("Zombie Descent PvE", "Ten-floor cooperative survival mode built on the same combat system against escalating AI waves."),

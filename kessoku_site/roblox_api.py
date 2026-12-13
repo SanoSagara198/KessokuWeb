@@ -310,6 +310,11 @@ def load_live_catalogs() -> dict[str, Any]:
     return _load_local_json("live_catalogs.json") or {}
 
 
+def authored_weapons(catalog: dict[str, Any]) -> list[dict[str, Any]]:
+    """Weapons the game's AuthoredWeaponConfigOverridesV1 catalog has enabled (Enabled ~= false)."""
+    return [w for w in catalog.get("weapons", []) if w.get("enabled", True) is not False]
+
+
 @st.cache_data(ttl=300, show_spinner=False)
 def fetch_weapon_catalog() -> tuple[dict[str, Any], str]:
     """Fetch live authored weapon configs from Open Cloud with local snapshot fallback."""

@@ -51,56 +51,70 @@ function run(step) {
 
 _AIM_JS = """
 const TEAL = '79,216,232', RED = '#F45338';
-const HALF = 30 * Math.PI / 180;          // 60-degree weapon cone
-const SWEEP = 60 * Math.PI / 180;         // idle scan limit either side
-let aim = 0, sweepDir = 1, lock = null, fireTimer = 0, flash = 0;
+const HALF = 30 * Math.PI / 180;            // 60-degree weapon cone
+// Positions are fractions of the canvas so a resize keeps the scene intact.
+const you = { x: .5, y: .62, vx: 0, vy: 0, wx: .5, wy: .62, aim: -Math.PI / 2, trail: [] };
+let focus = null, focusLost = 0, fireTimer = 0, flash = 0, wobble = 0, retarget = 0;
 const bullets = [], bursts = [];
+const S = () => Math.min(W, H);
+const px = p => [p.x * W, p.y * H];
+const dist = (a, b) => Math.hypot((a.x - b.x) * W, (a.y - b.y) * H);
+const angTo = (a, b) => Math.atan2((b.y - a.y) * H, (b.x - a.x) * W);
+function angleDiff(a, b) { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
 function spawn(t) {
-  // Respawn away from the current aim so the sweep visibly hunts for it.
-  let a, tries = 0;
-  do { a = rand(-1.25, 1.25); tries++; } while (Math.abs(a - aim) < HALF * 1.3 && tries < 12);
-  const d = rand(.45, .9);
-  Object.assign(t, { x: Math.sin(a) * d, y: Math.cos(a) * d, vx: rand(-.09, .09), vy: rand(-.06, .06),
-                     hp: 6, alive: true, respawn: 0, hit: 0 });
+  for (let i = 0; i < 20; i++) {
+    Object.assign(t, { x: rand(.08, .92), y: rand(.1, .9) });
+    if (!W || dist(t, you) > S() * .38) break;
+  }
+  Object.assign(t, { vx: rand(-.035, .035), vy: rand(-.035, .035), hp: 6, alive: true, respawn: 0, hit: 0 });
 }
 const targets = [{}, {}, {}].map(t => (spawn(t), t));
-const angleOf = t => Math.atan2(t.x, t.y);
-const distOf = t => Math.hypot(t.x, t.y);
-const inRange = t => t.alive && distOf(t) <= .97;
-const inCone = t => inRange(t) && Math.abs(angleOf(t) - aim) <= HALF;
-
+function newWaypoint() {
+  // Movement is chosen on its own: wander the arena, sometimes closing distance on the focused target.
+  if (focus && Math.random() < .45) {
+    const a = rand(0, 2 * Math.PI), r = .22;
+    you.wx = Math.max(.1, Math.min(.9, focus.x + Math.cos(a) * r)); you.wy = Math.max(.12, Math.min(.88, focus.y + Math.sin(a) * r));
+  } else { you.wx = rand(.12, .88); you.wy = rand(.15, .85); }
+}
 function update(dt) {
+  const R = S() * .42, speed = S() * .16;
   for (const t of targets) {
     if (!t.alive) { t.respawn -= dt; if (t.respawn <= 0) spawn(t); continue; }
     t.x += t.vx * dt; t.y += t.vy * dt;
-    if (t.x < -.95 || t.x > .95) t.vx *= -1;
-    if (t.y < .3 || t.y > .95) t.vy *= -1;
+    if (t.x < .06 || t.x > .94) t.vx *= -1;
+    if (t.y < .08 || t.y > .92) t.vy *= -1;
     t.hit = Math.max(0, t.hit - dt * 4);
   }
-  if (lock && !inRange(lock)) lock = null;
-  if (!lock) {
-    const seen = targets.filter(inCone).sort((a, b) => Math.abs(angleOf(a) - aim) - Math.abs(angleOf(b) - aim));
-    lock = seen[0] || null;
+  // Move YOU with smooth steering toward its own waypoint.
+  const dx = (you.wx - you.x) * W, dy = (you.wy - you.y) * H, d = Math.hypot(dx, dy);
+  if (d < 6) newWaypoint();
+  const wantX = d ? dx / d * speed : 0, wantY = d ? dy / d * speed : 0, k = Math.min(1, dt * 3);
+  you.vx += (wantX - you.vx) * k; you.vy += (wantY - you.vy) * k;
+  you.x = Math.max(.05, Math.min(.95, you.x + you.vx * dt / W)); you.y = Math.max(.07, Math.min(.93, you.y + you.vy * dt / H));
+  you.trail.push([you.x, you.y]); if (you.trail.length > 26) you.trail.shift();
+  // Aim on its own: pick a target, turn the cone onto it, keep it while it stays alive and close.
+  retarget -= dt;
+  if (!focus || !focus.alive || (dist(you, focus) > R * 1.4 && retarget <= 0)) {
+    const live = targets.filter(t => t.alive).sort((a, b) => dist(you, a) - dist(you, b));
+    focus = live[0] || null; retarget = 1.5;
   }
-  if (lock) {
-    const want = angleOf(lock), diff = want - aim, turn = 2.6 * dt;
-    aim += Math.abs(diff) <= turn ? diff : Math.sign(diff) * turn;
-    if (Math.abs(want - aim) <= HALF) {
-      fireTimer -= dt;
-      if (fireTimer <= 0) { bullets.push({ target: lock, t: 0 }); fireTimer = .16; flash = 1; }
-    }
-  } else {
-    aim += sweepDir * .85 * dt;
-    if (aim > SWEEP) { aim = SWEEP; sweepDir = -1; }
-    if (aim < -SWEEP) { aim = -SWEEP; sweepDir = 1; }
+  wobble += dt;
+  const want = focus ? angTo(you, focus) + Math.sin(wobble * 2.3) * .06 : Math.atan2(you.vy, you.vx);
+  const diff = angleDiff(you.aim, want), turn = 2.4 * dt;
+  you.aim += Math.abs(diff) <= turn ? diff : Math.sign(diff) * turn;
+  const canHit = focus && focus.alive && dist(you, focus) <= R && Math.abs(angleDiff(you.aim, angTo(you, focus))) <= HALF;
+  if (canHit) {
+    fireTimer -= dt;
+    if (fireTimer <= 0) { bullets.push({ target: focus, sx: you.x, sy: you.y, t: 0 }); fireTimer = .16; flash = 1; }
   }
+  you.firing = canHit;
   for (const b of bullets) {
-    b.t += dt / .17;
+    b.t += dt / .16;
     if (b.t >= 1 && !b.done) {
       b.done = true; const t = b.target;
       if (t.alive) {
         t.hp -= 1; t.hit = 1;
-        if (t.hp <= 0) { t.alive = false; t.respawn = 1.3; bursts.push({ x: t.x, y: t.y, t: 0 }); if (lock === t) lock = null; }
+        if (t.hp <= 0) { t.alive = false; t.respawn = 1.4; bursts.push({ x: t.x, y: t.y, t: 0 }); if (focus === t) focus = null; }
       }
     }
   }
@@ -109,64 +123,57 @@ function update(dt) {
   while (bursts.length && bursts[0].t >= 1) bursts.shift();
   flash = Math.max(0, flash - dt * 9);
 }
-
 function draw() {
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(12,16,22,.55)'; ctx.fillRect(0, 0, W, H);
   grid(46, 'rgba(255,255,255,.045)');
-  const ox = W / 2, oy = H - 34, R = Math.min(H - 64, W * .46);
-  const P = (x, y) => [ox + x * R, oy - y * R];
-  // Weapon range
-  ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(ox, oy, R, Math.PI, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
-  // Cone (canvas angle 0 = +x; aim 0 = straight up)
-  const firing = !!lock && Math.abs(angleOf(lock) - aim) <= HALF;
-  const a0 = -Math.PI / 2 + aim - HALF, a1 = -Math.PI / 2 + aim + HALF;
+  const R = S() * .42, [ox, oy] = px(you);
+  // Movement trail shows where YOU is walking, separate from where it aims.
+  you.trail.forEach(([x, y], i) => {
+    ctx.fillStyle = `rgba(245,243,238,${(i / you.trail.length) * .25})`;
+    ctx.beginPath(); ctx.arc(x * W, y * H, 2.5, 0, 2 * Math.PI); ctx.fill();
+  });
   const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, R);
-  g.addColorStop(0, `rgba(${TEAL},${firing ? .34 : .26})`); g.addColorStop(1, `rgba(${TEAL},.08)`);
+  g.addColorStop(0, `rgba(${TEAL},${you.firing ? .34 : .26})`); g.addColorStop(1, `rgba(${TEAL},.07)`);
   ctx.fillStyle = g; ctx.strokeStyle = `rgba(${TEAL},.95)`; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.arc(ox, oy, R, a0, a1); ctx.closePath(); ctx.fill(); ctx.stroke();
-  // Targets
+  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.arc(ox, oy, R, you.aim - HALF, you.aim + HALF); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.textAlign = 'center'; ctx.font = '800 11px system-ui, sans-serif';
   for (const t of targets) {
     if (!t.alive) continue;
-    const [x, y] = P(t.x, t.y), s = 10 + t.hit * 3;
+    const [x, y] = px(t), s = 10 + t.hit * 3;
     ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4);
-    ctx.shadowColor = RED; ctx.shadowBlur = t === lock ? 16 : 6;
+    ctx.shadowColor = RED; ctx.shadowBlur = t === focus ? 16 : 6;
     ctx.fillStyle = t.hit > .5 ? '#FFD2C7' : RED; ctx.fillRect(-s / 2 - 2, -s / 2 - 2, s + 4, s + 4);
     ctx.restore();
     ctx.fillStyle = RED; ctx.fillText('TARGET', x, y - 18);
     ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(x - 16, y - 32, 32, 4);
     ctx.fillStyle = RED; ctx.fillRect(x - 16, y - 32, 32 * t.hp / 6, 4);
   }
-  // Kill bursts
   for (const s of bursts) {
-    const [x, y] = P(s.x, s.y);
+    const [x, y] = px(s);
     ctx.strokeStyle = `rgba(244,83,56,${1 - s.t})`; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(x, y, 8 + s.t * 26, 0, 2 * Math.PI); ctx.stroke();
   }
-  // Tracers from YOU to TARGET
   ctx.lineCap = 'round';
   for (const b of bullets) {
-    const [tx, ty] = P(b.target.x, b.target.y), k = Math.min(1, b.t), k0 = Math.max(0, k - .28);
+    const [tx, ty] = px(b.target), sx = b.sx * W, sy = b.sy * H, k = Math.min(1, b.t), k0 = Math.max(0, k - .28);
     ctx.strokeStyle = 'rgba(255,226,160,.95)'; ctx.lineWidth = 2.5; ctx.shadowColor = '#FFB84D'; ctx.shadowBlur = 8;
-    ctx.beginPath(); ctx.moveTo(ox + (tx - ox) * k0, oy + (ty - oy) * k0); ctx.lineTo(ox + (tx - ox) * k, oy + (ty - oy) * k); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx + (tx - sx) * k0, sy + (ty - sy) * k0); ctx.lineTo(sx + (tx - sx) * k, sy + (ty - sy) * k); ctx.stroke();
     ctx.shadowBlur = 0;
   }
   if (flash > 0) {
     ctx.fillStyle = `rgba(255,214,140,${flash * .8})`;
-    ctx.beginPath(); ctx.arc(ox + Math.sin(aim) * 14, oy - Math.cos(aim) * 14, 7 * flash + 2, 0, 2 * Math.PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(ox + Math.cos(you.aim) * 14, oy + Math.sin(you.aim) * 14, 7 * flash + 2, 0, 2 * Math.PI); ctx.fill();
   }
-  // YOU
-  ctx.fillStyle = '#F5F3EE'; ctx.strokeStyle = firing ? RED : `rgb(${TEAL})`; ctx.lineWidth = 3;
+  ctx.fillStyle = '#F5F3EE'; ctx.strokeStyle = you.firing ? RED : `rgb(${TEAL})`; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(ox, oy, 8, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#F5F3EE'; ctx.fillText('YOU', ox, oy + 24);
-  // Status
   ctx.textAlign = 'left'; ctx.font = '900 12px system-ui, sans-serif';
-  ctx.fillStyle = firing ? RED : `rgb(${TEAL})`;
-  ctx.fillText(firing ? 'AUTO-FIRE ENGAGED' : 'SCANNING — NO TARGET IN CONE', 14, 22);
+  ctx.fillStyle = you.firing ? RED : `rgb(${TEAL})`;
+  ctx.fillText(you.firing ? 'AUTO-FIRE ENGAGED' : 'AIMING', 14, 22);
 }
-if (reduced) { lock = targets[0]; aim = angleOf(lock); bullets.push({ target: lock, t: .9 }); }
+newWaypoint();
+if (reduced) { focus = targets[0]; you.aim = angTo(you, focus); }
 run(dt => { update(dt); draw(); });
 draw();
 """
@@ -438,7 +445,7 @@ def _page(js: str, label: str) -> str:
 
 def render_aim_cone_demo(height: int = 380) -> None:
     components.html(
-        _page(_AIM_JS, "Animated aiming cone sweeping for targets and firing when one enters the cone"),
+        _page(_AIM_JS, "Animated operator moving and aiming a cone independently, firing when a target is inside it"),
         height=height,
     )
 

@@ -17,7 +17,7 @@ from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, login_as_d
 from kessoku_site.companion import render_player_companion, render_tcg_companion
 from kessoku_site.heist_companion import render_heist_companion
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
-from kessoku_site.roblox_api import load_live_catalogs
+from kessoku_site.roblox_api import authored_weapons, load_live_catalogs
 from kessoku_site.studio_gadgets import (
     render_heist_factions_and_playstyles,
     render_revenants_armory_and_loadouts,
@@ -495,7 +495,7 @@ def home_page() -> None:
               <div class="k-game-metrics">
                 <span class="k-chip">5v5 PVP</span>
                 <span class="k-chip">15 OPERATORS</span>
-                <span class="k-chip">60 WEAPONS</span>
+                <span class="k-chip">{len(authored_weapons(rev))} WEAPONS</span>
                 <span class="k-chip">KESSOKU COMPANION</span>
               </div>
             </div>
@@ -819,7 +819,7 @@ def _render_accent_cards(cards: list[tuple[str, str, str, str]]) -> None:
 def revenants_page() -> None:
     rev = load_live_catalogs().get("revenants", {})
     operators = rev.get("operators", [])
-    weapons = rev.get("weapons", [])
+    weapons = authored_weapons(rev)
     slots = {slot: sum(1 for w in weapons if w.get("slot") == slot) for slot in ("Main", "Secondary", "Special")}
 
     _render_revenants_hero(operators)

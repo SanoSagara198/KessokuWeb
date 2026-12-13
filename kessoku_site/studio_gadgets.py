@@ -2,12 +2,11 @@ from __future__ import annotations
 
 from typing import Any
 
-import plotly.graph_objects as go
 import streamlit as st
 
 from kessoku_site.asset_picker import heist_weapon_image, image_picker, operator_image, operator_options, weapon_image, weapon_options
 from kessoku_site.icon_filter import icon_filter
-from kessoku_site.roblox_api import load_live_catalogs
+from kessoku_site.roblox_api import authored_weapons, load_live_catalogs
 
 
 def _html(markup: str) -> None:
@@ -33,92 +32,62 @@ def render_revenants_operators_gadget(accent: str = "#F45338") -> None:
         st.info("Operator catalog unavailable.")
         return
 
-    default_op = ops[6]["name"] if len(ops) > 6 else ops[0]["name"]
-    sel_name = image_picker(
-        "Inspect Operator",
-        operator_options(ops),
-        default=default_op,
-        key="rev_op_pick",
-        tile=104,
-        ratio="3 / 4",
-        accent=accent,
-    )
-    rank_lvl = st.slider("Operator Rank Level", 1, 10, 1, key="rev_op_lvl")
-
-    op = next((o for o in ops if o["name"] == sel_name), ops[0])
-    op_img = operator_image(op["name"])
-    op_accent = op.get("accent") or accent
-    cur_hp = int(op["hp"]) + int(op["hpPerLevel"]) * (rank_lvl - 1)
-    max_hp = int(op["hp"]) + int(op["hpPerLevel"]) * 9
-
-    left, right = st.columns([0.95, 1.35], gap="large")
-    with left:
-        _html(
-            f"""
-            <div class="k-gadget" style="border-top:4px solid {op_accent};">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{op_accent};">OPERATOR #{op['number']:02d}</span>
-                <span class="k-chip" style="border-color:{op_accent};color:{op_accent};">LVL {rank_lvl} / 10</span>
-              </div>
-              <div style="display:flex;gap:16px;align-items:center;margin:8px 0 18px;">
-                {f'<img src="{op_img}" alt="{op["name"]}" style="width:112px;aspect-ratio:3/4;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));">' if op_img else ''}
-                <div>
-                  <h2 style="margin:0 0 2px;font-size:36px;font-weight:950;color:#F5F3EE;line-height:1;">{op['name'].upper()}</h2>
-                  <div style="font-size:13px;font-weight:850;letter-spacing:.12em;color:#9AA4B2;">{op['classification']}</div>
-                </div>
-              </div>
-              {_bar_html("HEALTH (CURRENT RANK)", f"{cur_hp:,} HP", (cur_hp / 16500) * 100, op_accent)}
-              {_bar_html("BASE HEALTH (LVL 1)", f"{op['hp']:,} HP", (op['hp'] / 7500) * 100, "#38BDF8")}
-              {_bar_html("PASSIVE RECOVERY", f"{op['hpRecoveryPerSecond']} HP/s", (op['hpRecoveryPerSecond'] / 188) * 100, "#34D399")}
-              {_bar_html("SCALING PER RANK", f"+{op['hpPerLevel']:,} HP / LVL", 100, "#FFB84D")}
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-                <span class="k-chip">MAX HP: {max_hp:,}</span>
-                <span class="k-chip">EVASION: {op.get('dodgeAbility', 'dodge').upper()}</span>
-                <span class="k-chip">NO RARITY TIERS</span>
-              </div>
-            </div>
-            """
-        )
-
-    with right:
-        sorted_ops = sorted(ops, key=lambda o: o["hp"])
-        names = [o["name"] for o in sorted_ops]
-        base_hps = [o["hp"] for o in sorted_ops]
-        lvl_hps = [o["hp"] + o["hpPerLevel"] * (rank_lvl - 1) for o in sorted_ops]
-        colors = [op_accent if o["name"] == op["name"] else "rgba(244, 83, 56, 0.35)" for o in sorted_ops]
-
-        fig = go.Figure()
-        fig.add_trace(
-            go.Bar(
-                y=names,
-                x=lvl_hps,
-                orientation="h",
-                marker=dict(color=colors, line=dict(color="rgba(255,255,255,0.18)", width=1)),
-                text=[f"{v:,} HP" for v in lvl_hps],
-                textposition="outside",
-                textfont=dict(color="#E6ECF3", size=11),
-                hovertemplate="<b>%{y}</b><br>Rank HP: %{x:,}<extra></extra>",
+    st.html(_ARMORY_CSS)
+    with st.container(key="rev-roster"):
+        pick_col, inspect_col = st.columns([1.45, 1.0], gap="large")
+        with pick_col:
+            default_op = ops[6]["name"] if len(ops) > 6 else ops[0]["name"]
+            sel_name = image_picker(
+                "Inspect Operator",
+                operator_options(ops),
+                default=default_op,
+                key="rev_op_pick",
+                tile=104,
+                ratio="3 / 4",
+                accent=accent,
             )
-        )
-        fig.update_layout(
-            title=dict(text=f"ALL 15 OPERATORS — HEALTH AT RANK {rank_lvl}", font=dict(size=12, color="#9AA4B2")),
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(12,16,22,0.45)",
-            xaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", range=[0, max(lvl_hps) * 1.18], tickfont=dict(color="#9AA4B2")),
-            yaxis=dict(tickfont=dict(color="#F5F3EE", size=12)),
-            margin=dict(l=90, r=55, t=36, b=24),
-            height=430,
-        )
-        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+
+        op = next((o for o in ops if o["name"] == sel_name), ops[0])
+        op_img = operator_image(op["name"])
+        op_accent = op.get("accent") or accent
+        with inspect_col:
+            rank_lvl = st.slider("Operator Rank Level", 1, 10, 1, key="rev_op_lvl")
+            cur_hp = int(op["hp"]) + int(op["hpPerLevel"]) * (rank_lvl - 1)
+            max_hp = int(op["hp"]) + int(op["hpPerLevel"]) * 9
+            _html(
+                f"""
+                <div class="k-gadget" style="border-top:4px solid {op_accent};">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{op_accent};">OPERATOR #{op['number']:02d}</span>
+                    <span class="k-chip" style="border-color:{op_accent};color:{op_accent};">LVL {rank_lvl} / 10</span>
+                  </div>
+                  <div style="display:flex;gap:16px;align-items:center;margin:8px 0 18px;">
+                    {f'<img src="{op_img}" alt="{op["name"]}" style="width:112px;aspect-ratio:3/4;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));">' if op_img else ''}
+                    <div>
+                      <h2 style="margin:0 0 2px;font-size:36px;font-weight:950;color:#F5F3EE;line-height:1;">{op['name'].upper()}</h2>
+                      <div style="font-size:13px;font-weight:850;letter-spacing:.12em;color:#9AA4B2;">{op['classification']}</div>
+                    </div>
+                  </div>
+                  {_bar_html("HEALTH (CURRENT RANK)", f"{cur_hp:,} HP", (cur_hp / 16500) * 100, op_accent)}
+                  {_bar_html("BASE HEALTH (LVL 1)", f"{op['hp']:,} HP", (op['hp'] / 7500) * 100, "#38BDF8")}
+                  {_bar_html("PASSIVE RECOVERY", f"{op['hpRecoveryPerSecond']} HP/s", (op['hpRecoveryPerSecond'] / 188) * 100, "#34D399")}
+                  {_bar_html("SCALING PER RANK", f"+{op['hpPerLevel']:,} HP / LVL", 100, "#FFB84D")}
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+                    <span class="k-chip">MAX HP: {max_hp:,}</span>
+                    <span class="k-chip">EVASION: {op.get('dodgeAbility', 'dodge').upper()}</span>
+                    <span class="k-chip">NO RARITY TIERS</span>
+                  </div>
+                </div>
+                """
+            )
 
 
-# ==================== REVENANTS: 60 WEAPONS & 3-LOADOUT BUILDER ====================
+# ==================== REVENANTS: AUTHORED WEAPONS & 3-LOADOUT BUILDER ====================
 
 def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
     rev = load_live_catalogs().get("revenants", {})
-    weapons = rev.get("weapons", [])
+    weapons = authored_weapons(rev)
     ops = rev.get("operators", [])
-    abilities = rev.get("abilities", [])
     if not weapons:
         st.info("Weapon catalog unavailable.")
         return
@@ -144,7 +113,7 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
         presets = [
             ("LOADOUT 01", "Samurai", "M82", "Katana", "Molotov", "Smoke Grenade", "#F45338"),
             ("LOADOUT 02", "Commando", "M416", "Deagle .50", "Medkit", "Flash Grenade", "#38BDF8"),
-            ("LOADOUT 03", "Marine", "AA-12", "Legion Shield", "Adrenaline", "Shield", "#FFB84D"),
+            ("LOADOUT 03", "Marine", "AA-12", "Legion Shield", "Adrenaline", "Frag Grenade", "#FFB84D"),
         ]
         cols = st.columns(3, gap="medium")
         loadout_scores: list[tuple[str, str, int, int, int]] = []
@@ -189,23 +158,6 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
                     unsafe_allow_html=True,
                 )
 
-        # Abilities strip
-        if abilities:
-            st.markdown("<div style='font-size:11px;font-weight:900;letter-spacing:.14em;color:#9AA4B2;margin:16px 0 8px;'>ACTIVE ABILITIES</div>", unsafe_allow_html=True)
-            acols = st.columns(len(abilities), gap="small")
-            for idx, ab in enumerate(abilities):
-                with acols[idx]:
-                    st.markdown(
-                        f"""
-                        <div class="k-op-card" style="--accent:{accent};padding:.85rem 1rem;">
-                          <div style="font-size:10px;font-weight:900;color:{accent};letter-spacing:.12em;">{ab['slot'].upper()} &bull; {ab['cooldown']}s CD</div>
-                          <div style="font-size:15px;font-weight:900;color:#F5F3EE;margin:3px 0;">{ab['name']}</div>
-                          <div style="font-size:11px;color:#9AA4B2;">{ab['detail']}</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
-
 
 _ARMORY_SLOTS = {
     "Main": ("#F45338", "MAIN WEAPONS", "Primary firearms that set your loadout's role: rifles, shotguns, SMGs, snipers and machine guns."),
@@ -215,12 +167,12 @@ _ARMORY_SLOTS = {
 
 _ARMORY_CSS = """
 <style>
-[class*="st-key-rev-armory-"] {
+[class*="st-key-rev-armory-"], .st-key-rev-roster {
   border:1px solid var(--line, rgba(255,255,255,.1)); border-top:4px solid var(--slot-accent);
   border-radius:20px; padding:1.1rem 1.25rem 1.25rem; margin:0 0 1.1rem;
   background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01));
 }
-.st-key-rev-armory-main { --slot-accent:#F45338; }
+.st-key-rev-armory-main, .st-key-rev-roster { --slot-accent:#F45338; }
 .st-key-rev-armory-secondary { --slot-accent:#38BDF8; }
 .st-key-rev-armory-special { --slot-accent:#FFB84D; }
 </style>
@@ -275,32 +227,6 @@ def _render_armory_compartment(slot: str, slot_weps: list[dict[str, Any]]) -> No
                 accent=color,
             )
             w = next((x for x in filtered if x["name"] == w_name), filtered[0])
-
-            fig = go.Figure()
-            fig.add_trace(
-                go.Bar(
-                    x=[x["name"] for x in filtered],
-                    y=[x["dmg"] for x in filtered],
-                    marker=dict(
-                        color=[color if x["name"] == w["name"] else "rgba(148,163,184,0.32)" for x in filtered],
-                        line=dict(color="rgba(255,255,255,0.16)", width=1),
-                    ),
-                    text=[f"{x['dmg']:,}" for x in filtered],
-                    textposition="outside",
-                    textfont=dict(color="#E6ECF3", size=10),
-                    cliponaxis=False,
-                )
-            )
-            fig.update_layout(
-                title=dict(text=f"{title} DAMAGE PROFILE", font=dict(size=12, color="#9AA4B2")),
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(12,16,22,0.45)",
-                xaxis=dict(tickangle=-35, tickfont=dict(color="#F5F3EE", size=10)),
-                yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", tickfont=dict(color="#9AA4B2")),
-                margin=dict(l=45, r=20, t=38, b=85),
-                height=320,
-            )
-            st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=f"rev_wep_chart_{key}")
 
         with inspect_col:
             w_img = weapon_image(w["name"])
@@ -363,7 +289,7 @@ def render_revenants_mechanics_visualizer(accent: str = "#F45338") -> None:
             """
             <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#F45338;margin-bottom:4px;">PRIMARY MECHANIC</div>
             <h3 style="margin:0 0 4px;font-size:22px;font-weight:950;color:#F5F3EE;">Directional Aiming Cone</h3>
-            <p style="margin:0 0 10px;font-size:13px;color:#9AA4B2;">Sweep your aim; the moment a target enters the cone, auto-fire locks on.</p>
+            <p style="margin:0 0 10px;font-size:13px;color:#9AA4B2;">Move and aim independently: line the cone up with a target and auto-fire takes over.</p>
             """,
             unsafe_allow_html=True,
         )
