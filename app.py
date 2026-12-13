@@ -552,13 +552,13 @@ def home_page() -> None:
                   <span class="k-status-pill">CIVILIZATIONS ALPHA</span>
                 </div>
                 <h3 class="k-game-title">MYTHS &amp; LEGENDS</h3>
-                <div class="k-game-tag">Four ancient empires. One tactical arena.</div>
-                <p class="k-game-copy">Fast 20-card tactical duels across {len(myth_cards):,} cards from Grecia, Roma, Persia, and Mesopotamia with 18 attack types, evolutions, and Unique Relics.</p>
+                <div class="k-game-tag">Sixteen civilizations. One tactical arena.</div>
+                <p class="k-game-copy">Fast 20-card tactical duels across {len(myth_cards):,} cards spanning 16 civilizations with 18 attack types, evolutions, and Unique Relics.</p>
               </div>
               {myth_art}
               <div class="k-game-metrics">
                 <span class="k-chip">{len(myth_cards):,} CARDS</span>
-                <span class="k-chip">4 CIVILIZATIONS</span>
+                <span class="k-chip">16 CIVILIZATIONS</span>
                 <span class="k-chip">20-CARD DECKS</span>
                 <span class="k-chip">FIRST TO 3 PTS</span>
               </div>
@@ -1207,7 +1207,7 @@ def myth_tcg_page() -> None:
     import random as _rand
     from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html, _myth_thumbnail, STATIC_DIR
     cards = load_myth_cards()
-    by_civ = {c: sum(1 for x in cards if x.get("civ") == c) for c in ("Grecia", "Persia", "Mesopotamia", "Roma")}
+    by_civ = {c: sum(1 for x in cards if x.get("civ") == c) for c in CIV_THEME}
     n_art = sum(1 for x in cards if x.get("art_file"))
     myth_candidates = [str(card["art_file"]) for card in cards
                        if card.get("art_file") and (STATIC_DIR / "card-art" / card["art_file"]).is_file()]
@@ -1266,11 +1266,11 @@ def myth_tcg_page() -> None:
             <div class="k-hero-bar">MYTHS &amp; LEGENDS TCG &bull; KESSOKU GAMES</div>
             <h1 class="k-display">MYTHS &amp; LEGENDS</h1>
             <p class="k-lede">
-              Four ancient empires collide in fast 20-card tactical duels. Command deities, heroes, and relics from Grecia, Roma, Persia, and Mesopotamia — first to 3 victory points takes the battlefield.
+              Sixteen civilizations collide in fast 20-card tactical duels. Command deities, heroes, and relics from around the world — first to 3 victory points takes the battlefield.
             </p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>{len(cards):,}</strong> CARDS</span>
-              <span class="k-badge"><strong>4</strong> ANCIENT EMPIRES</span>
+              <span class="k-badge"><strong>{len(CIV_THEME)}</strong> CIVILIZATIONS</span>
               <span class="k-badge"><strong>20-CARD</strong> DECKS</span>
               <span class="k-badge"><strong>FIRST TO 3</strong> POINTS</span>
             </div>
@@ -1296,7 +1296,7 @@ def myth_tcg_page() -> None:
         ]
     )
 
-    # 4 Civilization Cards with Official Booster Pack Art
+    # Civilization boosters
     c1, c2, c3, c4 = st.columns(4, gap="medium")
     civ_blurbs = [
         ("Grecia", "Mythic deities, naval titans, and philosophical supports shaped by Olympus."),
@@ -1304,7 +1304,11 @@ def myth_tcg_page() -> None:
         ("Persia", "Sacred flames, gilded artifacts, and high-synergy imperial units."),
         ("Mesopotamia", "Cradle-of-civilization relics, arcane spirits, and towering guardians."),
     ]
-    for col, (civ_name, blurb) in zip((c1, c2, c3, c4), civ_blurbs):
+    civ_blurbs.extend((key, theme["tag"]) for key, theme in CIV_THEME.items() if key not in dict(civ_blurbs))
+    for i, (civ_name, blurb) in enumerate(civ_blurbs):
+        if i % 4 == 0:
+            columns = st.columns(4, gap="medium")
+        col = columns[i % 4]
         th = CIV_THEME[civ_name]
         art_c = sum(1 for x in cards if x.get("civ") == civ_name and x.get("art_file"))
         pack_uri = get_civ_pack_uri(civ_name)
@@ -1346,7 +1350,7 @@ def myth_tcg_page() -> None:
                 """
             )
 
-    _render_section_head("FEATURED HIGH-RARITY CARDS", "Mythic & Rare Highlights", "Four high-rarity cards sampled from across the four ancient empires.")
+    _render_section_head("FEATURED HIGH-RARITY CARDS", "Mythic & Rare Highlights", "Four high-rarity cards sampled from across the collection.")
     import random as _rand
     from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html
     high_pool = [c for c in cards if str(c.get("rarity", "")).lower() in {"mythic", "legend", "legendary", "rare", "epic"} and c.get("art_file")]

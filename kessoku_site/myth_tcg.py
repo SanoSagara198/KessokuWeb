@@ -27,6 +27,18 @@ OPENING_HAND = 5
 
 # Exact hex palette from ReplicatedStorage.CardRenderer.luau
 CIV_COLORS = {
+    "Egipto": "#174B90",
+    "Maya": "#14715F",
+    "China": "#A12644",
+    "Nordicos": "#36547C",
+    "Cartago": "#643478",
+    "Inca": "#AF4923",
+    "Japon": "#482B61",
+    "Aksum": "#734629",
+    "Jemer": "#306444",
+    "Fiyi": "#115981",
+    "Kush": "#804032",
+    "Zimbabwe": "#764045",
     "Mesopotamia": "#A76B35",
     "Persia": "#37776D",
     "Grecia": "#3E78B8",
@@ -38,6 +50,18 @@ CIV_COLORS = {
 }
 
 CIV_THEME = {
+    "Egipto": {"accent": "#174B90", "frame": "egipto.png", "pack": "egipto.png", "tag": "JUICIO"},
+    "Maya": {"accent": "#14715F", "frame": "maya.png", "pack": "maya.png", "tag": "GEMELOS"},
+    "China": {"accent": "#A12644", "frame": "china.png", "pack": "china.png", "tag": "TERRACOTA"},
+    "Nordicos": {"accent": "#36547C", "frame": "nordicos.png", "pack": "nordicos.png", "tag": "PRESAGIO"},
+    "Cartago": {"accent": "#643478", "frame": "cartago.png", "pack": "cartago.png", "tag": "PUERTO"},
+    "Inca": {"accent": "#AF4923", "frame": "inca.png", "pack": "inca.png", "tag": "RELEVO"},
+    "Japon": {"accent": "#482B61", "frame": "japon.png", "pack": "japon.png", "tag": "DUELO"},
+    "Aksum": {"accent": "#734629", "frame": "aksum.png", "pack": "aksum.png", "tag": "ESTELAS"},
+    "Jemer": {"accent": "#306444", "frame": "jemer.png", "pack": "jemer.png", "tag": "EMBALSE"},
+    "Fiyi": {"accent": "#115981", "frame": "fiyi.png", "pack": "fiyi.png", "tag": "TRAVESÍA"},
+    "Kush": {"accent": "#804032", "frame": "kush.png", "pack": "kush.png", "tag": "CARAVANA"},
+    "Zimbabwe": {"accent": "#764045", "frame": "zimbabwe.png", "pack": "zimbabwe.png", "tag": "RECINTO"},
     "Grecia": {"accent": "#3E78B8", "frame": "grecia.png", "pack": "grecia.png", "tag": "OLYMPUS & AEGEAN"},
     "Roma": {"accent": "#9A2E2A", "frame": "roma.png", "pack": "roma.png", "tag": "LEGIONS & REPUBLIC"},
     "Persia": {"accent": "#37776D", "frame": "persia.png", "pack": "persia.png", "tag": "IMMORTALS & FIRE"},
@@ -774,7 +798,7 @@ def render_myth_tcg_viewer() -> None:
         with mp1:
             pack_civ = st.segmented_control(
                 "Choose Civilization Booster",
-                ["Grecia", "Roma", "Persia", "Mesopotamia"],
+                list(CIV_THEME),
                 key="ml_pack_civ",
             ) or "Grecia"
         with mp2:
@@ -899,7 +923,7 @@ def render_myth_tcg_viewer() -> None:
                 "Civilization",
                 [
                     {"id": cv, "title": cv, "image": filter_icon_url("myth", f"civ-{cv.lower()}"), "count": civ_counts.get(cv, 0)}
-                    for cv in ["Grecia", "Roma", "Persia", "Mesopotamia"]
+                    for cv in list(CIV_THEME)
                 ],
                 key="ml_civ_icons",
                 accent=accent_f,
@@ -1031,11 +1055,11 @@ def render_myth_tcg_viewer() -> None:
 
         d1, d2, d3 = st.columns([1.2, 0.9, 0.9], gap="small")
         with d1:
-            auto_civ = st.selectbox("Quick-Build Civilization Starter (20 cards)", ["Grecia", "Roma", "Persia", "Mesopotamia"], key="ml_auto_civ")
+            auto_civ = st.selectbox("Quick-Build Civilization Starter (20 cards)", list(CIV_THEME), key="ml_auto_civ")
         with d2:
             st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
             if st.button("⚡ AUTO-BUILD 20-CARD DECK", key="ml_auto_btn", width="stretch"):
-                pool = [c for c in cards if c.get("civ") == auto_civ and c.get("art_file")]
+                pool = [c for c in cards if c.get("civ") == auto_civ and not c.get("evo")]
                 if len(pool) < 10:
                     pool = [c for c in cards if c.get("civ") == auto_civ]
                 creatures = [c for c in pool if c.get("cat") == "Criatura"]
