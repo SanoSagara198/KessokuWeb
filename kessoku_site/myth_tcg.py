@@ -606,7 +606,7 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
     [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] {{position:relative; width:100% !important; max-width:100% !important; max-height:none !important; overflow:visible !important; background:#141316; isolation:isolate;}}
     [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"]::before {{content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; background:{backdrop} center 30% / cover; pointer-events:none;}}
     [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"]::after {{content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1; background:{overlay}; pointer-events:none;}}
-    [data-testid="stDialog"]:has(.myth-inspector-marker) [data-testid="stColumn"] {{display:{'none' if art_only else 'block'} !important;}}
+    [data-testid="stDialog"]:has(.myth-inspector-marker) [data-testid="stColumn"]:has(.myth-inspector-card) {{visibility:{'hidden' if art_only else 'visible'} !important;}}
     [data-testid="stDialog"]:has(.myth-inspector-marker) .st-key-myth_art_toggle {{position:sticky; bottom:0; margin-left:auto; width:max-content; z-index:3;}}
     [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] > h2[slot="title"] {{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}}
     [data-testid="stDialog"]:has(.myth-inspector-marker) [role="dialog"] > button[aria-label="Close"] {{top:0; right:-48px; width:36px; height:36px; color:#fff; background:linear-gradient(145deg,#ff7181,#e82546 48%,#a50d29); border:2px solid #08080b; border-radius:8px; box-shadow:inset 0 1px 0 #ffadb5,inset 0 -3px 0 #79091e,0 3px 7px #0009; z-index:2;}}
@@ -633,7 +633,7 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
     st.markdown(MYTH_CSS, unsafe_allow_html=True)
     left, right = st.columns([1.05, 1.15], gap="small")
     with left:
-        _html(_render_card_html(card, large=True))
+        _html('<div class="myth-inspector-card">' + _render_card_html(card, large=True) + '</div>')
     with right:
         esc = lambda value: html.escape(str(value))
         facs = ", ".join(card.get("fac") or [])
