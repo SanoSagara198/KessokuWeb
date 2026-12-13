@@ -841,7 +841,7 @@ def render_myth_tcg_viewer() -> None:
             <div class="k-sec-kicker">02 &bull; CARD GALLERY</div>
             <h2 class="k-sec-title">Explore All {len(cards):,} Cards</h2>
           </div>
-          <p class="k-sec-sub">Filter by civilization, category, or attack type — click INSPECT on any card for full attacks, matchups &amp; lore.</p>
+          <p class="k-sec-sub">Filter by civilization, category, attack type, or rarity — click INSPECT on any card for full attacks, matchups &amp; lore.</p>
         </div>
         """
     )
@@ -903,13 +903,25 @@ def render_myth_tcg_viewer() -> None:
             size=44,
         )
 
-        n_art = sum(1 for c in cards if c.get("art_file"))
-        o1, o2, o3 = st.columns([1.0, 1.0, 1.0], gap="small")
+        # Civilizaciones packs distinguish standard and MAX cards.
+        def card_rarity(card):
+            return "MAX" if card.get("max") else "Standard"
+
+        rarity_counts = Counter(map(card_rarity, cards))
+        sel_rarities = icon_filter(
+            "Rarity",
+            [
+                {"id": tier, "title": tier, "icon": glyph, "color": color, "count": rarity_counts[tier]}
+                for tier, glyph, color in [("Standard", "◆", "#94A3B8"), ("MAX", "★", accent_f)]
+            ],
+            key="ml_rarity_icons",
+            accent=accent_f,
+        )
+
+        o1, o2 = st.columns(2, gap="small")
         with o1:
-            only_art = st.toggle(f"Illustrated Cards Only ({n_art})", value=True, key="ml_art_only")
+            sort_by = st.selectbox("Sort By", ["ID", "HP (High → Low)", "Name (A–Z)"], key="ml_sort")
         with o2:
-            sort_by = st.selectbox("Sort By", ["Illustrated First", "HP (High → Low)", "Name (A–Z)", "ID"], key="ml_sort")
-        with o3:
             page_size = st.select_slider("Cards Per Page", options=[8, 12, 16, 24], value=12, key="ml_psize")
 
         filt = list(cards)
@@ -919,8 +931,8 @@ def render_myth_tcg_viewer() -> None:
             filt = [c for c in filt if c.get("cat") in sel_cats]
         if sel_secs:
             filt = [c for c in filt if c.get("sec") in sel_secs]
-        if only_art:
-            filt = [c for c in filt if c.get("art_file")]
+        if sel_rarities:
+            filt = [c for c in filt if card_rarity(c) in sel_rarities]
         if q.strip():
             ql = q.strip().lower()
             filt = [
@@ -932,9 +944,7 @@ def render_myth_tcg_viewer() -> None:
                 or any(ql in str(a.get("n", "")).lower() or ql in str(a.get("e", "")).lower() for a in (c.get("atks") or []))
             ]
 
-        if sort_by == "Illustrated First":
-            filt.sort(key=lambda c: (0 if c.get("art_file") else 1, c.get("civ", ""), c.get("id", "")))
-        elif sort_by == "HP (High → Low)":
+        if sort_by == "HP (High → Low)":
             filt.sort(key=lambda c: -(int(c.get("hp") or 0)))
         elif sort_by == "Name (A–Z)":
             filt.sort(key=lambda c: str(c.get("name", "")))
