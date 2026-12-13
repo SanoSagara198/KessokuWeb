@@ -1396,7 +1396,11 @@ _render_topbar(current_view)
 previous_view = st.session_state.get("_scroll_route")
 st.session_state["_scroll_route"] = current_view
 if previous_view is not None and previous_view != current_view:
-    st.html("""<script>
+    # Change the HTML on every transition so Streamlit executes the script again.
+    st.session_state["_scroll_reset_sequence"] = st.session_state.get("_scroll_reset_sequence", 0) + 1
+    scroll_reset_sequence = st.session_state["_scroll_reset_sequence"]
+    st.html(f"<script>/* scroll reset {scroll_reset_sequence} */" + """
+      (() => {
       const page = document;
       const scrollToTop = () => {
         page.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"], [data-testid="stMainBlockContainer"]').forEach(el => {
@@ -1409,6 +1413,7 @@ if previous_view is not None and previous_view != current_view:
       };
       scrollToTop();
       [50, 150, 350, 700].forEach(delay => setTimeout(scrollToTop, delay));
+      })();
     </script>""", unsafe_allow_javascript=True)
 if current_view not in {"Revenants", "Aura TCG", "Myths & Legends"}:
     st.session_state["_hero_art_active_view"] = current_view
