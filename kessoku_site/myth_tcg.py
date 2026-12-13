@@ -797,16 +797,17 @@ def render_myth_tcg_viewer() -> None:
         if "myth_pack_nonce" not in st.session_state:
             st.session_state.myth_pack_nonce = 0
 
-        if st.session_state.get("ml_pack_civ") not in VISIBLE_CIVS:
-            st.session_state.ml_pack_civ = "Grecia"
+        pack_civs = [civ for civ in VISIBLE_CIVS if any(card.get("civ") == civ for card in cards)]
+        if st.session_state.get("ml_pack_civ") not in pack_civs:
+            st.session_state.ml_pack_civ = pack_civs[0]
 
         mp1, mp2, mp3 = st.columns([1.3, 1.0, 1.0], gap="medium")
         with mp1:
             pack_civ = st.segmented_control(
                 "Choose Civilization Booster",
-                list(VISIBLE_CIVS),
+                pack_civs,
                 key="ml_pack_civ",
-            ) or "Grecia"
+            ) or pack_civs[0]
         with mp2:
             st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
             rip_myth = st.button(f"✨ OPEN {pack_civ.upper()} BOOSTER (5 CARDS)", key="ml_rip_btn", width="stretch")
