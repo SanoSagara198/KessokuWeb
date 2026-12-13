@@ -1270,7 +1270,7 @@ def myth_tcg_page() -> None:
             </p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>{len(cards):,}</strong> CARDS</span>
-              <span class="k-badge"><strong>{len(CIV_THEME)}</strong> CIVILIZATIONS</span>
+              <span class="k-badge"><strong>{sum(1 for count in by_civ.values() if count)}</strong> CIVILIZATIONS</span>
               <span class="k-badge"><strong>20-CARD</strong> DECKS</span>
               <span class="k-badge"><strong>FIRST TO 3</strong> POINTS</span>
             </div>
@@ -1297,7 +1297,6 @@ def myth_tcg_page() -> None:
     )
 
     # Civilization boosters
-    c1, c2, c3, c4 = st.columns(4, gap="medium")
     civ_blurbs = [
         ("Grecia", "Mythic deities, naval titans, and philosophical supports shaped by Olympus."),
         ("Roma", "Disciplined legions, fortified camps, and relentless martial tempo."),
@@ -1305,6 +1304,7 @@ def myth_tcg_page() -> None:
         ("Mesopotamia", "Cradle-of-civilization relics, arcane spirits, and towering guardians."),
     ]
     civ_blurbs.extend((key, theme["tag"]) for key, theme in CIV_THEME.items() if key not in dict(civ_blurbs))
+    civ_blurbs = [(name, blurb) for name, blurb in civ_blurbs if by_civ[name] > 0]
     for i, (civ_name, blurb) in enumerate(civ_blurbs):
         if i % 4 == 0:
             columns = st.columns(4, gap="medium")
