@@ -35,7 +35,7 @@ def _has_button(at: AppTest, key: str) -> bool:
         return False
 
 
-NAV_KEY = "main-nav-primary"  # the option_menu in app.navigation()
+NAV_KEY = "main-nav-primary"  # legacy nav state key; the header now follows ?view= alone
 
 
 def _show(at: AppTest, view: str) -> AppTest:

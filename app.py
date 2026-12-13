@@ -10,12 +10,12 @@ from pathlib import Path
 
 import streamlit as st
 import streamlit.components.v1 as components
-from streamlit_option_menu import option_menu
 
 from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
 from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, login_as_demo, logout_user
 from kessoku_site.companion import render_player_companion, render_tcg_companion
 from kessoku_site.heist_companion import render_heist_companion
+from kessoku_site.navigation import header_css, render_game_tabs, render_home_button, render_mobile_menu
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
 from kessoku_site.roblox_api import authored_weapons, load_live_catalogs
 from kessoku_site.studio_gadgets import (
@@ -58,85 +58,82 @@ def _logo_data_uri() -> str:
     return ""
 
 
-def _render_topbar() -> None:
-    uri = _logo_data_uri()
-    logo_html = (
-        f'<img src="{uri}" class="k-logo-img" alt="Kessoku Games"/>'
-        if uri
-        else '<div class="k-logo-img" style="background:#F45338;display:grid;place-items:center;font-weight:950;color:#F5F3EE;">KS</div>'
-    )
-    st.html('<style>[data-testid="stHeader"] {pointer-events:none}</style>')
+def _render_topbar(current_view: str) -> None:
+    """One sticky header: logo (Home), game tabs, and the account buttons."""
+    st.html('<style>[data-testid="stHeader"] {pointer-events:none}</style>' + header_css(current_view, _logo_data_uri()))
+    with st.container(key="site-header"):
+        with st.container(key="header-row", horizontal=True, wrap=False, vertical_alignment="center", gap="small"):
+            with st.container(key="header-brand-col", width="content"):
+                render_home_button(current_view)
+            with st.container(key="header-tabs-col"):
+                render_game_tabs(current_view)
+            with st.container(key="header-actions-col", width="content", horizontal=True, wrap=False, vertical_alignment="center", gap="small"):
+                _render_account_buttons()
+        render_mobile_menu(current_view)
+
+
+def _render_account_buttons() -> None:
     user = st.session_state.get("roblox_user")
-    brand_col, test_col, login_col = st.columns([5, 2, 2], vertical_alignment="center")
-    with brand_col:
-        _html(f"""
-        <div class="k-brand">{logo_html}<div>
-          <div class="k-word">KESSOKU GAMES</div>
-          <div class="k-sub">INDEPENDENT ROBLOX STUDIO &bull; EST. 2022</div>
-        </div></div>
+    if not user and st.button("Show Test profile", key="header_test_profile"):
+        login_as_demo(rerun=False)
+        set_route("Revenants")
+    if user:
+        username = str(user.get("username") or "Robloxian")
+        display_name = str(user.get("display_name") or username)
+        avatar_url = str(user.get("avatar_url") or "")
+        parsed_avatar = urlparse(avatar_url)
+        if parsed_avatar.scheme != "https" or not parsed_avatar.netloc:
+            avatar_url = ""
+        avatar_background = f"url({json.dumps(avatar_url)})" if avatar_url else "none"
+        st.html(f"""
+        <style>
+        .st-key-profile-menu [data-testid="stPopoverButton"] {{
+          min-height: 58px; border: 1px solid rgba(255,255,255,.14);
+          border-radius: 14px; background: #181a20; padding: 8px 12px;
+          color: #f5f3ee; box-shadow: 0 4px 18px rgba(0,0,0,.2);
+        }}
+        .st-key-profile-menu [data-testid="stPopoverButton"]:hover {{
+          background: #22242b; border-color: rgba(255,120,80,.65);
+        }}
+        .st-key-profile-menu [data-testid="stPopoverButton"]:focus-visible {{
+          outline: 2px solid #ff987c; outline-offset: 3px;
+        }}
+        .st-key-profile-menu [data-testid="stPopoverButton"]::before {{
+          content: ""; width: 36px; height: 36px; flex: 0 0 36px;
+          border-radius: 50%; border: 1px solid rgba(255,255,255,.2);
+          background: #373943 {avatar_background} center / cover no-repeat;
+          margin-right: 10px;
+        }}
+        .st-key-profile-menu [data-testid="stPopoverButton"] p {{
+          overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+          font-size: 14px; font-weight: 700; text-transform: none;
+          letter-spacing: 0;
+        }}
+        </style>
         """)
-    with test_col:
-        if not user and st.button("Show Test profile", key="header_test_profile", width="stretch"):
-            login_as_demo(rerun=False)
-            set_route("Revenants")
-    with login_col:
-        if user:
-            username = str(user.get("username") or "Robloxian")
-            display_name = str(user.get("display_name") or username)
-            avatar_url = str(user.get("avatar_url") or "")
-            parsed_avatar = urlparse(avatar_url)
-            if parsed_avatar.scheme != "https" or not parsed_avatar.netloc:
-                avatar_url = ""
-            avatar_background = f"url({json.dumps(avatar_url)})" if avatar_url else "none"
-            st.html(f"""
-            <style>
-            .st-key-profile-menu [data-testid="stPopoverButton"] {{
-              min-height: 58px; border: 1px solid rgba(255,255,255,.14);
-              border-radius: 14px; background: #181a20; padding: 8px 12px;
-              color: #f5f3ee; box-shadow: 0 4px 18px rgba(0,0,0,.2);
-            }}
-            .st-key-profile-menu [data-testid="stPopoverButton"]:hover {{
-              background: #22242b; border-color: rgba(255,120,80,.65);
-            }}
-            .st-key-profile-menu [data-testid="stPopoverButton"]:focus-visible {{
-              outline: 2px solid #ff987c; outline-offset: 3px;
-            }}
-            .st-key-profile-menu [data-testid="stPopoverButton"]::before {{
-              content: ""; width: 36px; height: 36px; flex: 0 0 36px;
-              border-radius: 50%; border: 1px solid rgba(255,255,255,.2);
-              background: #373943 {avatar_background} center / cover no-repeat;
-              margin-right: 10px;
-            }}
-            .st-key-profile-menu [data-testid="stPopoverButton"] p {{
-              overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-              font-size: 14px; font-weight: 700; text-transform: none;
-              letter-spacing: 0;
-            }}
-            </style>
-            """)
-            with st.container(key="profile-menu"):
-                with st.popover(display_name, width="stretch"):
-                    if avatar_url:
-                        st.image(avatar_url, width=64)
-                    st.subheader(display_name)
-                    st.caption(f"@{username} · " + ("Test profile" if user.get("is_demo") else "Roblox account"))
-                    if st.button("Open Companion", key="header_companion", width="stretch"):
-                        set_route("Revenants")
-                    if st.button("Sign out", key="header_logout", width="stretch"):
-                        logout_user()
-        else:
-            auth_url = get_roblox_auth_url(return_view=route_from_query())
-            if auth_url:
-                with st.container(key="roblox-login"):
-                    st.link_button("Login to Roblox", auth_url, width="stretch")
-                st.html("""<style>
-                .st-key-roblox-login a::before {
-                  content:""; width:15px; height:15px; display:inline-block;
-                  background:currentColor; transform:rotate(15deg);
-                  mask:linear-gradient(#000 0 0) center/5px 5px no-repeat,linear-gradient(#000 0 0);
-                  mask-composite:exclude; margin-right:9px; flex:none;
-                }
-                </style>""")
+        with st.container(key="profile-menu"):
+            with st.popover(display_name, width="stretch"):
+                if avatar_url:
+                    st.image(avatar_url, width=64)
+                st.subheader(display_name)
+                st.caption(f"@{username} · " + ("Test profile" if user.get("is_demo") else "Roblox account"))
+                if st.button("Open Companion", key="header_companion", width="stretch"):
+                    set_route("Revenants")
+                if st.button("Sign out", key="header_logout", width="stretch"):
+                    logout_user()
+    else:
+        auth_url = get_roblox_auth_url(return_view=route_from_query())
+        if auth_url:
+            with st.container(key="roblox-login"):
+                st.link_button("Login to Roblox", auth_url, width="stretch")
+            st.html("""<style>
+            .st-key-roblox-login a::before {
+              content:""; width:15px; height:15px; display:inline-block;
+              background:currentColor; transform:rotate(15deg);
+              mask:linear-gradient(#000 0 0) center/5px 5px no-repeat,linear-gradient(#000 0 0);
+              mask-composite:exclude; margin-right:9px; flex:none;
+            }
+            </style>""")
 
 
 def _render_section_head(kicker: str, title: str, subtitle: str = "") -> None:
@@ -198,23 +195,6 @@ def set_route(route: str) -> None:
     st.query_params["view"] = route
     st.session_state["_nav_sync_target"] = route
     st.rerun()
-
-
-def navigation() -> str:
-    default = route_from_query()
-    options = ["Home", "Revenants", "Heist City", "Aura TCG", "Myths & Legends"]
-    default_index = options.index(default) if default in options else 0
-    selected = option_menu(
-        menu_title=None,
-        options=options,
-        icons=["house-fill", "crosshair", "car-front-fill", "lightning-charge-fill", "shield-shaded"],
-        default_index=default_index,
-        orientation="horizontal",
-        key="main-nav-primary",
-    )
-    if selected != default and selected in options:
-        st.query_params["view"] = selected
-    return selected
 
 
 # ==================== PLAYER COMPANION WIDGETS ====================
@@ -1406,9 +1386,8 @@ def terms_page() -> None:
 
 # ==================== MAIN ROUTER ====================
 
-_render_topbar()
-
 current_view = route_from_query()
+_render_topbar(current_view)
 previous_view = st.session_state.get("_scroll_route")
 st.session_state["_scroll_route"] = current_view
 if previous_view is not None and previous_view != current_view:
@@ -1424,7 +1403,7 @@ if current_view == "Privacy":
 elif current_view == "Terms":
     terms_page()
 else:
-    view = navigation()
+    view = current_view
     if view == "Home":
         home_page()
     elif view == "Revenants":

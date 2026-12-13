@@ -1,55 +1,218 @@
-"""Primary game navigation."""
+"""Site header: the Kessoku logo (Home), one tab per game, and the mobile game menu."""
+import re
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, NamedTuple
 
 import streamlit as st
 
-LABELS = {"Aura TCG": "Aura! TCG"}
 
-NAVIGATION_CSS = """
+class Game(NamedTuple):
+    page: str
+    label: str
+    genre: str
+    icon: str
+    accent: str
+
+
+# Accents match each game's hero and home card.
+GAMES: tuple[Game, ...] = (
+    Game("Revenants", "Revenants", "5v5 tactical shooter", ":material/my_location:", "#F45338"),
+    Game("Heist City", "Heist City", "Open-city crime", ":material/directions_car:", "#FFB84D"),
+    Game("Aura TCG", "Aura! TCG", "Trading card game", ":material/bolt:", "#F43F5E"),
+    Game("Myths & Legends", "Myths & Legends", "Tactical card game", ":material/shield:", "#F59E0B"),
+)
+HOME = "Home"
+HOME_ACCENT = "#F45338"
+NAV_KEY = "main-nav-primary"
+LABELS = {game.page: game.label for game in GAMES}
+ACCENTS = {game.page: game.accent for game in GAMES}
+
+# When the header is narrower than this, the tabs drop to their own row under the logo
+# and account buttons (a container query, so an open sidebar counts too).
+TWO_ROW_MAX = 1240
+# At or below this width (or in portrait) the tabs become one "Explore" menu.
+MOBILE_MAX = 760
+
+HEADER_CSS = """
 <style>
-.st-key-game-tabs {
- padding:8px; border:1px solid rgba(255,255,255,.1); border-radius:18px;
- background:linear-gradient(120deg,#161c25,#0d1118); box-shadow:0 12px 34px rgba(0,0,0,.24);
+/* Streamlit wraps the container in a box of its own height, so the wrapper is what sticks. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-site-header), .st-key-site-header:not([data-testid="stLayoutWrapper"] > *) {
+ position:sticky; top:.45rem; z-index:999;
 }
-.st-key-game-tabs > [data-testid="stHorizontalBlock"] {gap:8px !important; flex-wrap:nowrap !important;}
-.st-key-game-tabs [data-testid="stColumn"] {min-width:0 !important;}
+.st-key-site-header {
+ container:site-header / inline-size; margin-bottom:.9rem;
+ padding:8px 10px; border:1px solid rgba(255,255,255,.1); border-radius:18px;
+ background:rgba(12,16,22,.86); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+ box-shadow:inset 0 -2px 0 var(--nav-accent), 0 12px 34px rgba(0,0,0,.32);
+}
+/* Each keyed container sits in a Streamlit layout wrapper: the wrappers are the flex items. */
+.st-key-site-header .st-key-header-row {gap:8px !important; flex-wrap:nowrap !important; row-gap:6px !important; align-items:center !important;}
+.st-key-header-row > :has(> .st-key-header-brand-col) {flex:0 0 auto !important; width:auto !important; min-width:0 !important;}
+.st-key-header-row > :has(> .st-key-header-tabs-col) {flex:1 1 0 !important; width:auto !important; min-width:0 !important;}
+.st-key-header-row > :has(> .st-key-header-actions-col) {flex:0 0 auto !important; width:auto !important; min-width:0 !important;}
+.st-key-site-header .st-key-header-actions-col {gap:8px !important; flex-wrap:nowrap !important; align-items:center !important;}
+.st-key-header-actions-col button, .st-key-header-actions-col a {white-space:nowrap; min-height:46px !important;}
+.st-key-header-actions-col .st-key-profile-menu [data-testid="stPopoverButton"] {min-height:50px !important; max-width:240px;}
+
+/* Logo: the Home button */
+.st-key-nav-home button {
+ min-height:52px !important; padding:4px 12px 4px 4px !important; justify-content:flex-start !important;
+ border:1px solid transparent !important; border-radius:13px !important; background:transparent !important;
+ box-shadow:none !important; transform:none !important; gap:0 !important;
+}
+.st-key-nav-home button::before {
+ content:""; width:42px; height:42px; flex:0 0 42px; margin-right:11px; border-radius:11px;
+ background:#F45338 var(--k-logo) center/cover no-repeat;
+ box-shadow:0 0 0 1px rgba(255,255,255,.16), 0 6px 18px rgba(244,83,56,.3);
+}
+.st-key-nav-home button p {
+ text-align:left; font-size:.86rem !important; letter-spacing:.2em !important; font-weight:900 !important;
+ color:#F5F3EE !important; white-space:nowrap; line-height:1.15;
+}
+.st-key-nav-home button p::after {
+ content:"Independent Roblox studio \\2022  Est. 2022"; display:block; margin-top:3px;
+ font-size:.6rem; letter-spacing:.12em; font-weight:600; color:#8E97A5; text-transform:uppercase;
+}
+.st-key-nav-home button:hover {background:rgba(255,255,255,.05) !important; border-color:rgba(255,255,255,.1) !important;}
+.st-key-nav-home button[kind="primary"] {border-color:rgba(244,83,56,.45) !important; background:rgba(244,83,56,.08) !important;}
+
+/* Game tabs */
+.st-key-game-tabs {gap:6px !important; flex-wrap:nowrap !important;}
+.st-key-game-tabs > div {flex:1 1 0 !important; min-width:0 !important; width:auto !important;}
 .st-key-game-tabs .stButton > button {
- min-height:64px !important; border:1px solid transparent !important; border-radius:12px !important;
- background:transparent !important; color:#c9d0db !important; box-shadow:none !important;
- transform:none !important; padding:12px 14px !important; transition:background .18s ease,color .18s ease,border-color .18s ease !important;
+ min-height:56px !important; padding:8px 12px !important; justify-content:flex-start !important; gap:10px !important;
+ border:1px solid transparent !important; border-radius:12px !important; background:transparent !important;
+ color:#c9d0db !important; box-shadow:none !important; transform:none !important;
+ transition:background .16s ease,border-color .16s ease,color .16s ease !important;
 }
-.st-key-game-tabs .stButton > button p {color:inherit !important; font-size:clamp(15px,1.05vw,19px) !important; font-weight:750 !important; letter-spacing:.01em !important;}
-.st-key-game-tabs .stButton > button:hover {color:#fff !important; background:#252e3a !important; border-color:#3f4a59 !important;}
+.st-key-game-tabs .stButton > button [data-testid="stIconMaterial"] {font-size:24px !important; color:var(--tab-accent) !important; flex:none;}
+.st-key-game-tabs .stButton > button p {
+ text-align:left; color:#E8ECF2 !important; font-size:15px !important; font-weight:750 !important;
+ letter-spacing:.01em !important; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.st-key-game-tabs .stButton > button p::after {
+ content:var(--tab-genre); display:block; margin-top:3px; font-size:11.5px; font-weight:600;
+ letter-spacing:.02em; color:#8792A2;
+}
+.st-key-game-tabs .stButton > button:hover {background:#1b222c !important; border-color:#323c4a !important;}
 .st-key-game-tabs .stButton > button[kind="primary"] {
- color:#fff !important; background:linear-gradient(135deg,#8c312b,#dc593e) !important;
- border-color:#ff9578 !important; box-shadow:0 6px 18px rgba(244,83,56,.25) !important;
+ background:color-mix(in srgb, var(--tab-accent) 17%, #11161e) !important;
+ border-color:var(--tab-accent) !important;
+ box-shadow:inset 0 -3px 0 var(--tab-accent) !important;
 }
-.st-key-game-tabs .stButton > button[kind="primary"] * {color:#fff !important;}
-.st-key-game-tabs .stButton > button:focus-visible, .st-key-mobile-game-tabs button:focus-visible {
- outline:3px solid #ffbd9c !important; outline-offset:2px;
+.st-key-game-tabs .stButton > button[kind="primary"] p {color:#fff !important;}
+.st-key-game-tabs .stButton > button[kind="primary"] p::after {color:color-mix(in srgb, var(--tab-accent) 55%, #ffffff);}
+.st-key-site-header button:focus-visible {outline:3px solid #ffbd9c !important; outline-offset:2px;}
+
+/* Mobile game menu */
+.st-key-mobile-game-tabs, :has(> .st-key-mobile-game-tabs) {display:none !important;}
+.st-key-mobile-game-tabs [data-testid="stPopover"] {width:100%;}
+.st-key-mobile-game-tabs [data-testid="stPopoverButton"] {
+ width:100% !important; min-height:52px !important; padding:10px 16px !important; border-radius:12px !important;
+ border:1px solid var(--nav-accent) !important; background:color-mix(in srgb, var(--nav-accent) 16%, #141922) !important;
+ color:#fff !important;
 }
-.st-key-mobile-game-tabs {display:none !important;}
-@media (max-width:760px), (orientation:portrait) {
- .st-key-game-tabs {display:none !important;}
- .st-key-mobile-game-tabs {display:block !important;}
- .st-key-mobile-game-tabs [data-testid="stPopover"] {width:100%;}
- .st-key-mobile-game-tabs [data-testid="stPopoverButton"] {
-  width:100% !important; min-height:60px !important; padding:12px 18px !important;
-  border-radius:14px !important; border:1px solid #f38a70 !important;
-  background:linear-gradient(120deg,#432927,#231e26) !important; color:#fff !important;
-  box-shadow:inset 4px 0 #ff7658,0 8px 24px rgba(0,0,0,.25) !important;
- }
- .st-key-mobile-game-tabs [data-testid="stPopoverButton"] p {font-size:18px !important; font-weight:800 !important; color:#fff !important;}
- [data-testid="stPopoverBody"]:has([class*="st-key-main-nav-primary_mobile_"]) {min-width:min(92vw, 360px);}
- [class*="st-key-main-nav-primary_mobile_"] button {min-height:52px !important; font-size:16px !important; border-radius:10px !important;}
- [data-testid="stPopoverBody"] [class*="st-key-main-nav-primary_mobile_"] button[kind="primary"] {
-  background:linear-gradient(135deg,#8c312b,#dc593e) !important; border-color:#ff9578 !important; color:#fff !important;
- }
- [data-testid="stPopoverBody"] [class*="st-key-main-nav-primary_mobile_"] button[kind="primary"] * {color:#fff !important;}
+.st-key-mobile-game-tabs [data-testid="stPopoverButton"] p {font-size:17px !important; font-weight:800 !important; color:#fff !important;}
+[data-testid="stPopoverBody"]:has([class*="st-key-main-nav-primary_mobile_"]) {min-width:min(92vw, 360px);}
+[class*="st-key-main-nav-primary_mobile_"] button [data-testid="stIconMaterial"] {color:var(--tab-accent, #F45338) !important; font-size:22px !important;}
+[class*="st-key-main-nav-primary_mobile_"] button {min-height:52px !important; font-size:16px !important; border-radius:10px !important; justify-content:flex-start !important;}
+[data-testid="stPopoverBody"] [class*="st-key-main-nav-primary_mobile_"] button[kind="primary"] {
+ background:color-mix(in srgb, var(--tab-accent, #F45338) 22%, #141922) !important;
+ border-color:var(--tab-accent, #F45338) !important; color:#fff !important;
+}
+[data-testid="stPopoverBody"] [class*="st-key-main-nav-primary_mobile_"] button[kind="primary"] p {color:#fff !important;}
+
+@container site-header (max-width:__TWO_ROW_MAX__px) {
+ .st-key-site-header .st-key-header-row {flex-wrap:wrap !important;}
+ .st-key-header-row > :has(> .st-key-header-brand-col) {order:1; flex:1 1 auto !important;}
+ .st-key-header-row > :has(> .st-key-header-actions-col) {order:2;}
+ .st-key-header-row > :has(> .st-key-header-tabs-col) {order:3; flex:1 1 100% !important; min-width:100% !important;}
+}
+@media (max-width:__MOBILE_MAX__px), (orientation:portrait) {
+ [data-testid="stLayoutWrapper"]:has(> .st-key-site-header) {top:.3rem;}
+ .st-key-site-header {padding:6px 8px;}
+ .st-key-header-row > :has(> .st-key-header-tabs-col) {display:none !important;}
+ .st-key-mobile-game-tabs, :has(> .st-key-mobile-game-tabs) {display:flex !important;}
+ .st-key-nav-home button p::after {display:none;}
+ .st-key-header-row > :has(> .st-key-header-brand-col) {flex:0 1 auto !important;}
+ .st-key-header-row > :has(> .st-key-header-actions-col) {flex:1 1 auto !important;}
+ .st-key-site-header .st-key-header-actions-col {justify-content:flex-end !important;}
+}
+@media (max-width:520px) {
+ .st-key-nav-home button p {display:none;}
+ .st-key-nav-home button::before {margin-right:0;}
+ .st-key-nav-home button {padding:4px !important;}
 }
 </style>
-"""
+""".replace("__TWO_ROW_MAX__", str(TWO_ROW_MAX)).replace("__MOBILE_MAX__", str(MOBILE_MAX))
+
+
+def _key(surface: str, page: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", page.lower()).strip("-")
+    return f"{NAV_KEY}_{surface}_{slug}"
+
+
+def _choose(page: str) -> None:
+    st.query_params["view"] = page
+
+
+def header_css(current: str, logo_uri: str) -> str:
+    """CSS for the header, with the current game's accent and each tab's genre line."""
+    accent = ACCENTS.get(current, HOME_ACCENT)
+    tab_rules = "".join(
+        f".st-key-site-header .st-key-{_key('desktop', game.page)} button,.st-key-{_key('mobile', game.page)} button"
+        f'{{--tab-accent:{game.accent};--tab-genre:"{game.genre}";}}'
+        for game in GAMES
+    )
+    logo = f'url("{logo_uri}")' if logo_uri else "none"
+    root = f":root{{--nav-accent:{accent};--k-logo:{logo};}}"
+    return HEADER_CSS.replace("</style>", f"{root}{tab_rules}</style>")
+
+
+def render_home_button(current: str) -> None:
+    st.button(
+        "KESSOKU GAMES",
+        key="nav-home",
+        help="Home",
+        type="primary" if current == HOME else "secondary",
+        on_click=_choose,
+        args=(HOME,),
+    )
+
+
+def _tab(game: Game, current: str, surface: str, *, icon: bool) -> None:
+    st.button(
+        game.label,
+        key=_key(surface, game.page),
+        icon=game.icon if icon else None,
+        type="primary" if game.page == current else "secondary",
+        width="stretch",
+        on_click=_choose,
+        args=(game.page,),
+    )
+
+
+def render_game_tabs(current: str) -> None:
+    with st.container(key="game-tabs", horizontal=True, wrap=False, gap="small"):
+        for game in GAMES:
+            _tab(game, current, "desktop", icon=True)
+
+
+def render_mobile_menu(current: str) -> None:
+    with st.container(key="mobile-game-tabs"):
+        title = "Home" if current == HOME else LABELS.get(current, current)
+        with st.popover(f"Explore · {title}", key=f"game_menu_{current}", width="stretch"):
+            st.button(
+                "Home",
+                key=_key("mobile", HOME),
+                icon=":material/home:",
+                type="primary" if current == HOME else "secondary",
+                width="stretch",
+                on_click=_choose,
+                args=(HOME,),
+            )
+            for game in GAMES:
+                _tab(game, current, "mobile", icon=True)
 
 
 def option_menu(
@@ -63,32 +226,5 @@ def option_menu(
     key: str | None = None,
     **_: Any,
 ) -> str:
-    """Render the game tabs and the corresponding mobile menu."""
-    nav_key = key or "main-nav-primary"
-    current = options[default_index]
-    st.session_state.pop("_nav_sync_target", None)
-    st.html(NAVIGATION_CSS)
-
-    def choose(page: str) -> None:
-        st.query_params["view"] = page
-
-    def tab(page: str, surface: str) -> None:
-        st.button(
-            LABELS.get(page, page),
-            key=f"{nav_key}_{surface}_{page}",
-            type="primary" if page == current else "secondary",
-            width="stretch",
-            on_click=choose,
-            args=(page,),
-        )
-
-    with st.container(key="game-tabs"):
-        for column, page in zip(st.columns(len(options), gap=None), options):
-            with column:
-                tab(page, "desktop")
-    with st.container(key="mobile-game-tabs"):
-        with st.popover(f"Explore · {LABELS.get(current, current)}", key=f"game_menu_{current}"):
-            for page in options:
-                tab(page, "mobile")
-
-    return current
+    """Compatibility shim for streamlit_option_menu: the site header renders the real tabs."""
+    return options[default_index]
