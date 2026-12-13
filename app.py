@@ -643,89 +643,166 @@ def home_page() -> None:
 
 # ==================== PAGE: REVENANTS ====================
 
-def revenants_page() -> None:
-    rev = load_live_catalogs().get("revenants", {})
-    n_ops = len(rev.get("operators", []))
-    n_weps = len(rev.get("weapons", []))
+def _choose_revenants_squad(names: list[str], size: int = 5) -> list[str]:
+    """Pick a random squad on page entry and keep it stable during widget reruns."""
+    key = "_rev_hero_squad"
+    squad = st.session_state.get(key) or []
+    entering = st.session_state.get("_hero_art_active_view") != "Revenants"
+    if entering or len(squad) != min(size, len(names)) or any(name not in names for name in squad):
+        st.session_state[key] = random.sample(names, min(size, len(names)))
+    st.session_state["_hero_art_active_view"] = "Revenants"
+    return st.session_state[key]
 
-    _html(
-        f"""
-        <div class="k-hero" style="--hero-accent:#F45338;">
+
+_REV_HERO_CSS = """
+<style>
+.rev-hero { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:1.5rem; }
+.rev-hero .rev-copy { position:relative; z-index:3; max-width:560px; }
+.rev-hero .k-hero-bar { flex-wrap:wrap; }
+.rev-status {
+  padding:.28rem .62rem; border-radius:99px; background:#F45338; color:#0B0E12;
+  font-size:.62rem; letter-spacing:.1em;
+}
+.rev-cta {
+  display:inline-block; margin-top:1.45rem; padding:13px 26px; border-radius:14px;
+  background:linear-gradient(90deg,#F45338,#FF8A4C); color:#0B0E12 !important;
+  font-weight:950; font-size:13px; letter-spacing:.12em; text-decoration:none;
+  box-shadow:0 12px 30px rgba(244,83,56,.42);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.rev-cta:hover, .rev-cta:focus-visible {
+  transform:translateY(-2px); box-shadow:0 18px 40px rgba(244,83,56,.6);
+}
+.rev-squad {
+  --pad:clamp(2rem,4.2vw,3.8rem);
+  --w:clamp(140px,16vw,240px);
+  position:relative; align-self:stretch; min-height:440px;
+  margin:calc(-1 * var(--pad)) 0;
+}
+.rev-squad:before {
+  content:""; position:absolute; left:50%; bottom:70px; width:min(560px,110%); height:420px;
+  transform:translateX(-50%); z-index:0; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 60%, rgba(244,83,56,.42), rgba(244,83,56,.08) 45%, transparent 68%);
+}
+.rev-floor {
+  position:absolute; left:-12%; right:-12%; bottom:4px; height:360px; z-index:0;
+  transform:perspective(620px) rotateX(62deg); transform-origin:50% 100%;
+  opacity:.8; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(244,83,56,.38) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244,83,56,.38) 1px, transparent 1px);
+  background-size:5% 10%;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 72%, #000 25%, transparent 70%);
+  mask-image:radial-gradient(ellipse at 50% 72%, #000 25%, transparent 70%);
+}
+.rev-floor i {
+  position:absolute; background:rgba(244,83,56,.3); border:1px solid rgba(255,138,76,.7);
+}
+.rev-floor b {
+  position:absolute; left:34.5%; top:19%; width:31%; height:62%;
+  border:1px dashed rgba(245,243,238,.4); border-radius:50%;
+}
+.rev-op {
+  position:absolute; left:50%; bottom:46px; width:var(--w); z-index:var(--z);
+  transform:translateX(calc(-50% + var(--x))) translateY(var(--y)) scale(var(--s));
+  transform-origin:50% 100%;
+  filter:brightness(var(--b)) drop-shadow(0 18px 16px rgba(0,0,0,.6));
+  transition:transform .3s cubic-bezier(.2,.82,.25,1), filter .3s ease;
+  animation:revRise .7s cubic-bezier(.2,.82,.25,1) both; animation-delay:var(--d);
+}
+.rev-op img { display:block; width:100%; height:auto; pointer-events:none; user-select:none; }
+.rev-op:after {
+  content:""; position:absolute; left:14%; right:14%; bottom:14px; height:18px; z-index:-1;
+  border-radius:50%; background:radial-gradient(ellipse, rgba(0,0,0,.65), transparent 70%);
+}
+.rev-op:hover {
+  z-index:10;
+  transform:translateX(calc(-50% + var(--x))) translateY(calc(var(--y) - 16px)) scale(calc(var(--s) * 1.06));
+  filter:brightness(1.06) drop-shadow(0 0 16px var(--glow)) drop-shadow(0 18px 16px rgba(0,0,0,.6));
+}
+.rev-op-tag {
+  position:absolute; left:50%; bottom:-18px; transform:translateX(-50%);
+  white-space:nowrap; opacity:0; transition:opacity .2s ease;
+  padding:3px 10px; border-radius:99px; border:1px solid var(--glow);
+  background:rgba(11,14,20,.88); color:#F5F3EE;
+  font-size:10px; font-weight:900; letter-spacing:.12em; text-transform:uppercase;
+}
+.rev-op-tag small { color:#9AA4B2; font-weight:800; margin-left:6px; }
+.rev-op:hover .rev-op-tag { opacity:1; }
+.rev-op:nth-child(2) { --x:0%;    --y:0px;   --s:1;   --z:5; --b:1;   --d:.05s; }
+.rev-op:nth-child(3) { --x:-56%;  --y:-8px;  --s:.9;  --z:4; --b:.88; --d:.15s; }
+.rev-op:nth-child(4) { --x:56%;   --y:-8px;  --s:.9;  --z:4; --b:.88; --d:.2s; }
+.rev-op:nth-child(5) { --x:-108%; --y:-16px; --s:.8;  --z:3; --b:.74; --d:.3s; }
+.rev-op:nth-child(6) { --x:108%;  --y:-16px; --s:.8;  --z:3; --b:.74; --d:.35s; }
+@keyframes revRise { from { opacity:0; translate:0 26px; } to { opacity:1; translate:0 0; } }
+@media (max-width:980px), (orientation:portrait) {
+  .rev-hero { grid-template-columns:1fr; gap:0; }
+  .rev-squad { min-height:300px; margin:0 calc(-1 * var(--pad)) calc(-1 * var(--pad)); --w:clamp(96px,24vw,170px); }
+  .rev-squad:before { height:300px; bottom:40px; }
+  .rev-op { bottom:30px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .rev-op, .rev-cta { animation:none !important; transition:none !important; }
+}
+</style>
+"""
+
+# Faint top-down arena laid flat under the squad: cover blocks and a sightline ring.
+# Plain elements, because st.html strips inline SVG.
+_REV_FLOOR_HTML = '<div class="rev-floor" aria-hidden="true">' + "".join(
+    f'<i style="left:{x}%;top:{y}%;width:{w}%;height:{h}%;"></i>'
+    for x, y, w, h in ((17, 20, 12, 8), (71, 20, 12, 8), (44, 42, 12, 16), (10, 64, 4, 20),
+                       (86, 64, 4, 20), (30, 75, 10, 7), (60, 75, 10, 7))
+) + '<b></b></div>'
+
+
+def _render_revenants_hero(operators: list[dict]) -> None:
+    from kessoku_site.asset_picker import operator_image
+
+    images = {op["name"]: operator_image(op["name"]) for op in operators}
+    by_name = {op["name"]: op for op in operators if images.get(op["name"])}
+    squad = _choose_revenants_squad(sorted(by_name))
+    squad_html = "".join(
+        f'<div class="rev-op" style="--glow:{html.escape(str(by_name[name].get("accent") or "#F45338"), quote=True)};">'
+        f'<img src="{html.escape(images[name], quote=True)}" alt="{html.escape(name, quote=True)}" loading="eager">'
+        f'<span class="rev-op-tag">{html.escape(name)}'
+        f'<small>{html.escape(str(by_name[name].get("classification") or ""))}</small></span>'
+        f'</div>'
+        for name in squad
+    )
+    st.html(
+        _REV_HERO_CSS
+        + f"""
+        <div class="k-hero rev-hero" style="--hero-accent:#F45338;">
           <div class="k-hero-glow"></div>
-          <div>
-            <div class="k-hero-bar">REVENANTS [5V5] &bull; KESSOKU GAMES</div>
+          <div class="rev-copy">
+            <div class="k-hero-bar">5V5 TACTICAL SHOOTER &bull; KESSOKU GAMES <span class="rev-status">CLOSED BETA</span></div>
             <h1 class="k-display">REVENANTS</h1>
             <p class="k-lede">
-              Accessible controls. Competitive depth. A mobile-first top-down tactical shooter built around movement, three adaptive loadouts, physics-driven battlegrounds, and Kessoku Companion live sync.
+              Accessible controls. Competitive depth. Four-minute 5v5 top-down battles with cone-based auto-aim,
+              three adaptive loadouts, physics-driven battlegrounds, and squads that queue together.
             </p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>5v5</strong> TEAM COMBAT</span>
-              <span class="k-badge"><strong>4:00</strong> MATCH LENGTH</span>
+              <span class="k-badge"><strong>4:00</strong> MATCHES</span>
               <span class="k-badge"><strong>4–6</strong> ACTION BUTTONS</span>
               <span class="k-badge"><strong>MOBILE &bull; PC &bull; CONSOLE</strong></span>
             </div>
+            <a class="rev-cta" href="https://www.roblox.com/games/113021875210494" target="_blank" rel="noopener">
+              PLAY REVENANTS ON ROBLOX ↗
+            </a>
           </div>
-          <div class="k-gadget" style="border-top:4px solid #F45338;">
-            <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#F45338;margin-bottom:10px;">TWO CONNECTED EXPERIENCES</div>
-            <div style="display:grid;gap:10px;">
-              <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
-                <div style="font-size:13px;font-weight:900;color:#F5F3EE;">01 / Main Menu Player Hub</div>
-                <div style="font-size:11px;color:#9AA4B2;">Configure 3 loadouts, squads, friends, clans &amp; profile.</div>
-              </div>
-              <div style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);">
-                <div style="font-size:13px;font-weight:900;color:#F5F3EE;">02 / Battlefield Arena</div>
-                <div style="font-size:11px;color:#9AA4B2;">Reserved 5v5 sessions with AI fill &amp; seamless reconnect.</div>
-              </div>
-            </div>
-            <div style="margin-top:14px;">
-              <a href="https://www.roblox.com/games/113021875210494" target="_blank" style="display:block;text-align:center;padding:10px 16px;border-radius:12px;background:#F45338;color:#0B0E12;font-weight:950;font-size:12px;letter-spacing:.1em;text-decoration:none;">
-                PLAY ON ROBLOX ↗
-              </a>
-            </div>
+          <div class="rev-squad" aria-label="Random five-operator squad">
+            {_REV_FLOOR_HTML}
+            {squad_html}
           </div>
         </div>
         """
     )
 
-    _render_kpis(
-        [
-            (str(n_ops), "AUTHORED OPERATORS", "Distinct historical identities & HP profiles", "#F45338"),
-            (str(n_weps), "AUTHORED WEAPONS", "15 Main · 27 Secondary · 18 Special", "#38BDF8"),
-            ("3 SLOTS", "ADAPTIVE LOADOUTS", "Switch tactical specialization on respawn", "#FFB84D"),
-            ("LIVE SYNC", "KESSOKU COMPANION", "OAuth 2.0 career stats & live loadout editor", "#34D399"),
-        ]
-    )
 
-    # KESSOKU COMPANION — REVENANTS
-    _render_section_head(
-        "KESSOKU COMPANION",
-        "Revenants Command Center",
-        "Connect your Roblox account to auto-sync career telemetry, edit unlocked loadouts, and save directly to Roblox DataStore.",
-    )
-    _render_auth_box("revenants", "#F45338")
-
-    # 1. Interactive 15-Operator Roster & Stat Comparator
-    _render_section_head("ROSTER", "15 Authored Operators", "Compare live Rank 1–10 health scaling and passive recovery across every operator.")
-    render_revenants_operators_gadget("#F45338")
-
-    # 2. Interactive 60-Weapon Armory & 3-Loadout Builder
-    _render_section_head("ARMORY & LOADOUTS", "60 Weapons. 3 Adaptive Loadouts.", "Inspect real weapon telemetry and assemble three in-match loadout presets.")
-    render_revenants_armory_and_loadouts("#F45338")
-
-    # 3. Interactive Mechanics & Physics Battlefield
-    _render_section_head("CORE GAMEPLAY", "Movement Is the Expression of Skill", "Test the directional aiming cone and see how movable cover transforms arenas.")
-    render_revenants_mechanics_visualizer("#F45338")
-
-    # 4. Modes & Core Loop
-    _render_section_head("MODES & LOOP", "Four-Minute Tactical Action", "Fast rounds designed for meaningful decisions on every platform.")
-
-    m1, m2, m3 = st.columns(3, gap="medium")
-    modes_data = [
-        ("FLAGSHIP / PVP", "5v5 Team Combat", "4-minute competitive arena matches on physics-driven maps like Cargo Ship. First to 100 points or highest score wins.", "#F45338"),
-        ("PRACTICE / SOLO", "Training Arena", "Full 5v5 combat ruleset against AI bots. Test all three loadouts, aiming cones, and movement routes anytime.", "#38BDF8"),
-        ("CO-OP / PVE", "Zombie Descent", "Ten-floor survival descent built on the shared combat engine against escalating AI-controlled waves.", "#34D399"),
-    ]
-    for col, (tag, title, desc, col_hex) in zip((m1, m2, m3), modes_data):
+def _render_accent_cards(cards: list[tuple[str, str, str, str]]) -> None:
+    for col, (tag, title, desc, col_hex) in zip(st.columns(len(cards), gap="medium"), cards):
         with col:
             _html(
                 f"""
@@ -737,19 +814,85 @@ def revenants_page() -> None:
                 """
             )
 
+
+def revenants_page() -> None:
+    rev = load_live_catalogs().get("revenants", {})
+    operators = rev.get("operators", [])
+    weapons = rev.get("weapons", [])
+    slots = {slot: sum(1 for w in weapons if w.get("slot") == slot) for slot in ("Main", "Secondary", "Special")}
+
+    _render_revenants_hero(operators)
+
+    _render_kpis(
+        [
+            (str(len(operators)), "AUTHORED OPERATORS", "Distinct historical identities & HP profiles", "#F45338"),
+            (str(len(weapons)), "AUTHORED WEAPONS",
+             f"{slots['Main']} Main · {slots['Secondary']} Secondary · {slots['Special']} Special", "#38BDF8"),
+            ("3 SLOTS", "ADAPTIVE LOADOUTS", "Switch tactical specialization on respawn", "#FFB84D"),
+            ("3 MODES", "PVP · TRAINING · CO-OP", "Competitive 5v5, bot practice & Zombie Descent", "#34D399"),
+        ]
+    )
+
+    # 1. Modes & Core Loop — what the game is, first.
+    _render_section_head("MODES & LOOP", "Four-Minute Tactical Action", "Fast rounds designed for meaningful decisions on every platform.")
+    _render_accent_cards(
+        [
+            ("FLAGSHIP / PVP", "5v5 Team Combat",
+             "4-minute competitive arena matches on physics-driven maps like Cargo Ship. First to 100 points or highest score wins; ties go to overtime.",
+             "#F45338"),
+            ("PRACTICE / SOLO", "Training Arena",
+             "The full 5v5 ruleset against AI bots. Test all three loadouts, aiming cones, and movement routes anytime.",
+             "#38BDF8"),
+            ("CO-OP / PVE &bull; IN DEVELOPMENT", "Zombie Descent",
+             "Squads of up to three descend ten floors of escalating infected waves, with boss fights on floors 5 and 10 and teammate revives.",
+             "#34D399"),
+        ]
+    )
+
     loop_steps = [
         ("01", "Prepare", "Configure three tactical loadouts."),
-        ("02", "Matchmake", "Enter a reserved 5v5 session."),
+        ("02", "Matchmake", "Queue with your squad into a 5v5 match."),
         ("03", "Compete", "Move, aim & read shifting terrain."),
         ("04", "Adapt", "Swap loadouts as combat evolves."),
-        ("05", "Earn", "Finish matches & earn currency."),
-        ("06", "Progress", "Upgrade gear & unlock operators."),
+        ("05", "Earn", "Earn keys & silver from kills and assists."),
+        ("06", "Progress", "Open chests, collect parts & upgrade gear."),
     ]
     step_html = "".join(
         f'<div class="k-loop-step" style="--accent:#F45338;"><div class="k-loop-num">{n}</div><div class="k-loop-title">{t}</div><div class="k-loop-desc">{d}</div></div>'
         for n, t, d in loop_steps
     )
     st.markdown(f'<div class="k-loop-grid">{step_html}</div>', unsafe_allow_html=True)
+
+    # 2. Interactive Mechanics & Physics Battlefield
+    _render_section_head("CORE GAMEPLAY", "Movement Is the Expression of Skill", "Test the auto-aim cone and see how movable cover transforms arenas.")
+    render_revenants_mechanics_visualizer("#F45338")
+
+    # 3. Interactive Operator Roster & Stat Comparator
+    _render_section_head("ROSTER", f"{len(operators)} Authored Operators", "Compare live Rank 1–10 health scaling and passive recovery across every operator.")
+    render_revenants_operators_gadget("#F45338")
+
+    # 4. Interactive Weapon Armory & 3-Loadout Builder
+    _render_section_head("ARMORY & LOADOUTS", f"{len(weapons)} Weapons. 3 Adaptive Loadouts.", "Inspect real weapon telemetry and assemble three in-match loadout presets.")
+    render_revenants_armory_and_loadouts("#F45338")
+
+    # 5. Progression
+    _render_section_head("PROGRESSION", "Every Match Moves You Forward", "How the closed beta rewards play. Values may change before launch.")
+    _render_accent_cards(
+        [
+            ("MATCH REWARDS", "Keys &amp; Silver", "Qualifying matches pay 5–20 keys plus silver, based on your kills and assists.", "#F45338"),
+            ("CHESTS", "100 Keys = 1 Chest", "Chests open automatically and drop silver, operator and weapon parts, and jigsaw pieces.", "#FFB84D"),
+            ("WORKBENCH", "Unlock &amp; Upgrade", "Unlock operators with their own parts, unlock weapons with silver, then climb each upgrade ladder.", "#38BDF8"),
+            ("STORE", "Six-Hour Rotation", "Three fresh offers every six hours: parts for featured operators and for weapons you own.", "#34D399"),
+        ]
+    )
+
+    # 6. Kessoku Companion — after the showcase, as on Aura! TCG.
+    _render_section_head(
+        "KESSOKU COMPANION",
+        "Revenants Command Center",
+        "Connect your Roblox account to auto-sync career telemetry, edit unlocked loadouts, and save directly to Roblox DataStore.",
+    )
+    _render_auth_box("revenants", "#F45338")
 
 
 # ==================== PAGE: HEIST CITY ====================
@@ -1265,7 +1408,7 @@ if previous_view is not None and previous_view != current_view:
       page.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"]').forEach(el => el.scrollTo({top: 0, behavior: 'instant'}));
       window.parent.scrollTo({top: 0, behavior: 'instant'});
     </script>""", height=0, width=0)
-if current_view not in {"Aura TCG", "Myths & Legends"}:
+if current_view not in {"Revenants", "Aura TCG", "Myths & Legends"}:
     st.session_state["_hero_art_active_view"] = current_view
 if current_view == "Privacy":
     privacy_page()
