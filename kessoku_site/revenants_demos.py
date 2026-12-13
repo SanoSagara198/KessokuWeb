@@ -183,6 +183,7 @@ const WORLD_W = 13, WORLD_H = 9.4;
 const walls = __WALLS__.map(([x0, y0, x1, y1]) => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }));
 const blocks = __BLOCKS__.map(([x0, y0, x1, y1]) => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }));
 const BLUE = '#38BDF8', RED = '#F45338', DOT_R = .3, MAX_HP = 5;
+const LANE = DOT_R * 2 + .3;   // gap cover must always leave open
 const SPEED = .95, RANGE = 8.5, AIM_HALF = 18 * Math.PI / 180, FIRE_ARC = 10 * Math.PI / 180;
 const dots = __DOTS__.map(([x, y, team]) => ({ x, y, team, vx: 0, vy: 0, wx: x, wy: y, face: team === 'blue' ? 0 : Math.PI,
   hp: MAX_HP, alive: true, respawn: 0, cd: rand(.2, .6), target: null, strafe: 1, strafeT: rand(.8, 1.8), hit: 0 }));
@@ -216,59 +217,66 @@ function clearLine(a, b) {
   }
   return true;
 }
-// Coarse grid over the static walls; cover blocks are pushable, so paths may go through them.
+// Coarse navigation grid over walls and cover. Cover counts as an obstacle when planning,
+// so operators route around it; they only walk into a block on purpose to shove it.
 const CELL = .5, GW = Math.ceil(WORLD_W / CELL), GH = Math.ceil(WORLD_H / CELL);
-const wallCell = [];
-for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) {
-  const x = (cx + .5) * CELL, y = (cy + .5) * CELL;
-  wallCell.push(x < DOT_R || y < DOT_R || x > WORLD_W - DOT_R || y > WORLD_H - DOT_R
-                || walls.some(w => circleHits(x, y, DOT_R + .1, w)));
+function blockedGrid(ignore) {
+  const g = [];
+  for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) {
+    const x = (cx + .5) * CELL, y = (cy + .5) * CELL;
+    g.push(x < DOT_R || y < DOT_R || x > WORLD_W - DOT_R || y > WORLD_H - DOT_R
+           || solids().some(s => s !== ignore && circleHits(x, y, DOT_R + .08, s)));
+  }
+  return g;
 }
 const cellOf = (x, y) => [Math.max(0, Math.min(GW - 1, Math.floor(x / CELL))), Math.max(0, Math.min(GH - 1, Math.floor(y / CELL)))];
-function findPath(d, tx, ty) {
+function findPath(d, tx, ty, ignore) {
+  const grid = blockedGrid(ignore);
   const [sx, sy] = cellOf(d.x, d.y), [gx, gy] = cellOf(tx, ty);
-  if (wallCell[gy * GW + gx]) return null;
+  if (grid[gy * GW + gx]) return null;
   const prev = new Int32Array(GW * GH).fill(-1), start = sy * GW + sx, goal = gy * GW + gx;
   const queue = [start]; prev[start] = start;
-  while (queue.length) {
-    const c = queue.shift(); if (c === goal) break;
+  for (let qi = 0; qi < queue.length; qi++) {
+    const c = queue[qi]; if (c === goal) break;
     const cx = c % GW, cy = (c - cx) / GW;
     for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]) {
       const nx = cx + dx, ny = cy + dy;
       if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
       const n = ny * GW + nx;
-      if (prev[n] !== -1 || wallCell[n]) continue;
-      if (dx && dy && (wallCell[cy * GW + nx] || wallCell[ny * GW + cx])) continue;  // no corner cutting
+      if (prev[n] !== -1 || grid[n]) continue;
+      if (dx && dy && (grid[cy * GW + nx] || grid[ny * GW + cx])) continue;  // no corner cutting
       prev[n] = c; queue.push(n);
     }
   }
   if (prev[goal] === -1) return null;
   const pts = [];
   for (let c = goal; c !== start; c = prev[c]) { const cx = c % GW; pts.push([(cx + .5) * CELL, ((c - cx) / GW + .5) * CELL]); }
-  pts.reverse(); pts[pts.length - 1] = [tx, ty];
+  pts.reverse(); if (pts.length) pts[pts.length - 1] = [tx, ty];
   return pts;
 }
 function setGoal(d, x, y) {
   const p = findPath(d, x, y);
   if (!p || !p.length) return false;
-  d.path = p; d.wx = x; d.wy = y; return true;
+  d.path = p; d.wx = x; d.wy = y; d.pushBlock = null; return true;
+}
+function planShove(d) {
+  const push = d.team === 'blue' ? 1 : -1;
+  const near = blocks.filter(b => Math.hypot(b.x + b.w / 2 - d.x, b.y + b.h / 2 - d.y) < 4.5).sort(() => Math.random() - .5);
+  for (const b of near) {
+    const cy = b.y + b.h / 2, behind = b.x + b.w / 2 - push * (b.w / 2 + DOT_R + .25);
+    const beyond = Math.max(.6, Math.min(WORLD_W - .6, b.x + b.w / 2 + push * 1.6));
+    const p = findPath(d, behind, cy);
+    if (p) { p.push([beyond, cy]); d.path = p; d.wx = beyond; d.wy = cy; d.pushBlock = b; return true; }
+  }
+  return false;
 }
 function newWaypoint(d) {
-  d.stuck = 0;
+  d.stuck = 0; d.pushBlock = null;
   const foes = enemyOf(d), roll = Math.random();
   if (roll < .45 && foes.length) {
-    // Hunt: head toward an opponent's area.
     const f = foes[Math.floor(Math.random() * foes.length)];
     for (let i = 0; i < 12; i++) if (setGoal(d, f.x + rand(-1.5, 1.5), f.y + rand(-1.5, 1.5))) return;
-  } else if (roll < .65) {
-    // Shove: walk through a nearby cover block, pushing it toward the enemy side.
-    const near = blocks.map(b => ({ b, cx: b.x + b.w / 2, cy: b.y + b.h / 2 }))
-      .filter(o => Math.hypot(o.cx - d.x, o.cy - d.y) < 4).sort(() => Math.random() - .5)[0];
-    if (near) {
-      const push = d.team === 'blue' ? 1 : -1;
-      if (setGoal(d, Math.max(.6, Math.min(WORLD_W - .6, near.cx + push * (near.b.w / 2 + .8))), near.cy)) return;
-    }
-  }
+  } else if (roll < .8 && planShove(d)) return;
   for (let i = 0; i < 30; i++) {
     const x = d.team === 'blue' ? rand(.7, 10) : rand(3, 12.3), y = rand(.7, 8.7);
     if (openSpot(x, y, DOT_R + .15) && setGoal(d, x, y)) return;
@@ -277,14 +285,14 @@ function newWaypoint(d) {
 function tryMove(d, nx, ny) {
   if (nx < DOT_R || ny < DOT_R || nx > WORLD_W - DOT_R || ny > WORLD_H - DOT_R) return false;
   if (walls.some(w => circleHits(nx, ny, DOT_R, w))) return false;
-  if (dots.some(o => o !== d && o.alive && Math.hypot(o.x - nx, o.y - ny) < DOT_R * 2)) return false;
   for (const b of blocks) {
     if (!circleHits(nx, ny, DOT_R, b)) continue;
-    // Cover only moves when an operator walks into it: shove it along the dominant axis.
+    if (b !== d.pushBlock) return false;
+    // Shove along the dominant axis, but cover must keep a full lane open on every side.
     const dx = nx - d.x, dy = ny - d.y, horiz = Math.abs(dx) >= Math.abs(dy);
     const moved = { x: b.x + (horiz ? dx : 0), y: b.y + (horiz ? 0 : dy), w: b.w, h: b.h };
-    if (!inBounds(moved, .2) || walls.some(w => overlap(moved, w, .05)) || blocks.some(o => o !== b && overlap(moved, o, .05))
-        || dots.some(o => o !== d && o.alive && circleHits(o.x, o.y, DOT_R, moved))) return false;
+    if (!inBounds(moved, LANE) || walls.some(w => overlap(moved, w, LANE)) || blocks.some(o => o !== b && overlap(moved, o, LANE))
+        || dots.some(o => o !== d && o.alive && circleHits(o.x, o.y, DOT_R + .05, moved))) { d.pushBlock = null; return false; }
     b.x = moved.x; b.y = moved.y;
     if (circleHits(nx, ny, DOT_R, b)) return false;
   }
@@ -342,8 +350,23 @@ function update(dt) {
     if (!tryMove(d, nx, ny) && !tryMove(d, nx, d.y) && !tryMove(d, d.x, ny)) {
       d.vx *= .3; d.vy *= .3;
       d.stuck = (d.stuck || 0) + dt;
-      if (d.stuck > .5 && !d.target) newWaypoint(d);
+      if (d.stuck > .25) { if (d.target) { d.strafe *= -1; d.stuck = 0; } else newWaypoint(d); }
     } else d.stuck = 0;
+    // Watchdog: a roaming operator that has barely moved for a second picks a new route.
+    d.watch = (d.watch || 0) + dt;
+    if (d.watch > 1) {
+      if (!d.target && Math.hypot(d.x - (d.wpx ?? d.x), d.y - (d.wpy ?? d.y)) < .3) newWaypoint(d);
+      d.watch = 0; d.wpx = d.x; d.wpy = d.y;
+    }
+  }
+  for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) {
+    const a = dots[i], b = dots[j];
+    if (!a.alive || !b.alive) continue;
+    const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || .001, over = DOT_R * 2 - dd;
+    if (over <= 0) continue;
+    const ux = dx / dd * over / 2, uy = dy / dd * over / 2;
+    if (openSpot(a.x - ux, a.y - uy, DOT_R)) { a.x -= ux; a.y -= uy; }
+    if (openSpot(b.x + ux, b.y + uy, DOT_R)) { b.x += ux; b.y += uy; }
   }
   for (const b of bullets) {
     b.t += dt / .14;
@@ -420,20 +443,21 @@ run(dt => { update(dt); draw(); });
 draw();
 """
 
+# Symmetric layout. Every wall and cover block leaves at least one operator-width lane
+# (LANE in the script) on all sides, and cover can never be shoved closer than that.
 ARENA_WALLS = [
-    (0.8, 1.0, 2.8, 2.2), (0.8, 4.0, 2.8, 5.4), (0.8, 6.8, 2.8, 8.2),
-    (4.5, 7.6, 8.5, 8.5), (10.2, 1.0, 12.2, 2.2), (10.2, 6.8, 12.2, 8.2),
-    (4.8, 1.4, 5.3, 6.2), (7.6, 1.8, 8.1, 7.0),
+    (1.8, 1.2, 2.6, 2.4), (1.8, 7.0, 2.6, 8.2), (10.4, 1.2, 11.2, 2.4), (10.4, 7.0, 11.2, 8.2),
+    (6.0, 4.1, 7.0, 5.3),
+    (4.2, 2.2, 4.8, 3.6), (4.2, 5.8, 4.8, 7.2), (8.2, 2.2, 8.8, 3.6), (8.2, 5.8, 8.8, 7.2),
 ]
 ARENA_BLOCKS = [
-    (3.4, 2.2, 4.3, 2.8), (3.4, 5.0, 4.3, 5.8), (5.6, 5.6, 6.4, 6.5),
-    (6.3, 3.8, 7.1, 4.6), (8.6, 5.4, 9.8, 6.4), (8.7, 2.0, 9.8, 2.7),
+    (x, y, round(x + 0.65, 3), round(y + 0.65, 3))
+    for x, y in ((2.6, 4.375), (9.75, 4.375), (5.75, 2.45), (6.6, 6.3), (6.175, 0.9), (6.175, 7.85))
 ]
 ARENA_DOTS = [
-    (1.8, 6.0, "blue"), (1.8, 3.1, "blue"), (3.6, 7.2, "blue"),
-    (11.2, 4.4, "red"), (9.1, 3.1, "red"), (11.0, 5.9, "red"),
+    (1.0, 3.4, "blue"), (1.0, 4.7, "blue"), (1.0, 6.0, "blue"),
+    (12.0, 3.4, "red"), (12.0, 4.7, "red"), (12.0, 6.0, "red"),
 ]
-
 
 def _page(js: str, label: str) -> str:
     return (
