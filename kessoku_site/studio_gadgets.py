@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import plotly.graph_objects as go
@@ -124,110 +123,12 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
         st.info("Weapon catalog unavailable.")
         return
 
-    tab_armory, tab_loadouts = st.tabs(["🔫 60-WEAPON ARMORY", "🎒 3-LOADOUT ADAPTIVE BUILDER"])
+    tab_armory, tab_loadouts = st.tabs([f"🔫 {len(weapons)}-WEAPON ARMORY", "🎒 3-LOADOUT ADAPTIVE BUILDER"])
 
     with tab_armory:
-        slots = ["Main", "Secondary", "Special"]
-        slot_icon = {"Main": "M416", "Secondary": "Katana", "Special": "Frag Grenade"}
-        c1, c2 = st.columns([1.0, 2.6], gap="medium")
-        with c1:
-            sel_slots = icon_filter(
-                "Slot",
-                [
-                    {"id": s, "title": s, "image": weapon_image(slot_icon[s]), "photo": True, "count": sum(1 for w in weapons if w.get("slot") == s)}
-                    for s in slots
-                ],
-                key="rev_wep_slots",
-                default=["Main"],
-                accent=accent,
-            )
-        slot_weps = [w for w in weapons if not sel_slots or w.get("slot") in sel_slots]
-        subs = sorted({str(w.get("sub", "")) for w in slot_weps if w.get("sub")})
-        with c2:
-            sub_first = {}
-            for w in slot_weps:
-                sub_first.setdefault(str(w.get("sub", "")), w["name"])
-            sel_subs = icon_filter(
-                "Category",
-                [
-                    {"id": sb, "title": sb, "image": weapon_image(sub_first[sb]), "photo": True, "count": sum(1 for w in slot_weps if w.get("sub") == sb)}
-                    for sb in subs
-                ],
-                key="rev_wep_subs",
-                accent=accent,
-            )
-        slot_label = " + ".join(sel_slots) if sel_slots else "ALL"
-
-        filtered = [w for w in slot_weps if not sel_subs or w.get("sub") in sel_subs]
-        if not filtered:
-            st.warning("No weapons match.")
-        else:
-            w_name = image_picker(
-                "Inspect Weapon",
-                weapon_options(filtered),
-                key="rev_wep_pick",
-                tile=128,
-                ratio="16 / 9",
-                accent=accent,
-            )
-            w = next((x for x in filtered if x["name"] == w_name), filtered[0])
-            w_img = weapon_image(w["name"])
-
-            left, right = st.columns([1.0, 1.15], gap="large")
-            with left:
-                rpm = int(round(60 / w["cd"])) if w.get("cd") and w["cd"] > 0 else 0
-                fire_lbl = f"{rpm} RPM" if w.get("kind") == "Firearm" and rpm > 0 else (f"{w['cd']}s Swing" if w.get("cd") else "Instant")
-                ammo_lbl = f"{w['ammo']} Rounds" if w.get("kind") == "Firearm" else (f"{w['ammo']} Charges" if w.get("ammo") else "Melee / Unlimited")
-                rng_val = min(int(w.get("rng", 0)), 150)
-                _html(
-                    f"""
-                    <div class="k-gadget" style="border-top:4px solid {accent};">
-                      <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <span style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{accent};">{w['slot'].upper()} &bull; {w['sub']}</span>
-                        <span class="k-chip">{w.get('kind','Weapon').upper()}</span>
-                      </div>
-                      <h2 style="margin:8px 0 10px;font-size:34px;font-weight:950;color:#F5F3EE;line-height:1;">{w['name']}</h2>
-                      {f'<img src="{w_img}" alt="{w["name"]}" style="display:block;width:100%;max-height:150px;object-fit:contain;margin:0 0 14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));">' if w_img else ''}
-                      {_bar_html("DAMAGE", f"{w['dmg']:,}", min(100, (w['dmg'] / 6000) * 100), accent)}
-                      {_bar_html("CADENCE / COOLDOWN", fire_lbl, min(100, (rpm / 1200) * 100) if rpm else 45, "#FFB84D")}
-                      {_bar_html("CAPACITY", ammo_lbl, min(100, (w['ammo'] / 100) * 100) if w['ammo'] else 70, "#38BDF8")}
-                      {_bar_html("MOBILITY (WALK SPEED)", f"{w['spd']} STUDS/S", min(100, (w['spd'] / 28) * 100), "#34D399")}
-                      {_bar_html("EFFECTIVE RANGE", f"{rng_val}m" if rng_val else "Close Quarters", min(100, (rng_val / 120) * 100) if rng_val else 25, "#A78BFA")}
-                      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-                        <span class="k-chip">RELOAD: {w['rld']}s</span>
-                        <span class="k-chip">AIM CONE: {w['cone']}°</span>
-                        <span class="k-chip">MELEE: {w['melee']:,}</span>
-                      </div>
-                    </div>
-                    """
-                )
-
-            with right:
-                # Visual Scatter / Bar comparison of all weapons in the filtered slot
-                fig = go.Figure()
-                fig.add_trace(
-                    go.Bar(
-                        x=[x["name"] for x in filtered],
-                        y=[x["dmg"] for x in filtered],
-                        marker=dict(
-                            color=[accent if x["name"] == w["name"] else "rgba(56,189,248,0.38)" for x in filtered],
-                            line=dict(color="rgba(255,255,255,0.16)", width=1),
-                        ),
-                        text=[f"{x['dmg']:,}" for x in filtered],
-                        textposition="outside",
-                        textfont=dict(color="#E6ECF3", size=10),
-                    )
-                )
-                fig.update_layout(
-                    title=dict(text=f"{slot_label.upper()} DAMAGE PROFILE", font=dict(size=12, color="#9AA4B2")),
-                    paper_bgcolor="rgba(0,0,0,0)",
-                    plot_bgcolor="rgba(12,16,22,0.45)",
-                    xaxis=dict(tickangle=-35, tickfont=dict(color="#F5F3EE", size=10)),
-                    yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", tickfont=dict(color="#9AA4B2")),
-                    margin=dict(l=45, r=20, t=38, b=85),
-                    height=390,
-                )
-                st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        st.html(_ARMORY_CSS)
+        for slot in ("Main", "Secondary", "Special"):
+            _render_armory_compartment(slot, [w for w in weapons if w.get("slot") == slot])
 
     with tab_loadouts:
         mains = [w for w in weapons if w.get("slot") == "Main"]
@@ -300,6 +201,140 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
                     )
 
 
+_ARMORY_SLOTS = {
+    "Main": ("#F45338", "MAIN WEAPONS", "Primary firearms that set your loadout's role: rifles, shotguns, SMGs, snipers and machine guns."),
+    "Secondary": ("#38BDF8", "SECONDARY WEAPONS", "Sidearms and melee for the close fight: pistols, axes, hammers, swords and shields."),
+    "Special": ("#FFB84D", "SPECIALS", "Two tactical slots per loadout: grenades, explosives, gadgets and utility."),
+}
+
+_ARMORY_CSS = """
+<style>
+[class*="st-key-rev-armory-"] {
+  border:1px solid var(--line, rgba(255,255,255,.1)); border-top:4px solid var(--slot-accent);
+  border-radius:20px; padding:1.1rem 1.25rem 1.25rem; margin:0 0 1.1rem;
+  background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01));
+}
+.st-key-rev-armory-main { --slot-accent:#F45338; }
+.st-key-rev-armory-secondary { --slot-accent:#38BDF8; }
+.st-key-rev-armory-special { --slot-accent:#FFB84D; }
+</style>
+"""
+
+
+def _render_armory_compartment(slot: str, slot_weps: list[dict[str, Any]]) -> None:
+    """One self-contained display per weapon slot: its own filter, picker, inspector and chart."""
+    if not slot_weps:
+        return
+    color, title, blurb = _ARMORY_SLOTS[slot]
+    key = slot.lower()
+    with st.container(key=f"rev-armory-{key}"):
+        _html(
+            f"""
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{color};">{slot.upper()} SLOT</div>
+                <h3 style="margin:4px 0 0;font-size:26px;font-weight:950;color:#F5F3EE;">{title} <span style="color:{color};">&middot; {len(slot_weps)}</span></h3>
+              </div>
+              <p style="margin:0;max-width:52ch;font-size:13px;color:#9AA4B2;">{blurb}</p>
+            </div>
+            """
+        )
+        subs = sorted({str(w.get("sub", "")) for w in slot_weps if w.get("sub")})
+        sub_first: dict[str, str] = {}
+        for w in slot_weps:
+            sub_first.setdefault(str(w.get("sub", "")), w["name"])
+        sel_subs = icon_filter(
+            "Category",
+            [
+                {"id": sb, "title": sb, "image": weapon_image(sub_first[sb]), "photo": True,
+                 "count": sum(1 for w in slot_weps if w.get("sub") == sb)}
+                for sb in subs
+            ],
+            key=f"rev_wep_subs_{key}",
+            accent=color,
+        )
+        filtered = [w for w in slot_weps if not sel_subs or w.get("sub") in sel_subs]
+        if not filtered:
+            st.warning("No weapons match.")
+            return
+
+        pick_col, inspect_col = st.columns([1.45, 1.0], gap="large")
+        with pick_col:
+            w_name = image_picker(
+                f"Inspect {slot} Weapon",
+                weapon_options(filtered),
+                key=f"rev_wep_pick_{key}",
+                tile=120,
+                ratio="16 / 9",
+                accent=color,
+            )
+            w = next((x for x in filtered if x["name"] == w_name), filtered[0])
+
+            fig = go.Figure()
+            fig.add_trace(
+                go.Bar(
+                    x=[x["name"] for x in filtered],
+                    y=[x["dmg"] for x in filtered],
+                    marker=dict(
+                        color=[color if x["name"] == w["name"] else "rgba(148,163,184,0.32)" for x in filtered],
+                        line=dict(color="rgba(255,255,255,0.16)", width=1),
+                    ),
+                    text=[f"{x['dmg']:,}" for x in filtered],
+                    textposition="outside",
+                    textfont=dict(color="#E6ECF3", size=10),
+                    cliponaxis=False,
+                )
+            )
+            fig.update_layout(
+                title=dict(text=f"{title} DAMAGE PROFILE", font=dict(size=12, color="#9AA4B2")),
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(12,16,22,0.45)",
+                xaxis=dict(tickangle=-35, tickfont=dict(color="#F5F3EE", size=10)),
+                yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", tickfont=dict(color="#9AA4B2")),
+                margin=dict(l=45, r=20, t=38, b=85),
+                height=320,
+            )
+            st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=f"rev_wep_chart_{key}")
+
+        with inspect_col:
+            w_img = weapon_image(w["name"])
+            kind = w.get("kind", "Weapon")
+            rpm = int(round(60 / w["cd"])) if w.get("cd") and w["cd"] > 0 else 0
+            if kind == "Firearm" and rpm > 0:
+                fire_lbl = f"{rpm} RPM"
+            elif w.get("cd"):
+                fire_lbl = f"{w['cd']}s {'Swing' if kind == 'Melee' else 'Cooldown'}"
+            else:
+                fire_lbl = "Instant"
+            if kind == "Firearm":
+                ammo_lbl = f"{w['ammo']} Rounds"
+            else:
+                ammo_lbl = f"{w['ammo']} Charges" if w.get("ammo") else "Unlimited"
+            rng_val = min(int(w.get("rng", 0)), 150)
+            _html(
+                f"""
+                <div class="k-gadget" style="border-top:4px solid {color};">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{color};">{w['slot'].upper()} &bull; {w['sub']}</span>
+                    <span class="k-chip">{kind.upper()}</span>
+                  </div>
+                  <h2 style="margin:8px 0 10px;font-size:34px;font-weight:950;color:#F5F3EE;line-height:1;">{w['name']}</h2>
+                  {f'<img src="{w_img}" alt="{w["name"]}" style="display:block;width:100%;max-height:150px;object-fit:contain;margin:0 0 14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));">' if w_img else ''}
+                  {_bar_html("DAMAGE", f"{w['dmg']:,}", min(100, (w['dmg'] / 6000) * 100), color)}
+                  {_bar_html("CADENCE / COOLDOWN", fire_lbl, min(100, (rpm / 1200) * 100) if rpm and kind == "Firearm" else 45, "#FFB84D")}
+                  {_bar_html("CAPACITY", ammo_lbl, min(100, (w['ammo'] / 100) * 100) if w['ammo'] else 70, "#38BDF8")}
+                  {_bar_html("MOBILITY (WALK SPEED)", f"{w['spd']} STUDS/S", min(100, (w['spd'] / 28) * 100), "#34D399")}
+                  {_bar_html("EFFECTIVE RANGE", f"{rng_val}m" if rng_val else "Close Quarters", min(100, (rng_val / 120) * 100) if rng_val else 25, "#A78BFA")}
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                    <span class="k-chip">RELOAD: {w['rld']}s</span>
+                    <span class="k-chip">AIM CONE: {w['cone']}&deg;</span>
+                    <span class="k-chip">MELEE: {w['melee']:,}</span>
+                  </div>
+                </div>
+                """
+            )
+
+
 def _special_pair_html(first: str | None, second: str | None) -> str:
     """Both special items overlapped on a diagonal, so two slots take the room of one."""
     imgs = [u for u in (first, second) if u]
@@ -314,119 +349,30 @@ def _special_pair_html(first: str | None, second: str | None) -> str:
 # ==================== REVENANTS: AIMING CONE & EVOLVING PHYSICS BATTLEFIELD ====================
 
 def render_revenants_mechanics_visualizer(accent: str = "#F45338") -> None:
-    left, right = st.columns(2, gap="large")
+    from kessoku_site.revenants_demos import render_aim_cone_demo, render_arena_demo
 
+    left, right = st.columns(2, gap="large")
     with left:
         st.markdown(
             """
             <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#F45338;margin-bottom:4px;">PRIMARY MECHANIC</div>
-            <h3 style="margin:0 0 8px;font-size:22px;font-weight:950;color:#F5F3EE;">Directional Aiming Cone</h3>
+            <h3 style="margin:0 0 4px;font-size:22px;font-weight:950;color:#F5F3EE;">Directional Aiming Cone</h3>
+            <p style="margin:0 0 10px;font-size:13px;color:#9AA4B2;">Sweep your aim; the moment a target enters the cone, auto-fire locks on.</p>
             """,
             unsafe_allow_html=True,
         )
-        c1, c2 = st.columns(2)
-        with c1:
-            aim_deg = st.slider("Aim Direction (°)", -90, 90, 0, key="rev_cone_aim")
-        with c2:
-            cone_width = st.select_slider("Weapon Cone (°)", options=[30, 45, 60], value=60, key="rev_cone_w")
-
-        enemy_deg = 12
-        in_cone = abs(aim_deg - enemy_deg) <= (cone_width / 2)
-        state_color = "#F45338" if in_cone else "#34D399"
-        state_txt = "AUTO-FIRE ENGAGED" if in_cone else "FIRE WITHHELD — REPOSITIONING"
-
-        # Draw cone plot
-        half = math.radians(cone_width / 2)
-        center = math.radians(90 - aim_deg)
-        angles = [center - half + (2 * half) * (i / 24) for i in range(25)]
-        r = 10
-        xs = [0.0] + [r * math.cos(a) for a in angles] + [0.0]
-        ys = [0.0] + [r * math.sin(a) for a in angles] + [0.0]
-
-        ex = 7.2 * math.cos(math.radians(90 - enemy_deg))
-        ey = 7.2 * math.sin(math.radians(90 - enemy_deg))
-
-        fig = go.Figure()
-        fig.add_trace(
-            go.Scatter(
-                x=xs, y=ys, fill="toself",
-                fillcolor="rgba(244, 83, 56, 0.22)" if in_cone else "rgba(56, 189, 248, 0.14)",
-                line=dict(color=state_color, width=2),
-                name="Aiming Cone",
-                hoverinfo="skip",
-            )
-        )
-        fig.add_trace(go.Scatter(x=[0], y=[0], mode="markers+text", text=["YOU"], textposition="bottom center",
-                                 marker=dict(size=18, color="#F5F3EE", line=dict(color=accent, width=3)), textfont=dict(color="#F5F3EE")))
-        fig.add_trace(go.Scatter(x=[ex], y=[ey], mode="markers+text", text=["TARGET"], textposition="top center",
-                                 marker=dict(size=18, color=state_color, symbol="diamond"), textfont=dict(color=state_color)))
-        fig.update_layout(
-            title=dict(text=state_txt, font=dict(size=13, color=state_color)),
-            showlegend=False,
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(12,16,22,0.55)",
-            xaxis=dict(range=[-11, 11], showgrid=True, gridcolor="rgba(255,255,255,0.05)", showticklabels=False, zeroline=False),
-            yaxis=dict(range=[-2, 11.5], showgrid=True, gridcolor="rgba(255,255,255,0.05)", showticklabels=False, zeroline=False, scaleanchor="x"),
-            margin=dict(l=12, r=12, t=38, b=12),
-            height=300,
-        )
-        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        render_aim_cone_demo()
 
     with right:
         st.markdown(
             """
             <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#FFB84D;margin-bottom:4px;">DYNAMIC ARENAS</div>
-            <h3 style="margin:0 0 8px;font-size:22px;font-weight:950;color:#F5F3EE;">Physics-Driven Battlegrounds</h3>
+            <h3 style="margin:0 0 4px;font-size:22px;font-weight:950;color:#F5F3EE;">Physics-Driven Battlegrounds</h3>
+            <p style="margin:0 0 10px;font-size:13px;color:#9AA4B2;">Cover shifts mid-match, opening and closing sightlines between squads.</p>
             """,
             unsafe_allow_html=True,
         )
-        phase = st.segmented_control(
-            "Arena State",
-            ["01 INITIAL CONFIGURATION", "02 EVOLVING CONFIGURATION"],
-            default="01 INITIAL CONFIGURATION",
-            key="rev_phys_phase",
-        ) or "01 INITIAL CONFIGURATION"
-
-        # Static walls + movable physics cover blocks (orange)
-        fig2 = go.Figure()
-        static_blocks = [
-            (0.8, 1.0, 2.8, 2.2), (0.8, 4.0, 2.8, 5.4), (0.8, 6.8, 2.8, 8.2),
-            (4.5, 7.6, 8.5, 8.5), (10.2, 1.0, 12.2, 2.2), (10.2, 6.8, 12.2, 8.2),
-            (4.8, 1.4, 5.3, 6.2), (7.6, 1.8, 8.1, 7.0),
-        ]
-        for x0, y0, x1, y1 in static_blocks:
-            fig2.add_shape(type="rect", x0=x0, y0=y0, x1=x1, y1=y1, fillcolor="rgba(130,145,140,0.45)", line=dict(width=0))
-
-        if "01" in phase:
-            movables = [(3.4, 2.2, 4.3, 2.8), (3.4, 5.0, 4.3, 5.8), (5.6, 5.6, 6.4, 6.5), (6.3, 3.8, 7.1, 4.6), (8.6, 5.4, 9.8, 6.4), (8.7, 2.0, 9.8, 2.7)]
-            players = [(1.8, 6.0, "#38BDF8"), (1.8, 3.1, "#38BDF8"), (9.8, 4.4, "#F45338"), (9.1, 3.1, "#F45338")]
-        else:
-            movables = [(3.8, 4.9, 4.7, 5.7), (4.6, 3.2, 5.4, 3.9), (6.0, 5.5, 6.9, 6.4), (6.7, 1.5, 7.8, 2.3), (8.8, 1.1, 9.7, 2.7), (9.2, 7.4, 10.4, 8.6)]
-            players = [(6.2, 7.1, "#38BDF8"), (4.1, 1.4, "#38BDF8"), (7.8, 7.1, "#F45338"), (8.4, 2.2, "#F45338")]
-
-        for x0, y0, x1, y1 in movables:
-            fig2.add_shape(type="rect", x0=x0, y0=y0, x1=x1, y1=y1, fillcolor="#F45338", line=dict(color="#FFB84D", width=1.5))
-
-        fig2.add_trace(
-            go.Scatter(
-                x=[p[0] for p in players],
-                y=[p[1] for p in players],
-                mode="markers",
-                marker=dict(size=14, color=[p[2] for p in players], line=dict(color="#F5F3EE", width=2)),
-                hoverinfo="skip",
-            )
-        )
-        fig2.update_layout(
-            title=dict(text="Movable cover creates emergent sightlines mid-match", font=dict(size=12, color="#9AA4B2")),
-            showlegend=False,
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(16,28,26,0.75)",
-            xaxis=dict(range=[0, 13], showgrid=True, gridcolor="rgba(255,255,255,0.06)", showticklabels=False, zeroline=False),
-            yaxis=dict(range=[0, 9.4], showgrid=True, gridcolor="rgba(255,255,255,0.06)", showticklabels=False, zeroline=False),
-            margin=dict(l=12, r=12, t=38, b=12),
-            height=300,
-        )
-        st.plotly_chart(fig2, width="stretch", config={"displayModeBar": False})
+        render_arena_demo()
 
 
 # ==================== HEIST CITY: FACTIONS, MARTIAL ARTS & 24-SKILL TREE ====================
