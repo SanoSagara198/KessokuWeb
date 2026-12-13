@@ -14,6 +14,8 @@ from typing import Any
 
 import streamlit as st
 
+from kessoku_site.countries import country_codes
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "kessoku_site" / "data"
 
@@ -26,10 +28,13 @@ MYTH_UNIVERSE_ID = "10778111850"
 # Legal target catalogs (mirrored from server-authoritative Luau modules)
 REVENANTS_LEGAL_MOODS = ("FOCUSED", "COMPETITIVE", "CHILL", "SQUAD_UP", "GRINDING", "TACTICAL")
 REVENANTS_LEGAL_THEMES = ("CLASSIC", "MIDNIGHT", "TACTICAL", "HIGH_CONTRAST")
-REVENANTS_LEGAL_FLAGS = (
-    "UN", "AR", "AU", "BR", "CA", "CL", "CN", "CO", "DE", "ES", "FR", "GB",
-    "GE", "IT", "JP", "KR", "MX", "NG", "NL", "PE", "PH", "PL", "PT", "SE", "US", "UY",
-)
+# Any ISO code in the game's CountryData (the game sets the flag from the player's Roblox country).
+REVENANTS_LEGAL_FLAGS = country_codes()
+
+# ShopCatalog.StarterKit: owned even before the profile records a level for them.
+REVENANTS_STARTER_OPERATORS = frozenset({"1"})
+REVENANTS_STARTER_WEAPONS = frozenset({"1911", "Frag Grenade"})
+REVENANTS_LOADOUT_SLOTS = ("Operator", "Main", "Secondary", "Special1", "Special2", "Special3")
 
 HEIST_LEGAL_GANGS = ("DARK_EYE", "BLINDSIGHT", "OBSESSIVES")
 HEIST_LEGAL_ACCENTS = ("gold", "crimson", "cyan", "emerald", "violet", "amber", "slate")
@@ -478,6 +483,49 @@ def _update_session_cache(game_key: str, user_id: str | int, data: dict[str, Any
 
 # ==================== VALIDATED LIVE DATASTORE WRITERS ====================
 
+def revenants_owns(profile: dict[str, Any], kind: str, item_id: str) -> bool:
+    """Mirror of ProgressionSchema.Owns: a recorded level >= 0 is owned, -1 is locked, and an
+    id with no recorded level is owned only if it is in the starter kit."""
+    is_op = kind == "Operator"
+    levels = profile.get("OperatorLevels" if is_op else "WeaponLevels")
+    if not isinstance(levels, dict):
+        return False
+    level = levels.get(str(item_id))
+    if level is None:
+        return str(item_id) in (REVENANTS_STARTER_OPERATORS if is_op else REVENANTS_STARTER_WEAPONS)
+    try:
+        return float(level) >= 0
+    except (TypeError, ValueError):
+        return False
+
+
+def revenants_weapon_legality(weapons_catalog: dict[str, Any] | None = None, source: str = "") -> dict[str, dict[str, Any]]:
+    """{weapon id: {"Slot", "number"}} for weapons the game currently has enabled.
+
+    Uses the live AuthoredWeaponConfigOverridesV1 payload when it was read live (it carries
+    Enabled), otherwise the site's authored snapshot. "number" is the weapon's 1-based
+    position in its slot's enabled list sorted by id, matching the game's catalog buckets.
+    """
+    slots: dict[str, list[str]] = {"Main": [], "Secondary": [], "Special": []}
+    if source == "live" and isinstance(weapons_catalog, dict):
+        for name, meta in weapons_catalog.items():
+            if str(name).startswith("__") or not isinstance(meta, dict) or meta.get("Enabled") is False:
+                continue
+            slot = str(meta.get("Slot", ""))
+            if slot in slots:
+                slots[slot].append(str(name))
+    else:
+        rev = load_live_catalogs().get("revenants", {})
+        for w in rev.get("weapons", []):
+            if w.get("enabled", True) is not False and w.get("slot") in slots:
+                slots[w["slot"]].append(str(w["name"]))
+    out: dict[str, dict[str, Any]] = {}
+    for slot, names in slots.items():
+        for index, name in enumerate(sorted(set(names)), start=1):
+            out[name] = {"Slot": slot, "number": index}
+    return out
+
+
 def save_revenants_player_edits(
     user_id: str | int,
     edits: dict[str, Any],
@@ -547,83 +595,79 @@ def save_revenants_player_edits(
         if vol_field in edits:
             audio[vol_field] = max(0, min(100, int(edits[vol_field])))
 
-    # 4. Loadout Preset Edits (strictly unlocked operators & unlocked slot-legal weapons!)
-    if "loadout_edit" in edits and isinstance(edits["loadout_edit"], dict):
-        le = edits["loadout_edit"]
-        slot_idx = int(le.get("slot_index", -1))
+    # 4. Loadout edits: "loadout_edit" (one) or "loadout_edits" (several, written together so
+    #    gear can move between loadouts in one save). Only owned, enabled gear is accepted.
+    lo_edits = []
+    if isinstance(edits.get("loadout_edit"), dict):
+        lo_edits.append(edits["loadout_edit"])
+    if isinstance(edits.get("loadout_edits"), list):
+        lo_edits.extend(le for le in edits["loadout_edits"] if isinstance(le, dict))
+    if lo_edits:
         loadouts = updated.get("PlayerLoadouts")
         unlocked_slots = int(updated.get("LoadoutsUnlocked", len(loadouts) if isinstance(loadouts, list) else 0))
-        if not isinstance(loadouts, list) or slot_idx < 0 or slot_idx >= min(len(loadouts), unlocked_slots):
-            return False, "Selected loadout slot is locked or invalid.", None
-
-        target_lo = loadouts[slot_idx]
-        if "DisplayName" in le:
-            lo_name, err = _clean_safe_text(le["DisplayName"], 1, 24)
-            if err:
-                return False, f"Loadout Name: {err}", None
-            target_lo["DisplayName"] = lo_name
-
-        # Build owned operators map
-        op_levels = updated.get("OperatorLevels", {}) if isinstance(updated.get("OperatorLevels"), dict) else {}
         ops_list = operators_catalog.get("operators", []) if isinstance(operators_catalog, dict) else []
         ops_by_id = {str(o.get("id")): o for o in ops_list if isinstance(o, dict) and o.get("id") is not None}
+        # weapons_catalog here is revenants_weapon_legality(): enabled weapons with slot and number.
+        legal = weapons_catalog if isinstance(weapons_catalog, dict) else {}
+        usable = min(len(loadouts), unlocked_slots) if isinstance(loadouts, list) else 0
 
-        if "operator_id" in le and le["operator_id"] is not None:
-            op_id = str(le["operator_id"])
-            if int(op_levels.get(op_id, 0)) < 1 or op_id not in ops_by_id:
-                return False, f"Operator #{op_id} is not unlocked on your account.", None
-            op_meta = ops_by_id[op_id]
-            target_lo["Operator"] = {
-                "TitleName": str(
-                    op_meta.get("titleName")
-                    or op_meta.get("name")
-                    or op_meta.get("TitleName")
-                    or f"Operator {op_id}"
-                ),
-                "category": "Operator",
-                "id": op_id,
-                "number": int(op_meta.get("number", int(op_id) if op_id.isdigit() else 1)),
-            }
+        for le in lo_edits:
+            slot_idx = int(le.get("slot_index", -1))
+            if slot_idx < 0 or slot_idx >= usable:
+                return False, "Selected loadout slot is locked or invalid.", None
+            target_lo = loadouts[slot_idx]
+            if not isinstance(target_lo, dict):
+                target_lo = loadouts[slot_idx] = {}
+            if "DisplayName" in le:
+                lo_name, err = _clean_safe_text(le["DisplayName"], 1, 24)
+                if err:
+                    return False, f"Loadout {slot_idx + 1} name: {err}", None
+                target_lo["DisplayName"] = lo_name
 
-        # Build owned weapons map from flat weapons_catalog ({name: {"Slot": "Main"|"Secondary"|"Special", ...}})
-        wep_levels = updated.get("WeaponLevels", {}) if isinstance(updated.get("WeaponLevels"), dict) else {}
-        weapons_by_cat: dict[str, dict[str, dict[str, Any]]] = {"Main": {}, "Secondary": {}, "Special": {}}
-        if isinstance(weapons_catalog, dict):
-            for w_name, w_meta in weapons_catalog.items():
-                if not isinstance(w_meta, dict):
+            if le.get("operator_id") is not None:
+                op_id = str(le["operator_id"])
+                if op_id not in ops_by_id:
+                    return False, f"Operator #{op_id} is not in the current operator catalog.", None
+                if not revenants_owns(updated, "Operator", op_id):
+                    return False, f"{ops_by_id[op_id].get('titleName') or 'That operator'} is not unlocked on your account.", None
+                op_meta = ops_by_id[op_id]
+                op_ref: dict[str, Any] = {
+                    "category": "Operator",
+                    "id": op_id,
+                    "number": int(op_meta.get("number") or (int(op_id) if op_id.isdigit() else 1)),
+                }
+                if op_meta.get("titleName"):
+                    op_ref["TitleName"] = str(op_meta["titleName"])
+                target_lo["Operator"] = op_ref
+
+            for slot_key, cat in (("Main", "Main"), ("Secondary", "Secondary"), ("Special1", "Special"), ("Special2", "Special")):
+                if le.get(slot_key):
+                    w_name = str(le[slot_key])
+                    meta = legal.get(w_name)
+                    if not meta or meta.get("Slot") != cat:
+                        return False, f"'{w_name}' is not an enabled {cat} weapon in the game right now.", None
+                    if not revenants_owns(updated, "Weapon", w_name):
+                        return False, f"'{w_name}' is not unlocked on your account.", None
+                    target_lo[slot_key] = {"category": cat, "id": w_name, "number": int(meta["number"])}
+
+            sp1 = (target_lo.get("Special1") or {}).get("id")
+            sp2 = (target_lo.get("Special2") or {}).get("id")
+            if sp1 and sp2 and sp1 == sp2:
+                return False, f"Loadout {slot_idx + 1}: Special 1 and Special 2 must be different.", None
+
+        # The game never lets one operator or weapon sit in two loadouts at once.
+        seen: dict[tuple[str, str], int] = {}
+        for idx in range(usable):
+            lo = loadouts[idx] if isinstance(loadouts[idx], dict) else {}
+            for slot_key in REVENANTS_LOADOUT_SLOTS:
+                ref = lo.get(slot_key)
+                if not isinstance(ref, dict) or ref.get("category") in (None, "Empty") or not ref.get("id"):
                     continue
-                slot_cat = str(w_meta.get("Slot", ""))
-                if slot_cat in weapons_by_cat:
-                    weapons_by_cat[slot_cat][w_name] = w_meta
-
-        active_op_id = str((target_lo.get("Operator") or {}).get("id", ""))
-
-        def _weapon_unlocked(w_name: str, cat: str) -> tuple[bool, str | None]:
-            if w_name not in weapons_by_cat.get(cat, {}):
-                return False, f"{cat} weapon '{w_name}' is not legal for the {cat} slot."
-            w_meta = weapons_by_cat[cat][w_name]
-            req_op = str(w_meta.get("OperatorId", "NONE") or "NONE")
-            if req_op not in ("NONE", "", active_op_id):
-                return False, f"Weapon '{w_name}' is restricted to Operator #{req_op}."
-            lvl = wep_levels.get(w_name) or wep_levels.get(f"{cat}:{w_name}") or 0
-            if int(lvl) < 1:
-                return False, f"Weapon '{w_name}' is not unlocked on your account."
-            return True, None
-
-        for slot_key, cat in (("Main", "Main"), ("Secondary", "Secondary"), ("Special1", "Special"), ("Special2", "Special")):
-            if slot_key in le and le[slot_key]:
-                w_name = str(le[slot_key])
-                ok_w, err_w = _weapon_unlocked(w_name, cat)
-                if not ok_w:
-                    return False, err_w or f"{slot_key} weapon '{w_name}' is not legal.", None
-                w_meta = weapons_by_cat[cat][w_name]
-                w_num = int(w_meta.get("number", target_lo.get(slot_key, {}).get("number", 1)))
-                target_lo[slot_key] = {"category": cat, "id": w_name, "number": w_num}
-
-        sp1 = (target_lo.get("Special1") or {}).get("id")
-        sp2 = (target_lo.get("Special2") or {}).get("id")
-        if sp1 and sp2 and sp1 == sp2:
-            return False, "Special 1 and Special 2 must be different weapons.", None
+                k = (str(ref["category"]), str(ref["id"]))
+                if k in seen and seen[k] != idx:
+                    name = ref.get("TitleName") or ref["id"]
+                    return False, f"{name} can't be in Loadout {seen[k] + 1} and Loadout {idx + 1} at the same time.", None
+                seen.setdefault(k, idx)
 
     if isinstance(updated.get("__revision"), int):
         updated["__revision"] = updated["__revision"] + 1

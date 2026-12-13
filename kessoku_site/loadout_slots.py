@@ -69,7 +69,12 @@ _CSS = """
 .lo-opt:hover { border-color: rgba(255,255,255,.3); transform: translateY(-1px); }
 .lo-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lo-opt[aria-selected="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-.lo-opt:disabled { opacity: .35; cursor: not-allowed; transform: none; }
+.lo-opt { position: relative; }
+.lo-opt:disabled { opacity: .42; cursor: not-allowed; transform: none; }
+.lo-opt:disabled img { filter: grayscale(1); }
+.lo-tag { position: absolute; top: 5px; left: 5px; right: 5px; padding: 2px 4px; border-radius: 6px;
+  background: rgba(8,10,14,.85); color: #F5F3EE; font-size: 9px; font-weight: 900; letter-spacing: .08em;
+  text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lo-opt img { width: 100%; object-fit: contain; }
 .lo-opt .lo-name { font-size: 11px; }
 .lo-sub { font-size: 9.5px; font-weight: 800; letter-spacing: .08em; color: #9AA4B2; text-transform: uppercase;
@@ -115,8 +120,12 @@ export default function (component) {
       b.type = "button"; b.className = "lo-opt"; b.setAttribute("role", "option");
       b.setAttribute("aria-selected", String(value[slot.id] === opt.id));
       const other = takenBy(slot, opt.id);
-      if (other) { b.disabled = true; b.title = opt.title + " is already in " + other.title; }
-      else b.title = opt.title + (opt.subtitle ? " · " + opt.subtitle : "");
+      const why = other ? "In " + other.title : (opt.disabled || "");
+      if (why && value[slot.id] !== opt.id) {
+        b.disabled = true; b.title = opt.title + " — " + why;
+        const tag = document.createElement("span"); tag.className = "lo-tag"; tag.textContent = why;
+        b.appendChild(tag);
+      } else b.title = opt.title + (opt.subtitle ? " · " + opt.subtitle : "");
       if (opt.image) {
         const img = document.createElement("img");
         img.src = opt.image; img.alt = ""; img.loading = "lazy"; img.decoding = "async";
@@ -196,14 +205,16 @@ def loadout_row(
     key: str,
     accent: str = "#F45338",
     summary: str = "",
+    default: dict[str, str] | None = None,
 ) -> dict[str, str]:
     """Render one loadout row and return {slot_id: option_id} for the filled slots.
 
     slots: [{"id": str, "title": str, "ratio": css?, "group": str?,
-             "options": [{"id", "title", "subtitle"?, "image"?}, ...]}, ...]
-    Slots sharing a "group" may not hold the same option.
+             "options": [{"id", "title", "subtitle"?, "image"?, "disabled"?: reason}, ...]}, ...]
+    Slots sharing a "group" may not hold the same option; an option with a "disabled" reason
+    can't be picked (it shows the reason). default seeds the row until the user changes it.
     """
-    value = current_loadout(key, slots)
+    value = current_loadout(key, slots, default)
     result = _LOADOUT(
         key=key,
         data={"label": label, "accent": accent, "summary": summary, "slots": slots, "value": value},
@@ -214,11 +225,18 @@ def loadout_row(
     return _clean(chosen, slots) if isinstance(chosen, dict) else value
 
 
-def current_loadout(key: str, slots: list[dict[str, Any]]) -> dict[str, str]:
-    """The loadout's saved picks before rendering (lets callers summarise it in the row header)."""
+def current_loadout(key: str, slots: list[dict[str, Any]], default: dict[str, str] | None = None) -> dict[str, str]:
+    """The loadout's current picks before rendering (lets callers summarise it in the row header)."""
     state = st.session_state.get(key) or {}
     value = state.get("value") if hasattr(state, "get") else None
-    return _clean(value, slots) if isinstance(value, dict) else {}
+    if isinstance(value, dict):
+        return _clean(value, slots)
+    return _clean(default, slots) if isinstance(default, dict) else {}
+
+
+def reset_loadout(key: str) -> None:
+    """Drop a row's edits so it shows its default again (call from a button's on_click)."""
+    st.session_state.pop(key, None)
 
 
 def _clean(value: dict[str, Any], slots: list[dict[str, Any]]) -> dict[str, str]:
