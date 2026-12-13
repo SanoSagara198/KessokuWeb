@@ -30,8 +30,10 @@ ACCENTS = {game.page: game.accent for game in GAMES}
 # When the header is narrower than this, the tabs drop to their own row under the logo
 # and account buttons (a container query, so an open sidebar counts too).
 TWO_ROW_MAX = 1240
-# At or below this width (or in portrait) the tabs become one "Explore" menu.
-MOBILE_MAX = 760
+# Narrower than this, the tabs stack the icon above the name and drop the genre line.
+COMPACT_MAX = 760
+# Narrower than this, the tabs become one "Explore" menu.
+MOBILE_MAX = 560
 
 HEADER_CSS = """
 <style>
@@ -125,26 +127,47 @@ HEADER_CSS = """
 @container site-header (max-width:__TWO_ROW_MAX__px) {
  .st-key-site-header .st-key-header-row {flex-wrap:wrap !important;}
  .st-key-header-row > :has(> .st-key-header-brand-col) {order:1; flex:1 1 auto !important;}
- .st-key-header-row > :has(> .st-key-header-actions-col) {order:2;}
+ .st-key-header-row > :has(> .st-key-header-actions-col) {order:2; margin-left:auto;}
  .st-key-header-row > :has(> .st-key-header-tabs-col) {order:3; flex:1 1 100% !important; min-width:100% !important;}
 }
-@media (max-width:__MOBILE_MAX__px), (orientation:portrait) {
- [data-testid="stLayoutWrapper"]:has(> .st-key-site-header) {top:.3rem;}
- .st-key-site-header {padding:6px 8px;}
+/* Compact tabs: icon above the name, no genre line. */
+@container site-header (max-width:__COMPACT_MAX__px) {
+ .st-key-game-tabs .stButton > button {min-height:58px !important; padding:6px 4px !important; justify-content:center !important;}
+ .st-key-game-tabs .stButton > button > div > span {flex-direction:column !important; gap:3px !important; align-items:center !important;}
+ .st-key-game-tabs .stButton > button [data-testid="stIconMaterial"] {font-size:21px !important; margin:0 !important;}
+ .st-key-game-tabs .stButton > button p {text-align:center; font-size:13.5px !important;}
+ .st-key-game-tabs .stButton > button p::after {display:none;}
+ .st-key-nav-home button p::after {display:none;}
+ .st-key-nav-home button {min-height:46px !important;}
+ .st-key-nav-home button::before {width:38px; height:38px; flex-basis:38px;}
+ .st-key-header-actions-col button, .st-key-header-actions-col a {min-height:42px !important;}
+ .st-key-header-actions-col .st-key-profile-menu [data-testid="stPopoverButton"] {min-height:44px !important; padding:4px 10px !important;}
+ .st-key-header-actions-col .st-key-profile-menu [data-testid="stPopoverButton"]::before {width:30px !important; height:30px !important; flex-basis:30px !important;}
+}
+/* Phones: one Explore menu under the logo and account row. */
+@container site-header (max-width:__MOBILE_MAX__px) {
  .st-key-header-row > :has(> .st-key-header-tabs-col) {display:none !important;}
  .st-key-mobile-game-tabs, :has(> .st-key-mobile-game-tabs) {display:flex !important;}
- .st-key-nav-home button p::after {display:none;}
- .st-key-header-row > :has(> .st-key-header-brand-col) {flex:0 1 auto !important;}
- .st-key-header-row > :has(> .st-key-header-actions-col) {flex:1 1 auto !important;}
- .st-key-site-header .st-key-header-actions-col {justify-content:flex-end !important;}
+ .st-key-mobile-game-tabs [data-testid="stPopoverButton"] {min-height:44px !important; padding:6px 14px !important;}
+ .st-key-mobile-game-tabs [data-testid="stPopoverButton"] p {font-size:15.5px !important;}
+ .st-key-header-actions-col button, .st-key-header-actions-col a {padding:6px 10px !important;}
+ .st-key-header-actions-col button p, .st-key-header-actions-col a p {font-size:13px !important;}
+ /* Signed out, the two account buttons need the room: the logo stands alone. */
+ .st-key-site-header:has(.st-key-header_test_profile) .st-key-nav-home button p {display:none;}
+ .st-key-site-header:has(.st-key-header_test_profile) .st-key-nav-home button::before {margin-right:0;}
+ .st-key-site-header:has(.st-key-header_test_profile) .st-key-nav-home button {padding:3px !important;}
 }
-@media (max-width:520px) {
+@container site-header (max-width:430px) {
  .st-key-nav-home button p {display:none;}
  .st-key-nav-home button::before {margin-right:0;}
- .st-key-nav-home button {padding:4px !important;}
+ .st-key-nav-home button {padding:3px !important;}
+}
+@media (max-width:640px) {
+ [data-testid="stLayoutWrapper"]:has(> .st-key-site-header) {top:.3rem;}
+ .st-key-site-header {padding:6px 8px;}
 }
 </style>
-""".replace("__TWO_ROW_MAX__", str(TWO_ROW_MAX)).replace("__MOBILE_MAX__", str(MOBILE_MAX))
+""".replace("__TWO_ROW_MAX__", str(TWO_ROW_MAX)).replace("__COMPACT_MAX__", str(COMPACT_MAX)).replace("__MOBILE_MAX__", str(MOBILE_MAX))
 
 
 def _key(surface: str, page: str) -> str:
