@@ -16,10 +16,10 @@ DEMO_USER_ID = "2725352577"
 
 # view query value -> (game_key used for widget keys, Sign Out button key once signed in)
 GAMES = {
-    "Revenants": ("revenants", "comp_logout_btn"),
+    "Revenants": ("revenants", "kc_hero_logout"),
     "Heist City": ("heist_city", f"logout_heist_{DEMO_USER_ID}"),
-    "Aura TCG": ("aura_tcg", f"logout_aura_{DEMO_USER_ID}"),
-    "Myths & Legends": ("myth_tcg", f"logout_myth_{DEMO_USER_ID}"),
+    "Aura TCG": ("aura_tcg", "kc_hero_logout"),
+    "Myths & Legends": ("myth_tcg", "kc_hero_logout"),
 }
 
 

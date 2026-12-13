@@ -400,12 +400,15 @@ def fetch_aura_player_profile(user_id: str | int) -> tuple[dict[str, Any], str]:
     profile_data, _, _ = _get_datastore_entry_with_version(universe_id, "AuraPlayerProfile_v1", entry_key, api_key)
     collection_data, _, _ = _get_datastore_entry_with_version(universe_id, "AuraCollection_v1", entry_key, api_key)
     decks_data, _, _ = _get_datastore_entry_with_version(universe_id, "AuraDecks_v1", entry_key, api_key)
+    # Duel record written by the game's match completion path (AuraProgress).
+    progress_data, _, _ = _get_datastore_entry_with_version(universe_id, "AuraChallengeProgress_v1", entry_key, api_key)
 
-    if any(x is not None for x in (profile_data, collection_data, decks_data)):
+    if any(x is not None for x in (profile_data, collection_data, decks_data, progress_data)):
         return {
             "profile": profile_data or {},
             "collection": collection_data or {},
             "decks": decks_data or {},
+            "progress": progress_data or {},
         }, "live"
 
     cached = _load_local_json(f"aura_player_{uid_str}.json")
