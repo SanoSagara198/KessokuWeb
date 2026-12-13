@@ -194,13 +194,13 @@ def _render_armory_compartment(slot: str, slot_weps: list[dict[str, Any]]) -> No
     color, title = _ARMORY_SLOTS[slot]
     key = slot.lower()
     open_key = f"rev_armory_open_{key}"
-    is_open = bool(st.session_state.get(open_key, False))
+    is_open = bool(st.session_state.get(open_key, True))
     # Streamlit drops widget state while a panel is closed (its widgets aren't drawn), so keep
     # the panel's choices in plain session keys and hand them back as defaults on reopen.
     saved_subs_key, saved_pick_key = f"rev_armory_saved_subs_{key}", f"rev_armory_saved_pick_{key}"
 
     def _toggle() -> None:
-        st.session_state[open_key] = not st.session_state.get(open_key, False)
+        st.session_state[open_key] = not st.session_state.get(open_key, True)
 
     def _header() -> None:
         st.button(
