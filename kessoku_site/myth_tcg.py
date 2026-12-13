@@ -24,6 +24,7 @@ STATIC_DIR = ROOT / "static"
 DECK_SIZE = 20
 MAX_COPIES = 2
 OPENING_HAND = 5
+VISIBLE_CIVS = ("Grecia", "Roma", "Persia", "Mesopotamia")
 
 # Exact hex palette from ReplicatedStorage.CardRenderer.luau
 CIV_COLORS = {
@@ -385,7 +386,7 @@ def _load_myth_cards_cached(stamp: tuple[int, int]) -> list[dict[str, Any]]:
 
 
 def load_myth_cards() -> list[dict[str, Any]]:
-    return _load_myth_cards_cached(_file_stamp(ROOT / "cards.json"))
+    return [c for c in _load_myth_cards_cached(_file_stamp(ROOT / "cards.json")) if c.get("civ") in VISIBLE_CIVS]
 
 
 @cache_art
@@ -731,6 +732,11 @@ def render_myth_tcg_viewer() -> None:
         st.session_state.myth_hand = []
 
     id_map = {c["id"]: c for c in cards}
+    # Drop now-hidden cards from this browser session's temporary deck and reveals.
+    st.session_state.myth_deck = {cid: qty for cid, qty in st.session_state.myth_deck.items() if cid in id_map}
+    st.session_state.myth_hand = [cid for cid in st.session_state.myth_hand if cid in id_map]
+    if "myth_pack_ids" in st.session_state:
+        st.session_state.myth_pack_ids = [cid for cid in st.session_state.myth_pack_ids if cid in id_map]
 
     # ==================== SECTION 1: BOOSTER PACK OPENING TRIAL ====================
     _html(
@@ -791,14 +797,14 @@ def render_myth_tcg_viewer() -> None:
         if "myth_pack_nonce" not in st.session_state:
             st.session_state.myth_pack_nonce = 0
 
-        if "ml_pack_civ" not in st.session_state:
+        if st.session_state.get("ml_pack_civ") not in VISIBLE_CIVS:
             st.session_state.ml_pack_civ = "Grecia"
 
         mp1, mp2, mp3 = st.columns([1.3, 1.0, 1.0], gap="medium")
         with mp1:
             pack_civ = st.segmented_control(
                 "Choose Civilization Booster",
-                list(CIV_THEME),
+                list(VISIBLE_CIVS),
                 key="ml_pack_civ",
             ) or "Grecia"
         with mp2:
@@ -923,7 +929,7 @@ def render_myth_tcg_viewer() -> None:
                 "Civilization",
                 [
                     {"id": cv, "title": cv, "image": filter_icon_url("myth", f"civ-{cv.lower()}"), "count": civ_counts.get(cv, 0)}
-                    for cv in list(CIV_THEME)
+                    for cv in VISIBLE_CIVS
                 ],
                 key="ml_civ_icons",
                 accent=accent_f,
@@ -1055,7 +1061,9 @@ def render_myth_tcg_viewer() -> None:
 
         d1, d2, d3 = st.columns([1.2, 0.9, 0.9], gap="small")
         with d1:
-            auto_civ = st.selectbox("Quick-Build Civilization Starter (20 cards)", list(CIV_THEME), key="ml_auto_civ")
+            if st.session_state.get("ml_auto_civ") not in VISIBLE_CIVS:
+                st.session_state.ml_auto_civ = "Grecia"
+            auto_civ = st.selectbox("Quick-Build Civilization Starter (20 cards)", list(VISIBLE_CIVS), key="ml_auto_civ")
         with d2:
             st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
             if st.button("⚡ AUTO-BUILD 20-CARD DECK", key="ml_auto_btn", width="stretch"):
