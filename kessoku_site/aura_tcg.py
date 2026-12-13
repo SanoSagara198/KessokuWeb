@@ -488,7 +488,8 @@ button[kind="primary"] *, button[data-testid="stBaseButton-primary"] * { color: 
 /* Studio uses the soft v2 wash, not the header's brush texture. */
 .aura-front:not(.aura-basic) .aura-rules::before {-webkit-mask-image:var(--tex-rules-wash);mask-image:var(--tex-rules-wash);filter:drop-shadow(0 0 1cqw var(--glow))}
 .aura-front:not(.aura-basic) .aura-rules-content {position:absolute;left:7.04%;top:16%;margin:0;width:var(--rules-width);height:74%;max-height:none;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
-.aura-rules-content p {flex:none;margin:0 0 .8cqw}
+.aura-rules-content p, .aura-rules-content .aura-flavor, .aura-rules-content .aura-divider {flex:none}.aura-rules-content p {margin:0 0 .8cqw}
+.aura-front:not(.aura-basic) .aura-rules-content {overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;overflow-wrap:anywhere}
 .aura-rules-content .inline-symbol {display:inline-block;position:relative;width:1.15em;height:1.15em;vertical-align:-.22em;white-space:nowrap}
 .aura-rules-content .inline-symbol img {display:block;width:100%;height:100%;object-fit:contain}
 .inline-symbol-value {position:absolute;inset:0;display:grid;place-items:center;font:700 .7em Bangers,cursive;color:#3a342c}
@@ -761,9 +762,9 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
         # Latest CardBuilder.luau buildV8 full-art layout for ALL Lands (Basic & Non-Basic)
         if is_land:
             entry_turned = ""
-            m_turn = re.search(r"(This landscape (?:comes into play|Pulls Up) Turned\.)", rules)
+            m_turn = re.search(r"\b(This (?:landscape|land) (?:(?:comes into play|pulls up|enters(?: the battlefield| play)?) (?:turned|tapped)))\.", rules, re.IGNORECASE)
             if m_turn:
-                entry_turned = m_turn.group(1)
+                entry_turned = m_turn.group(0)
                 rules = (rules[:m_turn.start()] + rules[m_turn.end():]).strip()
 
             # Parse produced Energy sigils from "Add {...} to your Energy pool" or basic produces
@@ -775,6 +776,9 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
             if not produced and row.get("produces"):
                 produced = [str(row.get("produces"))]
 
+            # Keep longer rules readable, with scrolling as a fallback for unusually long cards.
+            land_text_length = len(rules)
+            land_text_size = max(2.5, min(4.4, 4.4 * (180 / max(land_text_length, 180)) ** 0.5))
             sigil_size = 18.13 if len(produced) <= 1 else 14.93
             sigils_html = []
             for sym in produced[:3]:
@@ -794,7 +798,7 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
                 f'<div class="v8-set-badge"><img src="{icon}" alt=""></div>'
                 f'{entry_div}'
                 f'<div class="v8-sigils">{"".join(sigils_html)}</div>'
-                f'<div class="v8-rules">{render_rules(rules)}</div>'
+                f'<div class="v8-rules" tabindex="0" aria-label="Card rules" style="font-size:{land_text_size:.2f}cqw">{render_rules(rules)}</div>'
                 f'<div class="v8-type-tab">{type_label}</div>'
                 f'<div class="v8-name-bar"><span style="font-size:{v8_name_size:.2f}cqw">{name.upper()}</span></div>'
                 f'<div class="v8-collector">{collector_txt}</div>'
@@ -805,6 +809,9 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
         length = len(rules) + (len(flavor) * .7 if flavor else 0)
         body = next(body for limit, body in [(110,43), (190,38), (280,32), (380,28), (float("inf"),23)] if length < limit)
         text_size = (body + (2 if inspect else 0)) / 750 * 100
+        # Account for both flavor and explicit line breaks, which character counts alone miss.
+        text_load = len(rules) + len(flavor) * .7 + max(0, rules.count("\n") - 1) * 35
+        text_size *= min(1.0, (220 / max(text_load, 220)) ** 0.35)
         type_size = max(15, min(32, int(540 / max(len(card_type_str) * .63, 1)))) / 750 * 100
         rules_width = (532 if power else 612) / 710 * 100
         medallion = f'<div class="aura-medallion"><img src="{icon}" alt="{html.escape(rarity)}"></div>'
@@ -815,7 +822,7 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
             f'{art_html}<div class="aura-halftone"></div><div class="aura-art-shade"></div>{foil_layer}<div class="aura-frame"></div>'
             f'<div class="aura-name"><span>{name}</span></div><div class="aura-costs">{pips}</div>'
             f'<div class="aura-type"><span>{type_label}</span></div>{medallion}'
-            f'<div class="aura-rules"><div class="aura-rules-content" style="font-size:{text_size:.2f}cqw">{render_rules(rules)}{flavor_html}</div></div>'
+            f'<div class="aura-rules"><div class="aura-rules-content" tabindex="0" aria-label="Card rules and flavor" style="font-size:{text_size:.2f}cqw">{render_rules(rules)}{flavor_html}</div></div>'
             f'<div class="aura-footer">{footer_icon}<span>{html.escape(set_name.upper())} · 1ST ED.</span><span>{number}</span></div>{stats}{qty}</article>'
         )
     inspect_html = (
@@ -1121,9 +1128,9 @@ KESSOKU_AURA_FX_CSS = """<style>
 }
 .v8-rules {
   position: absolute; left: 5.33%; right: 5.33%; top: 69.2%; bottom: 16%; z-index: 10;
-  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  display: block; text-align: center;
   font-family: 'Oswald', sans-serif; font-size: 4.4cqw; font-weight: 600; line-height: 1.2;
-  color: #FFFFFF; text-shadow: 0 0.35cqw 0.85cqw #000, 0 0 0.35cqw #000; overflow: hidden;
+  color: #FFFFFF; text-shadow: 0 0.35cqw 0.85cqw #000, 0 0 0.35cqw #000; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; overflow-wrap: anywhere;
 }
 .v8-rules p { margin: 0 0 0.25em; color: #FFFFFF !important; font: inherit !important; }
 .v8-rules .kw { color: #FFD97A !important; }
