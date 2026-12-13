@@ -294,7 +294,7 @@ def _render_armory_compartment(slot: str, slot_weps: list[dict[str, Any]]) -> No
 def render_revenants_mechanics_visualizer(accent: str = "#F45338") -> None:
     from kessoku_site.revenants_demos import render_aim_cone_demo, render_arena_demo
 
-    left, right = st.columns(2, gap="large")
+    left, right = st.columns([1, 2.4], gap="large")
     with left:
         st.markdown(
             """
@@ -304,7 +304,7 @@ def render_revenants_mechanics_visualizer(accent: str = "#F45338") -> None:
             """,
             unsafe_allow_html=True,
         )
-        render_aim_cone_demo()
+        render_aim_cone_demo(height=270)
 
     with right:
         st.markdown(
@@ -315,7 +315,7 @@ def render_revenants_mechanics_visualizer(accent: str = "#F45338") -> None:
             """,
             unsafe_allow_html=True,
         )
-        render_arena_demo()
+        render_arena_demo(height=500)
 
 
 # ==================== HEIST CITY: FACTIONS, MARTIAL ARTS & 24-SKILL TREE ====================

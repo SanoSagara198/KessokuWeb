@@ -331,6 +331,10 @@ function respawn(d) {
     const x = d.team === 'blue' ? rand(.5, 1.6) : rand(11.4, 12.5), y = rand(.6, 8.8);
     if (openSpot(x, y, DOT_R + .1) && !dots.some(o => o !== d && o.alive && Math.hypot(o.x - x, o.y - y) < .8)) {
       Object.assign(d, { x, y, vx: 0, vy: 0, hp: MAX_HP, alive: true, target: null, inCone: null, face: d.team === 'blue' ? 0 : Math.PI });
+      if (Math.random() < .65) {
+        const choices = Object.keys(STYLES).filter(style => style !== d.style);
+        d.style = choices[Math.floor(Math.random() * choices.length)]; d.st = STYLES[d.style];
+      }
       newWaypoint(d); return;
     }
   }
@@ -511,8 +515,10 @@ ARENA_BLOCKS = [
 ]
 # Each operator carries a weapon style (cone length and width, fire rate) from STYLES in the script.
 ARENA_DOTS = [
-    (1.0, 3.4, "blue", "SNIPER"), (1.0, 4.7, "blue", "RIFLE"), (1.0, 6.0, "blue", "SHOTGUN"),
-    (12.0, 3.4, "red", "SMG"), (12.0, 4.7, "red", "SNIPER"), (12.0, 6.0, "red", "RIFLE"),
+    (1.0, 1.4, "blue", "SMG"), (1.0, 3.0, "blue", "SNIPER"), (1.0, 4.7, "blue", "RIFLE"),
+    (1.0, 6.4, "blue", "SHOTGUN"), (1.0, 8.0, "blue", "RIFLE"),
+    (12.0, 1.4, "red", "SHOTGUN"), (12.0, 3.0, "red", "SMG"), (12.0, 4.7, "red", "SNIPER"),
+    (12.0, 6.4, "red", "RIFLE"), (12.0, 8.0, "red", "SMG"),
 ]
 
 def _page(js: str, label: str) -> str:
