@@ -565,7 +565,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
 
     cid_esc = html.escape(str(card.get("id", "")))
     civ_esc = html.escape(civ.upper())
-    extra_style = "max-width:620px;margin:0 auto 48px;" if large else ""
+    extra_style = "max-width:570px;margin:0 auto 48px;" if large else ""
     max_cls = " is-max" if is_max else ""
 
     return (
