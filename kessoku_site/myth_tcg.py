@@ -717,11 +717,6 @@ def render_myth_tcg_viewer() -> None:
               0%, 100% { transform: translateY(0) rotate(-1.5deg); }
               50% { transform: translateY(-9px) rotate(1.5deg); }
             }
-            @keyframes mlCardDeal {
-              0% { opacity: 0; transform: perspective(950px) translateY(38px) rotateY(170deg) scale(0.8); filter: brightness(1.75); }
-              65% { opacity: 1; transform: perspective(950px) translateY(-6px) rotateY(-8deg) scale(1.03); filter: brightness(1.16); }
-              100% { opacity: 1; transform: perspective(950px) translateY(0) rotateY(0deg) scale(1); filter: brightness(1); }
-            }
             @keyframes mlGoldHalo {
               0%, 100% { box-shadow: 0 0 22px rgba(230,195,92,.55), 0 0 42px rgba(245,158,11,.35); }
               50% { box-shadow: 0 0 38px rgba(230,195,92,.95), 0 0 68px rgba(245,158,11,.6); }
@@ -741,7 +736,7 @@ def render_myth_tcg_viewer() -> None:
             .ml-pack-img:hover {filter:brightness(1.15) drop-shadow(0 0 18px rgba(245,158,11,.65)); animation-play-state:paused;}
             .ml-pull-wrap {
               opacity: 0;
-              animation: mlCardDeal 0.72s cubic-bezier(.22,.82,.26,1) forwards;
+              animation: var(--reveal-animation) 0.72s cubic-bezier(.22,.82,.26,1) forwards;
               animation-delay: var(--delay, 0s);
               border-radius: 16px;
             }
@@ -823,6 +818,13 @@ def render_myth_tcg_viewer() -> None:
             mini_pack = f'<img src="{pack_uri}" style="width:86px;border-radius:10px;box-shadow:0 12px 26px rgba(0,0,0,.6);" alt="{pack_civ}"/>' if pack_uri else ""
             _html(
                 f"""
+                <style>
+                @keyframes mlCardDeal{nonce} {{
+                  0% {{ opacity:0; transform:perspective(950px) translateY(38px) rotateY(170deg) scale(.8); filter:brightness(1.75); }}
+                  65% {{ opacity:1; transform:perspective(950px) translateY(-6px) rotateY(-8deg) scale(1.03); filter:brightness(1.16); }}
+                  100% {{ opacity:1; transform:perspective(950px) translateY(0) rotateY(0) scale(1); filter:brightness(1); }}
+                }}
+                </style>
                 <div class="ml-pack-stage" style="padding:14px 20px;">
                   {mini_pack}
                   <div>
@@ -841,7 +843,7 @@ def render_myth_tcg_viewer() -> None:
                 b_txt = "★ FEATURED HIT ★" if is_hit else f"CARD #{idx+1}"
                 with pcols[idx]:
                     _html(
-                        f'<div class="ml-pull-wrap{hit_cls}" style="--delay:{idx * 0.14:.2f}s;">'
+                        f'<div class="ml-pull-wrap{hit_cls}" style="--delay:{idx * 0.14:.2f}s;--reveal-animation:mlCardDeal{nonce};">'
                         f'<div style="text-align:center;"><span class="ml-pull-badge" style="{b_style}">{b_txt}</span></div>'
                         f'{_render_card_html(c, large=False)}'
                         f'</div>'
