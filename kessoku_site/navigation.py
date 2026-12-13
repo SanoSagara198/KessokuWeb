@@ -16,10 +16,10 @@ class Game(NamedTuple):
 
 # Accents match each game's hero and home card.
 GAMES: tuple[Game, ...] = (
-    Game("Revenants", "Revenants", "5v5 tactical shooter", ":material/my_location:", "#F45338"),
-    Game("Heist City", "Heist City", "Open-city crime", ":material/directions_car:", "#FFB84D"),
-    Game("Aura TCG", "Aura! TCG", "Trading card game", ":material/bolt:", "#F43F5E"),
-    Game("Myths & Legends", "Myths & Legends", "Tactical card game", ":material/shield:", "#F59E0B"),
+    Game("Revenants", "REVENANTS", "5v5 tactical shooter", ":material/my_location:", "#F45338"),
+    Game("Heist City", "HEIST CITY", "Open-city crime", ":material/directions_car:", "#FFB84D"),
+    Game("Aura TCG", "AURA! TCG", "Trading card game", ":material/bolt:", "#F43F5E"),
+    Game("Myths & Legends", "MYTHS & LEGENDS", "Tactical card game", ":material/shield:", "#F59E0B"),
 )
 HOME = "Home"
 HOME_ACCENT = "#F45338"
@@ -90,11 +90,11 @@ HEADER_CSS = """
 .st-key-game-tabs .stButton > button [data-testid="stIconMaterial"] {font-size:24px !important; color:var(--tab-accent) !important; flex:none;}
 .st-key-game-tabs .stButton > button p {
  text-align:left; color:#E8ECF2 !important; font-size:15px !important; font-weight:750 !important;
- letter-spacing:.01em !important; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+ font-family:"Source Sans", sans-serif !important; letter-spacing:-.055em !important; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .st-key-game-tabs .stButton > button p::after {
  content:var(--tab-genre); display:block; margin-top:3px; font-size:11.5px; font-weight:600;
- letter-spacing:.02em; color:#8792A2;
+ font-family:"Source Sans", sans-serif; letter-spacing:.02em; color:#8792A2;
 }
 .st-key-game-tabs .stButton > button:hover {background:#1b222c !important; border-color:#323c4a !important;}
 .st-key-game-tabs .stButton > button[kind="primary"] {
@@ -117,6 +117,7 @@ HEADER_CSS = """
 .st-key-mobile-game-tabs [data-testid="stPopoverButton"] p {font-size:17px !important; font-weight:800 !important; color:#fff !important;}
 [data-testid="stPopoverBody"]:has([class*="st-key-main-nav-primary_mobile_"]) {min-width:min(92vw, 360px);}
 [class*="st-key-main-nav-primary_mobile_"] button [data-testid="stIconMaterial"] {color:var(--tab-accent, #F45338) !important; font-size:22px !important;}
+[class*="st-key-main-nav-primary_mobile_"] button p {font-family:"Source Sans", sans-serif !important; font-weight:950 !important; letter-spacing:-.055em !important;}
 [class*="st-key-main-nav-primary_mobile_"] button {min-height:52px !important; font-size:16px !important; border-radius:10px !important; justify-content:flex-start !important;}
 [data-testid="stPopoverBody"] [class*="st-key-main-nav-primary_mobile_"] button[kind="primary"] {
  background:color-mix(in srgb, var(--tab-accent, #F45338) 22%, #141922) !important;

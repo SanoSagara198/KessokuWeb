@@ -767,8 +767,9 @@ def _render_revenants_hero(operators: list[dict]) -> None:
             <div class="k-hero-bar">5V5 TACTICAL SHOOTER &bull; KESSOKU GAMES <span class="rev-status">CLOSED BETA</span></div>
             <h1 class="k-display rev-title">REVENANTS <span class="rev-tags"><span class="rev-mode">[5v5]</span> <span class="rev-mode">[PVP]</span></span></h1>
             <p class="k-lede">
-              Accessible controls. Competitive depth. Four-minute 5v5 top-down battles with cone-based auto-aim,
-              three adaptive loadouts, physics-driven battlegrounds, and squads that queue together.
+              Be reborn as a mighty hero from the past and save a world on the brink of destruction.
+              Gather your strength with friends and new allies, plan your resources, and equip yourself for battle.
+              Death is just another beginning.
             </p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>5v5</strong> TEAM COMBAT</span>
@@ -1391,11 +1392,20 @@ _render_topbar(current_view)
 previous_view = st.session_state.get("_scroll_route")
 st.session_state["_scroll_route"] = current_view
 if previous_view is not None and previous_view != current_view:
-    components.html("""<script>
-      const page = window.parent.document;
-      page.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"]').forEach(el => el.scrollTo({top: 0, behavior: 'instant'}));
-      window.parent.scrollTo({top: 0, behavior: 'instant'});
-    </script>""", height=0, width=0)
+    st.html("""<script>
+      const page = document;
+      const scrollToTop = () => {
+        page.querySelectorAll('[data-testid="stMain"], [data-testid="stAppViewContainer"], [data-testid="stMainBlockContainer"]').forEach(el => {
+          el.scrollTop = 0;
+          for (let parent = el.parentElement; parent; parent = parent.parentElement) parent.scrollTop = 0;
+        });
+        page.documentElement.scrollTop = 0;
+        page.body.scrollTop = 0;
+        window.scrollTo(0, 0);
+      };
+      scrollToTop();
+      [50, 150, 350, 700].forEach(delay => setTimeout(scrollToTop, delay));
+    </script>""", unsafe_allow_javascript=True)
 if current_view not in {"Revenants", "Aura TCG", "Myths & Legends"}:
     st.session_state["_hero_art_active_view"] = current_view
 if current_view == "Privacy":
