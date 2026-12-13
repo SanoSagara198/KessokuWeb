@@ -300,7 +300,7 @@ def render_revenants_mechanics_visualizer(accent: str = "#F45338") -> None:
             """
             <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#FFB84D;margin-bottom:4px;">DYNAMIC ARENAS</div>
             <h3 style="margin:0 0 4px;font-size:22px;font-weight:950;color:#F5F3EE;">Physics-Driven Battlegrounds</h3>
-            <p style="margin:0 0 10px;font-size:13px;color:#9AA4B2;">Squads hunt for clear lines of fire, and cover only moves when an operator shoves it.</p>
+            <p style="margin:0 0 10px;font-size:13px;color:#9AA4B2;">Every weapon style has its own aim cone: operators fire only when an enemy is inside it, and cover only moves when shoved.</p>
             """,
             unsafe_allow_html=True,
         )

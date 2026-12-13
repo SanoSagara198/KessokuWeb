@@ -182,11 +182,20 @@ _ARENA_JS = """
 const WORLD_W = 13, WORLD_H = 9.4;
 const walls = __WALLS__.map(([x0, y0, x1, y1]) => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }));
 const blocks = __BLOCKS__.map(([x0, y0, x1, y1]) => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }));
-const BLUE = '#38BDF8', RED = '#F45338', DOT_R = .3, MAX_HP = 5;
+const BLUE = '#38BDF8', RED = '#F45338', DOT_R = .3, MAX_HP = 6;
 const LANE = DOT_R * 2 + .3;   // gap cover must always leave open
-const SPEED = .95, RANGE = 8.5, AIM_HALF = 18 * Math.PI / 180, FIRE_ARC = 10 * Math.PI / 180;
-const dots = __DOTS__.map(([x, y, team]) => ({ x, y, team, vx: 0, vy: 0, wx: x, wy: y, face: team === 'blue' ? 0 : Math.PI,
-  hp: MAX_HP, alive: true, respawn: 0, cd: rand(.2, .6), target: null, strafe: 1, strafeT: rand(.8, 1.8), hit: 0 }));
+const SPEED = .95, SIGHT = 9, DEG = Math.PI / 180;
+// Weapon styles: cone length (range), cone half-width, fire rate, damage, pellets, accuracy,
+// move speed, turn rate, and the distance they back away from (keep).
+const STYLES = {
+  SNIPER:  { range: 8.2, half: 5 * DEG,  cd: 1.05, dmg: 3, pellets: 1, acc: .9,  speed: .8,  turn: 1.7, keep: 3.0 },
+  RIFLE:   { range: 5.4, half: 14 * DEG, cd: .34,  dmg: 1, pellets: 1, acc: .78, speed: .95, turn: 2.8, keep: 1.6 },
+  SMG:     { range: 3.9, half: 24 * DEG, cd: .17,  dmg: 1, pellets: 1, acc: .58, speed: 1.1, turn: 3.6, keep: 0 },
+  SHOTGUN: { range: 2.7, half: 36 * DEG, cd: .8,   dmg: 1, pellets: 3, acc: .7,  speed: 1.15, turn: 4.2, keep: 0 },
+};
+const dots = __DOTS__.map(([x, y, team, style]) => ({ x, y, team, style, st: STYLES[style], vx: 0, vy: 0, wx: x, wy: y,
+  face: team === 'blue' ? 0 : Math.PI, hp: MAX_HP, alive: true, respawn: 0, cd: rand(.2, .6), target: null, inCone: null,
+  chaseT: 0, strafe: 1, strafeT: rand(.8, 1.8), hit: 0 }));
 const bullets = [], bursts = [];
 const score = { blue: 0, red: 0 };
 const enemyOf = d => dots.filter(e => e.alive && e.team !== d.team);
@@ -302,45 +311,64 @@ function respawn(d) {
   for (let i = 0; i < 40; i++) {
     const x = d.team === 'blue' ? rand(.5, 1.6) : rand(11.4, 12.5), y = rand(.6, 8.8);
     if (openSpot(x, y, DOT_R + .1) && !dots.some(o => o !== d && o.alive && Math.hypot(o.x - x, o.y - y) < .8)) {
-      Object.assign(d, { x, y, vx: 0, vy: 0, hp: MAX_HP, alive: true, target: null, face: d.team === 'blue' ? 0 : Math.PI });
+      Object.assign(d, { x, y, vx: 0, vy: 0, hp: MAX_HP, alive: true, target: null, inCone: null, face: d.team === 'blue' ? 0 : Math.PI });
       newWaypoint(d); return;
     }
   }
   d.respawn = .3;
 }
+function followPath(d, speed) {
+  while (d.path && d.path.length && Math.hypot(d.path[0][0] - d.x, d.path[0][1] - d.y) < .25) d.path.shift();
+  if (!d.path || !d.path.length) return [0, 0];
+  const dx = d.path[0][0] - d.x, dy = d.path[0][1] - d.y, dist = Math.hypot(dx, dy) || 1;
+  return [dx / dist * speed, dy / dist * speed];
+}
 function update(dt) {
   for (const d of dots) {
     if (!d.alive) { d.respawn -= dt; if (d.respawn <= 0) respawn(d); continue; }
     d.hit = Math.max(0, d.hit - dt * 5);
-    // Pick the nearest visible opponent in range.
+    const st = d.st;
+    // Track the nearest opponent in sight; the cone turns toward it.
     const seen = enemyOf(d).map(e => ({ e, dist: Math.hypot(e.x - d.x, e.y - d.y) }))
-      .filter(o => o.dist <= RANGE && clearLine(d, o.e)).sort((a, b) => a.dist - b.dist);
+      .filter(o => o.dist <= SIGHT && clearLine(d, o.e)).sort((a, b) => a.dist - b.dist);
     d.target = seen.length ? seen[0].e : null;
+    // Fire only at an enemy that is inside this operator's own aim cone right now.
+    const inCone = seen.filter(o => o.dist <= st.range + DOT_R &&
+      Math.abs(angleDiff(d.face, Math.atan2(o.e.y - d.y, o.e.x - d.x))) <= st.half + Math.atan2(DOT_R, o.dist));
+    d.inCone = inCone.length ? inCone[0].e : null;
+    d.cd -= dt;
+    if (d.inCone && d.cd <= 0) {
+      const tg = d.inCone, ang = Math.atan2(tg.y - d.y, tg.x - d.x);
+      for (let p = 0; p < st.pellets; p++) {
+        const hit = Math.random() < st.acc, spread = st.pellets > 1 ? (p - (st.pellets - 1) / 2) * st.half * .6 : 0;
+        const off = hit ? 0 : rand(.35, .7) * (Math.random() < .5 ? -1 : 1);
+        const reach = Math.hypot(tg.x - d.x, tg.y - d.y);
+        const ex = hit ? tg.x : d.x + Math.cos(ang + spread) * reach - Math.sin(ang) * off;
+        const ey = hit ? tg.y : d.y + Math.sin(ang + spread) * reach + Math.cos(ang) * off;
+        bullets.push({ from: d, target: tg, x0: d.x, y0: d.y, ex, ey, hit, dmg: st.dmg, t: 0, sniper: d.style === 'SNIPER' });
+      }
+      d.cd = st.cd * rand(.9, 1.1);
+    }
     let wantX = 0, wantY = 0, wantFace = Math.atan2(d.vy, d.vx);
     if (d.target) {
-      // Engage: turn to aim, strafe slowly sideways, fire once lined up.
-      const ang = Math.atan2(d.target.y - d.y, d.target.x - d.x);
+      const ang = Math.atan2(d.target.y - d.y, d.target.x - d.x), dist = Math.hypot(d.target.x - d.x, d.target.y - d.y);
       wantFace = ang;
       d.strafeT -= dt; if (d.strafeT <= 0) { d.strafe *= -1; d.strafeT = rand(.8, 1.8); }
-      wantX = -Math.sin(ang) * d.strafe * .35; wantY = Math.cos(ang) * d.strafe * .35;
-      d.cd -= dt;
-      if (d.cd <= 0 && Math.abs(angleDiff(d.face, ang)) < FIRE_ARC) {
-        const dist = Math.hypot(d.target.x - d.x, d.target.y - d.y), hit = Math.random() < Math.max(.35, .9 - dist * .06);
-        const off = hit ? 0 : rand(.35, .7) * (Math.random() < .5 ? -1 : 1);
-        bullets.push({ from: d, target: d.target, x0: d.x, y0: d.y,
-                       ex: d.target.x - Math.sin(ang) * off, ey: d.target.y + Math.cos(ang) * off, hit, t: 0 });
-        d.cd = rand(.32, .45);
-      }
+      const sx = -Math.sin(ang) * d.strafe * .35, sy = Math.cos(ang) * d.strafe * .35;
+      if (dist > st.range * .85) {
+        // Out of reach for this weapon: route toward the enemy to bring it into the cone.
+        d.chaseT -= dt;
+        if (d.chaseT <= 0 || !d.path || !d.path.length) { d.path = findPath(d, d.target.x, d.target.y) || null; d.pushBlock = null; d.chaseT = .6; }
+        [wantX, wantY] = followPath(d, st.speed);
+      } else if (dist < st.keep) {
+        wantX = -Math.cos(ang) * st.speed * .7 + sx; wantY = -Math.sin(ang) * st.speed * .7 + sy;
+      } else { wantX = sx; wantY = sy; }
     } else {
-      while (d.path && d.path.length && Math.hypot(d.path[0][0] - d.x, d.path[0][1] - d.y) < .25) d.path.shift();
       if (!d.path || !d.path.length) newWaypoint(d);
-      else {
-        const dx = d.path[0][0] - d.x, dy = d.path[0][1] - d.y, dist = Math.hypot(dx, dy) || 1;
-        wantX = dx / dist * SPEED; wantY = dy / dist * SPEED;
-      }
+      [wantX, wantY] = followPath(d, st.speed);
     }
     if (Math.hypot(d.vx, d.vy) > .05 || d.target) {
-      const turn = 3.2 * dt, diff = angleDiff(d.face, wantFace);
+      const turn = d.st.turn * dt, diff = angleDiff(d.face, wantFace);
       d.face += Math.abs(diff) <= turn ? diff : Math.sign(diff) * turn;
     }
     // Smooth steering instead of instant direction flips.
@@ -350,7 +378,7 @@ function update(dt) {
     if (!tryMove(d, nx, ny) && !tryMove(d, nx, d.y) && !tryMove(d, d.x, ny)) {
       d.vx *= .3; d.vy *= .3;
       d.stuck = (d.stuck || 0) + dt;
-      if (d.stuck > .25) { if (d.target) { d.strafe *= -1; d.stuck = 0; } else newWaypoint(d); }
+      if (d.stuck > .25) { if (d.target) { d.strafe *= -1; d.chaseT = 0; d.stuck = 0; } else newWaypoint(d); }
     } else d.stuck = 0;
     // Watchdog: a roaming operator that has barely moved for a second picks a new route.
     d.watch = (d.watch || 0) + dt;
@@ -369,11 +397,11 @@ function update(dt) {
     if (openSpot(b.x + ux, b.y + uy, DOT_R)) { b.x += ux; b.y += uy; }
   }
   for (const b of bullets) {
-    b.t += dt / .14;
+    b.t += dt / (b.sniper ? .1 : .14);
     if (b.t >= 1 && !b.done) {
       b.done = true; const t = b.target;
       if (b.hit && t.alive) {
-        t.hp -= 1; t.hit = 1;
+        t.hp -= b.dmg; t.hit = 1;
         if (t.hp <= 0) {
           t.alive = false; t.respawn = 2.2; score[b.from.team] += 1;
           bursts.push({ x: t.x, y: t.y, team: t.team, t: 0 });
@@ -406,10 +434,10 @@ function draw() {
   // Aim cones (canvas y is flipped, so negate angles).
   for (const d of dots) {
     if (!d.alive) continue;
-    const rgb = d.team === 'blue' ? '56,189,248' : '244,83,56', r = (d.target ? 2.2 : 1.5) * s;
-    ctx.fillStyle = `rgba(${rgb},${d.target ? .2 : .1})`; ctx.strokeStyle = `rgba(${rgb},${d.target ? .6 : .3})`; ctx.lineWidth = 1;
+    const rgb = d.team === 'blue' ? '56,189,248' : '244,83,56', r = d.st.range * s, on = !!d.inCone;
+    ctx.fillStyle = `rgba(${rgb},${on ? .24 : .08})`; ctx.strokeStyle = `rgba(${rgb},${on ? .75 : .28})`; ctx.lineWidth = on ? 1.5 : 1;
     ctx.beginPath(); ctx.moveTo(X(d.x), Y(d.y));
-    ctx.arc(X(d.x), Y(d.y), r, -d.face - AIM_HALF, -d.face + AIM_HALF); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.arc(X(d.x), Y(d.y), r, -d.face - d.st.half, -d.face + d.st.half); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   ctx.lineCap = 'round';
   for (const b of bullets) {
@@ -428,10 +456,12 @@ function draw() {
     ctx.fillStyle = d.hit > .5 ? '#FFFFFF' : (d.team === 'blue' ? BLUE : RED); ctx.strokeStyle = '#F5F3EE'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(X(d.x), Y(d.y), rad, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(X(d.x) - rad, Y(d.y) - rad - 7, rad * 2, 3);
-    ctx.fillStyle = d.team === 'blue' ? BLUE : RED; ctx.fillRect(X(d.x) - rad, Y(d.y) - rad - 7, rad * 2 * d.hp / MAX_HP, 3);
+    ctx.fillStyle = d.team === 'blue' ? BLUE : RED; ctx.fillRect(X(d.x) - rad, Y(d.y) - rad - 7, rad * 2 * Math.max(0, d.hp) / MAX_HP, 3);
+    ctx.font = '800 9px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(245,243,238,.75)';
+    ctx.fillText(d.style, X(d.x), Y(d.y) + rad + 11);
   }
   ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#9AA4B2';
-  ctx.fillText('Operators shove cover to open and close lines of fire', ox, 18);
+  ctx.fillText('Each operator fires only when an enemy is inside its own aim cone', ox, 18);
   ctx.font = '900 12px system-ui, sans-serif'; ctx.textAlign = 'right';
   ctx.fillStyle = RED; ctx.fillText(`RED ${score.red}`, ox + WORLD_W * s, 18);
   const redW = ctx.measureText(`RED ${score.red}`).width;
@@ -454,9 +484,10 @@ ARENA_BLOCKS = [
     (x, y, round(x + 0.65, 3), round(y + 0.65, 3))
     for x, y in ((2.6, 4.375), (9.75, 4.375), (5.75, 2.45), (6.6, 6.3), (6.175, 0.9), (6.175, 7.85))
 ]
+# Each operator carries a weapon style (cone length and width, fire rate) from STYLES in the script.
 ARENA_DOTS = [
-    (1.0, 3.4, "blue"), (1.0, 4.7, "blue"), (1.0, 6.0, "blue"),
-    (12.0, 3.4, "red"), (12.0, 4.7, "red"), (12.0, 6.0, "red"),
+    (1.0, 3.4, "blue", "SNIPER"), (1.0, 4.7, "blue", "RIFLE"), (1.0, 6.0, "blue", "SHOTGUN"),
+    (12.0, 3.4, "red", "SMG"), (12.0, 4.7, "red", "SNIPER"), (12.0, 6.0, "red", "RIFLE"),
 ]
 
 def _page(js: str, label: str) -> str:

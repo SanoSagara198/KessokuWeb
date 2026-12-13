@@ -905,7 +905,8 @@ def heist_city_page() -> None:
     n_skills = len(hc.get("skills", []))
     n_martial = len(hc.get("martial_styles", []))
 
-    _html(
+    # st.html (not st.markdown) so Streamlit's heading styles don't shrink the .k-display title.
+    st.html(
         f"""
         <div class="k-hero" style="--hero-accent:#FFB84D;">
           <div class="k-hero-glow"></div>
