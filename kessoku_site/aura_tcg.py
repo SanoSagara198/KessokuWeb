@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from kessoku_site.art_cache import cache_art
 
 from kessoku_site.icon_filter import filter_icon_url, icon_filter
 
@@ -433,7 +434,7 @@ button[kind="primary"] *, button[data-testid="stBaseButton-primary"] * { color: 
 .aura-name {position:absolute;left:2.3%;top:2%;width:70%;height:9%;background:#17120e url('/app/static/brush_header_banner.png') center/100% 100%;background-blend-mode:multiply;color:#ffe9a6;font:4.8cqw Bangers,cursive;display:flex;align-items:center;padding:0 5%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:1px 2px #161210}.aura-costs {position:absolute;right:1%;top:1%;height:11%;display:flex;align-items:center}.aura-cost {display:grid;place-items:center;width:8.5cqw;height:8.5cqw;background:#fff4d6 url('/app/static/brush_aura_burst.png') center/100% 100%;color:#161210;font:5cqw Bangers,cursive;border-radius:50%}
 .aura-type {position:absolute;top:51.4%;left:3.3%;width:93.4%;height:6.7%;background:url('/app/static/brush_header_banner.png') center/100% 100%,#fef8e8;display:flex;align-items:center;justify-content:space-between;padding:0 5%;box-sizing:border-box;gap:2%;font:700 2.8cqw Arial,sans-serif}.aura-type span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.aura-type b {background:#161210;color:var(--glow);padding:1% 2%;font:800 2.3cqw Arial,sans-serif;white-space:nowrap}
 .aura-rules {position:absolute;top:58.7%;left:2.7%;width:94.6%;height:30%;background:url('/app/static/brush_rules_wash.png') center/100% 100%;display:flex;align-items:center;justify-content:center}.aura-rules-content {width:82%;max-height:84%;overflow:hidden;font:500 2.7cqw/1.2 Arial,sans-serif;color:#161210}.aura-rules-content p {margin:0 0 .25em;font:inherit;line-height:inherit;color:inherit}.aura-rules-content .pip {display:inline;font:inherit;padding:0;border:0;background:none;box-shadow:none}.aura-rules-content .rem {font-size:.85em;font-style:italic;color:#6b5d48}.aura-rules-content .kw {color:var(--accent);font-weight:800}.aura-flavor {font:italic 2.2cqw/1.15 Georgia,serif;color:#645646;margin-top:.45em}
-.aura-footer {position:absolute;left:3%;top:90%;width:68%;height:7.4%;box-sizing:border-box;padding:2% 5%;background:#17120e url('/app/static/brush_header_banner.png') center/100% 100%;background-blend-mode:multiply;color:#ffe9a6;font:800 2.1cqw Arial,sans-serif;display:flex;justify-content:space-between}.aura-stats {position:absolute;right:1%;bottom:1%;width:24%;height:14%;display:grid;place-items:center;background:url('/app/static/brush_aura_burst.png') center/contain no-repeat;color:#161210;font:7cqw Bangers,cursive}.aura-qty {position:absolute;right:2%;top:15%;background:#161210;color:#ffe9a6;border-radius:1em;padding:.2em .5em;font:800 3cqw Arial,sans-serif}.aura-basic .aura-type {top:82.5%}.aura-basic .aura-rules {top:69%;height:13%}.aura-back {transform:rotateY(180deg);background:#0e0e12}.aura-back img {width:100%;height:100%;object-fit:cover}
+.aura-footer {position:absolute;left:3%;top:90%;width:68%;height:7.4%;box-sizing:border-box;padding:2% 5%;background:#17120e url('/app/static/brush_header_banner.png') center/100% 100%;background-blend-mode:multiply;color:#ffe9a6;font:800 2.1cqw Arial,sans-serif;display:flex;justify-content:space-between}.aura-stats {position:absolute;right:1%;bottom:1%;width:24%;height:14%;display:grid;place-items:center;background:url('/app/static/brush_aura_burst.png') center/contain no-repeat;color:#161210;font:7cqw Bangers,cursive}.aura-qty {position:absolute;right:2%;top:15%;background:#161210;color:#ffe9a6;border-radius:1em;padding:.2em .5em;font:800 3cqw Arial,sans-serif}.aura-basic .aura-type {top:82.5%}.aura-basic .aura-rules {top:69%;height:13%}.aura-back {transform:rotateY(180deg);background:#0e0e12}
 
 /* Roblox CardBuilder: painted masks keep the original texture's feathered alpha. */
 .aura-card-wrap {position:relative;min-width:0}
@@ -663,7 +664,7 @@ def local_art_data(relative_path: str) -> str:
     return _cached_art_data(str(path), path.stat().st_mtime_ns)
 
 
-@st.cache_data(show_spinner=False)
+@cache_art
 def _cached_art_data(path_string: str, modified_ns: int) -> str:
     path = Path(path_string)
     mime = "image/jpeg" if path.suffix.lower() in {".jpg", ".jpeg"} else "image/png"
@@ -739,7 +740,6 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
     rarity = "basic" if basic else str(row["rarity"]).lower()
     is_foil = rarity in {"rare", "mythic"} and not (is_land and not basic)
     safe_uid = html.escape(uid, quote=True)
-    back_src = local_art_data("aura_card_back_upright.png") or f"{ASSET_BASE}aura_card_back_upright.png"
 
     # Land palette override for Basic Lands (CardBuilder.GetPalette)
     land_color_cls = color
@@ -830,7 +830,7 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
     return (
         f'<div class="aura-card-wrap{" aura-color-glow" if color_glow else ""}" style="--card-glow:{glow_color};"><label class="card-scene aura-card-scene{" compact" if compact else ""}" for="{safe_uid}">'
         f'<input class="flip-chk" type="checkbox" id="{safe_uid}" {checked}><div class="card-flipper">{face()}'
-        f'<div class="card-face aura-back"><img src="{html.escape(back_src, quote=True)}" alt="Aura card back" loading="lazy"></div></div></label>'
+        '<div class="card-face aura-back" role="img" aria-label="Aura card back"></div></div></label>'
         f'{inspect_html}</div>'
     )
 
@@ -1225,7 +1225,9 @@ KESSOKU_AURA_FX_CSS = """<style>
 
 
 def inject_aura_styles() -> None:
-    st.html(build_ui_texture_css() + COMIC_CSS.replace("/app/static/", ASSET_BASE) + KESSOKU_AURA_FX_CSS)
+    back_src = local_art_data("aura_card_back_upright.png") or f"{ASSET_BASE}aura_card_back_upright.png"
+    back_css = f'<style>.card-face.aura-back {{background: #0e0e12 url("{back_src}") center/cover no-repeat}}</style>'
+    st.html(back_css + build_ui_texture_css() + COMIC_CSS.replace("/app/static/", ASSET_BASE) + KESSOKU_AURA_FX_CSS)
 
 
 @st.dialog("Aura! TCG — Card Inspector", width="large")

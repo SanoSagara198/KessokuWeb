@@ -13,6 +13,7 @@ from typing import Any
 
 import plotly.graph_objects as go
 import streamlit as st
+from kessoku_site.art_cache import cache_art
 from PIL import Image, ImageOps
 
 from kessoku_site.icon_filter import filter_icon_url, icon_filter
@@ -363,7 +364,7 @@ def load_myth_cards() -> list[dict[str, Any]]:
     return _load_myth_cards_cached(_file_stamp(ROOT / "cards.json"))
 
 
-@st.cache_data(show_spinner=False, max_entries=2000)
+@cache_art
 def _myth_asset_b64_cached(rel_path: str, stamp: tuple[int, int]) -> str:
     p = (STATIC_DIR / rel_path).resolve()
     if not p.is_file():
@@ -376,7 +377,7 @@ def _myth_asset_b64(rel_path: str) -> str:
     return _myth_asset_b64_cached(rel_path, _file_stamp((STATIC_DIR / rel_path).resolve()))
 
 
-@st.cache_data(show_spinner=False, max_entries=2000)
+@cache_art
 def _myth_thumbnail_cached(rel_path: str, stamp: tuple[int, int], max_size: int) -> str:
     """Compact artwork for small cards; originals remain available for inspection."""
     path = (STATIC_DIR / rel_path).resolve()

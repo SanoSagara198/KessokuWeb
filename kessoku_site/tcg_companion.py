@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 import streamlit as st
+from kessoku_site.art_cache import cache_art
 from PIL import Image, ImageOps
 
 from kessoku_site.console_menu import console_menu
@@ -91,7 +92,7 @@ _TCG_CSS = """
 
 # --------------------------------------------------------------------------- art
 
-@st.cache_data(show_spinner=False, max_entries=4000)
+@cache_art
 def _thumb_cached(path: str, stamp: int, size: int) -> str:
     try:
         with Image.open(path) as src:
