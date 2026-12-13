@@ -659,6 +659,7 @@ _REV_HERO_CSS = """
 .rev-hero { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:1.5rem; }
 .rev-hero .rev-copy { position:relative; z-index:3; max-width:560px; }
 .rev-hero .k-hero-bar { flex-wrap:wrap; }
+.rev-mode { color:#F45338; white-space:nowrap; }
 .rev-status {
   padding:.28rem .62rem; border-radius:99px; background:#F45338; color:#0B0E12;
   font-size:.62rem; letter-spacing:.1em;
@@ -777,7 +778,7 @@ def _render_revenants_hero(operators: list[dict]) -> None:
           <div class="k-hero-glow"></div>
           <div class="rev-copy">
             <div class="k-hero-bar">5V5 TACTICAL SHOOTER &bull; KESSOKU GAMES <span class="rev-status">CLOSED BETA</span></div>
-            <h1 class="k-display">REVENANTS</h1>
+            <h1 class="k-display">REVENANTS<br><span class="rev-mode">[5v5 PVP]</span></h1>
             <p class="k-lede">
               Accessible controls. Competitive depth. Four-minute 5v5 top-down battles with cone-based auto-aim,
               three adaptive loadouts, physics-driven battlegrounds, and squads that queue together.

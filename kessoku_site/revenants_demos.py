@@ -174,52 +174,31 @@ draw();
 _ARENA_JS = """
 const WORLD_W = 13, WORLD_H = 9.4;
 const walls = __WALLS__.map(([x0, y0, x1, y1]) => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }));
-const blocks = __BLOCKS__.map(([x0, y0, x1, y1]) => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0, fx: x0, fy: y0, tx: x0, ty: y0, k: 1 }));
-const dots = __DOTS__.map(([x, y, team]) => ({ x, y, team, wx: x, wy: y }));
-const BLUE = '#38BDF8', RED = '#F45338', DOT_R = .3;
+const blocks = __BLOCKS__.map(([x0, y0, x1, y1]) => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }));
+const BLUE = '#38BDF8', RED = '#F45338', DOT_R = .3, MAX_HP = 5;
+const SPEED = .95, RANGE = 8.5, AIM_HALF = 18 * Math.PI / 180, FIRE_ARC = 10 * Math.PI / 180;
+const dots = __DOTS__.map(([x, y, team]) => ({ x, y, team, vx: 0, vy: 0, wx: x, wy: y, face: team === 'blue' ? 0 : Math.PI,
+  hp: MAX_HP, alive: true, respawn: 0, cd: rand(.2, .6), target: null, strafe: 1, strafeT: rand(.8, 1.8), hit: 0 }));
+const bullets = [], bursts = [];
+const score = { blue: 0, red: 0 };
+const enemyOf = d => dots.filter(e => e.alive && e.team !== d.team);
 const overlap = (a, b, m) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
-const solids = () => walls.concat(blocks);
+const inBounds = (r, m) => r.x >= m && r.y >= m && r.x + r.w <= WORLD_W - m && r.y + r.h <= WORLD_H - m;
 function circleHits(x, y, r, rect) {
   const cx = Math.max(rect.x, Math.min(x, rect.x + rect.w)), cy = Math.max(rect.y, Math.min(y, rect.y + rect.h));
   return (x - cx) ** 2 + (y - cy) ** 2 < r * r;
 }
-function free(x, y, r) {
+const solids = () => walls.concat(blocks);
+function openSpot(x, y, r) {
   return x > r && y > r && x < WORLD_W - r && y < WORLD_H - r && !solids().some(s => circleHits(x, y, r, s));
 }
-function newWaypoint(d) {
-  // Each team favours its own side but pushes into the middle.
-  for (let i = 0; i < 30; i++) {
-    const x = d.team === 'blue' ? rand(.6, 8.6) : rand(4.4, 12.4), y = rand(.6, 8.8);
-    if (free(x, y, DOT_R + .15)) { d.wx = x; d.wy = y; return; }
-  }
-}
-function pushOut(d, s) {
-  const left = d.x + DOT_R - s.x, right = s.x + s.w - (d.x - DOT_R);
-  const up = d.y + DOT_R - s.y, down = s.y + s.h - (d.y - DOT_R);
-  const m = Math.min(left, right, up, down);
-  if (m === left) d.x -= left; else if (m === right) d.x += right; else if (m === up) d.y -= up; else d.y += down;
-}
-function shiftBlock() {
-  const b = blocks[Math.floor(Math.random() * blocks.length)];
-  if (b.k < 1) return;
-  for (let i = 0; i < 20; i++) {
-    const horiz = Math.random() < .5, step = rand(.7, 1.5) * (Math.random() < .5 ? -1 : 1);
-    const nx = Math.max(.3, Math.min(WORLD_W - .3 - b.w, b.x + (horiz ? step : 0)));
-    const ny = Math.max(.3, Math.min(WORLD_H - .3 - b.h, b.y + (horiz ? 0 : step)));
-    const cand = { x: nx, y: ny, w: b.w, h: b.h };
-    if (walls.some(s => overlap(cand, s, .12)) || blocks.some(o => o !== b && overlap(cand, o, .12))) continue;
-    if (dots.some(d => circleHits(d.x, d.y, DOT_R + .1, cand))) continue;
-    Object.assign(b, { fx: b.x, fy: b.y, tx: nx, ty: ny, k: 0 });
-    return;
-  }
-}
+function angleDiff(a, b) { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
 function clearLine(a, b) {
-  // Liang-Barsky segment test against every solid.
+  // Liang-Barsky: does the segment a-b cross any wall or cover block?
   for (const s of solids()) {
-    let t0 = 0, t1 = 1;
+    let t0 = 0, t1 = 1, hit = true;
     const dx = b.x - a.x, dy = b.y - a.y;
     const p = [-dx, dx, -dy, dy], q = [a.x - s.x, s.x + s.w - a.x, a.y - s.y, s.y + s.h - a.y];
-    let hit = true;
     for (let i = 0; i < 4; i++) {
       if (p[i] === 0) { if (q[i] < 0) { hit = false; break; } continue; }
       const r = q[i] / p[i];
@@ -230,24 +209,151 @@ function clearLine(a, b) {
   }
   return true;
 }
-let shiftTimer = .6, pulse = 0;
-function update(dt) {
-  pulse += dt;
-  shiftTimer -= dt;
-  if (shiftTimer <= 0) { shiftBlock(); shiftTimer = rand(.9, 1.6); }
+// Coarse grid over the static walls; cover blocks are pushable, so paths may go through them.
+const CELL = .5, GW = Math.ceil(WORLD_W / CELL), GH = Math.ceil(WORLD_H / CELL);
+const wallCell = [];
+for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) {
+  const x = (cx + .5) * CELL, y = (cy + .5) * CELL;
+  wallCell.push(x < DOT_R || y < DOT_R || x > WORLD_W - DOT_R || y > WORLD_H - DOT_R
+                || walls.some(w => circleHits(x, y, DOT_R + .1, w)));
+}
+const cellOf = (x, y) => [Math.max(0, Math.min(GW - 1, Math.floor(x / CELL))), Math.max(0, Math.min(GH - 1, Math.floor(y / CELL)))];
+function findPath(d, tx, ty) {
+  const [sx, sy] = cellOf(d.x, d.y), [gx, gy] = cellOf(tx, ty);
+  if (wallCell[gy * GW + gx]) return null;
+  const prev = new Int32Array(GW * GH).fill(-1), start = sy * GW + sx, goal = gy * GW + gx;
+  const queue = [start]; prev[start] = start;
+  while (queue.length) {
+    const c = queue.shift(); if (c === goal) break;
+    const cx = c % GW, cy = (c - cx) / GW;
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+      const n = ny * GW + nx;
+      if (prev[n] !== -1 || wallCell[n]) continue;
+      if (dx && dy && (wallCell[cy * GW + nx] || wallCell[ny * GW + cx])) continue;  // no corner cutting
+      prev[n] = c; queue.push(n);
+    }
+  }
+  if (prev[goal] === -1) return null;
+  const pts = [];
+  for (let c = goal; c !== start; c = prev[c]) { const cx = c % GW; pts.push([(cx + .5) * CELL, ((c - cx) / GW + .5) * CELL]); }
+  pts.reverse(); pts[pts.length - 1] = [tx, ty];
+  return pts;
+}
+function setGoal(d, x, y) {
+  const p = findPath(d, x, y);
+  if (!p || !p.length) return false;
+  d.path = p; d.wx = x; d.wy = y; return true;
+}
+function newWaypoint(d) {
+  d.stuck = 0;
+  const foes = enemyOf(d), roll = Math.random();
+  if (roll < .45 && foes.length) {
+    // Hunt: head toward an opponent's area.
+    const f = foes[Math.floor(Math.random() * foes.length)];
+    for (let i = 0; i < 12; i++) if (setGoal(d, f.x + rand(-1.5, 1.5), f.y + rand(-1.5, 1.5))) return;
+  } else if (roll < .65) {
+    // Shove: walk through a nearby cover block, pushing it toward the enemy side.
+    const near = blocks.map(b => ({ b, cx: b.x + b.w / 2, cy: b.y + b.h / 2 }))
+      .filter(o => Math.hypot(o.cx - d.x, o.cy - d.y) < 4).sort(() => Math.random() - .5)[0];
+    if (near) {
+      const push = d.team === 'blue' ? 1 : -1;
+      if (setGoal(d, Math.max(.6, Math.min(WORLD_W - .6, near.cx + push * (near.b.w / 2 + .8))), near.cy)) return;
+    }
+  }
+  for (let i = 0; i < 30; i++) {
+    const x = d.team === 'blue' ? rand(.7, 10) : rand(3, 12.3), y = rand(.7, 8.7);
+    if (openSpot(x, y, DOT_R + .15) && setGoal(d, x, y)) return;
+  }
+}
+function tryMove(d, nx, ny) {
+  if (nx < DOT_R || ny < DOT_R || nx > WORLD_W - DOT_R || ny > WORLD_H - DOT_R) return false;
+  if (walls.some(w => circleHits(nx, ny, DOT_R, w))) return false;
+  if (dots.some(o => o !== d && o.alive && Math.hypot(o.x - nx, o.y - ny) < DOT_R * 2)) return false;
   for (const b of blocks) {
-    if (b.k >= 1) continue;
-    b.k = Math.min(1, b.k + dt / .9);
-    const e = b.k < .5 ? 2 * b.k * b.k : 1 - (-2 * b.k + 2) ** 2 / 2;
-    b.x = b.fx + (b.tx - b.fx) * e; b.y = b.fy + (b.ty - b.fy) * e;
-    for (const d of dots) if (circleHits(d.x, d.y, DOT_R, b)) pushOut(d, b);
+    if (!circleHits(nx, ny, DOT_R, b)) continue;
+    // Cover only moves when an operator walks into it: shove it along the dominant axis.
+    const dx = nx - d.x, dy = ny - d.y, horiz = Math.abs(dx) >= Math.abs(dy);
+    const moved = { x: b.x + (horiz ? dx : 0), y: b.y + (horiz ? 0 : dy), w: b.w, h: b.h };
+    if (!inBounds(moved, .2) || walls.some(w => overlap(moved, w, .05)) || blocks.some(o => o !== b && overlap(moved, o, .05))
+        || dots.some(o => o !== d && o.alive && circleHits(o.x, o.y, DOT_R, moved))) return false;
+    b.x = moved.x; b.y = moved.y;
+    if (circleHits(nx, ny, DOT_R, b)) return false;
   }
+  d.x = nx; d.y = ny; return true;
+}
+function respawn(d) {
+  for (let i = 0; i < 40; i++) {
+    const x = d.team === 'blue' ? rand(.5, 1.6) : rand(11.4, 12.5), y = rand(.6, 8.8);
+    if (openSpot(x, y, DOT_R + .1) && !dots.some(o => o !== d && o.alive && Math.hypot(o.x - x, o.y - y) < .8)) {
+      Object.assign(d, { x, y, vx: 0, vy: 0, hp: MAX_HP, alive: true, target: null, face: d.team === 'blue' ? 0 : Math.PI });
+      newWaypoint(d); return;
+    }
+  }
+  d.respawn = .3;
+}
+function update(dt) {
   for (const d of dots) {
-    const dx = d.wx - d.x, dy = d.wy - d.y, dist = Math.hypot(dx, dy);
-    if (dist < .1) { newWaypoint(d); continue; }
-    const sp = 1.35 * dt, nx = d.x + dx / dist * Math.min(sp, dist), ny = d.y + dy / dist * Math.min(sp, dist);
-    if (free(nx, ny, DOT_R)) { d.x = nx; d.y = ny; } else newWaypoint(d);
+    if (!d.alive) { d.respawn -= dt; if (d.respawn <= 0) respawn(d); continue; }
+    d.hit = Math.max(0, d.hit - dt * 5);
+    // Pick the nearest visible opponent in range.
+    const seen = enemyOf(d).map(e => ({ e, dist: Math.hypot(e.x - d.x, e.y - d.y) }))
+      .filter(o => o.dist <= RANGE && clearLine(d, o.e)).sort((a, b) => a.dist - b.dist);
+    d.target = seen.length ? seen[0].e : null;
+    let wantX = 0, wantY = 0, wantFace = Math.atan2(d.vy, d.vx);
+    if (d.target) {
+      // Engage: turn to aim, strafe slowly sideways, fire once lined up.
+      const ang = Math.atan2(d.target.y - d.y, d.target.x - d.x);
+      wantFace = ang;
+      d.strafeT -= dt; if (d.strafeT <= 0) { d.strafe *= -1; d.strafeT = rand(.8, 1.8); }
+      wantX = -Math.sin(ang) * d.strafe * .35; wantY = Math.cos(ang) * d.strafe * .35;
+      d.cd -= dt;
+      if (d.cd <= 0 && Math.abs(angleDiff(d.face, ang)) < FIRE_ARC) {
+        const dist = Math.hypot(d.target.x - d.x, d.target.y - d.y), hit = Math.random() < Math.max(.35, .9 - dist * .06);
+        const off = hit ? 0 : rand(.35, .7) * (Math.random() < .5 ? -1 : 1);
+        bullets.push({ from: d, target: d.target, x0: d.x, y0: d.y,
+                       ex: d.target.x - Math.sin(ang) * off, ey: d.target.y + Math.cos(ang) * off, hit, t: 0 });
+        d.cd = rand(.32, .45);
+      }
+    } else {
+      while (d.path && d.path.length && Math.hypot(d.path[0][0] - d.x, d.path[0][1] - d.y) < .25) d.path.shift();
+      if (!d.path || !d.path.length) newWaypoint(d);
+      else {
+        const dx = d.path[0][0] - d.x, dy = d.path[0][1] - d.y, dist = Math.hypot(dx, dy) || 1;
+        wantX = dx / dist * SPEED; wantY = dy / dist * SPEED;
+      }
+    }
+    if (Math.hypot(d.vx, d.vy) > .05 || d.target) {
+      const turn = 3.2 * dt, diff = angleDiff(d.face, wantFace);
+      d.face += Math.abs(diff) <= turn ? diff : Math.sign(diff) * turn;
+    }
+    // Smooth steering instead of instant direction flips.
+    const k = Math.min(1, dt * 4);
+    d.vx += (wantX - d.vx) * k; d.vy += (wantY - d.vy) * k;
+    const nx = d.x + d.vx * dt, ny = d.y + d.vy * dt;
+    if (!tryMove(d, nx, ny) && !tryMove(d, nx, d.y) && !tryMove(d, d.x, ny)) {
+      d.vx *= .3; d.vy *= .3;
+      d.stuck = (d.stuck || 0) + dt;
+      if (d.stuck > .5 && !d.target) newWaypoint(d);
+    } else d.stuck = 0;
   }
+  for (const b of bullets) {
+    b.t += dt / .14;
+    if (b.t >= 1 && !b.done) {
+      b.done = true; const t = b.target;
+      if (b.hit && t.alive) {
+        t.hp -= 1; t.hit = 1;
+        if (t.hp <= 0) {
+          t.alive = false; t.respawn = 2.2; score[b.from.team] += 1;
+          bursts.push({ x: t.x, y: t.y, team: t.team, t: 0 });
+        }
+      }
+    }
+  }
+  while (bullets.length && bullets[0].done) bullets.shift();
+  for (const s of bursts) s.t += dt / .7;
+  while (bursts.length && bursts[0].t >= 1) bursts.shift();
 }
 function draw() {
   ctx.clearRect(0, 0, W, H);
@@ -262,31 +368,47 @@ function draw() {
   ctx.stroke();
   ctx.fillStyle = 'rgba(130,145,140,.45)';
   for (const w of walls) ctx.fillRect(X(w.x), Y(w.y + w.h), w.w * s, w.h * s);
-  // Sightlines between opposing operators with nothing in the way.
-  ctx.setLineDash([5, 5]); ctx.lineDashOffset = -pulse * 20; ctx.lineWidth = 1.5;
-  for (const a of dots) if (a.team === 'blue') for (const b of dots) if (b.team === 'red') {
-    if (Math.hypot(a.x - b.x, a.y - b.y) < 9 && clearLine(a, b)) {
-      ctx.strokeStyle = 'rgba(245,243,238,.45)';
-      ctx.beginPath(); ctx.moveTo(X(a.x), Y(a.y)); ctx.lineTo(X(b.x), Y(b.y)); ctx.stroke();
-    }
-  }
-  ctx.setLineDash([]);
   for (const b of blocks) {
-    if (b.k < 1) {
-      ctx.strokeStyle = `rgba(255,184,77,${.5 * (1 - b.k)})`; ctx.lineWidth = 1;
-      ctx.strokeRect(X(b.fx), Y(b.fy + b.h), b.w * s, b.h * s);
-    }
     ctx.fillStyle = RED; ctx.strokeStyle = '#FFB84D'; ctx.lineWidth = 1.5;
     ctx.fillRect(X(b.x), Y(b.y + b.h), b.w * s, b.h * s);
     ctx.strokeRect(X(b.x), Y(b.y + b.h), b.w * s, b.h * s);
   }
+  // Aim cones (canvas y is flipped, so negate angles).
   for (const d of dots) {
-    ctx.fillStyle = d.team === 'blue' ? BLUE : RED; ctx.strokeStyle = '#F5F3EE'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(X(d.x), Y(d.y), Math.max(5, DOT_R * s * .9), 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    if (!d.alive) continue;
+    const rgb = d.team === 'blue' ? '56,189,248' : '244,83,56', r = (d.target ? 2.2 : 1.5) * s;
+    ctx.fillStyle = `rgba(${rgb},${d.target ? .2 : .1})`; ctx.strokeStyle = `rgba(${rgb},${d.target ? .6 : .3})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X(d.x), Y(d.y));
+    ctx.arc(X(d.x), Y(d.y), r, -d.face - AIM_HALF, -d.face + AIM_HALF); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-  ctx.fillStyle = '#9AA4B2'; ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('Movable cover creates emergent sightlines mid-match', ox, 18);
+  ctx.lineCap = 'round';
+  for (const b of bullets) {
+    const k = Math.min(1, b.t), k0 = Math.max(0, k - .35);
+    const x0 = b.x0 + (b.ex - b.x0) * k0, y0 = b.y0 + (b.ey - b.y0) * k0, x1 = b.x0 + (b.ex - b.x0) * k, y1 = b.y0 + (b.ey - b.y0) * k;
+    ctx.strokeStyle = b.from.team === 'blue' ? 'rgba(186,236,255,.95)' : 'rgba(255,214,160,.95)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X(x0), Y(y0)); ctx.lineTo(X(x1), Y(y1)); ctx.stroke();
+  }
+  for (const b of bursts) {
+    ctx.strokeStyle = b.team === 'blue' ? `rgba(56,189,248,${1 - b.t})` : `rgba(244,83,56,${1 - b.t})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(b.x), Y(b.y), (.3 + b.t * 1.1) * s, 0, 2 * Math.PI); ctx.stroke();
+  }
+  const rad = Math.max(5, DOT_R * s * .9);
+  for (const d of dots) {
+    if (!d.alive) continue;
+    ctx.fillStyle = d.hit > .5 ? '#FFFFFF' : (d.team === 'blue' ? BLUE : RED); ctx.strokeStyle = '#F5F3EE'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(d.x), Y(d.y), rad, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(X(d.x) - rad, Y(d.y) - rad - 7, rad * 2, 3);
+    ctx.fillStyle = d.team === 'blue' ? BLUE : RED; ctx.fillRect(X(d.x) - rad, Y(d.y) - rad - 7, rad * 2 * d.hp / MAX_HP, 3);
+  }
+  ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#9AA4B2';
+  ctx.fillText('Operators shove cover to open and close lines of fire', ox, 18);
+  ctx.font = '900 12px system-ui, sans-serif'; ctx.textAlign = 'right';
+  ctx.fillStyle = RED; ctx.fillText(`RED ${score.red}`, ox + WORLD_W * s, 18);
+  const redW = ctx.measureText(`RED ${score.red}`).width;
+  ctx.fillStyle = '#9AA4B2'; ctx.fillText('\u00b7', ox + WORLD_W * s - redW - 6, 18);
+  ctx.fillStyle = BLUE; ctx.fillText(`BLUE ${score.blue}`, ox + WORLD_W * s - redW - 16, 18);
 }
+dots.forEach(newWaypoint);
 run(dt => { update(dt); draw(); });
 draw();
 """
@@ -327,4 +449,4 @@ def render_arena_demo(height: int = 380) -> None:
         .replace("__BLOCKS__", json.dumps(ARENA_BLOCKS))
         .replace("__DOTS__", json.dumps(ARENA_DOTS))
     )
-    components.html(_page(js, "Animated top-down arena with moving operators and shifting cover"), height=height)
+    components.html(_page(js, "Animated top-down firefight where operators aim, shoot and push cover"), height=height)

@@ -123,14 +123,20 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
         st.info("Weapon catalog unavailable.")
         return
 
-    tab_armory, tab_loadouts = st.tabs([f"🔫 {len(weapons)}-WEAPON ARMORY", "🎒 3-LOADOUT ADAPTIVE BUILDER"])
-
-    with tab_armory:
+    with st.container(key="rev-armory"):
         st.html(_ARMORY_CSS)
         for slot in ("Main", "Secondary", "Special"):
             _render_armory_compartment(slot, [w for w in weapons if w.get("slot") == slot])
 
-    with tab_loadouts:
+    _html(
+        f"""
+        <div style="margin:.6rem 0 .9rem;">
+          <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{accent};">LOADOUT BUILDER</div>
+          <h3 style="margin:4px 0 0;font-size:26px;font-weight:950;color:#F5F3EE;">3 Adaptive Loadouts</h3>
+        </div>
+        """
+    )
+    with st.container(key="rev-loadout-builder"):
         mains = [w for w in weapons if w.get("slot") == "Main"]
         secs = [w for w in weapons if w.get("slot") == "Secondary"]
         specs = [w for w in weapons if w.get("slot") == "Special"]
@@ -368,7 +374,7 @@ def render_revenants_mechanics_visualizer(accent: str = "#F45338") -> None:
             """
             <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#FFB84D;margin-bottom:4px;">DYNAMIC ARENAS</div>
             <h3 style="margin:0 0 4px;font-size:22px;font-weight:950;color:#F5F3EE;">Physics-Driven Battlegrounds</h3>
-            <p style="margin:0 0 10px;font-size:13px;color:#9AA4B2;">Cover shifts mid-match, opening and closing sightlines between squads.</p>
+            <p style="margin:0 0 10px;font-size:13px;color:#9AA4B2;">Squads hunt for clear lines of fire, and cover only moves when an operator shoves it.</p>
             """,
             unsafe_allow_html=True,
         )
