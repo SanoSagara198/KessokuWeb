@@ -656,10 +656,12 @@ def _choose_revenants_squad(names: list[str], size: int = 5) -> list[str]:
 
 _REV_HERO_CSS = """
 <style>
-.rev-hero { grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:1.5rem; }
-.rev-hero .rev-copy { position:relative; z-index:3; max-width:560px; }
+.rev-hero { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:1.5rem; min-height:0; }
+.rev-hero .rev-copy { position:relative; z-index:3; max-width:660px; }
 .rev-hero .k-hero-bar { flex-wrap:wrap; }
-.rev-mode { color:#F45338; white-space:nowrap; }
+/* One line on landscape screens; the mode tag drops below the name on vertical ones. */
+.rev-title { white-space:nowrap; }
+.rev-mode { color:#F45338; white-space:nowrap; font-size:.5em; letter-spacing:-.03em; margin-left:.1em; }
 .rev-status {
   padding:.28rem .62rem; border-radius:99px; background:#F45338; color:#0B0E12;
   font-size:.62rem; letter-spacing:.1em;
@@ -676,9 +678,9 @@ _REV_HERO_CSS = """
 }
 .rev-squad {
   --pad:clamp(2rem,4.2vw,3.8rem);
-  --w:clamp(140px,16vw,240px);
-  position:relative; align-self:stretch; min-height:440px;
-  margin:calc(-1 * var(--pad)) 0;
+  --w:clamp(130px,15vw,230px);
+  position:relative; align-self:stretch; min-height:400px;
+  margin:calc(-1 * var(--pad)) 0 calc(-1 * var(--pad)) 2.5rem;
 }
 .rev-squad:before {
   content:""; position:absolute; left:50%; bottom:70px; width:min(560px,110%); height:420px;
@@ -738,6 +740,8 @@ _REV_HERO_CSS = """
 @keyframes revRise { from { opacity:0; translate:0 26px; } to { opacity:1; translate:0 0; } }
 @media (max-width:980px), (orientation:portrait) {
   .rev-hero { grid-template-columns:1fr; gap:0; }
+  .rev-title { white-space:normal; }
+  .rev-mode { display:block; font-size:1em; letter-spacing:inherit; margin-left:0; }
   .rev-squad { min-height:300px; margin:0 calc(-1 * var(--pad)) calc(-1 * var(--pad)); --w:clamp(96px,24vw,170px); }
   .rev-squad:before { height:300px; bottom:40px; }
   .rev-op { bottom:30px; }
@@ -778,7 +782,7 @@ def _render_revenants_hero(operators: list[dict]) -> None:
           <div class="k-hero-glow"></div>
           <div class="rev-copy">
             <div class="k-hero-bar">5V5 TACTICAL SHOOTER &bull; KESSOKU GAMES <span class="rev-status">CLOSED BETA</span></div>
-            <h1 class="k-display">REVENANTS<br><span class="rev-mode">[5v5 PVP]</span></h1>
+            <h1 class="k-display rev-title">REVENANTS <span class="rev-mode">[5v5 PVP]</span></h1>
             <p class="k-lede">
               Accessible controls. Competitive depth. Four-minute 5v5 top-down battles with cone-based auto-aim,
               three adaptive loadouts, physics-driven battlegrounds, and squads that queue together.

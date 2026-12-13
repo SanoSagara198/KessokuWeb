@@ -210,6 +210,25 @@ function openSpot(x, y, r) {
   return x > r && y > r && x < WORLD_W - r && y < WORLD_H - r && !solids().some(s => circleHits(x, y, r, s));
 }
 function angleDiff(a, b) { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
+function rayDist(x, y, ang, max) {
+  // Distance along a ray until it meets a wall, a cover block or the arena edge (capped at max).
+  const dx = Math.cos(ang), dy = Math.sin(ang);
+  let best = max;
+  if (dx > 1e-9) best = Math.min(best, (WORLD_W - x) / dx); else if (dx < -1e-9) best = Math.min(best, -x / dx);
+  if (dy > 1e-9) best = Math.min(best, (WORLD_H - y) / dy); else if (dy < -1e-9) best = Math.min(best, -y / dy);
+  for (const s of solids()) {
+    let t0 = 0, t1 = best, ok = true;
+    const p = [-dx, dx, -dy, dy], q = [x - s.x, s.x + s.w - x, y - s.y, s.y + s.h - y];
+    for (let i = 0; i < 4 && ok; i++) {
+      if (Math.abs(p[i]) < 1e-12) { if (q[i] < 0) ok = false; continue; }
+      const r = q[i] / p[i];
+      if (p[i] < 0) { if (r > t1) ok = false; else if (r > t0) t0 = r; }
+      else { if (r < t0) ok = false; else if (r < t1) t1 = r; }
+    }
+    if (ok && t0 < best) best = t0;
+  }
+  return best;
+}
 function clearLine(a, b) {
   // Liang-Barsky: does the segment a-b cross any wall or cover block?
   for (const s of solids()) {
@@ -434,10 +453,16 @@ function draw() {
   // Aim cones (canvas y is flipped, so negate angles).
   for (const d of dots) {
     if (!d.alive) continue;
-    const rgb = d.team === 'blue' ? '56,189,248' : '244,83,56', r = d.st.range * s, on = !!d.inCone;
+    const rgb = d.team === 'blue' ? '56,189,248' : '244,83,56', on = !!d.inCone;
     ctx.fillStyle = `rgba(${rgb},${on ? .24 : .08})`; ctx.strokeStyle = `rgba(${rgb},${on ? .75 : .28})`; ctx.lineWidth = on ? 1.5 : 1;
+    // Cast the cone as a fan of rays so it stops at walls and cover.
+    const n = Math.max(8, Math.ceil(d.st.half * 2 / (1.5 * DEG)));
     ctx.beginPath(); ctx.moveTo(X(d.x), Y(d.y));
-    ctx.arc(X(d.x), Y(d.y), r, -d.face - d.st.half, -d.face + d.st.half); ctx.closePath(); ctx.fill(); ctx.stroke();
+    for (let i = 0; i <= n; i++) {
+      const a = d.face - d.st.half + (2 * d.st.half * i) / n, len = rayDist(d.x, d.y, a, d.st.range);
+      ctx.lineTo(X(d.x + Math.cos(a) * len), Y(d.y + Math.sin(a) * len));
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   ctx.lineCap = 'round';
   for (const b of bullets) {

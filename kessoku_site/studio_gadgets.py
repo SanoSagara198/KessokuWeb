@@ -51,15 +51,13 @@ def render_revenants_operators_gadget(accent: str = "#F45338") -> None:
         op_img = operator_image(op["name"])
         op_accent = op.get("accent") or accent
         with inspect_col:
-            rank_lvl = st.slider("Operator Rank Level", 1, 10, 1, key="rev_op_lvl")
-            cur_hp = int(op["hp"]) + int(op["hpPerLevel"]) * (rank_lvl - 1)
             max_hp = int(op["hp"]) + int(op["hpPerLevel"]) * 9
             _html(
                 f"""
                 <div class="k-gadget" style="border-top:4px solid {op_accent};">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
                     <span style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{op_accent};">OPERATOR #{op['number']:02d}</span>
-                    <span class="k-chip" style="border-color:{op_accent};color:{op_accent};">LVL {rank_lvl} / 10</span>
+                    <span class="k-chip" style="border-color:{op_accent};color:{op_accent};">RANKS 1&ndash;10</span>
                   </div>
                   <div style="display:flex;gap:16px;align-items:center;margin:8px 0 18px;">
                     {f'<img src="{op_img}" alt="{op["name"]}" style="width:112px;aspect-ratio:3/4;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));">' if op_img else ''}
@@ -68,12 +66,11 @@ def render_revenants_operators_gadget(accent: str = "#F45338") -> None:
                       <div style="font-size:13px;font-weight:850;letter-spacing:.12em;color:#9AA4B2;">{op['classification']}</div>
                     </div>
                   </div>
-                  {_bar_html("HEALTH (CURRENT RANK)", f"{cur_hp:,} HP", (cur_hp / 16500) * 100, op_accent)}
-                  {_bar_html("BASE HEALTH (LVL 1)", f"{op['hp']:,} HP", (op['hp'] / 7500) * 100, "#38BDF8")}
+                  {_bar_html("BASE HEALTH (RANK 1)", f"{op['hp']:,} HP", (op['hp'] / 7500) * 100, "#38BDF8")}
+                  {_bar_html("MAX HEALTH (RANK 10)", f"{max_hp:,} HP", (max_hp / 16500) * 100, op_accent)}
                   {_bar_html("PASSIVE RECOVERY", f"{op['hpRecoveryPerSecond']} HP/s", (op['hpRecoveryPerSecond'] / 188) * 100, "#34D399")}
                   {_bar_html("SCALING PER RANK", f"+{op['hpPerLevel']:,} HP / LVL", 100, "#FFB84D")}
                   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
-                    <span class="k-chip">MAX HP: {max_hp:,}</span>
                     <span class="k-chip">EVASION: {op.get('dodgeAbility', 'dodge').upper()}</span>
                     <span class="k-chip">NO RARITY TIERS</span>
                   </div>
@@ -160,9 +157,9 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
 
 
 _ARMORY_SLOTS = {
-    "Main": ("#F45338", "MAIN WEAPONS", "Primary firearms that set your loadout's role: rifles, shotguns, SMGs, snipers and machine guns."),
-    "Secondary": ("#38BDF8", "SECONDARY WEAPONS", "Sidearms and melee for the close fight: pistols, axes, hammers, swords and shields."),
-    "Special": ("#FFB84D", "SPECIALS", "Two tactical slots per loadout: grenades, explosives, gadgets and utility."),
+    "Main": ("#F45338", "MAIN WEAPONS"),
+    "Secondary": ("#38BDF8", "SECONDARY WEAPONS"),
+    "Special": ("#FFB84D", "SPECIALS"),
 }
 
 _ARMORY_CSS = """
@@ -183,41 +180,34 @@ def _render_armory_compartment(slot: str, slot_weps: list[dict[str, Any]]) -> No
     """One self-contained display per weapon slot: its own filter, picker, inspector and chart."""
     if not slot_weps:
         return
-    color, title, blurb = _ARMORY_SLOTS[slot]
+    color, title = _ARMORY_SLOTS[slot]
     key = slot.lower()
     with st.container(key=f"rev-armory-{key}"):
         _html(
             f"""
-            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
-              <div>
-                <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{color};">{slot.upper()} SLOT</div>
-                <h3 style="margin:4px 0 0;font-size:26px;font-weight:950;color:#F5F3EE;">{title} <span style="color:{color};">&middot; {len(slot_weps)}</span></h3>
-              </div>
-              <p style="margin:0;max-width:52ch;font-size:13px;color:#9AA4B2;">{blurb}</p>
+            <div style="margin-bottom:10px;">
+              <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{color};">{slot.upper()} SLOT</div>
+              <h3 style="margin:4px 0 0;font-size:26px;font-weight:950;color:#F5F3EE;">{title} <span style="color:{color};">&middot; {len(slot_weps)}</span></h3>
             </div>
             """
         )
-        subs = sorted({str(w.get("sub", "")) for w in slot_weps if w.get("sub")})
-        sub_first: dict[str, str] = {}
-        for w in slot_weps:
-            sub_first.setdefault(str(w.get("sub", "")), w["name"])
-        sel_subs = icon_filter(
-            "Category",
-            [
-                {"id": sb, "title": sb, "image": weapon_image(sub_first[sb]), "photo": True,
-                 "count": sum(1 for w in slot_weps if w.get("sub") == sb)}
-                for sb in subs
-            ],
-            key=f"rev_wep_subs_{key}",
-            accent=color,
-        )
-        filtered = [w for w in slot_weps if not sel_subs or w.get("sub") in sel_subs]
-        if not filtered:
-            st.warning("No weapons match.")
-            return
-
         pick_col, inspect_col = st.columns([1.45, 1.0], gap="large")
         with pick_col:
+            subs = sorted({str(w.get("sub", "")) for w in slot_weps if w.get("sub")})
+            sub_first: dict[str, str] = {}
+            for w in slot_weps:
+                sub_first.setdefault(str(w.get("sub", "")), w["name"])
+            sel_subs = icon_filter(
+                "Category",
+                [
+                    {"id": sb, "title": sb, "image": weapon_image(sub_first[sb]), "photo": True,
+                     "count": sum(1 for w in slot_weps if w.get("sub") == sb)}
+                    for sb in subs
+                ],
+                key=f"rev_wep_subs_{key}",
+                accent=color,
+            )
+            filtered = [w for w in slot_weps if not sel_subs or w.get("sub") in sel_subs] or slot_weps
             w_name = image_picker(
                 f"Inspect {slot} Weapon",
                 weapon_options(filtered),

@@ -26,7 +26,8 @@ _HTML = """
 
 _CSS = """
 :host { display: block; }
-.kf { --accent: #F45338; --size: 52px; font-family: var(--st-font, sans-serif); color: #F5F3EE; }
+.kf { --accent: #F45338; --size: 52px; font-family: var(--st-font, sans-serif); color: #F5F3EE;
+      display: inline-block; max-width: 100%; vertical-align: top; }
 .kf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 6px; }
 .kf-label { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #9AA4B2; }
 .kf-current { font-size: 12px; font-weight: 800; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
