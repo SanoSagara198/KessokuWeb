@@ -371,6 +371,60 @@ def fetch_player_profile(user_id: str | int) -> tuple[dict[str, Any], str]:
 
 
 @st.cache_data(ttl=300, show_spinner=False)
+def _normalize_revenants_match(entry: dict[str, Any], uid_str: str) -> dict[str, Any]:
+    """Compact one PlayerHistoryStore entry: match facts plus scoreboard rows
+    [name, team, isBot, kills, deaths, assists, damage, isMe] (both row formats the game has used)."""
+    if "rows" in entry:  # already compact (local snapshot)
+        return entry
+
+    def n(x: Any) -> int:
+        try:
+            return int(round(float(x)))
+        except (TypeError, ValueError):
+            return 0
+
+    sb = entry.get("scoreboard") if isinstance(entry.get("scoreboard"), dict) else {}
+    ps = entry.get("playerSummary") if isinstance(entry.get("playerSummary"), dict) else {}
+    rw = entry.get("rewards") if isinstance(entry.get("rewards"), dict) else {}
+    me = f"P_{uid_str}"
+    rows = []
+    for r in entry.get("scoreboardRows") or []:
+        if isinstance(r, list) and len(r) >= 9:
+            rows.append([str(r[1]), str(r[2]), 1 if r[3] else 0, n(r[4]), n(r[5]), n(r[6]), n(r[8]), 1 if r[0] == me else 0])
+        elif isinstance(r, dict):
+            rows.append([str(r.get("displayName") or ""), str(r.get("team") or ""), 1 if r.get("isBot") else 0, n(r.get("kills")),
+                         n(r.get("deaths")), n(r.get("assists")), n(r.get("damage")), 1 if r.get("entityId") == me else 0])
+    out: dict[str, Any] = {
+        "id": entry.get("matchId"), "at": n(entry.get("endedAt")), "mode": str(entry.get("mode")), "kind": entry.get("resultKind"),
+        "cond": entry.get("finalCondition"), "secs": n(entry.get("playSeconds")), "dmg": n(entry.get("damage")),
+        "gold": n(rw.get("gold")), "keys": n(rw.get("keys")), "xp": n(rw.get("xp")),
+        "a": n(sb.get("scoreA")), "b": n(sb.get("scoreB")), "win": sb.get("winner"), "team": ps.get("team"), "rows": rows,
+    }
+    if entry.get("rankDelta") is not None:
+        out["rank"] = n(entry.get("rankDelta"))
+    for key, src in (("k", "kills"), ("d", "deaths"), ("as", "assists")):
+        if ps.get(src) is not None:
+            out[key] = n(ps.get(src))
+    return out
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def fetch_revenants_match_history(user_id: str | int) -> tuple[list[dict[str, Any]], str]:
+    """Recent Revenants matches (newest first) from PlayerHistoryStore, with snapshot fallback."""
+    uid_str = str(user_id).strip()
+    universe_id, api_key = _get_game_cloud_config("revenants")
+    data, _, _ = _get_datastore_entry_with_version(universe_id, "PlayerHistoryStore", uid_str, api_key)
+    source = "live"
+    if not (isinstance(data, dict) and isinstance(data.get("entries"), list)):
+        data = _load_local_json(f"player_history_{uid_str}.json")
+        source = "snapshot"
+    if not (isinstance(data, dict) and isinstance(data.get("entries"), list)):
+        return [], "none"
+    entries = [_normalize_revenants_match(e, uid_str) for e in data["entries"] if isinstance(e, dict)]
+    entries.sort(key=lambda e: -int(e.get("at") or 0))
+    return entries, source
+
+
 def fetch_heist_player_profile(user_id: str | int) -> tuple[dict[str, Any], str]:
     """Fetch live Heist City player profile from PlayerProgress_v1 with snapshot fallback."""
     uid_str = str(user_id).strip()

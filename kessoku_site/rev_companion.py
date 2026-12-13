@@ -22,6 +22,7 @@ from kessoku_site.roblox_api import (
     REVENANTS_LEGAL_THEMES,
     authored_weapons,
     fetch_operator_catalog,
+    fetch_revenants_match_history,
     fetch_weapon_catalog,
     get_cached_game_profile,
     load_live_catalogs,
@@ -90,7 +91,7 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
     page_css(ACCENT)
     hero(
         _hero_html(profile or {}, source, username, display_name, avatar_url, is_demo),
-        on_refresh=lambda: get_cached_game_profile("revenants", user_id, force_refresh=True),
+        on_refresh=lambda: (get_cached_game_profile("revenants", user_id, force_refresh=True), fetch_revenants_match_history.clear()),
     )
 
     if not profile:
@@ -104,8 +105,10 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
     window = int(time.time() // SHOP_WINDOW)
     left = (window + 1) * SHOP_WINDOW - int(time.time())
 
+    matches, _ = fetch_revenants_match_history(user_id)
     items = [
         {"id": "profile", "label": "Profile", "sub": "Career & identity", "icon": "👤"},
+        {"id": "matches", "label": "Matches", "sub": "Recent results", "icon": "⚔", "badge": len(matches) or ""},
         {"id": "loadouts", "label": "Loadouts", "sub": "Edit & save to the game", "icon": "🎯", "badge": f"{unlocked}/3"},
         {"id": "operators", "label": "Operators", "sub": "Ranks & health", "icon": "🧬", "badge": f"{owned_ops}/{len(ops)}"},
         {"id": "armory", "label": "Armory", "sub": "Weapons & levels", "icon": "🔫", "badge": f"{owned_w}/{len(weapons)}"},
@@ -119,7 +122,9 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
     with menu_col:
         section = console_menu(items, key="kc_menu", title="MAIN MENU", accent=ACCENT)
     with body_col:
-        if section == "loadouts":
+        if section == "matches":
+            _render_matches(matches)
+        elif section == "loadouts":
             _render_loadouts(profile, user_id, ops, weapons, source, is_demo, unlocked)
         elif section == "operators":
             _render_operators(profile, ops)
@@ -242,6 +247,112 @@ def _render_profile(profile: dict[str, Any]) -> None:
             f'<span class="d"><b>+{to_int(h.get("goldGranted")):,} gold</b>{" · " + esc(items) if items else ""}</span><span>{when}</span></div>'
         )
     st.html('<div class="kc kc-list">' + "".join(rows) + "</div>")
+
+
+_MATCH_CSS = """
+<style>
+.kc-match { border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07);
+  border-left: 3px solid var(--c); margin-bottom: 6px; }
+.kc-match summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 96px 1fr auto auto; gap: 14px;
+  align-items: center; padding: 10px 12px; font-size: 13px; }
+.kc-match summary::-webkit-details-marker { display: none; }
+.kc-match summary:hover { background: rgba(255,255,255,.03); }
+.kc-match .r { font-size: 11px; font-weight: 950; letter-spacing: .14em; color: var(--c); }
+.kc-match .sc { font-size: 18px; font-weight: 950; font-variant-numeric: tabular-nums; }
+.kc-match .sc i { font-style: normal; color: #8A94A1; font-size: 13px; margin: 0 4px; }
+.kc-match .s { font-size: 11.5px; color: #8A94A1; margin-top: 2px; }
+.kc-match .kda { text-align: right; font-weight: 900; font-variant-numeric: tabular-nums; }
+.kc-match .kda span { display: block; font-size: 10px; letter-spacing: .12em; color: #8A94A1; font-weight: 800; }
+.kc-match .chev { color: #8A94A1; transition: transform .15s ease; }
+.kc-match[open] .chev { transform: rotate(180deg); }
+.kc-board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 12px 12px; }
+.kc-board table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.kc-board th { text-align: right; font-size: 9.5px; letter-spacing: .12em; color: #8A94A1; font-weight: 900; padding: 4px 6px;
+  border-bottom: 2px solid var(--t); }
+.kc-board th:first-child, .kc-board td:first-child { text-align: left; }
+.kc-board td { text-align: right; padding: 4px 6px; border-bottom: 1px solid rgba(255,255,255,.05); white-space: nowrap; }
+.kc-board td:first-child { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.kc-board tr.me td { background: color-mix(in srgb, var(--acc) 18%, transparent); font-weight: 900; }
+.kc-board .bot { color: #8A94A1; font-size: 9px; font-weight: 900; letter-spacing: .1em; margin-right: 4px; }
+@media (max-width: 900px) { .kc-board { grid-template-columns: 1fr; } .kc-match summary { grid-template-columns: 80px 1fr auto; } .kc-match .chev { display: none; } }
+</style>
+"""
+
+
+def _match_result(m: dict[str, Any]) -> tuple[str, str]:
+    if m.get("kind") == "Void" or m.get("win") in (None, "", "None"):
+        return "VOID", "#8A94A1"
+    if not m.get("team"):
+        return "PLAYED", "#AEB7C2"
+    return ("VICTORY", "#34D399") if m.get("win") == m.get("team") else ("DEFEAT", ACCENT)
+
+
+def _match_mode(m: dict[str, Any]) -> str:
+    mode = str(m.get("mode") or "")
+    label = {"PvP": "5v5 PvP", "TDM": "Team Deathmatch"}.get(mode, "Early build")
+    if str(m.get("id") or "").startswith("STUDIO_"):
+        label += " · Studio test"
+    return label
+
+
+def _board_html(rows: list[list[Any]], team: str, color: str, score: int) -> str:
+    body = "".join(
+        f'<tr class="{"me" if r[7] else ""}"><td>{"<span class=bot>BOT</span>" if r[2] else ""}{esc(str(r[0]).replace("[BOT] ", ""))}</td>'
+        f"<td>{r[3]}</td><td>{r[4]}</td><td>{r[5]}</td><td>{r[6]:,}</td></tr>"
+        for r in sorted((r for r in rows if r[1] == team), key=lambda r: (-r[3], r[4]))
+    )
+    return (f'<table style="--t:{color}"><tr><th>TEAM {team} · {score}</th><th>K</th><th>D</th><th>A</th><th>DMG</th></tr>{body}</table>')
+
+
+def _render_matches(matches: list[dict[str, Any]]) -> None:
+    section_head("COMPANION · MATCHES", "Match history",
+                 f"Your last {len(matches)} saved matches, newest first. Open one to see the full scoreboard." if matches
+                 else "No matches saved yet.")
+    if not matches:
+        return
+    st.html(_MATCH_CSS)
+    results = [_match_result(m)[0] for m in matches]
+    played = [m for m in matches if "k" in m]
+    kills, deaths = sum(m["k"] for m in played), sum(m.get("d", 0) for m in played)
+    best = max(played, key=lambda m: m["k"], default=None)
+    rank = sum(to_int(m.get("rank")) for m in matches)
+    wins, losses = results.count("VICTORY"), results.count("DEFEAT")
+    tiles = [
+        ("RECORD", f"{wins}–{losses}", f"{results.count('VOID')} void · {wins / (wins + losses) * 100:.0f}% wins" if wins + losses else "no ranked results", "#34D399"),
+        ("K / D", f"{kills / max(1, deaths):.2f}", f"{kills} kills · {deaths} deaths", ACCENT),
+        ("BEST GAME", f"{best['k']} kills" if best else "—", datetime.fromtimestamp(best["at"], tz=timezone.utc).strftime("%d %b %Y") if best else "", "#FFB84D"),
+        ("RANK CHANGE", f"{rank:+d}", "across these matches", "#38BDF8"),
+        ("GOLD", f"{sum(to_int(m.get('gold')) for m in matches):,}", "earned in these matches", "#FFB84D"),
+    ]
+    st.html('<div class="kc kc-grid" style="--min:150px">' + "".join(
+        f'<div class="kc-tile" style="--c:{c}"><div class="k">{k}</div><div class="v">{v}</div><div class="s">{esc(s)}</div></div>'
+        for k, v, s, c in tiles) + "</div>")
+
+    sub_head("RECENT MATCHES")
+    cards = []
+    for m in matches:
+        label, color = _match_result(m)
+        team = m.get("team") or "A"
+        mine, theirs = (m.get("a", 0), m.get("b", 0)) if team == "A" else (m.get("b", 0), m.get("a", 0))
+        secs = to_int(m.get("secs"))
+        when = datetime.fromtimestamp(to_int(m.get("at")), tz=timezone.utc).strftime("%d %b %Y")
+        extra = []
+        if m.get("rank") not in (None, 0):
+            extra.append(f"rank {to_int(m['rank']):+d}")
+        if to_int(m.get("gold")):
+            extra.append(f"+{to_int(m['gold'])} gold")
+        if to_int(m.get("keys")):
+            extra.append(f"+{to_int(m['keys'])} keys")
+        kda = (f'<div class="kda">{m["k"]} / {m.get("d", 0)} / {m.get("as", 0)}<span>K / D / A</span></div>' if "k" in m else '<div class="kda">—</div>')
+        rows = m.get("rows") or []
+        board = (f'<div class="kc-board">{_board_html(rows, "A", "#38BDF8", m.get("a", 0))}{_board_html(rows, "B", ACCENT, m.get("b", 0))}</div>'
+                 if rows else '<div class="kc-board" style="display:block;color:#8A94A1;font-size:12px">No scoreboard was saved for this match.</div>')
+        cards.append(
+            f'<details class="kc-match" style="--c:{color}"><summary><span class="r">{label}</span>'
+            f'<span><span class="sc">{mine}<i>–</i>{theirs}</span><div class="s">{esc(_match_mode(m))} · {when} · {secs // 60}:{secs % 60:02d}'
+            f'{" · " + " · ".join(extra) if extra else ""}</div></span>{kda}<span class="chev">▾</span></summary>{board}</details>'
+        )
+    st.html('<div class="kc">' + "".join(cards) + "</div>")
 
 
 def _render_loadouts(profile, user_id, ops, weapons, source, is_demo, unlocked) -> None:
