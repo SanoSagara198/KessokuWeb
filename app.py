@@ -876,11 +876,11 @@ def revenants_page() -> None:
     render_revenants_mechanics_visualizer("#F45338")
 
     # 3. Interactive Operator Roster & Stat Comparator
-    _render_section_head("ROSTER", f"{len(operators)} Authored Operators", "Compare live Rank 1–10 health scaling and passive recovery across every operator.")
+    _render_section_head("ROSTER", f"{len(operators)} Operators", "Choose who to incarnate for a distinctive gameplay advantage. Make way to victory on your own style.")
     render_revenants_operators_gadget("#F45338")
 
     # 4. Interactive Weapon Armory & 3-Loadout Builder
-    _render_section_head("ARMORY & LOADOUTS", f"{len(weapons)} Weapons. 3 Adaptive Loadouts.", "Inspect real weapon telemetry and assemble three in-match loadout presets.")
+    _render_section_head("ARMORY & LOADOUTS", "The Armory", "Make the weapons fit your strategy.")
     render_revenants_armory_and_loadouts("#F45338")
 
     # 5. Progression

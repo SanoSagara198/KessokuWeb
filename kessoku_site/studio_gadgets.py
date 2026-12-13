@@ -6,6 +6,7 @@ import streamlit as st
 
 from kessoku_site.asset_picker import heist_weapon_image, image_picker, operator_image, operator_options, weapon_image, weapon_options
 from kessoku_site.icon_filter import icon_filter
+from kessoku_site.loadout_slots import current_loadout, loadout_row
 from kessoku_site.roblox_api import authored_weapons, load_live_catalogs
 
 
@@ -102,59 +103,43 @@ def render_revenants_armory_and_loadouts(accent: str = "#F45338") -> None:
         </div>
         """
     )
+    mains = [w for w in weapons if w.get("slot") == "Main"]
+    secs = [w for w in weapons if w.get("slot") == "Secondary"]
+    specs = sorted((w for w in weapons if w.get("slot") == "Special"), key=lambda w: (str(w.get("sub", "")), w["name"]))
+    by_sub = lambda ws: sorted(ws, key=lambda w: (str(w.get("sub", "")), w["name"]))
+    slots = [
+        {"id": "op", "title": "Operator", "ratio": "3 / 4", "options": operator_options(ops)},
+        {"id": "main", "title": "Main", "ratio": "16 / 9", "options": weapon_options(by_sub(mains))},
+        {"id": "sec", "title": "Secondary", "ratio": "16 / 9", "options": weapon_options(by_sub(secs))},
+        {"id": "sp1", "title": "Special 1", "ratio": "4 / 3", "group": "special", "options": weapon_options(specs)},
+        {"id": "sp2", "title": "Special 2", "ratio": "4 / 3", "group": "special", "options": weapon_options(specs)},
+    ]
+    op_map = {o["name"]: o for o in ops}
+    wep_map = {w["name"]: w for w in weapons}
+
+    def _summary(picks: dict[str, str]) -> str:
+        parts = []
+        if picks.get("op") in op_map:
+            parts.append(f"❤ {int(op_map[picks['op']]['hp']):,} HP")
+        if picks.get("main") in wep_map:
+            parts.append(f"💥 {int(wep_map[picks['main']]['dmg']):,} DMG")
+        speeds = [wep_map[picks[k]]["spd"] for k in ("main", "sec") if picks.get(k) in wep_map]
+        if speeds:
+            parts.append(f"🏃 {int(sum(speeds) / len(speeds))} SPD")
+        filled = len(picks)
+        parts.append(f"{filled}/5 SLOTS" if filled < 5 else "READY")
+        return "  ·  ".join(parts)
+
     with st.container(key="rev-loadout-builder"):
-        mains = [w for w in weapons if w.get("slot") == "Main"]
-        secs = [w for w in weapons if w.get("slot") == "Secondary"]
-        specs = [w for w in weapons if w.get("slot") == "Special"]
-
-        presets = [
-            ("LOADOUT 01", "Samurai", "M82", "Katana", "Molotov", "Smoke Grenade", "#F45338"),
-            ("LOADOUT 02", "Commando", "M416", "Deagle .50", "Medkit", "Flash Grenade", "#38BDF8"),
-            ("LOADOUT 03", "Marine", "AA-12", "Legion Shield", "Adrenaline", "Frag Grenade", "#FFB84D"),
-        ]
-        cols = st.columns(3, gap="medium")
-        loadout_scores: list[tuple[str, str, int, int, int]] = []
-
-        op_map = {o["name"]: o for o in ops}
-        main_map = {w["name"]: w for w in mains}
-        sec_map = {w["name"]: w for w in secs}
-        spec_map = {w["name"]: w for w in specs}
-
-        for i, (label, def_op, def_m, def_s, def_sp, def_sp2, col_hex) in enumerate(presets):
-            with cols[i]:
-                st.markdown(f"<div style='font-size:12px;font-weight:950;letter-spacing:.14em;color:{col_hex};margin-bottom:6px;'>{label}</div>", unsafe_allow_html=True)
-                p_op = image_picker("Operator", operator_options(ops), default=def_op, key=f"ld_op_{i}", layout="strip", tile=78, ratio="3 / 4", accent=col_hex)
-                p_m = image_picker("Main", weapon_options(mains), default=def_m, key=f"ld_m_{i}", layout="strip", tile=112, ratio="16 / 9", accent=col_hex)
-                p_s = image_picker("Secondary", weapon_options(secs), default=def_s, key=f"ld_s_{i}", layout="strip", tile=112, ratio="16 / 9", accent=col_hex)
-                p_sp = image_picker("Special 1", weapon_options(specs), default=def_sp, key=f"ld_sp_{i}", layout="strip", tile=96, ratio="4 / 3", accent=col_hex)
-                # The two special slots must hold different items, so slot 2 never offers slot 1's pick.
-                specs_2 = [w for w in specs if w["name"] != p_sp]
-                p_sp2 = image_picker("Special 2", weapon_options(specs_2), default=def_sp2, key=f"ld_sp2_{i}", layout="strip", tile=96, ratio="4 / 3", accent=col_hex)
-
-                hp_val = op_map[p_op]["hp"]
-                spd_val = int((main_map[p_m]["spd"] + sec_map[p_s]["spd"]) / 2)
-                dmg_val = main_map[p_m]["dmg"]
-                loadout_scores.append((label, col_hex, hp_val, spd_val, dmg_val))
-
-                st.markdown(
-                    f"""
-                    <div class="k-accent-card" style="--accent:{col_hex};margin-top:8px;">
-                      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
-                        {"".join(f'<img src="{u}" alt="" style="height:44px;max-width:26%;object-fit:contain;">' for u in (operator_image(p_op), weapon_image(p_m), weapon_image(p_s)) if u)}
-                        {_special_pair_html(weapon_image(p_sp), weapon_image(p_sp2))}
-                      </div>
-                      <div style="font-size:15px;font-weight:950;color:#F5F3EE;">{p_op} · {p_m}</div>
-                      <div style="font-size:11px;color:#9AA4B2;margin:4px 0 10px;">{p_s} + {p_sp} + {p_sp2}</div>
-                      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:850;color:#E6ECF3;">
-                        <span>❤️ {hp_val:,} HP</span>
-                        <span>🏃 {spd_val} SPD</span>
-                        <span>💥 {dmg_val:,} DMG</span>
-                      </div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
+        for i, col_hex in enumerate(("#F45338", "#38BDF8", "#FFB84D")):
+            key = f"rev_loadout_{i + 1}"
+            loadout_row(
+                f"LOADOUT {i + 1}",
+                slots,
+                key=key,
+                accent=col_hex,
+                summary=_summary(current_loadout(key, slots)),
+            )
 
 _ARMORY_SLOTS = {
     "Main": ("#F45338", "MAIN WEAPONS"),
@@ -302,17 +287,6 @@ def _render_armory_compartment(slot: str, slot_weps: list[dict[str, Any]]) -> No
                 </div>
                 """
             )
-
-
-def _special_pair_html(first: str | None, second: str | None) -> str:
-    """Both special items overlapped on a diagonal, so two slots take the room of one."""
-    imgs = [u for u in (first, second) if u]
-    if not imgs:
-        return ""
-    style = "position:absolute;width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));"
-    spots = ["left:0;top:0;", "right:0;bottom:0;"]
-    inner = "".join(f'<img src="{u}" alt="" style="{style}{spots[n]}">' for n, u in enumerate(imgs))
-    return f'<div style="position:relative;flex:none;width:62px;height:50px;">{inner}</div>'
 
 
 # ==================== REVENANTS: AIMING CONE & EVOLVING PHYSICS BATTLEFIELD ====================
