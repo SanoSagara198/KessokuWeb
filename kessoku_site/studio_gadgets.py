@@ -304,7 +304,7 @@ def render_revenants_mechanics_visualizer(accent: str = "#F45338") -> None:
             """,
             unsafe_allow_html=True,
         )
-        render_aim_cone_demo(height=270)
+        render_aim_cone_demo(height=500)
 
     with right:
         st.markdown(
