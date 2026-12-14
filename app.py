@@ -12,7 +12,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
-from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, login_as_demo, logout_user
+from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, logout_user
 from kessoku_site.companion import render_player_companion, render_tcg_companion
 from kessoku_site.heist_companion import render_heist_companion
 from kessoku_site.companion_copy import render_companion_benefits, render_companion_overview
@@ -288,8 +288,7 @@ def _render_auth_box(game_key: str, accent: str) -> None:
     c1, c2 = st.columns([1.45, 0.95], gap="large", vertical_alignment="center")
     with c1:
         st.markdown(
-            "**Sign in with Roblox to see your own progress.** You sign in on Roblox, so we never see your password. "
-            "Just looking? Open the demo profile."
+            "**Sign in with Roblox to see your own progress.** You sign in on Roblox, so we never see your password."
         )
     with c2:
         auth_url = get_roblox_auth_url(return_view=view_for_game)
@@ -297,8 +296,6 @@ def _render_auth_box(game_key: str, accent: str) -> None:
             st.link_button("LOGIN WITH ROBLOX (OAUTH 2.0)", auth_url, width="stretch")
         else:
             st.caption("Official Roblox OAuth activates automatically when client credentials are configured.")
-        if st.button("LAUNCH LIVE DEMO PROFILE →", key=f"demo_btn_{game_key}", width="stretch"):
-            login_as_demo(rerun=True)
 
 
 # ==================== PAGE: HOME ====================
