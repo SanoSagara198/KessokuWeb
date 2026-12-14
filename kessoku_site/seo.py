@@ -135,7 +135,7 @@ def _organization_schema(origin: str) -> dict[str, Any]:
         },
         "foundingDate": "2022",
         "description": (
-            "Independent Roblox game development studio building Revenants, "
+            "Roblox game development studio building Revenants, "
             "Heist City, Aura! TCG, Myths & Legends TCG, and Kessoku Companion."
         ),
         "sameAs": [ROBLOX_COMMUNITY_URL, GITHUB_REPO_URL],
@@ -205,7 +205,7 @@ def _video_game_schema(
         "playMode": play_modes,
         "gamePlatform": platforms,
         "applicationCategory": "Game",
-        "operatingSystem": "Roblox (PC, Mobile, Console)",
+        "operatingSystem": "Roblox (PC, Mobile, Console, VR)",
         "inLanguage": "en",
         "image": image_url,
         "author": {"@id": f"{origin}/#organization"},
@@ -271,7 +271,7 @@ def get_page_seo(
         description=rev_desc,
         genres=["Tactical Shooter", "5v5 PVP", "Action"],
         play_modes=["MultiPlayer", "CoOp", "SinglePlayer"],
-        platforms=["Roblox", "PC", "Mobile", "Console"],
+        platforms=["Roblox", "PC", "Mobile", "Console", "VR"],
         same_as=REVENANTS_ROBLOX_URL,
         image_url=og_image,
     )
@@ -282,7 +282,7 @@ def get_page_seo(
         description=hc_desc,
         genres=["Open World", "Action Sandbox", "Driving"],
         play_modes=["MultiPlayer"],
-        platforms=["Roblox", "PC", "Mobile", "Console"],
+        platforms=["Roblox", "PC", "Mobile", "Console", "VR"],
         image_url=og_image,
     )
     aura_game = _video_game_schema(
@@ -292,7 +292,7 @@ def get_page_seo(
         description=aura_desc,
         genres=["Trading Card Game", "Strategy", "Collectible Card Game"],
         play_modes=["MultiPlayer", "SinglePlayer"],
-        platforms=["Roblox", "PC", "Mobile", "Console"],
+        platforms=["Roblox", "PC", "Mobile", "Console", "VR"],
         same_as=AURA_ROBLOX_URL,
         image_url=og_image,
     )
@@ -303,7 +303,7 @@ def get_page_seo(
         description=myth_desc,
         genres=["Trading Card Game", "Tactical Card Battler", "Strategy"],
         play_modes=["MultiPlayer", "SinglePlayer"],
-        platforms=["Roblox", "PC", "Mobile", "Console"],
+        platforms=["Roblox", "PC", "Mobile", "Console", "VR"],
         same_as=MYTH_ROBLOX_URL,
         image_url=og_image,
     )
@@ -393,12 +393,12 @@ def get_page_seo(
         title = "Myths & Legends TCG — Mythological Card Battler | Kessoku Games"
         desc = myth_desc
         keywords = (
-            "Myths and Legends TCG, Myths & Legends Roblox, mythological card game Roblox, "
+            "Myths and Legends TCG, Myths & Legends TCG Roblox, mythological card game Roblox, "
             "Grecia Roma Persia Mesopotamia cards, Kessoku Games card battler"
         )
         accent = "#F59E0B"
-        crumb = "Myths & Legends"
-        og_alt = "Myths & Legends mythological tactical card battler by Kessoku Games"
+        crumb = "Myths & Legends TCG"
+        og_alt = "Myths & Legends TCG mythological tactical card battler by Kessoku Games"
         graph = [
             org,
             website,
@@ -445,7 +445,7 @@ def get_page_seo(
         title = "Terms of Use | Kessoku Games"
         desc = (
             "Terms of Use for Kessoku Games portfolio, interactive game catalogs, and "
-            "Kessoku Companion across Revenants, Heist City, Aura! TCG, and Myths & Legends."
+            "Kessoku Companion across Revenants, Heist City, Aura! TCG, and Myths & Legends TCG."
         )
         keywords = "Kessoku Games terms of use, Kessoku Games terms of service, Roblox companion terms"
         accent = "#38BDF8"
@@ -467,18 +467,18 @@ def get_page_seo(
             _breadcrumb_schema(origin, resolved, crumb),
         ]
     else:
-        title = "Kessoku Games — Independent Roblox Studio & Web Companion"
+        title = "Kessoku Games — Roblox Games & Web Companion"
         desc = (
             "Official hub for Kessoku Games on Roblox: explore Revenants (5v5 tactical shooter), "
-            "Heist City, Aura! TCG, and Myths & Legends, plus Kessoku Companion OAuth sync."
+            "Heist City, Aura! TCG, and Myths & Legends TCG, plus Kessoku Companion OAuth sync."
         )
         keywords = (
-            "Kessoku Games, independent Roblox game studio, Revenants Roblox, Heist City Roblox, "
+            "Kessoku Games, Roblox game studio, Revenants Roblox, Heist City Roblox, "
             "Aura TCG, Myths and Legends TCG, Kessoku Companion, Roblox games"
         )
         accent = "#F45338"
         crumb = "Home"
-        og_alt = "Kessoku Games — Independent Roblox Studio featuring Revenants, Heist City, Aura! TCG, and Myths & Legends"
+        og_alt = "Kessoku Games — Roblox Games featuring Revenants, Heist City, Aura! TCG, and Myths & Legends TCG"
         game_list = {
             "@type": "ItemList",
             "@id": f"{origin}/#games",

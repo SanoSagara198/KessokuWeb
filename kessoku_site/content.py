@@ -27,13 +27,13 @@ SUPER_SOLDIERS = Game(
         "and physics-driven battlegrounds."
     ),
     long_description=(
-        "Revenants pairs accessible 4–6 button controls with deep tactical play across Mobile, PC, and Console. "
+        "Revenants pairs accessible 4–6 button controls with deep tactical play across Mobile, PC, Console, and VR. "
         "Read sightlines, engage with a directional firing cone, switch among three prepared loadouts on respawn, "
         "and adapt as movable arena cover evolves during every 4-minute match."
     ),
     accent="#F45338",
     accent_rgb=(244, 83, 56),
-    status="CLOSED BETA",
+    status="PLAYABLE ALPHA",
     features=(
         ("Directional Aiming Cone", "Cone-based automatic firing removes trigger clutter while preserving directional aiming and deliberate fire control."),
         ("Three Adaptive Loadouts", "Combine 15 historical operators, 45 weapons, and tactical gear into three loadouts you can switch on respawn."),
@@ -140,7 +140,7 @@ SUPER_MODES = (
                 summary="The client communicates intent; it does not report authoritative hits or outcomes.",
                 description=(
                     "Combat input is sampled through server-authored actions and resolved inside the fixed simulation. "
-                    "Combat stays consistent and fair across Mobile, PC, and Console players."
+                    "Combat stays consistent and fair across Mobile, PC, Console, and VR players."
                 ),
                 bullets=("No client-authored hit truth", "One validation path for players and bots", "Fixed-step cooldown and reload timing", "Bounded replication of presentation state"),
             ),

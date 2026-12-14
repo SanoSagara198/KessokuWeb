@@ -14,6 +14,7 @@ from typing import Any
 
 import plotly.graph_objects as go
 import streamlit as st
+from kessoku_site.sections import section
 from kessoku_site.art_cache import cache_art
 from PIL import Image, ImageOps
 
@@ -643,7 +644,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
     )
 
 
-@st.dialog("Myths & Legends — Card Inspector", width="large")
+@st.dialog("Myths & Legends TCG — Card Inspector", width="large")
 def _inspect_myth_dialog(card: dict[str, Any]) -> None:
     civ = str(card.get("civ") or "Grecia")
     accent = CIV_COLORS.get(civ, "#F59E0B")
@@ -750,7 +751,7 @@ def render_myth_tcg_viewer() -> None:
     st.markdown(MYTH_CSS, unsafe_allow_html=True)
     cards = load_myth_cards()
     if not cards:
-        st.info("Myths & Legends card catalog not loaded.")
+        st.info("Myths & Legends TCG card catalog not loaded.")
         return
 
     if "myth_deck" not in st.session_state:
@@ -766,413 +767,383 @@ def render_myth_tcg_viewer() -> None:
         st.session_state.myth_pack_ids = [cid for cid in st.session_state.myth_pack_ids if cid in id_map]
 
     # ==================== SECTION 1: BOOSTER PACK OPENING TRIAL ====================
-    _html(
-        """
-        <div class="k-sec-head">
-          <div>
-            <div class="k-sec-kicker">01 &bull; BOOSTER PACK TRIAL</div>
-            <h2 class="k-sec-title">Open a 5-Card Civilization Booster</h2>
-          </div>
-          <p class="k-sec-sub">Pick an ancient empire and rip open a foil booster to preview live pulls with authentic Roblox card frames &amp; artwork.</p>
-        </div>
-        """
-    )
-    with st.container():
-        _html(
-            """
-            <style>
-            @keyframes mlPackFloat {
-              0%, 100% { transform: translateY(0) rotate(-1.5deg); }
-              50% { transform: translateY(-9px) rotate(1.5deg); }
-            }
-            @keyframes mlGoldHalo {
-              0%, 100% { box-shadow: 0 0 22px rgba(230,195,92,.55), 0 0 42px rgba(245,158,11,.35); }
-              50% { box-shadow: 0 0 38px rgba(230,195,92,.95), 0 0 68px rgba(245,158,11,.6); }
-            }
-            .ml-pack-stage {
-              display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap;
-              padding: 20px 24px; border-radius: 22px; margin-bottom: 18px;
-              background: radial-gradient(circle at 25% 50%, rgba(245,158,11,.20), rgba(14,18,26,.92) 65%);
-              border: 1px solid rgba(255,255,255,.12);
-            }
-            .ml-pack-img {
-              width: min(340px, 65vw); border-radius: 14px;
-              box-shadow: 0 22px 48px rgba(0,0,0,.65), 0 0 28px rgba(245,158,11,.32);
-              animation: mlPackFloat 3.4s ease-in-out infinite;
-              transition:filter .2s ease;
-            }
-            .ml-pack-img:hover {filter:brightness(1.15) drop-shadow(0 0 18px rgba(245,158,11,.65)); animation-play-state:paused;}
-            .ml-pull-wrap {
-              opacity: 0;
-              animation: var(--reveal-animation) 0.72s cubic-bezier(.22,.82,.26,1) forwards;
-              animation-delay: var(--delay, 0s);
-              border-radius: 16px;
-            }
-            .ml-pull-wrap.is-hit .cr-card {
-              animation: mlGoldHalo 2.4s ease-in-out 1s infinite;
-            }
-            .ml-pull-badge {
-              display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: .12em;
-              padding: 3px 9px; border-radius: 99px; margin-bottom: 7px;
-            }
-            </style>
-            """
-        )
-
-        if "myth_pack_ids" not in st.session_state:
-            st.session_state.myth_pack_ids = []
-        if "myth_pack_nonce" not in st.session_state:
-            st.session_state.myth_pack_nonce = 0
-
-        pack_civs = [civ for civ in VISIBLE_CIVS if any(card.get("civ") == civ for card in cards)]
-        if st.session_state.get("ml_pack_civ") not in pack_civs:
-            st.session_state.ml_pack_civ = pack_civs[0]
-
-        mp1, mp2, mp3 = st.columns([1.3, 1.0, 1.0], gap="medium")
-        with mp1:
-            pack_civ = st.segmented_control(
-                "Choose Civilization Booster",
-                pack_civs,
-                key="ml_pack_civ",
-            ) or pack_civs[0]
-        with mp2:
-            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-            rip_myth = st.button(f"✨ OPEN {pack_civ.upper()} BOOSTER (5 CARDS)", key="ml_rip_btn", width="stretch")
-        with mp3:
-            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-            if st.session_state.myth_pack_ids and st.button("➕ ADD PULLED CARDS TO DECK", key="ml_add_pack_btn", width="stretch"):
-                for cid in st.session_state.myth_pack_ids:
-                    cur = st.session_state.myth_deck.get(cid, 0)
-                    if cur < MAX_COPIES and sum(st.session_state.myth_deck.values()) < DECK_SIZE:
-                        st.session_state.myth_deck[cid] = cur + 1
-                st.toast("Added pulled cards to your 20-card deck!")
-                st.rerun()
-
-        pack_uri = get_civ_pack_uri(pack_civ)
-        civ_accent = CIV_COLORS.get(pack_civ, "#F59E0B")
-
-        if rip_myth or st.session_state.pop("myth_open_requested", False):
-            pool = [c for c in cards if c.get("civ") == pack_civ]
-            hits = [c for c in pool if c.get("max") or c.get("hab") or (c.get("hp") or 0) >= 130]
-            normal = [c for c in pool if c not in hits]
-            picks: list[dict[str, Any]] = []
-            if len(normal) >= 4:
-                picks.extend(random.sample(normal, 4))
-            else:
-                picks.extend(random.sample(pool, min(4, len(pool))))
-            hit_candidates = [c for c in hits if c not in picks] or [c for c in pool if c not in picks]
-            if hit_candidates:
-                picks.append(random.choice(hit_candidates))
-            st.session_state.myth_pack_ids = [c["id"] for c in picks]
-            st.session_state.myth_pack_nonce += 1
-
-        if not st.session_state.myth_pack_ids:
-            pack_img = f'<img src="{pack_uri}" class="ml-pack-img" alt="{pack_civ} Booster"/>' if pack_uri else ""
+    with section('myth_booster_pack_trial', '01 • BOOSTER PACK TRIAL', 'Open a 5-Card Civilization Booster', 'Pick an ancient empire and rip open a foil booster to preview live pulls with authentic Roblox card frames & artwork.'):
+        with st.container():
             _html(
-                f"""
-                <div class="ml-pack-stage">
-                  {pack_img}
-                  <div style="max-width:460px;">
-                    <div style="font-size:11px;font-weight:900;letter-spacing:.16em;color:{civ_accent};">CIVILIZACIONES &bull; SOBRE · 5 CARTAS</div>
-                    <h3 style="margin:6px 0 8px;font-size:28px;font-weight:950;color:#F5F3EE;">Test-Open a {pack_civ} Booster Pack</h3>
-                    <p style="margin:0;font-size:13.5px;color:#C8D0DC;line-height:1.55;">
-                      Rip open a 5-card <strong>{pack_civ}</strong> booster featuring authentic card frames, custom mythology artwork, attack-type badges, and a guaranteed high-tier centerpiece in slot #5.
-                    </p>
-                  </div>
-                </div>
                 """
-            )
-        else:
-            nonce = st.session_state.myth_pack_nonce
-            mini_pack = f'<img src="{pack_uri}" style="width:86px;border-radius:10px;box-shadow:0 12px 26px rgba(0,0,0,.6);" alt="{pack_civ}"/>' if pack_uri else ""
-            _html(
-                f"""
                 <style>
-                @keyframes mlCardDeal{nonce} {{
-                  0% {{ opacity:0; transform:perspective(950px) translateY(38px) rotateY(170deg) scale(.8); filter:brightness(1.75); }}
-                  65% {{ opacity:1; transform:perspective(950px) translateY(-6px) rotateY(-8deg) scale(1.03); filter:brightness(1.16); }}
-                  100% {{ opacity:1; transform:perspective(950px) translateY(0) rotateY(0) scale(1); filter:brightness(1); }}
-                }}
+                @keyframes mlPackFloat {
+                  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+                  50% { transform: translateY(-9px) rotate(1.5deg); }
+                }
+                @keyframes mlGoldHalo {
+                  0%, 100% { box-shadow: 0 0 22px rgba(230,195,92,.55), 0 0 42px rgba(245,158,11,.35); }
+                  50% { box-shadow: 0 0 38px rgba(230,195,92,.95), 0 0 68px rgba(245,158,11,.6); }
+                }
+                .ml-pack-stage {
+                  display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap;
+                  padding: 20px 24px; border-radius: 22px; margin-bottom: 18px;
+                  background: radial-gradient(circle at 25% 50%, rgba(245,158,11,.20), rgba(14,18,26,.92) 65%);
+                  border: 1px solid rgba(255,255,255,.12);
+                }
+                .ml-pack-img {
+                  width: min(340px, 65vw); border-radius: 14px;
+                  box-shadow: 0 22px 48px rgba(0,0,0,.65), 0 0 28px rgba(245,158,11,.32);
+                  animation: mlPackFloat 3.4s ease-in-out infinite;
+                  transition:filter .2s ease;
+                }
+                .ml-pack-img:hover {filter:brightness(1.15) drop-shadow(0 0 18px rgba(245,158,11,.65)); animation-play-state:paused;}
+                .ml-pull-wrap {
+                  opacity: 0;
+                  animation: var(--reveal-animation) 0.72s cubic-bezier(.22,.82,.26,1) forwards;
+                  animation-delay: var(--delay, 0s);
+                  border-radius: 16px;
+                }
+                .ml-pull-wrap.is-hit .cr-card {
+                  animation: mlGoldHalo 2.4s ease-in-out 1s infinite;
+                }
+                .ml-pull-badge {
+                  display: inline-block; font-size: 10px; font-weight: 900; letter-spacing: .12em;
+                  padding: 3px 9px; border-radius: 99px; margin-bottom: 7px;
+                }
                 </style>
-                <div class="ml-pack-stage" style="padding:14px 20px;">
-                  {mini_pack}
-                  <div>
-                    <div style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#E6C35C;">BOOSTER #{nonce} OPENED &bull; {pack_civ.upper()} (5 CARDS)</div>
-                    <div style="font-size:20px;font-weight:950;color:#F5F3EE;margin-top:2px;">Click INSPECT on any pulled card to enlarge its full lore &amp; matchups!</div>
-                  </div>
-                </div>
                 """
             )
-            pulled = [id_map[cid] for cid in st.session_state.myth_pack_ids if cid in id_map]
-            pcols = st.columns(min(5, len(pulled)), gap="small")
-            for idx, c in enumerate(pulled):
-                is_hit = (idx == len(pulled) - 1)
-                hit_cls = " is-hit" if is_hit else ""
-                b_style = "background:linear-gradient(90deg,#E6C35C,#F59E0B);color:#0B0E12;" if is_hit else "background:rgba(255,255,255,.10);color:#E2E8F0;"
-                b_txt = "★ FEATURED HIT ★" if is_hit else f"CARD #{idx+1}"
-                with pcols[idx]:
-                    _html(
-                        f'<div class="ml-pull-wrap{hit_cls}" style="--delay:{idx * 0.14:.2f}s;--reveal-animation:mlCardDeal{nonce};">'
-                        f'<div style="text-align:center;"><span class="ml-pull-badge" style="{b_style}">{b_txt}</span></div>'
-                        f'{_render_card_html(c, large=False)}'
-                        f'</div>'
-                    )
-                    st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
-                    if st.button("🔍 INSPECT", key=f"ml_pk_in_{nonce}_{idx}_{c['id']}", width="stretch"):
-                        _inspect_myth_dialog(c)
+
+            if "myth_pack_ids" not in st.session_state:
+                st.session_state.myth_pack_ids = []
+            if "myth_pack_nonce" not in st.session_state:
+                st.session_state.myth_pack_nonce = 0
+
+            pack_civs = [civ for civ in VISIBLE_CIVS if any(card.get("civ") == civ for card in cards)]
+            if st.session_state.get("ml_pack_civ") not in pack_civs:
+                st.session_state.ml_pack_civ = pack_civs[0]
+
+            mp1, mp2, mp3 = st.columns([1.3, 1.0, 1.0], gap="medium")
+            with mp1:
+                pack_civ = st.segmented_control(
+                    "Choose Civilization Booster",
+                    pack_civs,
+                    key="ml_pack_civ",
+                ) or pack_civs[0]
+            with mp2:
+                st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+                rip_myth = st.button(f"✨ OPEN {pack_civ.upper()} BOOSTER (5 CARDS)", key="ml_rip_btn", width="stretch")
+            with mp3:
+                st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+                if st.session_state.myth_pack_ids and st.button("➕ ADD PULLED CARDS TO DECK", key="ml_add_pack_btn", width="stretch"):
+                    for cid in st.session_state.myth_pack_ids:
+                        cur = st.session_state.myth_deck.get(cid, 0)
+                        if cur < MAX_COPIES and sum(st.session_state.myth_deck.values()) < DECK_SIZE:
+                            st.session_state.myth_deck[cid] = cur + 1
+                    st.toast("Added pulled cards to your 20-card deck!")
+                    st.rerun()
+
+            pack_uri = get_civ_pack_uri(pack_civ)
+            civ_accent = CIV_COLORS.get(pack_civ, "#F59E0B")
+
+            if rip_myth or st.session_state.pop("myth_open_requested", False):
+                pool = [c for c in cards if c.get("civ") == pack_civ]
+                hits = [c for c in pool if c.get("max") or c.get("hab") or (c.get("hp") or 0) >= 130]
+                normal = [c for c in pool if c not in hits]
+                picks: list[dict[str, Any]] = []
+                if len(normal) >= 4:
+                    picks.extend(random.sample(normal, 4))
+                else:
+                    picks.extend(random.sample(pool, min(4, len(pool))))
+                hit_candidates = [c for c in hits if c not in picks] or [c for c in pool if c not in picks]
+                if hit_candidates:
+                    picks.append(random.choice(hit_candidates))
+                st.session_state.myth_pack_ids = [c["id"] for c in picks]
+                st.session_state.myth_pack_nonce += 1
+
+            if not st.session_state.myth_pack_ids:
+                pack_img = f'<img src="{pack_uri}" class="ml-pack-img" alt="{pack_civ} Booster"/>' if pack_uri else ""
+                _html(
+                    f"""
+                    <div class="ml-pack-stage">
+                      {pack_img}
+                      <div style="max-width:460px;">
+                        <div style="font-size:11px;font-weight:900;letter-spacing:.16em;color:{civ_accent};">CIVILIZACIONES &bull; SOBRE · 5 CARTAS</div>
+                        <h3 style="margin:6px 0 8px;font-size:28px;font-weight:950;color:#F5F3EE;">Test-Open a {pack_civ} Booster Pack</h3>
+                        <p style="margin:0;font-size:13.5px;color:#C8D0DC;line-height:1.55;">
+                          Rip open a 5-card <strong>{pack_civ}</strong> booster featuring authentic card frames, custom mythology artwork, attack-type badges, and a guaranteed high-tier centerpiece in slot #5.
+                        </p>
+                      </div>
+                    </div>
+                    """
+                )
+            else:
+                nonce = st.session_state.myth_pack_nonce
+                mini_pack = f'<img src="{pack_uri}" style="width:86px;border-radius:10px;box-shadow:0 12px 26px rgba(0,0,0,.6);" alt="{pack_civ}"/>' if pack_uri else ""
+                _html(
+                    f"""
+                    <style>
+                    @keyframes mlCardDeal{nonce} {{
+                      0% {{ opacity:0; transform:perspective(950px) translateY(38px) rotateY(170deg) scale(.8); filter:brightness(1.75); }}
+                      65% {{ opacity:1; transform:perspective(950px) translateY(-6px) rotateY(-8deg) scale(1.03); filter:brightness(1.16); }}
+                      100% {{ opacity:1; transform:perspective(950px) translateY(0) rotateY(0) scale(1); filter:brightness(1); }}
+                    }}
+                    </style>
+                    <div class="ml-pack-stage" style="padding:14px 20px;">
+                      {mini_pack}
+                      <div>
+                        <div style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#E6C35C;">BOOSTER #{nonce} OPENED &bull; {pack_civ.upper()} (5 CARDS)</div>
+                        <div style="font-size:20px;font-weight:950;color:#F5F3EE;margin-top:2px;">Click INSPECT on any pulled card to enlarge its full lore &amp; matchups!</div>
+                      </div>
+                    </div>
+                    """
+                )
+                pulled = [id_map[cid] for cid in st.session_state.myth_pack_ids if cid in id_map]
+                pcols = st.columns(min(5, len(pulled)), gap="small")
+                for idx, c in enumerate(pulled):
+                    is_hit = (idx == len(pulled) - 1)
+                    hit_cls = " is-hit" if is_hit else ""
+                    b_style = "background:linear-gradient(90deg,#E6C35C,#F59E0B);color:#0B0E12;" if is_hit else "background:rgba(255,255,255,.10);color:#E2E8F0;"
+                    b_txt = "★ FEATURED HIT ★" if is_hit else f"CARD #{idx+1}"
+                    with pcols[idx]:
+                        _html(
+                            f'<div class="ml-pull-wrap{hit_cls}" style="--delay:{idx * 0.14:.2f}s;--reveal-animation:mlCardDeal{nonce};">'
+                            f'<div style="text-align:center;"><span class="ml-pull-badge" style="{b_style}">{b_txt}</span></div>'
+                            f'{_render_card_html(c, large=False)}'
+                            f'</div>'
+                        )
+                        st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
+                        if st.button("🔍 INSPECT", key=f"ml_pk_in_{nonce}_{idx}_{c['id']}", width="stretch"):
+                            _inspect_myth_dialog(c)
 
 
     # ==================== SECTION 2: CARD GALLERY ====================
-    _html(
-        f"""
-        <div class="k-sec-head">
-          <div>
-            <div class="k-sec-kicker">02 &bull; CARD GALLERY</div>
-            <h2 class="k-sec-title">Explore All {len(cards):,} Cards</h2>
-          </div>
-          <p class="k-sec-sub">Filter by civilization, category, attack type, or rarity — click INSPECT on any card for full attacks, matchups &amp; lore.</p>
-        </div>
-        """
-    )
-    with st.container():
-        _html(
-            """
-            <div class="ml-control-deck">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F59E0B;">🏛️ CIVILIZACIONES CARD BROWSER &bull; HOVER FOR HOLO FOIL &bull; CLICK INSPECT FOR FULL DETAILS</span>
-                <span style="font-size:11px;color:#9AA4B2;font-weight:700;">GRECIA &middot; ROMA &middot; PERSIA &middot; MESOPOTAMIA</span>
-              </div>
-            </div>
-            """
-        )
-        q = st.text_input("Search Cards", placeholder="Leónidas, Hércules, Tritón, Escipión, Fuego...", key="ml_search")
-        # Multi-select icon filters: any number on at once, none on = no filter.
-        civ_counts = Counter(str(c.get("civ") or "") for c in cards)
-        cat_counts = Counter(str(c.get("cat") or "") for c in cards)
-        sec_counts = Counter(str(c.get("sec") or "") for c in cards)
-        accent_f = "#F59E0B"
-        f2, f3 = st.columns([1.0, 1.25], gap="medium")
-        with f2:
-            sel_civs = icon_filter(
-                "Civilization",
+    with section('myth_card_gallery', '02 • CARD GALLERY', f'Explore All {len(cards):,} Cards', 'Filter by civilization, category, attack type, or rarity — click INSPECT on any card for full attacks, matchups & lore.'):
+        with st.container():
+            _html(
+                """
+                <div class="ml-control-deck">
+                  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F59E0B;">🏛️ CIVILIZACIONES CARD BROWSER &bull; HOVER FOR HOLO FOIL &bull; CLICK INSPECT FOR FULL DETAILS</span>
+                    <span style="font-size:11px;color:#9AA4B2;font-weight:700;">GRECIA &middot; ROMA &middot; PERSIA &middot; MESOPOTAMIA</span>
+                  </div>
+                </div>
+                """
+            )
+            q = st.text_input("Search Cards", placeholder="Leónidas, Hércules, Tritón, Escipión, Fuego...", key="ml_search")
+            # Multi-select icon filters: any number on at once, none on = no filter.
+            civ_counts = Counter(str(c.get("civ") or "") for c in cards)
+            cat_counts = Counter(str(c.get("cat") or "") for c in cards)
+            sec_counts = Counter(str(c.get("sec") or "") for c in cards)
+            accent_f = "#F59E0B"
+            f2, f3 = st.columns([1.0, 1.25], gap="medium")
+            with f2:
+                sel_civs = icon_filter(
+                    "Civilization",
+                    [
+                        {"id": cv, "title": cv, "image": filter_icon_url("myth", f"civ-{cv.lower()}"), "count": civ_counts.get(cv, 0)}
+                        for cv in VISIBLE_CIVS
+                    ],
+                    key="ml_civ_icons",
+                    accent=accent_f,
+                )
+            with f3:
+                cat_glyph = {"Criatura": "🐉", "Soporte": "✨", "Equipable": "🗡️", "Campo": "🏛️", "Objeto": "🏺"}
+                all_cats = sorted(k for k in cat_counts if k)
+                sel_cats = icon_filter(
+                    "Category",
+                    [
+                        {"id": ct, "title": ct, "icon": cat_glyph.get(ct, "◆"), "color": CIV_COLORS.get(ct, "#7C2D12"), "count": cat_counts.get(ct, 0)}
+                        for ct in all_cats
+                    ],
+                    key="ml_cat_icons",
+                    accent=accent_f,
+                )
+            all_secs = sorted(k for k in sec_counts if k)
+            sel_secs = icon_filter(
+                "Attack Type",
                 [
-                    {"id": cv, "title": cv, "image": filter_icon_url("myth", f"civ-{cv.lower()}"), "count": civ_counts.get(cv, 0)}
-                    for cv in VISIBLE_CIVS
+                    {
+                        "id": sc,
+                        "title": sc,
+                        "image": filter_icon_url("myth", f"element-{sc.lower()}"),
+                        "color": ELEMENTS.get(sc, ELEMENTS["Incoloro"])["color"],
+                        "count": sec_counts.get(sc, 0),
+                    }
+                    for sc in all_secs
                 ],
-                key="ml_civ_icons",
+                key="ml_sec_icons",
+                accent=accent_f,
+                size=44,
+            )
+
+            # Civilizaciones packs distinguish standard and MAX cards.
+            def card_rarity(card):
+                return "MAX" if card.get("max") else "Standard"
+
+            rarity_counts = Counter(map(card_rarity, cards))
+            sel_rarities = icon_filter(
+                "Rarity",
+                [
+                    {"id": tier, "title": tier, "icon": glyph, "color": color, "count": rarity_counts[tier]}
+                    for tier, glyph, color in [("Standard", "◆", "#94A3B8"), ("MAX", "★", accent_f)]
+                ],
+                key="ml_rarity_icons",
                 accent=accent_f,
             )
-        with f3:
-            cat_glyph = {"Criatura": "🐉", "Soporte": "✨", "Equipable": "🗡️", "Campo": "🏛️", "Objeto": "🏺"}
-            all_cats = sorted(k for k in cat_counts if k)
-            sel_cats = icon_filter(
-                "Category",
-                [
-                    {"id": ct, "title": ct, "icon": cat_glyph.get(ct, "◆"), "color": CIV_COLORS.get(ct, "#7C2D12"), "count": cat_counts.get(ct, 0)}
-                    for ct in all_cats
-                ],
-                key="ml_cat_icons",
-                accent=accent_f,
-            )
-        all_secs = sorted(k for k in sec_counts if k)
-        sel_secs = icon_filter(
-            "Attack Type",
-            [
-                {
-                    "id": sc,
-                    "title": sc,
-                    "image": filter_icon_url("myth", f"element-{sc.lower()}"),
-                    "color": ELEMENTS.get(sc, ELEMENTS["Incoloro"])["color"],
-                    "count": sec_counts.get(sc, 0),
-                }
-                for sc in all_secs
-            ],
-            key="ml_sec_icons",
-            accent=accent_f,
-            size=44,
-        )
 
-        # Civilizaciones packs distinguish standard and MAX cards.
-        def card_rarity(card):
-            return "MAX" if card.get("max") else "Standard"
+            o1, o2 = st.columns(2, gap="small")
+            with o1:
+                sort_by = st.selectbox("Sort By", ["ID", "HP (High → Low)", "Name (A–Z)"], key="ml_sort")
+            with o2:
+                page_size = st.select_slider("Cards Per Page", options=[8, 12, 16, 24], value=12, key="ml_psize")
 
-        rarity_counts = Counter(map(card_rarity, cards))
-        sel_rarities = icon_filter(
-            "Rarity",
-            [
-                {"id": tier, "title": tier, "icon": glyph, "color": color, "count": rarity_counts[tier]}
-                for tier, glyph, color in [("Standard", "◆", "#94A3B8"), ("MAX", "★", accent_f)]
-            ],
-            key="ml_rarity_icons",
-            accent=accent_f,
-        )
+            filt = list(cards)
+            if sel_civs:
+                filt = [c for c in filt if c.get("civ") in sel_civs]
+            if sel_cats:
+                filt = [c for c in filt if c.get("cat") in sel_cats]
+            if sel_secs:
+                filt = [c for c in filt if c.get("sec") in sel_secs]
+            if sel_rarities:
+                filt = [c for c in filt if card_rarity(c) in sel_rarities]
+            if q.strip():
+                ql = q.strip().lower()
+                filt = [
+                    c for c in filt
+                    if ql in str(c.get("name", "")).lower()
+                    or ql in str(c.get("id", "")).lower()
+                    or ql in str(c.get("eff", "")).lower()
+                    or ql in str(c.get("lore", "")).lower()
+                    or any(ql in str(a.get("n", "")).lower() or ql in str(a.get("e", "")).lower() for a in (c.get("atks") or []))
+                ]
 
-        o1, o2 = st.columns(2, gap="small")
-        with o1:
-            sort_by = st.selectbox("Sort By", ["ID", "HP (High → Low)", "Name (A–Z)"], key="ml_sort")
-        with o2:
-            page_size = st.select_slider("Cards Per Page", options=[8, 12, 16, 24], value=12, key="ml_psize")
+            if sort_by == "HP (High → Low)":
+                filt.sort(key=lambda c: -(int(c.get("hp") or 0)))
+            elif sort_by == "Name (A–Z)":
+                filt.sort(key=lambda c: str(c.get("name", "")))
+            else:
+                filt.sort(key=lambda c: str(c.get("id", "")))
 
-        filt = list(cards)
-        if sel_civs:
-            filt = [c for c in filt if c.get("civ") in sel_civs]
-        if sel_cats:
-            filt = [c for c in filt if c.get("cat") in sel_cats]
-        if sel_secs:
-            filt = [c for c in filt if c.get("sec") in sel_secs]
-        if sel_rarities:
-            filt = [c for c in filt if card_rarity(c) in sel_rarities]
-        if q.strip():
-            ql = q.strip().lower()
-            filt = [
-                c for c in filt
-                if ql in str(c.get("name", "")).lower()
-                or ql in str(c.get("id", "")).lower()
-                or ql in str(c.get("eff", "")).lower()
-                or ql in str(c.get("lore", "")).lower()
-                or any(ql in str(a.get("n", "")).lower() or ql in str(a.get("e", "")).lower() for a in (c.get("atks") or []))
-            ]
+            if not filt:
+                st.warning("No cards match those filters.")
+            else:
+                total_pages = max(1, (len(filt) + page_size - 1) // page_size)
+                p1, p2 = st.container(), st.container()
+                with p1:
+                    st.caption(f"Showing {len(filt):,} cards · Click **INSPECT** on any card to open the full-size Card Inspector modal.")
+                with p2:
+                    page = st.pills("Choose a page", options=list(range(1, total_pages + 1)), default=1, key="ml_gallery_page") or 1
 
-        if sort_by == "HP (High → Low)":
-            filt.sort(key=lambda c: -(int(c.get("hp") or 0)))
-        elif sort_by == "Name (A–Z)":
-            filt.sort(key=lambda c: str(c.get("name", "")))
-        else:
-            filt.sort(key=lambda c: str(c.get("id", "")))
+                start = (page - 1) * page_size
+                chunk = filt[start : start + page_size]
 
-        if not filt:
-            st.warning("No cards match those filters.")
-        else:
-            total_pages = max(1, (len(filt) + page_size - 1) // page_size)
-            p1, p2 = st.container(), st.container()
-            with p1:
-                st.caption(f"Showing {len(filt):,} cards · Click **INSPECT** on any card to open the full-size Card Inspector modal.")
-            with p2:
-                page = st.pills("Choose a page", options=list(range(1, total_pages + 1)), default=1, key="ml_gallery_page") or 1
-
-            start = (page - 1) * page_size
-            chunk = filt[start : start + page_size]
-
-            cols = st.columns(4, gap="medium")
-            for idx, c in enumerate(chunk):
-                with cols[idx % 4]:
-                    _html(_render_card_html(c, large=False, delay_s=(idx % 8) * 0.05))
-                    st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
-                    b1, b2 = st.columns([1.15, 0.85], gap="small")
-                    with b1:
-                        if st.button("🔍 INSPECT", key=f"card_inspect_myth_{c['id']}", width="stretch"):
-                            _inspect_myth_dialog(c)
-                    with b2:
-                        qty = st.session_state.myth_deck.get(c["id"], 0)
-                        lbl = f"＋ Add ({qty})" if qty else "＋ Add"
-                        if st.button(lbl, key=f"card_add_myth_{c['id']}", width="stretch"):
-                            if qty < MAX_COPIES and sum(st.session_state.myth_deck.values()) < DECK_SIZE:
-                                st.session_state.myth_deck[c["id"]] = qty + 1
-                                st.rerun()
+                cols = st.columns(4, gap="medium")
+                for idx, c in enumerate(chunk):
+                    with cols[idx % 4]:
+                        _html(_render_card_html(c, large=False, delay_s=(idx % 8) * 0.05))
+                        st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
+                        b1, b2 = st.columns([1.15, 0.85], gap="small")
+                        with b1:
+                            if st.button("🔍 INSPECT", key=f"card_inspect_myth_{c['id']}", width="stretch"):
+                                _inspect_myth_dialog(c)
+                        with b2:
+                            qty = st.session_state.myth_deck.get(c["id"], 0)
+                            lbl = f"＋ Add ({qty})" if qty else "＋ Add"
+                            if st.button(lbl, key=f"card_add_myth_{c['id']}", width="stretch"):
+                                if qty < MAX_COPIES and sum(st.session_state.myth_deck.values()) < DECK_SIZE:
+                                    st.session_state.myth_deck[c["id"]] = qty + 1
+                                    st.rerun()
 
 
     # ==================== SECTION 3: 20-CARD DECK EDITOR ====================
-    _html(
-        f"""
-        <div class="k-sec-head">
-          <div>
-            <div class="k-sec-kicker">03 &bull; DECK EDITOR</div>
-            <h2 class="k-sec-title">20-Card Deck Builder ({sum(st.session_state.myth_deck.values())}/{DECK_SIZE})</h2>
-          </div>
-          <p class="k-sec-sub">Auto-build a civilization starter, fine-tune up to 2 copies per card, and test your 5-card opening hand.</p>
-        </div>
-        """
-    )
-    with st.container():
-        deck: dict[str, int] = st.session_state.myth_deck
-        total_cards = sum(deck.values())
+    with section('myth_deck_editor', '03 • DECK EDITOR', f'20-Card Deck Builder ({sum(st.session_state.myth_deck.values())}/{DECK_SIZE})', 'Auto-build a civilization starter, fine-tune up to 2 copies per card, and test your 5-card opening hand.'):
+        with st.container():
+            deck: dict[str, int] = st.session_state.myth_deck
+            total_cards = sum(deck.values())
 
-        d1, d2, d3 = st.columns([1.2, 0.9, 0.9], gap="small")
-        with d1:
-            if st.session_state.get("ml_auto_civ") not in VISIBLE_CIVS:
-                st.session_state.ml_auto_civ = "Grecia"
-            auto_civ = st.selectbox("Quick-Build Civilization Starter (20 cards)", list(VISIBLE_CIVS), key="ml_auto_civ")
-        with d2:
-            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-            if st.button("⚡ AUTO-BUILD 20-CARD DECK", key="ml_auto_btn", width="stretch"):
-                pool = [c for c in cards if c.get("civ") == auto_civ and not c.get("evo")]
-                if len(pool) < 10:
-                    pool = [c for c in cards if c.get("civ") == auto_civ]
-                creatures = [c for c in pool if c.get("cat") == "Criatura"]
-                trainers = [c for c in pool if c.get("cat") != "Criatura"]
-                random.shuffle(creatures)
-                random.shuffle(trainers)
-                new_deck: dict[str, int] = {}
-                for c in creatures[:6] + trainers[:4]:
-                    if sum(new_deck.values()) + 2 <= DECK_SIZE:
-                        new_deck[c["id"]] = 2
-                st.session_state.myth_deck = new_deck
-                st.session_state.myth_hand = []
-                st.rerun()
-        with d3:
-            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-            if st.button("🗑️ CLEAR DECK", key="ml_clear_btn", width="stretch"):
-                st.session_state.myth_deck = {}
-                st.session_state.myth_hand = []
-                st.rerun()
+            d1, d2, d3 = st.columns([1.2, 0.9, 0.9], gap="small")
+            with d1:
+                if st.session_state.get("ml_auto_civ") not in VISIBLE_CIVS:
+                    st.session_state.ml_auto_civ = "Grecia"
+                auto_civ = st.selectbox("Quick-Build Civilization Starter (20 cards)", list(VISIBLE_CIVS), key="ml_auto_civ")
+            with d2:
+                st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+                if st.button("⚡ AUTO-BUILD 20-CARD DECK", key="ml_auto_btn", width="stretch"):
+                    pool = [c for c in cards if c.get("civ") == auto_civ and not c.get("evo")]
+                    if len(pool) < 10:
+                        pool = [c for c in cards if c.get("civ") == auto_civ]
+                    creatures = [c for c in pool if c.get("cat") == "Criatura"]
+                    trainers = [c for c in pool if c.get("cat") != "Criatura"]
+                    random.shuffle(creatures)
+                    random.shuffle(trainers)
+                    new_deck: dict[str, int] = {}
+                    for c in creatures[:6] + trainers[:4]:
+                        if sum(new_deck.values()) + 2 <= DECK_SIZE:
+                            new_deck[c["id"]] = 2
+                    st.session_state.myth_deck = new_deck
+                    st.session_state.myth_hand = []
+                    st.rerun()
+            with d3:
+                st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+                if st.button("🗑️ CLEAR DECK", key="ml_clear_btn", width="stretch"):
+                    st.session_state.myth_deck = {}
+                    st.session_state.myth_hand = []
+                    st.rerun()
 
-        if total_cards == 0:
-            st.info("Your 20-card deck is empty. Click **AUTO-BUILD 20-CARD DECK** above or add cards from the Card Previewer.")
-        else:
-            left, right = st.columns([1.1, 0.9], gap="large")
-            with left:
-                for cid, qty in sorted(deck.items()):
-                    c = id_map.get(cid)
-                    if not c:
-                        continue
-                    r1, r2, r3 = st.columns([2.2, 0.6, 0.6])
-                    with r1:
-                        st.markdown(f"**{qty}× {c['name']}** · `{c['id']}` ({c['civ']} · {c.get('cat')})")
-                    with r2:
-                        if st.button("+", key=f"ml_dk_p_{cid}", width="stretch") and qty < MAX_COPIES and total_cards < DECK_SIZE:
-                            deck[cid] = qty + 1
-                            st.rerun()
-                    with r3:
-                        if st.button("−", key=f"ml_dk_m_{cid}", width="stretch"):
-                            if qty <= 1:
-                                deck.pop(cid, None)
-                            else:
-                                deck[cid] = qty - 1
-                            st.rerun()
+            if total_cards == 0:
+                st.info("Your 20-card deck is empty. Click **AUTO-BUILD 20-CARD DECK** above or add cards from the Card Previewer.")
+            else:
+                left, right = st.columns([1.1, 0.9], gap="large")
+                with left:
+                    for cid, qty in sorted(deck.items()):
+                        c = id_map.get(cid)
+                        if not c:
+                            continue
+                        r1, r2, r3 = st.columns([2.2, 0.6, 0.6])
+                        with r1:
+                            st.markdown(f"**{qty}× {c['name']}** · `{c['id']}` ({c['civ']} · {c.get('cat')})")
+                        with r2:
+                            if st.button("+", key=f"ml_dk_p_{cid}", width="stretch") and qty < MAX_COPIES and total_cards < DECK_SIZE:
+                                deck[cid] = qty + 1
+                                st.rerun()
+                        with r3:
+                            if st.button("−", key=f"ml_dk_m_{cid}", width="stretch"):
+                                if qty <= 1:
+                                    deck.pop(cid, None)
+                                else:
+                                    deck[cid] = qty - 1
+                                st.rerun()
 
-            with right:
-                cat_counts = Counter()
-                for cid, qty in deck.items():
-                    c = id_map.get(cid)
-                    if c:
-                        cat_counts[c.get("cat", "Other")] += qty
-                fig = go.Figure(
-                    go.Pie(
-                        labels=list(cat_counts.keys()),
-                        values=list(cat_counts.values()),
-                        hole=0.55,
-                        marker=dict(colors=["#3E78B8", "#37776D", "#A76B35", "#9A2E2A", "#E6C35C"]),
-                    )
-                )
-                fig.update_layout(
-                    title=dict(text=f"DECK COMPOSITION ({total_cards}/{DECK_SIZE})", font=dict(size=12, color="#9AA4B2")),
-                    paper_bgcolor="rgba(0,0,0,0)",
-                    legend=dict(font=dict(color="#F5F3EE")),
-                    margin=dict(l=10, r=10, t=38, b=10),
-                    height=280,
-                )
-                st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
-
-                if st.button(f"🃏 DRAW {OPENING_HAND}-CARD OPENING HAND", key="ml_draw_hand", width="stretch"):
-                    flat = [cid for cid, qty in deck.items() for _ in range(qty)]
-                    random.shuffle(flat)
-                    st.session_state.myth_hand = flat[:OPENING_HAND]
-
-                if st.session_state.myth_hand:
-                    st.markdown("##### Opening Hand (5 Cards)")
-                    hcols = st.columns(min(5, len(st.session_state.myth_hand)), gap="small")
-                    for idx, cid in enumerate(st.session_state.myth_hand):
+                with right:
+                    cat_counts = Counter()
+                    for cid, qty in deck.items():
                         c = id_map.get(cid)
                         if c:
-                            with hcols[idx]:
-                                _html(_render_card_html(c, large=False))
+                            cat_counts[c.get("cat", "Other")] += qty
+                    fig = go.Figure(
+                        go.Pie(
+                            labels=list(cat_counts.keys()),
+                            values=list(cat_counts.values()),
+                            hole=0.55,
+                            marker=dict(colors=["#3E78B8", "#37776D", "#A76B35", "#9A2E2A", "#E6C35C"]),
+                        )
+                    )
+                    fig.update_layout(
+                        title=dict(text=f"DECK COMPOSITION ({total_cards}/{DECK_SIZE})", font=dict(size=12, color="#9AA4B2")),
+                        paper_bgcolor="rgba(0,0,0,0)",
+                        legend=dict(font=dict(color="#F5F3EE")),
+                        margin=dict(l=10, r=10, t=38, b=10),
+                        height=280,
+                    )
+                    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+
+                    if st.button(f"🃏 DRAW {OPENING_HAND}-CARD OPENING HAND", key="ml_draw_hand", width="stretch"):
+                        flat = [cid for cid, qty in deck.items() for _ in range(qty)]
+                        random.shuffle(flat)
+                        st.session_state.myth_hand = flat[:OPENING_HAND]
+
+                    if st.session_state.myth_hand:
+                        st.markdown("##### Opening Hand (5 Cards)")
+                        hcols = st.columns(min(5, len(st.session_state.myth_hand)), gap="small")
+                        for idx, cid in enumerate(st.session_state.myth_hand):
+                            c = id_map.get(cid)
+                            if c:
+                                with hcols[idx]:
+                                    _html(_render_card_html(c, large=False))

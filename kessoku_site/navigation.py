@@ -19,7 +19,7 @@ GAMES: tuple[Game, ...] = (
     Game("Revenants", "REVENANTS", "5v5 tactical shooter", ":material/my_location:", "#F45338"),
     Game("Heist City", "HEIST CITY", "Open-city crime", ":material/directions_car:", "#FFB84D"),
     Game("Aura TCG", "AURA! TCG", "Trading card game", ":material/bolt:", "#F43F5E"),
-    Game("Myths & Legends", "MYTHS & LEGENDS", "Tactical card game", ":material/shield:", "#F59E0B"),
+    Game("Myths & Legends", "MYTHS & LEGENDS TCG", "Tactical card game", ":material/shield:", "#F59E0B"),
 )
 HOME = "Home"
 HOME_ACCENT = "#F45338"
@@ -72,7 +72,7 @@ HEADER_CSS = """
  color:#F5F3EE !important; white-space:nowrap; line-height:1.15;
 }
 .st-key-nav-home button p::after {
- content:"Independent Roblox studio \\2022  Est. 2022"; display:block; margin-top:3px;
+ content:"Est. 2022"; display:block; margin-top:3px;
  font-size:.6rem; letter-spacing:.12em; font-weight:600; color:#8E97A5; text-transform:uppercase;
 }
 .st-key-nav-home button:hover {background:rgba(255,255,255,.05) !important; border-color:rgba(255,255,255,.1) !important;}

@@ -167,7 +167,7 @@ def _myth_game() -> Game:
         art = MYTH_STATIC / "card-art" / c["art_file"] if c.get("art_file") else None
         cards[str(c["id"])] = Card(str(c["id"]), str(c.get("name") or c["id"]), str(c.get("civ") or ""), str(c.get("cat") or ""), art)
     groups = {civ: theme["accent"] for civ, theme in CIV_THEME.items()}
-    return Game("myth_tcg", "MYTHS & LEGENDS", "#F59E0B", groups, cards)
+    return Game("myth_tcg", "MYTHS & LEGENDS TCG", "#F59E0B", groups, cards)
 
 
 RARITY_COLORS = {"common": "#AEB7C2", "uncommon": "#38BDF8", "rare": "#FFB84D"}
@@ -554,7 +554,7 @@ class _MythView:
         s = self.stats
         lvl, xp = myth_level(s)
         played = to_int(s.get("played"))
-        section_head("PROFILE", "Duel record", "Your Myths & Legends results, as the game saved them.")
+        section_head("PROFILE", "Duel record", "Your Myths & Legends TCG results, as the game saved them.")
         _tiles([
             ("LEVEL", f"{lvl}", f"{xp:,} XP", game.accent),
             ("WINS", f"{to_int(s.get('wins')):,}", f"{to_int(s.get('wins')) / played * 100:.0f}% of {played} duels" if played else "no duels yet", game.accent),

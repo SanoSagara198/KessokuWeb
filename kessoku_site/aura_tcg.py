@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+from kessoku_site.sections import section
 from kessoku_site.art_cache import cache_art
 
 from kessoku_site.icon_filter import filter_icon_url, icon_filter
@@ -1387,681 +1388,666 @@ def render_aura_tcg() -> None:
         st.session_state.test_hand = []
 
     # ==================== SECTION 1: BOOSTER PACK OPENING TRIAL ====================
-    st.markdown(
-        '<div class="k-sec-head"><div><div class="k-sec-kicker">01 &bull; BOOSTER PACK TRIAL</div>'
-        '<h2 class="k-sec-title">Open a 7-Card Aura! Booster Pack</h2></div>'
-        '<p class="k-sec-sub">Choose Alpha, Beta, or Delta and rip open a pack — 4 Commons, 2 Uncommons, and 1 Guaranteed Rare Foil.</p></div>',
-        unsafe_allow_html=True,
-    )
-    with st.container():
-        st.html(
-            """<style>
-            @keyframes auraPackFloat {
-              0%, 100% { transform: translateY(0) rotate(-1.5deg); }
-              50% { transform: translateY(-9px) rotate(1.5deg); }
-            }
-            @keyframes auraCardReveal {
-              0% { opacity: 0; transform: perspective(900px) translateY(34px) rotateY(165deg) scale(0.82); filter: brightness(1.7); }
-              65% { opacity: 1; transform: perspective(900px) translateY(-6px) rotateY(-8deg) scale(1.03); filter: brightness(1.18); }
-              100% { opacity: 1; transform: perspective(900px) translateY(0) rotateY(0deg) scale(1); filter: brightness(1); }
-            }
-            @keyframes auraRarePulse {
-              0%, 100% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.55), 0 0 44px rgba(244, 63, 94, 0.35); }
-              50% { box-shadow: 0 0 38px rgba(250, 204, 21, 0.9), 0 0 68px rgba(244, 63, 94, 0.6); }
-            }
-            .aura-pack-stage {
-              display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap;
-              padding: 20px 24px; border-radius: 22px; margin-bottom: 18px;
-              background: radial-gradient(circle at 25% 50%, rgba(244,63,94,.20), rgba(14,18,26,.92) 65%);
-              border: 1px solid rgba(255,255,255,.12);
-            }
-            .aura-pack-foil {
-              width: min(340px, 65vw); border-radius: 14px;
-              box-shadow: 0 22px 48px rgba(0,0,0,.65), 0 0 30px rgba(244,63,94,.32);
-              animation: auraPackFloat 3.4s ease-in-out infinite;
-              transition:filter .2s ease;
-            }
-            .aura-pack-foil:hover {filter:brightness(1.15) drop-shadow(0 0 18px rgba(244,63,94,.65)); animation-play-state:paused;}
-            .aura-pull-slot {
-              opacity: 0;
-              animation: auraCardReveal 0.72s cubic-bezier(.22,.82,.26,1) forwards;
-              animation-delay: var(--delay, 0s);
-              border-radius: 14px;
-              position: relative;
-            }
-            .aura-pull-slot.is-rare {
-              border-radius: 14px;
-              animation: auraCardReveal 0.85s cubic-bezier(.22,.82,.26,1) forwards, auraRarePulse 2.4s ease-in-out 1.1s infinite;
-              animation-delay: var(--delay, 0.72s), 1.4s;
-            }
-            .aura-pull-tag {
-              text-align: center; font-size: 10px; font-weight: 900; letter-spacing: .12em;
-              padding: 3px 8px; border-radius: 99px; margin-bottom: 6px; display: inline-block;
-            }
-            </style>"""
-        )
-
-        if "aura_pack_cards" not in st.session_state:
-            st.session_state.aura_pack_cards = []
-        if "aura_pack_nonce" not in st.session_state:
-            st.session_state.aura_pack_nonce = 0
-
-        pk_c1, pk_c2, pk_c3 = st.columns([1.2, 1.0, 1.0], gap="medium")
-        with pk_c1:
-            pack_set = st.segmented_control(
-                "Choose Booster Set",
-                ["Alpha", "Beta", "Delta"],
-                default="Alpha",
-                key="aura_pack_set",
-            ) or "Alpha"
-        with pk_c2:
-            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-            rip_pack = st.button(f"⚡ RIP {pack_set.upper()} BOOSTER PACK (7 CARDS)", key="aura_rip_pack_btn", width="stretch")
-        with pk_c3:
-            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-            if st.session_state.aura_pack_cards and st.button("➕ ADD ALL 7 PULLED CARDS TO DECK", key="aura_add_all_pack", width="stretch"):
-                for cid in st.session_state.aura_pack_cards:
-                    cur = st.session_state.deck_cards.get(cid, 0)
-                    if cur < MAX_COPIES and sum(st.session_state.deck_cards.values()) < MAX_DECK:
-                        st.session_state.deck_cards[cid] = cur + 1
-                st.toast("Added pulled booster cards to your deck!")
-                st.rerun()
-
-        pack_img_uri = local_art_data(f"packs/pack_{pack_set.lower()}.png")
-        pack_img_tag = f'<img src="{pack_img_uri}" class="aura-pack-foil" alt="{pack_set} Booster Pack"/>' if pack_img_uri else ""
-
-        if rip_pack or st.session_state.pop("aura_open_requested", False):
-            set_df = df[(df["set"] == pack_set) & (~df["basic"])]
-            commons = set_df[set_df["rarity"].str.lower() == "common"]["id"].tolist()
-            uncommons = set_df[set_df["rarity"].str.lower() == "uncommon"]["id"].tolist()
-            rares = set_df[set_df["rarity"].str.lower().isin(["rare", "mythic", "legendary"])]["id"].tolist()
-            pulls: list[str] = []
-            if len(commons) >= 4:
-                pulls.extend(random.sample(commons, 4))
-            if len(uncommons) >= 2:
-                pulls.extend(random.sample(uncommons, 2))
-            if rares:
-                pulls.append(random.choice(rares))
-            elif len(set_df) > 0:
-                pulls.append(random.choice(set_df["id"].tolist()))
-            st.session_state.aura_pack_cards = pulls
-            st.session_state.aura_pack_nonce += 1
-
-        if not st.session_state.aura_pack_cards:
+    with section('aura_booster_pack_trial', '01 • BOOSTER PACK TRIAL', 'Open a 7-Card Aura! Booster Pack', 'Choose Alpha, Beta, or Delta and rip open a pack — 4 Commons, 2 Uncommons, and 1 Guaranteed Rare Foil.'):
+        with st.container():
             st.html(
-                f"""<div class="aura-pack-stage">
-                  {pack_img_tag}
-                  <div style="max-width:460px;">
-                    <div style="font-size:11px;font-weight:900;letter-spacing:.16em;color:#F43F5E;">AURA! TCG BOOSTER SIMULATOR</div>
-                    <h3 style="margin:6px 0 8px;font-size:28px;font-weight:950;color:#F5F3EE;">Test-Open a {pack_set} Booster Pack</h3>
-                    <p style="margin:0;font-size:13.5px;color:#C8D0DC;line-height:1.55;">
-                      Every 7-card booster contains <strong>4 Commons</strong>, <strong>2 Uncommons</strong>, and <strong>1 Guaranteed Rare Centerpiece</strong> — rendered live with full comic card frames, energy sigils, and artwork.
-                    </p>
-                  </div>
-                </div>"""
+                """<style>
+                @keyframes auraPackFloat {
+                  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+                  50% { transform: translateY(-9px) rotate(1.5deg); }
+                }
+                @keyframes auraCardReveal {
+                  0% { opacity: 0; transform: perspective(900px) translateY(34px) rotateY(165deg) scale(0.82); filter: brightness(1.7); }
+                  65% { opacity: 1; transform: perspective(900px) translateY(-6px) rotateY(-8deg) scale(1.03); filter: brightness(1.18); }
+                  100% { opacity: 1; transform: perspective(900px) translateY(0) rotateY(0deg) scale(1); filter: brightness(1); }
+                }
+                @keyframes auraRarePulse {
+                  0%, 100% { box-shadow: 0 0 22px rgba(250, 204, 21, 0.55), 0 0 44px rgba(244, 63, 94, 0.35); }
+                  50% { box-shadow: 0 0 38px rgba(250, 204, 21, 0.9), 0 0 68px rgba(244, 63, 94, 0.6); }
+                }
+                .aura-pack-stage {
+                  display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap;
+                  padding: 20px 24px; border-radius: 22px; margin-bottom: 18px;
+                  background: radial-gradient(circle at 25% 50%, rgba(244,63,94,.20), rgba(14,18,26,.92) 65%);
+                  border: 1px solid rgba(255,255,255,.12);
+                }
+                .aura-pack-foil {
+                  width: min(340px, 65vw); border-radius: 14px;
+                  box-shadow: 0 22px 48px rgba(0,0,0,.65), 0 0 30px rgba(244,63,94,.32);
+                  animation: auraPackFloat 3.4s ease-in-out infinite;
+                  transition:filter .2s ease;
+                }
+                .aura-pack-foil:hover {filter:brightness(1.15) drop-shadow(0 0 18px rgba(244,63,94,.65)); animation-play-state:paused;}
+                .aura-pull-slot {
+                  opacity: 0;
+                  animation: auraCardReveal 0.72s cubic-bezier(.22,.82,.26,1) forwards;
+                  animation-delay: var(--delay, 0s);
+                  border-radius: 14px;
+                  position: relative;
+                }
+                .aura-pull-slot.is-rare {
+                  border-radius: 14px;
+                  animation: auraCardReveal 0.85s cubic-bezier(.22,.82,.26,1) forwards, auraRarePulse 2.4s ease-in-out 1.1s infinite;
+                  animation-delay: var(--delay, 0.72s), 1.4s;
+                }
+                .aura-pull-tag {
+                  text-align: center; font-size: 10px; font-weight: 900; letter-spacing: .12em;
+                  padding: 3px 8px; border-radius: 99px; margin-bottom: 6px; display: inline-block;
+                }
+                </style>"""
             )
-        else:
-            nonce = st.session_state.aura_pack_nonce
-            mini_pack_tag = f'<img src="{pack_img_uri}" style="width:92px;border-radius:10px;box-shadow:0 12px 26px rgba(0,0,0,.6);" alt="{pack_set} Pack"/>' if pack_img_uri else ""
-            st.html(
-                f"""<div class="aura-pack-stage" style="padding:14px 20px;">
-                  {mini_pack_tag}
-                  <div>
-                    <div style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#FDE047;">PACK #{nonce} OPENED &bull; {pack_set.upper()} EDITION</div>
-                    <div style="font-size:20px;font-weight:950;color:#F5F3EE;margin-top:2px;">7 Cards Revealed — Click any card to flip or inspect!</div>
-                  </div>
-                </div>"""
-            )
-            pulled_rows = [id_map[cid] for cid in st.session_state.aura_pack_cards if cid in id_map]
-            row1 = st.columns(4, gap="medium")
-            for idx, r in enumerate(pulled_rows[:4]):
-                with row1[idx]:
-                    uid = f"pk_{nonce}_{idx}_{r['id']}"
-                    card_markup = render_card_html(r, False, uid, in_deck_qty=st.session_state.deck_cards.get(r["id"], 0), show_inspect=False)
-                    st.html(
-                        f'<div class="aura-pull-slot" style="--delay:{idx * 0.12:.2f}s;">'
-                        f'<div style="text-align:center;"><span class="aura-pull-tag" style="background:rgba(148,163,184,.2);color:#E2E8F0;">COMMON #{idx+1}</span></div>'
-                        f'{card_markup}</div>'
-                    )
-                    if st.button(f"🔍 Inspect · {r['name'][:16]}", key=f"pk_insp_{nonce}_{idx}", width="stretch"):
-                        inspect_card_dialog(r["id"])
 
-            if len(pulled_rows) > 4:
-                st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
-                row2 = st.columns(3, gap="medium")
-                for j, r in enumerate(pulled_rows[4:7]):
-                    idx = 4 + j
-                    is_rare = (j == len(pulled_rows[4:7]) - 1)
-                    rar_cls = " is-rare" if is_rare else ""
-                    badge_style = "background:linear-gradient(90deg,#FDE047,#F43F5E);color:#0B0E12;" if is_rare else "background:rgba(56,189,248,.22);color:#7DD3FC;"
-                    badge_lbl = f"★ GUARANTEED {str(r['rarity']).upper()} ★" if is_rare else f"UNCOMMON #{j+1}"
-                    with row2[j]:
+            if "aura_pack_cards" not in st.session_state:
+                st.session_state.aura_pack_cards = []
+            if "aura_pack_nonce" not in st.session_state:
+                st.session_state.aura_pack_nonce = 0
+
+            pk_c1, pk_c2, pk_c3 = st.columns([1.2, 1.0, 1.0], gap="medium")
+            with pk_c1:
+                pack_set = st.segmented_control(
+                    "Choose Booster Set",
+                    ["Alpha", "Beta", "Delta"],
+                    default="Alpha",
+                    key="aura_pack_set",
+                ) or "Alpha"
+            with pk_c2:
+                st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+                rip_pack = st.button(f"⚡ RIP {pack_set.upper()} BOOSTER PACK (7 CARDS)", key="aura_rip_pack_btn", width="stretch")
+            with pk_c3:
+                st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+                if st.session_state.aura_pack_cards and st.button("➕ ADD ALL 7 PULLED CARDS TO DECK", key="aura_add_all_pack", width="stretch"):
+                    for cid in st.session_state.aura_pack_cards:
+                        cur = st.session_state.deck_cards.get(cid, 0)
+                        if cur < MAX_COPIES and sum(st.session_state.deck_cards.values()) < MAX_DECK:
+                            st.session_state.deck_cards[cid] = cur + 1
+                    st.toast("Added pulled booster cards to your deck!")
+                    st.rerun()
+
+            pack_img_uri = local_art_data(f"packs/pack_{pack_set.lower()}.png")
+            pack_img_tag = f'<img src="{pack_img_uri}" class="aura-pack-foil" alt="{pack_set} Booster Pack"/>' if pack_img_uri else ""
+
+            if rip_pack or st.session_state.pop("aura_open_requested", False):
+                set_df = df[(df["set"] == pack_set) & (~df["basic"])]
+                commons = set_df[set_df["rarity"].str.lower() == "common"]["id"].tolist()
+                uncommons = set_df[set_df["rarity"].str.lower() == "uncommon"]["id"].tolist()
+                rares = set_df[set_df["rarity"].str.lower().isin(["rare", "mythic", "legendary"])]["id"].tolist()
+                pulls: list[str] = []
+                if len(commons) >= 4:
+                    pulls.extend(random.sample(commons, 4))
+                if len(uncommons) >= 2:
+                    pulls.extend(random.sample(uncommons, 2))
+                if rares:
+                    pulls.append(random.choice(rares))
+                elif len(set_df) > 0:
+                    pulls.append(random.choice(set_df["id"].tolist()))
+                st.session_state.aura_pack_cards = pulls
+                st.session_state.aura_pack_nonce += 1
+
+            if not st.session_state.aura_pack_cards:
+                st.html(
+                    f"""<div class="aura-pack-stage">
+                      {pack_img_tag}
+                      <div style="max-width:460px;">
+                        <div style="font-size:11px;font-weight:900;letter-spacing:.16em;color:#F43F5E;">AURA! TCG BOOSTER SIMULATOR</div>
+                        <h3 style="margin:6px 0 8px;font-size:28px;font-weight:950;color:#F5F3EE;">Test-Open a {pack_set} Booster Pack</h3>
+                        <p style="margin:0;font-size:13.5px;color:#C8D0DC;line-height:1.55;">
+                          Every 7-card booster contains <strong>4 Commons</strong>, <strong>2 Uncommons</strong>, and <strong>1 Guaranteed Rare Centerpiece</strong> — rendered live with full comic card frames, energy sigils, and artwork.
+                        </p>
+                      </div>
+                    </div>"""
+                )
+            else:
+                nonce = st.session_state.aura_pack_nonce
+                mini_pack_tag = f'<img src="{pack_img_uri}" style="width:92px;border-radius:10px;box-shadow:0 12px 26px rgba(0,0,0,.6);" alt="{pack_set} Pack"/>' if pack_img_uri else ""
+                st.html(
+                    f"""<div class="aura-pack-stage" style="padding:14px 20px;">
+                      {mini_pack_tag}
+                      <div>
+                        <div style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#FDE047;">PACK #{nonce} OPENED &bull; {pack_set.upper()} EDITION</div>
+                        <div style="font-size:20px;font-weight:950;color:#F5F3EE;margin-top:2px;">7 Cards Revealed — Click any card to flip or inspect!</div>
+                      </div>
+                    </div>"""
+                )
+                pulled_rows = [id_map[cid] for cid in st.session_state.aura_pack_cards if cid in id_map]
+                row1 = st.columns(4, gap="medium")
+                for idx, r in enumerate(pulled_rows[:4]):
+                    with row1[idx]:
                         uid = f"pk_{nonce}_{idx}_{r['id']}"
                         card_markup = render_card_html(r, False, uid, in_deck_qty=st.session_state.deck_cards.get(r["id"], 0), show_inspect=False)
                         st.html(
-                            f'<div class="aura-pull-slot{rar_cls}" style="--delay:{idx * 0.14:.2f}s;">'
-                            f'<div style="text-align:center;"><span class="aura-pull-tag" style="{badge_style}">{badge_lbl}</span></div>'
+                            f'<div class="aura-pull-slot" style="--delay:{idx * 0.12:.2f}s;">'
+                            f'<div style="text-align:center;"><span class="aura-pull-tag" style="background:rgba(148,163,184,.2);color:#E2E8F0;">COMMON #{idx+1}</span></div>'
                             f'{card_markup}</div>'
                         )
-                        if st.button(f"🔍 Inspect · {r['name'][:18]}", key=f"pk_insp_{nonce}_{idx}", width="stretch"):
+                        if st.button(f"🔍 Inspect · {r['name'][:16]}", key=f"pk_insp_{nonce}_{idx}", width="stretch"):
                             inspect_card_dialog(r["id"])
 
+                if len(pulled_rows) > 4:
+                    st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
+                    row2 = st.columns(3, gap="medium")
+                    for j, r in enumerate(pulled_rows[4:7]):
+                        idx = 4 + j
+                        is_rare = (j == len(pulled_rows[4:7]) - 1)
+                        rar_cls = " is-rare" if is_rare else ""
+                        badge_style = "background:linear-gradient(90deg,#FDE047,#F43F5E);color:#0B0E12;" if is_rare else "background:rgba(56,189,248,.22);color:#7DD3FC;"
+                        badge_lbl = f"★ GUARANTEED {str(r['rarity']).upper()} ★" if is_rare else f"UNCOMMON #{j+1}"
+                        with row2[j]:
+                            uid = f"pk_{nonce}_{idx}_{r['id']}"
+                            card_markup = render_card_html(r, False, uid, in_deck_qty=st.session_state.deck_cards.get(r["id"], 0), show_inspect=False)
+                            st.html(
+                                f'<div class="aura-pull-slot{rar_cls}" style="--delay:{idx * 0.14:.2f}s;">'
+                                f'<div style="text-align:center;"><span class="aura-pull-tag" style="{badge_style}">{badge_lbl}</span></div>'
+                                f'{card_markup}</div>'
+                            )
+                            if st.button(f"🔍 Inspect · {r['name'][:18]}", key=f"pk_insp_{nonce}_{idx}", width="stretch"):
+                                inspect_card_dialog(r["id"])
 
-    def adjust_deck_card(cid: str, delta: int) -> None:
-        cur = st.session_state.deck_cards.get(cid, 0)
-        card = id_map[cid]
-        cap = MAX_DECK if bool(card["basic"]) else MAX_COPIES
-        nxt = max(0, min(cap, cur + delta))
-        if nxt == 0:
-            st.session_state.deck_cards.pop(cid, None)
-        else:
-            st.session_state.deck_cards[cid] = nxt
 
-    def render_interactive_card_grid(
-        cards_df: pd.DataFrame,
-        key_prefix: str,
-        cols_per_row: int = 4,
-        flip_cards: bool = False,
-    ) -> None:
-        """Render cards in a visual grid with instant 1-tap Add / Remove deck controls under each card."""
-        records = [row for _, row in cards_df.iterrows()]
-        for row_start in range(0, len(records), cols_per_row):
-            batch = records[row_start : row_start + cols_per_row]
-            cols = st.columns(cols_per_row, gap="medium")
-            for col_idx, row in enumerate(batch):
-                cid = str(row["id"])
-                is_basic = bool(row["basic"])
-                cap = MAX_DECK if is_basic else MAX_COPIES
-                qty = st.session_state.deck_cards.get(cid, 0)
-                with cols[col_idx]:
-                    st.html(
-                        render_card_html(
-                            row,
-                            flip_all=flip_cards,
-                            uid=f"{key_prefix}_{cid}_{row_start + col_idx}",
-                            in_deck_qty=qty,
-                            compact=True,
-                            show_inspect=False,
-                            color_glow=True,
+        def adjust_deck_card(cid: str, delta: int) -> None:
+            cur = st.session_state.deck_cards.get(cid, 0)
+            card = id_map[cid]
+            cap = MAX_DECK if bool(card["basic"]) else MAX_COPIES
+            nxt = max(0, min(cap, cur + delta))
+            if nxt == 0:
+                st.session_state.deck_cards.pop(cid, None)
+            else:
+                st.session_state.deck_cards[cid] = nxt
+
+        def render_interactive_card_grid(
+            cards_df: pd.DataFrame,
+            key_prefix: str,
+            cols_per_row: int = 4,
+            flip_cards: bool = False,
+        ) -> None:
+            """Render cards in a visual grid with instant 1-tap Add / Remove deck controls under each card."""
+            records = [row for _, row in cards_df.iterrows()]
+            for row_start in range(0, len(records), cols_per_row):
+                batch = records[row_start : row_start + cols_per_row]
+                cols = st.columns(cols_per_row, gap="medium")
+                for col_idx, row in enumerate(batch):
+                    cid = str(row["id"])
+                    is_basic = bool(row["basic"])
+                    cap = MAX_DECK if is_basic else MAX_COPIES
+                    qty = st.session_state.deck_cards.get(cid, 0)
+                    with cols[col_idx]:
+                        st.html(
+                            render_card_html(
+                                row,
+                                flip_all=flip_cards,
+                                uid=f"{key_prefix}_{cid}_{row_start + col_idx}",
+                                in_deck_qty=qty,
+                                compact=True,
+                                show_inspect=False,
+                                color_glow=True,
+                            )
                         )
-                    )
-                    inspect_col, add_col = st.columns(2, gap="small")
-                    with inspect_col:
-                        if st.button("🔍 Inspect", key=f"card_inspect_{key_prefix}_{cid}_{row_start + col_idx}", width="stretch"):
-                            inspect_card_dialog(cid)
-                    with add_col:
-                        st.button(
-                            f"＋ Add ({qty})" if qty else "＋ Add",
-                            key=f"card_add_{key_prefix}_{cid}_{row_start + col_idx}",
-                            on_click=adjust_deck_card,
-                            args=(cid, 1),
-                            disabled=(qty >= cap),
-                            width="stretch",
-                            help=f"Add 1 copy of {row['name']}",
-                        )
-                    if qty:
-                        limit_txt = "∞" if is_basic else str(cap)
-                        st.button(
-                            f"− Remove · {qty} / {limit_txt}",
-                            key=f"card_remove_{key_prefix}_{cid}_{row_start + col_idx}",
-                            on_click=adjust_deck_card,
-                            args=(cid, -1),
-                            width="stretch",
-                            help="Remove 1 copy",
-                        )
+                        inspect_col, add_col = st.columns(2, gap="small")
+                        with inspect_col:
+                            if st.button("🔍 Inspect", key=f"card_inspect_{key_prefix}_{cid}_{row_start + col_idx}", width="stretch"):
+                                inspect_card_dialog(cid)
+                        with add_col:
+                            st.button(
+                                f"＋ Add ({qty})" if qty else "＋ Add",
+                                key=f"card_add_{key_prefix}_{cid}_{row_start + col_idx}",
+                                on_click=adjust_deck_card,
+                                args=(cid, 1),
+                                disabled=(qty >= cap),
+                                width="stretch",
+                                help=f"Add 1 copy of {row['name']}",
+                            )
+                        if qty:
+                            limit_txt = "∞" if is_basic else str(cap)
+                            st.button(
+                                f"− Remove · {qty} / {limit_txt}",
+                                key=f"card_remove_{key_prefix}_{cid}_{row_start + col_idx}",
+                                on_click=adjust_deck_card,
+                                args=(cid, -1),
+                                width="stretch",
+                                help="Remove 1 copy",
+                            )
 
     # ==================== SECTION 2: CARD GALLERY ====================
-    st.markdown(
-        f'<div class="k-sec-head"><div><div class="k-sec-kicker">02 &bull; CARD GALLERY</div>'
-        f'<h2 class="k-sec-title">Browse All {len(df):,} Full-Art Cards</h2></div>'
-        f'<p class="k-sec-sub">Filter by set, Energy color, type, or rarity — click any card to flip or inspect enlarged artwork.</p></div>',
-        unsafe_allow_html=True,
-    )
-    # ==================== INLINE KESSOKU GLASS CONTROL DECK ====================
-    st.html(
-        """<div class="aura-control-deck">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
-            <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F43F5E;">⚡ CARD BROWSER CONTROLS &bull; CLICK ANY CARD TO FLIP &bull; HOVER FOR HOLO FOIL</span>
-            <span style="font-size:11px;color:#9AA4B2;font-weight:700;">ALPHA &middot; BETA &middot; DELTA &middot; CORE NATURAL LANDSCAPES</span>
-          </div>
-        </div>"""
-    )
-    color_options = ["White", "Blue", "Black", "Red", "Green", "Multicolor", "Artifact", "Land"]
-    fc1, fc6, fc7, fc8 = st.columns([1.6, 1.25, 0.9, 0.7], gap="small")
-    with fc1:
-        search = st.text_input("Search Cards", placeholder="Name, ID, type, rules, or flavor...", key="aura_f_search")
-    with fc6:
-        sort_choice = st.selectbox(
-            "Sort By",
-            ["Set Order (Color Mix)", "Set Order (Sequential)", "Energy: Low → High", "Energy: High → Low", "Name: A → Z", "ATK: High → Low"],
-            key="aura_f_sort",
+    with section('aura_card_gallery', '02 • CARD GALLERY', f'Browse All {len(df):,} Full-Art Cards', 'Filter by set, Energy color, type, or rarity — click any card to flip or inspect enlarged artwork.'):
+        # ==================== INLINE KESSOKU GLASS CONTROL DECK ====================
+        st.html(
+            """<div class="aura-control-deck">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
+                <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F43F5E;">⚡ CARD BROWSER CONTROLS &bull; CLICK ANY CARD TO FLIP &bull; HOVER FOR HOLO FOIL</span>
+                <span style="font-size:11px;color:#9AA4B2;font-weight:700;">ALPHA &middot; BETA &middot; DELTA &middot; CORE NATURAL LANDSCAPES</span>
+              </div>
+            </div>"""
         )
-    with fc7:
-        page_size = st.select_slider("Cards / Page", options=[16, 24, 48, 96], value=24, key="aura_f_psize")
-    with fc8:
-        st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-        flip_all = st.toggle("Card Backs", value=False, key="aura_f_flip")
+        color_options = ["White", "Blue", "Black", "Red", "Green", "Multicolor", "Artifact", "Land"]
+        fc1, fc6, fc7, fc8 = st.columns([1.6, 1.25, 0.9, 0.7], gap="small")
+        with fc1:
+            search = st.text_input("Search Cards", placeholder="Name, ID, type, rules, or flavor...", key="aura_f_search")
+        with fc6:
+            sort_choice = st.selectbox(
+                "Sort By",
+                ["Set Order (Color Mix)", "Set Order (Sequential)", "Energy: Low → High", "Energy: High → Low", "Name: A → Z", "ATK: High → Low"],
+                key="aura_f_sort",
+            )
+        with fc7:
+            page_size = st.select_slider("Cards / Page", options=[16, 24, 48, 96], value=24, key="aura_f_psize")
+        with fc8:
+            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+            flip_all = st.toggle("Card Backs", value=False, key="aura_f_flip")
 
-    # Multi-select icon filters: any number on at once, none on = no filter.
-    set_counts = df["set"].value_counts().to_dict()
-    rarity_counts = df["rarity"].str.lower().value_counts().to_dict()
-    type_counts = df["category"].value_counts().to_dict()
-    color_counts = Counter(c for cl in df["color_list"] for c in cl)
-    accent_f = "#F43F5E"
-    fr1, fr2 = st.columns([1.0, 1.0], gap="medium")
-    with fr1:
-        selected_sets = icon_filter(
-            "Sets",
+        # Multi-select icon filters: any number on at once, none on = no filter.
+        set_counts = df["set"].value_counts().to_dict()
+        rarity_counts = df["rarity"].str.lower().value_counts().to_dict()
+        type_counts = df["category"].value_counts().to_dict()
+        color_counts = Counter(c for cl in df["color_list"] for c in cl)
+        accent_f = "#F43F5E"
+        fr1, fr2 = st.columns([1.0, 1.0], gap="medium")
+        with fr1:
+            selected_sets = icon_filter(
+                "Sets",
+                [
+                    {"id": sn, "title": sn, "image": filter_icon_url("aura", f"set-{sn.lower()}"), "count": set_counts.get(sn, 0)}
+                    for sn in ["Alpha", "Beta", "Delta", "Core"]
+                ],
+                key="aura_f_sets_icons",
+                accent=accent_f,
+            )
+        with fr2:
+            selected_rarities = icon_filter(
+                "Rarities",
+                [
+                    {"id": r, "title": r.title(), "image": filter_icon_url("aura", f"rarity-{r}"), "count": rarity_counts.get(r, 0)}
+                    for r in ["common", "uncommon", "rare"]
+                ],
+                key="aura_f_rarities_icons",
+                accent=accent_f,
+            )
+        selected_colors = icon_filter(
+            "Energy Colors",
             [
-                {"id": sn, "title": sn, "image": filter_icon_url("aura", f"set-{sn.lower()}"), "count": set_counts.get(sn, 0)}
-                for sn in ["Alpha", "Beta", "Delta", "Core"]
+                {"id": c, "title": CATEGORY_LABEL.get(c, c), "image": filter_icon_url("aura", f"color-{c.lower()}"), "count": color_counts.get(c, 0)}
+                for c in color_options
             ],
-            key="aura_f_sets_icons",
+            key="aura_f_colors_icons",
             accent=accent_f,
         )
-    with fr2:
-        selected_rarities = icon_filter(
-            "Rarities",
+        type_glyph = {"Creature": "🐉", "Mudra": "🙏", "Mantra": "🕉️", "Seal": "📜", "Artifact": "⚱️", "Land": "⛰️"}
+        type_color = {"Creature": "#7C2D12", "Mudra": "#1E3A8A", "Mantra": "#4C1D95", "Seal": "#713F12", "Artifact": "#334155", "Land": "#14532D"}
+        selected_types = icon_filter(
+            "Card Types",
             [
-                {"id": r, "title": r.title(), "image": filter_icon_url("aura", f"rarity-{r}"), "count": rarity_counts.get(r, 0)}
-                for r in ["common", "uncommon", "rare"]
+                {"id": t, "title": CATEGORY_LABEL.get(t, t), "icon": type_glyph[t], "color": type_color[t], "count": type_counts.get(t, 0)}
+                for t in ["Creature", "Mudra", "Mantra", "Seal", "Artifact", "Land"]
             ],
-            key="aura_f_rarities_icons",
+            key="aura_f_types_icons",
             accent=accent_f,
         )
-    selected_colors = icon_filter(
-        "Energy Colors",
-        [
-            {"id": c, "title": CATEGORY_LABEL.get(c, c), "image": filter_icon_url("aura", f"color-{c.lower()}"), "count": color_counts.get(c, 0)}
-            for c in color_options
-        ],
-        key="aura_f_colors_icons",
-        accent=accent_f,
-    )
-    type_glyph = {"Creature": "🐉", "Mudra": "🙏", "Mantra": "🕉️", "Seal": "📜", "Artifact": "⚱️", "Land": "⛰️"}
-    type_color = {"Creature": "#7C2D12", "Mudra": "#1E3A8A", "Mantra": "#4C1D95", "Seal": "#713F12", "Artifact": "#334155", "Land": "#14532D"}
-    selected_types = icon_filter(
-        "Card Types",
-        [
-            {"id": t, "title": CATEGORY_LABEL.get(t, t), "icon": type_glyph[t], "color": type_color[t], "count": type_counts.get(t, 0)}
-            for t in ["Creature", "Mudra", "Mantra", "Seal", "Artifact", "Land"]
-        ],
-        key="aura_f_types_icons",
-        accent=accent_f,
-    )
 
-    # ==================== APPLY MULTI-FILTERS ====================
-    filtered = df.copy()
-    if selected_sets:
-        filtered = filtered[filtered["set"].isin(selected_sets)]
-    if selected_colors:
-        sel_set = set(selected_colors)
-        filtered = filtered[filtered["color_list"].map(lambda cl: bool(sel_set.intersection(cl)))]
-    if selected_types:
-        filtered = filtered[filtered["category"].isin(selected_types)]
-    if selected_rarities:
-        filtered = filtered[filtered["rarity"].str.lower().isin(selected_rarities)]
+        # ==================== APPLY MULTI-FILTERS ====================
+        filtered = df.copy()
+        if selected_sets:
+            filtered = filtered[filtered["set"].isin(selected_sets)]
+        if selected_colors:
+            sel_set = set(selected_colors)
+            filtered = filtered[filtered["color_list"].map(lambda cl: bool(sel_set.intersection(cl)))]
+        if selected_types:
+            filtered = filtered[filtered["category"].isin(selected_types)]
+        if selected_rarities:
+            filtered = filtered[filtered["rarity"].str.lower().isin(selected_rarities)]
 
-    if selected_colors:
-        hexes = [COLOR_SOLID_HEX.get(c, "#263047") for c in selected_colors]
-        pane_bg = hexes[0] if len(hexes) == 1 else f"linear-gradient(135deg, {', '.join(hexes)})"
-    else:
-        pane_bg = "#1a1e2b"
-    if search.strip():
-        q = search.strip()
-        mask = (
-            filtered["name"].str.contains(q, case=False, na=False)
-            | filtered["id"].str.contains(q, case=False, na=False)
-            | filtered["card_type"].str.contains(q, case=False, na=False)
-            | filtered["rules_text"].str.contains(q, case=False, na=False)
-            | filtered["flavor_text"].str.contains(q, case=False, na=False)
-        )
-        filtered = filtered[mask]
-
-    if sort_choice == "Set Order (Color Mix)":
-        mix_colors = selected_colors if len(selected_colors) > 1 else []
-        if mix_colors:
-            filtered = interleave_by_color(filtered, mix_colors)
-    elif sort_choice == "Energy: Low → High":
-        filtered = filtered.sort_values(["energy_value", "name"], ascending=[True, True])
-    elif sort_choice == "Energy: High → Low":
-        filtered = filtered.sort_values(["energy_value", "name"], ascending=[False, True])
-    elif sort_choice == "Name: A → Z":
-        filtered = filtered.sort_values("name", ascending=True)
-    elif sort_choice == "ATK: High → Low":
-        filtered = filtered.sort_values(["atk_num", "name"], ascending=[False, True])
-
-    total_shown = len(filtered)
-    deck_total = sum(st.session_state.deck_cards.values())
-
-    export_cols = [
-        "id", "set", "name", "color", "rarity", "energy_cost",
-        "card_type", "power", "toughness", "rules_text", "flavor_text",
-    ]
-
-    st.caption(f"Showing **{total_shown:,}** of **{len(df):,}** cards · Current Deck: **{deck_total}** cards")
-
-    with st.container():
-        if total_shown == 0:
-            st.info("No cards match your current filters.")
+        if selected_colors:
+            hexes = [COLOR_SOLID_HEX.get(c, "#263047") for c in selected_colors]
+            pane_bg = hexes[0] if len(hexes) == 1 else f"linear-gradient(135deg, {', '.join(hexes)})"
         else:
-            # Selected Filter Pane with selected color(s) as background + black-outlined labels!
-            pills = []
-            for col_name in color_options:
-                cnt = int(filtered["color_list"].map(lambda cl, cn=col_name: cn in cl).sum())
-                if cnt > 0:
-                    bg, _ = COLOR_CHIP_STYLE[col_name]
-                    pills.append(f'<span class="color-pill-stat" style="background:{bg};">{col_name}: {cnt}</span>')
-            filter_label = (
-                f"ACTIVE COLORS ({' + '.join(selected_colors)})"
-                if selected_colors else "ALL COLORS"
+            pane_bg = "#1a1e2b"
+        if search.strip():
+            q = search.strip()
+            mask = (
+                filtered["name"].str.contains(q, case=False, na=False)
+                | filtered["id"].str.contains(q, case=False, na=False)
+                | filtered["card_type"].str.contains(q, case=False, na=False)
+                | filtered["rules_text"].str.contains(q, case=False, na=False)
+                | filtered["flavor_text"].str.contains(q, case=False, na=False)
             )
-            st.html(
-                f'<div class="selected-filter-pane" style="background:{pane_bg};">'
-                f'<span class="selected-filter-title">{html.escape(filter_label)}:</span>'
-                f'{"".join(pills)}</div>'
-            )
+            filtered = filtered[mask]
 
-            total_pages = max(1, math.ceil(total_shown / page_size))
-            col_info, col_page = st.container(), st.container()
-            with col_page:
-                page_num = st.pills("Choose a page", options=list(range(1, total_pages + 1)), default=1, key="aura_gallery_page") or 1
-            start = (page_num - 1) * page_size
-            end = min(start + page_size, total_shown)
-            with col_info:
-                st.markdown(
-                    f"**Cards {start + 1}–{end}** of **{total_shown:,}** matching cards · "
-                    f"Page **{page_num}** / **{total_pages}**"
+        if sort_choice == "Set Order (Color Mix)":
+            mix_colors = selected_colors if len(selected_colors) > 1 else []
+            if mix_colors:
+                filtered = interleave_by_color(filtered, mix_colors)
+        elif sort_choice == "Energy: Low → High":
+            filtered = filtered.sort_values(["energy_value", "name"], ascending=[True, True])
+        elif sort_choice == "Energy: High → Low":
+            filtered = filtered.sort_values(["energy_value", "name"], ascending=[False, True])
+        elif sort_choice == "Name: A → Z":
+            filtered = filtered.sort_values("name", ascending=True)
+        elif sort_choice == "ATK: High → Low":
+            filtered = filtered.sort_values(["atk_num", "name"], ascending=[False, True])
+
+        total_shown = len(filtered)
+        deck_total = sum(st.session_state.deck_cards.values())
+
+        export_cols = [
+            "id", "set", "name", "color", "rarity", "energy_cost",
+            "card_type", "power", "toughness", "rules_text", "flavor_text",
+        ]
+
+        st.caption(f"Showing **{total_shown:,}** of **{len(df):,}** cards · Current Deck: **{deck_total}** cards")
+
+        with st.container():
+            if total_shown == 0:
+                st.info("No cards match your current filters.")
+            else:
+                # Selected Filter Pane with selected color(s) as background + black-outlined labels!
+                pills = []
+                for col_name in color_options:
+                    cnt = int(filtered["color_list"].map(lambda cl, cn=col_name: cn in cl).sum())
+                    if cnt > 0:
+                        bg, _ = COLOR_CHIP_STYLE[col_name]
+                        pills.append(f'<span class="color-pill-stat" style="background:{bg};">{col_name}: {cnt}</span>')
+                filter_label = (
+                    f"ACTIVE COLORS ({' + '.join(selected_colors)})"
+                    if selected_colors else "ALL COLORS"
+                )
+                st.html(
+                    f'<div class="selected-filter-pane" style="background:{pane_bg};">'
+                    f'<span class="selected-filter-title">{html.escape(filter_label)}:</span>'
+                    f'{"".join(pills)}</div>'
                 )
 
-            page_df = filtered.iloc[start:end]
-            render_interactive_card_grid(
-                page_df,
-                key_prefix=f"gal_p{page_num}",
-                cols_per_row=4,
-                flip_cards=flip_all,
-            )
+                total_pages = max(1, math.ceil(total_shown / page_size))
+                col_info, col_page = st.container(), st.container()
+                with col_page:
+                    page_num = st.pills("Choose a page", options=list(range(1, total_pages + 1)), default=1, key="aura_gallery_page") or 1
+                start = (page_num - 1) * page_size
+                end = min(start + page_size, total_shown)
+                with col_info:
+                    st.markdown(
+                        f"**Cards {start + 1}–{end}** of **{total_shown:,}** matching cards · "
+                        f"Page **{page_num}** / **{total_pages}**"
+                    )
+
+                page_df = filtered.iloc[start:end]
+                render_interactive_card_grid(
+                    page_df,
+                    key_prefix=f"gal_p{page_num}",
+                    cols_per_row=4,
+                    flip_cards=flip_all,
+                )
 
     # ==================== SECTION 3: DECK EDITOR & ANALYTICS ====================
-    st.markdown(
-        '<div class="k-sec-head"><div><div class="k-sec-kicker">03 &bull; DECK EDITOR</div>'
-        '<h2 class="k-sec-title">Deck Builder, Hand Simulator &amp; Analytics</h2></div>'
-        '<p class="k-sec-sub">Construct 40–200 card decks, test 7-card opening hands, inspect curves, and export directly to Roblox Luau.</p></div>',
-        unsafe_allow_html=True,
-    )
-    tab_deck, tab_analytics = st.tabs([
-        "🛠️ Deck Editor",
-        "📊 Set Analytics",
-    ])
+    with section('aura_deck_editor', '03 • DECK EDITOR', 'Deck Builder, Hand Simulator & Analytics', 'Construct 40–200 card decks, test 7-card opening hands, inspect curves, and export directly to Roblox Luau.'):
+        tab_deck, tab_analytics = st.tabs([
+            "🛠️ Deck Editor",
+            "📊 Set Analytics",
+        ])
 
-    if "deck_view_mode" not in st.session_state or st.session_state.deck_view_mode == "➕ Tap Cards to Add":
-        st.session_state.deck_view_mode = "🃏 My Deck Gallery"
+        if "deck_view_mode" not in st.session_state or st.session_state.deck_view_mode == "➕ Tap Cards to Add":
+            st.session_state.deck_view_mode = "🃏 My Deck Gallery"
 
-    with tab_deck:
-        is_valid, total_cards, problems = validate_deck(st.session_state.deck_cards, id_map)
+        with tab_deck:
+            is_valid, total_cards, problems = validate_deck(st.session_state.deck_cards, id_map)
 
-        top_left, top_right = st.columns([2, 3])
-        with top_left:
-            st.session_state.deck_name = st.text_input("Deck Name", value=st.session_state.deck_name)
-        with top_right:
-            if is_valid:
-                st.success(f"✅ Valid Aura Deck — **{total_cards}** cards (Rules: {MIN_DECK}–{MAX_DECK} cards, max {MAX_COPIES} per non-basic)")
-            else:
-                st.warning(f"⚠️ **{total_cards}** / {MIN_DECK} min cards — " + " · ".join(problems[:3]))
-
-        # --- Auto-Generate Balanced Deck Bar ---
-        with st.expander("⚡ Auto-Generate a Playable Deck", expanded=(total_cards == 0)):
-            g1, g2, g3, g4 = st.columns([2, 1.4, 1.1, 1.3])
-            with g1:
-                gen_colors = st.multiselect(
-                    "Deck Colors",
-                    ["White", "Blue", "Black", "Red", "Green"],
-                    default=[c for c in selected_colors if c in COLOR_TO_BASIC_ID] or ["White", "Blue"],
-                    key="gen_colors",
-                )
-            with g2:
-                gen_archetype = st.selectbox(
-                    "Archetype",
-                    ["Balanced", "Aggro (Low Curve)", "Midrange", "Control (Mudra / Mantra / Seal)"],
-                    key="gen_arch",
-                )
-            with g3:
-                gen_size = st.selectbox("Deck Size", [40, 60], index=1, key="gen_size")
-            with g4:
-                gen_sets = st.multiselect(
-                    "Pool Sets",
-                    ["Alpha", "Beta", "Delta"],
-                    default=[s for s in selected_sets if s != "Core"] or ["Alpha", "Beta", "Delta"],
-                    key="gen_sets",
-                )
-
-            b_gen, b_clear, b_hand = st.columns([1.4, 1, 1.4])
-            with b_gen:
-                if st.button("⚡ Auto-Generate Deck", type="primary", width="stretch"):
-                    st.session_state.deck_cards = auto_generate_deck(
-                        df, gen_colors, gen_sets, int(gen_size), gen_archetype
-                    )
-                    st.session_state.deck_name = f"{'/'.join(gen_colors or ['White', 'Blue'])} {gen_archetype.split(' ')[0]}"
-                    st.session_state.test_hand = []
-                    st.session_state.deck_view_mode = "🃏 My Deck Gallery"
-                    st.rerun()
-            with b_clear:
-                if st.button("🗑️ Clear Deck", width="stretch"):
-                    st.session_state.deck_cards = {}
-                    st.session_state.test_hand = []
-                    st.rerun()
-            with b_hand:
-                if st.button(f"🎲 Pick {OPENING_HAND}-Card Hand", width="stretch", disabled=(total_cards < OPENING_HAND)):
-                    expanded = [cid for cid, qty in st.session_state.deck_cards.items() for _ in range(qty)]
-                    random.shuffle(expanded)
-                    st.session_state.test_hand = expanded[:OPENING_HAND]
-                    st.session_state.deck_view_mode = "🃏 My Deck Gallery"
-
-        # --- Quick-Add Basic Lands Strip (always available without duplicating the full card gallery) ---
-        st.markdown("##### 🌿 Quick-Add Natural Landscapes (+2 per tap · Unlimited) &nbsp;·&nbsp; <span style='font-size:12px;color:#9AA4B2;font-weight:600;'>Tap ➕ on any card in Section 02 (Card Gallery) above to add cards here</span>", unsafe_allow_html=True)
-        land_cols = st.columns(5)
-        for col_widget, (cname, lid) in zip(land_cols, COLOR_TO_BASIC_ID.items()):
-            land_card = id_map[lid]
-            l_qty = st.session_state.deck_cards.get(lid, 0)
-            with col_widget:
-                st.button(
-                    f"➕ {land_card['name']} ({l_qty})",
-                    key=f"quickland_{lid}",
-                    on_click=adjust_deck_card,
-                    args=(lid, 2),
-                    width="stretch",
-                )
-
-        # --- Deck Editor Visual Mode Switcher (NO duplicate card album) ---
-        v_col, c_col = st.columns([3.2, 1])
-        with v_col:
-            view_options = ["🃏 My Deck Gallery", "📊 Curve, Table & Export"]
-            cur_idx = view_options.index(st.session_state.deck_view_mode) if st.session_state.deck_view_mode in view_options else 0
-            chosen_view = st.radio(
-                "Deck Editor View",
-                options=view_options,
-                index=cur_idx,
-                horizontal=True,
-                label_visibility="collapsed",
-            )
-            st.session_state.deck_view_mode = chosen_view
-        with c_col:
-            grid_cols = st.select_slider("Cards / Row", options=[2, 3, 4], value=4, key="deck_grid_cols")
-
-        # ==================== MODE 1: MY DECK VISUAL COMIC GALLERY ====================
-        if chosen_view == "🃏 My Deck Gallery":
-            if not st.session_state.deck_cards:
-                st.info("Your deck is empty! Tap **➕** on cards in **02 • Card Gallery** above, tap a Natural Landscape button, or click **⚡ Auto-Generate Deck**.")
-            else:
-                # Build ordered dataframe of chosen cards
-                chosen_ids = [cid for cid in st.session_state.deck_cards if cid in id_map]
-                deck_cards_df = pd.DataFrame([id_map[cid] for cid in chosen_ids])
-                deck_cards_df["qty"] = deck_cards_df["id"].map(st.session_state.deck_cards)
-
-                # Summary metrics bar + Quick Export right on top of the visual deck gallery!
-                n_creatures = int(deck_cards_df[deck_cards_df["category"] == "Creature"]["qty"].sum())
-                n_spells = int(deck_cards_df[deck_cards_df["category"].isin(["Mudra", "Mantra", "Seal", "Artifact"])]["qty"].sum())
-                n_lands = int(deck_cards_df[deck_cards_df["category"] == "Land"]["qty"].sum())
-                nonland_df = deck_cards_df[deck_cards_df["category"] != "Land"]
-                avg_cost = (
-                    (nonland_df["energy_value"] * nonland_df["qty"]).sum() / nonland_df["qty"].sum()
-                    if nonland_df["qty"].sum() > 0 else 0.0
-                )
-                dm1, dm2, dm3, dm4, dm5 = st.columns([1, 1, 1, 1, 1.3])
-                dm1.metric("Total Cards", total_cards)
-                dm2.metric("Creatures", n_creatures)
-                dm3.metric("Non-Creature", n_spells)
-                dm4.metric("Landscapes", n_lands)
-                dm5.metric("Avg Energy Cost", f"{avg_cost:.2f}")
-
-                # Render chosen cards grouped cleanly by role in full Comic Edition gallery!
-                groups = [
-                    ("⚔️ Creatures", deck_cards_df[deck_cards_df["category"] == "Creature"]),
-                    ("⚡ Manifestations, Seals & Artifacts (Mudra · Mantra · Seal · Artifact)", deck_cards_df[deck_cards_df["category"].isin(["Mudra", "Mantra", "Seal", "Artifact"])]),
-                    ("🌿 Landscapes", deck_cards_df[deck_cards_df["category"] == "Land"]),
-                ]
-                for grp_title, grp_df in groups:
-                    if grp_df.empty:
-                        continue
-                    grp_total = int(grp_df["qty"].sum())
-                    grp_sorted = grp_df.sort_values(["energy_value", "name"])
-                    st.markdown(f"#### {grp_title} ({grp_total} cards · {len(grp_sorted)} unique)")
-                    render_interactive_card_grid(
-                        grp_sorted,
-                        key_prefix=f"deck_{grp_title[:4]}",
-                        cols_per_row=grid_cols,
-                        flip_cards=flip_all,
-                    )
-
-            # Opening 7-Card Hand Simulator Preview (also visual comic cards!)
-            if st.session_state.test_hand:
-                st.divider()
-                st.markdown(f"#### 🎲 Opening {OPENING_HAND}-Card Hand Preview")
-                hand_html = "".join(
-                    render_card_html(id_map[cid], flip_all=False, uid=f"hand_{i}")
-                    for i, cid in enumerate(st.session_state.test_hand)
-                    if cid in id_map
-                )
-                st.html(f'<div class="aura-grid">{hand_html}</div>')
-
-        # ==================== MODE 3: CURVE, EDITABLE TABLE, IMPORT & EXPORT ====================
-        else:
-            ex_left, ex_right = st.columns([1.45, 1.25])
-            with ex_left:
-                st.markdown(f"#### 📜 Decklist Table — {st.session_state.deck_name} ({total_cards} cards)")
-                if not st.session_state.deck_cards:
-                    st.info("Your deck is empty. Auto-generate a deck or tap cards in **➕ Tap Cards to Add**.")
+            top_left, top_right = st.columns([2, 3])
+            with top_left:
+                st.session_state.deck_name = st.text_input("Deck Name", value=st.session_state.deck_name)
+            with top_right:
+                if is_valid:
+                    st.success(f"✅ Valid Aura Deck — **{total_cards}** cards (Rules: {MIN_DECK}–{MAX_DECK} cards, max {MAX_COPIES} per non-basic)")
                 else:
-                    deck_rows = []
-                    for cid, qty in st.session_state.deck_cards.items():
-                        if cid in id_map:
-                            c = id_map[cid]
-                            deck_rows.append({
-                                "Qty": qty,
-                                "ID": cid,
-                                "Name": c["name"],
-                                "Color": CATEGORY_LABEL.get(c["color"], c["color"]),
-                                "Cost": c["energy_cost"],
-                                "Energy": int(c["energy_value"]),
-                                "Type": CATEGORY_LABEL.get(c["category"], c["category"]),
-                                "Rarity": c["rarity"],
-                            })
-                    deck_df = pd.DataFrame(deck_rows).sort_values(["Type", "Energy", "Name"])
-                    edited_df = st.data_editor(
-                        deck_df[["Qty", "ID", "Name", "Color", "Cost", "Type", "Rarity"]],
-                        column_config={
-                            "Qty": st.column_config.NumberColumn("Qty", min_value=0, max_value=60, step=1),
-                            "ID": st.column_config.TextColumn("ID", disabled=True),
-                            "Name": st.column_config.TextColumn("Name", disabled=True),
-                            "Color": st.column_config.TextColumn("Color", disabled=True),
-                            "Cost": st.column_config.TextColumn("Cost", disabled=True),
-                            "Type": st.column_config.TextColumn("Type", disabled=True),
-                            "Rarity": st.column_config.TextColumn("Rarity", disabled=True),
-                        },
-                        width="stretch",
-                        hide_index=True,
-                        height=380,
-                        key="deck_table_editor",
+                    st.warning(f"⚠️ **{total_cards}** / {MIN_DECK} min cards — " + " · ".join(problems[:3]))
+
+            # --- Auto-Generate Balanced Deck Bar ---
+            with st.expander("⚡ Auto-Generate a Playable Deck", expanded=(total_cards == 0)):
+                g1, g2, g3, g4 = st.columns([2, 1.4, 1.1, 1.3])
+                with g1:
+                    gen_colors = st.multiselect(
+                        "Deck Colors",
+                        ["White", "Blue", "Black", "Red", "Green"],
+                        default=[c for c in selected_colors if c in COLOR_TO_BASIC_ID] or ["White", "Blue"],
+                        key="gen_colors",
                     )
-                    if st.button("💾 Apply Quantity Changes (set Qty=0 to remove)", width="stretch"):
-                        updated: dict[str, int] = {}
-                        for _, erow in edited_df.iterrows():
-                            q_new = int(erow["Qty"])
-                            cid = str(erow["ID"])
-                            if q_new > 0:
-                                cap = MAX_DECK if bool(id_map[cid]["basic"]) else MAX_COPIES
-                                updated[cid] = min(q_new, cap)
-                        st.session_state.deck_cards = updated
+                with g2:
+                    gen_archetype = st.selectbox(
+                        "Archetype",
+                        ["Balanced", "Aggro (Low Curve)", "Midrange", "Control (Mudra / Mantra / Seal)"],
+                        key="gen_arch",
+                    )
+                with g3:
+                    gen_size = st.selectbox("Deck Size", [40, 60], index=1, key="gen_size")
+                with g4:
+                    gen_sets = st.multiselect(
+                        "Pool Sets",
+                        ["Alpha", "Beta", "Delta"],
+                        default=[s for s in selected_sets if s != "Core"] or ["Alpha", "Beta", "Delta"],
+                        key="gen_sets",
+                    )
+
+                b_gen, b_clear, b_hand = st.columns([1.4, 1, 1.4])
+                with b_gen:
+                    if st.button("⚡ Auto-Generate Deck", type="primary", width="stretch"):
+                        st.session_state.deck_cards = auto_generate_deck(
+                            df, gen_colors, gen_sets, int(gen_size), gen_archetype
+                        )
+                        st.session_state.deck_name = f"{'/'.join(gen_colors or ['White', 'Blue'])} {gen_archetype.split(' ')[0]}"
+                        st.session_state.test_hand = []
+                        st.session_state.deck_view_mode = "🃏 My Deck Gallery"
                         st.rerun()
+                with b_clear:
+                    if st.button("🗑️ Clear Deck", width="stretch"):
+                        st.session_state.deck_cards = {}
+                        st.session_state.test_hand = []
+                        st.rerun()
+                with b_hand:
+                    if st.button(f"🎲 Pick {OPENING_HAND}-Card Hand", width="stretch", disabled=(total_cards < OPENING_HAND)):
+                        expanded = [cid for cid, qty in st.session_state.deck_cards.items() for _ in range(qty)]
+                        random.shuffle(expanded)
+                        st.session_state.test_hand = expanded[:OPENING_HAND]
+                        st.session_state.deck_view_mode = "🃏 My Deck Gallery"
 
-            with ex_right:
-                if st.session_state.deck_cards:
-                    nonland_df = deck_df[deck_df["Type"] != CATEGORY_LABEL["Land"]]
-                    st.markdown("#### 📈 Non-Landscape Energy Curve")
-                    if nonland_df["Qty"].sum() > 0:
-                        curve_series = nonland_df.groupby("Energy")["Qty"].sum().sort_index()
-                        st.bar_chart(curve_series, height=220)
+            # --- Quick-Add Basic Lands Strip (always available without duplicating the full card gallery) ---
+            st.markdown("##### 🌿 Quick-Add Natural Landscapes (+2 per tap · Unlimited) &nbsp;·&nbsp; <span style='font-size:12px;color:#9AA4B2;font-weight:600;'>Tap ➕ on any card in Section 02 (Card Gallery) above to add cards here</span>", unsafe_allow_html=True)
+            land_cols = st.columns(5)
+            for col_widget, (cname, lid) in zip(land_cols, COLOR_TO_BASIC_ID.items()):
+                land_card = id_map[lid]
+                l_qty = st.session_state.deck_cards.get(lid, 0)
+                with col_widget:
+                    st.button(
+                        f"➕ {land_card['name']} ({l_qty})",
+                        key=f"quickland_{lid}",
+                        on_click=adjust_deck_card,
+                        args=(lid, 2),
+                        width="stretch",
+                    )
 
-                    st.markdown("#### 💾 Export Deck")
-                    ex1, ex2, ex3 = st.columns(3)
-                    safe_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", st.session_state.deck_name).strip("_") or "aura_deck"
-                    luau_src = deck_to_luau(st.session_state.deck_name, st.session_state.deck_cards)
-                    json_src = json.dumps({"name": st.session_state.deck_name, "cards": st.session_state.deck_cards}, indent=2)
-                    full_csv_rows = []
-                    for cid, qty in st.session_state.deck_cards.items():
-                        if cid in id_map:
-                            rec = id_map[cid][export_cols].to_dict()
-                            rec["count"] = qty
-                            full_csv_rows.append(rec)
-                    csv_src = pd.DataFrame(full_csv_rows).to_csv(index=False)
+            # --- Deck Editor Visual Mode Switcher (NO duplicate card album) ---
+            v_col, c_col = st.columns([3.2, 1])
+            with v_col:
+                view_options = ["🃏 My Deck Gallery", "📊 Curve, Table & Export"]
+                cur_idx = view_options.index(st.session_state.deck_view_mode) if st.session_state.deck_view_mode in view_options else 0
+                chosen_view = st.radio(
+                    "Deck Editor View",
+                    options=view_options,
+                    index=cur_idx,
+                    horizontal=True,
+                    label_visibility="collapsed",
+                )
+                st.session_state.deck_view_mode = chosen_view
+            with c_col:
+                grid_cols = st.select_slider("Cards / Row", options=[2, 3, 4], value=4, key="deck_grid_cols")
 
-                    with ex1:
-                        st.download_button("🎮 Luau", data=luau_src.encode("utf-8"), file_name=f"{safe_slug}.luau", mime="text/plain", width="stretch")
-                    with ex2:
-                        st.download_button("📄 JSON", data=json_src.encode("utf-8"), file_name=f"{safe_slug}.json", mime="application/json", width="stretch")
-                    with ex3:
-                        st.download_button("📊 CSV", data=csv_src.encode("utf-8"), file_name=f"{safe_slug}.csv", mime="text/csv", width="stretch")
+            # ==================== MODE 1: MY DECK VISUAL COMIC GALLERY ====================
+            if chosen_view == "🃏 My Deck Gallery":
+                if not st.session_state.deck_cards:
+                    st.info("Your deck is empty! Tap **➕** on cards in **02 • Card Gallery** above, tap a Natural Landscape button, or click **⚡ Auto-Generate Deck**.")
+                else:
+                    # Build ordered dataframe of chosen cards
+                    chosen_ids = [cid for cid in st.session_state.deck_cards if cid in id_map]
+                    deck_cards_df = pd.DataFrame([id_map[cid] for cid in chosen_ids])
+                    deck_cards_df["qty"] = deck_cards_df["id"].map(st.session_state.deck_cards)
 
-                st.markdown("#### 📤 Import Saved Deck (JSON)")
-                uploaded = st.file_uploader("Load saved deck .json", type=["json"], label_visibility="collapsed")
-                if uploaded is not None:
-                    try:
-                        payload = json.load(uploaded)
-                        if isinstance(payload, dict) and isinstance(payload.get("cards"), dict):
-                            valid_cards = {k: int(v) for k, v in payload["cards"].items() if k in id_map and int(v) > 0}
-                            if st.button("Apply Imported Deck", width="stretch"):
-                                st.session_state.deck_name = str(payload.get("name", "Imported Deck"))
-                                st.session_state.deck_cards = valid_cards
-                                st.session_state.deck_view_mode = "🃏 My Deck Gallery"
-                                st.rerun()
-                        else:
-                            st.error('JSON must contain `{ "name": ..., "cards": { "A001": 4 } }`.')
-                    except Exception as exc:
-                        st.error(f"Could not parse JSON: {exc}")
+                    # Summary metrics bar + Quick Export right on top of the visual deck gallery!
+                    n_creatures = int(deck_cards_df[deck_cards_df["category"] == "Creature"]["qty"].sum())
+                    n_spells = int(deck_cards_df[deck_cards_df["category"].isin(["Mudra", "Mantra", "Seal", "Artifact"])]["qty"].sum())
+                    n_lands = int(deck_cards_df[deck_cards_df["category"] == "Land"]["qty"].sum())
+                    nonland_df = deck_cards_df[deck_cards_df["category"] != "Land"]
+                    avg_cost = (
+                        (nonland_df["energy_value"] * nonland_df["qty"]).sum() / nonland_df["qty"].sum()
+                        if nonland_df["qty"].sum() > 0 else 0.0
+                    )
+                    dm1, dm2, dm3, dm4, dm5 = st.columns([1, 1, 1, 1, 1.3])
+                    dm1.metric("Total Cards", total_cards)
+                    dm2.metric("Creatures", n_creatures)
+                    dm3.metric("Non-Creature", n_spells)
+                    dm4.metric("Landscapes", n_lands)
+                    dm5.metric("Avg Energy Cost", f"{avg_cost:.2f}")
 
-    # -------------------- TAB 3: SET ANALYTICS --------------------
-    with tab_analytics:
-        if total_shown == 0:
-            st.info("No cards to analyze for the current filter.")
-        else:
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric("Matching Cards", f"{total_shown:,}")
-            m2.metric("Avg Energy Cost", f"{filtered['energy_value'].mean():.2f}")
-            m3.metric("Rares", int((filtered["rarity"].str.lower() == "rare").sum()))
-            m4.metric("Creatures", int((filtered["category"] == "Creature").sum()))
+                    # Render chosen cards grouped cleanly by role in full Comic Edition gallery!
+                    groups = [
+                        ("⚔️ Creatures", deck_cards_df[deck_cards_df["category"] == "Creature"]),
+                        ("⚡ Manifestations, Seals & Artifacts (Mudra · Mantra · Seal · Artifact)", deck_cards_df[deck_cards_df["category"].isin(["Mudra", "Mantra", "Seal", "Artifact"])]),
+                        ("🌿 Landscapes", deck_cards_df[deck_cards_df["category"] == "Land"]),
+                    ]
+                    for grp_title, grp_df in groups:
+                        if grp_df.empty:
+                            continue
+                        grp_total = int(grp_df["qty"].sum())
+                        grp_sorted = grp_df.sort_values(["energy_value", "name"])
+                        st.markdown(f"#### {grp_title} ({grp_total} cards · {len(grp_sorted)} unique)")
+                        render_interactive_card_grid(
+                            grp_sorted,
+                            key_prefix=f"deck_{grp_title[:4]}",
+                            cols_per_row=grid_cols,
+                            flip_cards=flip_all,
+                        )
 
-            c1, c2 = st.columns(2)
-            with c1:
-                st.subheader("Energy Cost Curve")
-                st.bar_chart(filtered["energy_value"].value_counts().sort_index())
-            with c2:
-                st.subheader("Color Distribution")
-                st.bar_chart(filtered["color"].replace(CATEGORY_LABEL).value_counts())
+                # Opening 7-Card Hand Simulator Preview (also visual comic cards!)
+                if st.session_state.test_hand:
+                    st.divider()
+                    st.markdown(f"#### 🎲 Opening {OPENING_HAND}-Card Hand Preview")
+                    hand_html = "".join(
+                        render_card_html(id_map[cid], flip_all=False, uid=f"hand_{i}")
+                        for i, cid in enumerate(st.session_state.test_hand)
+                        if cid in id_map
+                    )
+                    st.html(f'<div class="aura-grid">{hand_html}</div>')
 
-            c3, c4 = st.columns(2)
-            with c3:
-                st.subheader("Card Categories")
-                st.bar_chart(filtered["category"].replace(CATEGORY_LABEL).value_counts())
-            with c4:
-                st.subheader("Rarity Breakdown")
-                st.bar_chart(filtered["rarity"].str.capitalize().value_counts())
+            # ==================== MODE 3: CURVE, EDITABLE TABLE, IMPORT & EXPORT ====================
+            else:
+                ex_left, ex_right = st.columns([1.45, 1.25])
+                with ex_left:
+                    st.markdown(f"#### 📜 Decklist Table — {st.session_state.deck_name} ({total_cards} cards)")
+                    if not st.session_state.deck_cards:
+                        st.info("Your deck is empty. Auto-generate a deck or tap cards in **➕ Tap Cards to Add**.")
+                    else:
+                        deck_rows = []
+                        for cid, qty in st.session_state.deck_cards.items():
+                            if cid in id_map:
+                                c = id_map[cid]
+                                deck_rows.append({
+                                    "Qty": qty,
+                                    "ID": cid,
+                                    "Name": c["name"],
+                                    "Color": CATEGORY_LABEL.get(c["color"], c["color"]),
+                                    "Cost": c["energy_cost"],
+                                    "Energy": int(c["energy_value"]),
+                                    "Type": CATEGORY_LABEL.get(c["category"], c["category"]),
+                                    "Rarity": c["rarity"],
+                                })
+                        deck_df = pd.DataFrame(deck_rows).sort_values(["Type", "Energy", "Name"])
+                        edited_df = st.data_editor(
+                            deck_df[["Qty", "ID", "Name", "Color", "Cost", "Type", "Rarity"]],
+                            column_config={
+                                "Qty": st.column_config.NumberColumn("Qty", min_value=0, max_value=60, step=1),
+                                "ID": st.column_config.TextColumn("ID", disabled=True),
+                                "Name": st.column_config.TextColumn("Name", disabled=True),
+                                "Color": st.column_config.TextColumn("Color", disabled=True),
+                                "Cost": st.column_config.TextColumn("Cost", disabled=True),
+                                "Type": st.column_config.TextColumn("Type", disabled=True),
+                                "Rarity": st.column_config.TextColumn("Rarity", disabled=True),
+                            },
+                            width="stretch",
+                            hide_index=True,
+                            height=380,
+                            key="deck_table_editor",
+                        )
+                        if st.button("💾 Apply Quantity Changes (set Qty=0 to remove)", width="stretch"):
+                            updated: dict[str, int] = {}
+                            for _, erow in edited_df.iterrows():
+                                q_new = int(erow["Qty"])
+                                cid = str(erow["ID"])
+                                if q_new > 0:
+                                    cap = MAX_DECK if bool(id_map[cid]["basic"]) else MAX_COPIES
+                                    updated[cid] = min(q_new, cap)
+                            st.session_state.deck_cards = updated
+                            st.rerun()
+
+                with ex_right:
+                    if st.session_state.deck_cards:
+                        nonland_df = deck_df[deck_df["Type"] != CATEGORY_LABEL["Land"]]
+                        st.markdown("#### 📈 Non-Landscape Energy Curve")
+                        if nonland_df["Qty"].sum() > 0:
+                            curve_series = nonland_df.groupby("Energy")["Qty"].sum().sort_index()
+                            st.bar_chart(curve_series, height=220)
+
+                        st.markdown("#### 💾 Export Deck")
+                        ex1, ex2, ex3 = st.columns(3)
+                        safe_slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", st.session_state.deck_name).strip("_") or "aura_deck"
+                        luau_src = deck_to_luau(st.session_state.deck_name, st.session_state.deck_cards)
+                        json_src = json.dumps({"name": st.session_state.deck_name, "cards": st.session_state.deck_cards}, indent=2)
+                        full_csv_rows = []
+                        for cid, qty in st.session_state.deck_cards.items():
+                            if cid in id_map:
+                                rec = id_map[cid][export_cols].to_dict()
+                                rec["count"] = qty
+                                full_csv_rows.append(rec)
+                        csv_src = pd.DataFrame(full_csv_rows).to_csv(index=False)
+
+                        with ex1:
+                            st.download_button("🎮 Luau", data=luau_src.encode("utf-8"), file_name=f"{safe_slug}.luau", mime="text/plain", width="stretch")
+                        with ex2:
+                            st.download_button("📄 JSON", data=json_src.encode("utf-8"), file_name=f"{safe_slug}.json", mime="application/json", width="stretch")
+                        with ex3:
+                            st.download_button("📊 CSV", data=csv_src.encode("utf-8"), file_name=f"{safe_slug}.csv", mime="text/csv", width="stretch")
+
+                    st.markdown("#### 📤 Import Saved Deck (JSON)")
+                    uploaded = st.file_uploader("Load saved deck .json", type=["json"], label_visibility="collapsed")
+                    if uploaded is not None:
+                        try:
+                            payload = json.load(uploaded)
+                            if isinstance(payload, dict) and isinstance(payload.get("cards"), dict):
+                                valid_cards = {k: int(v) for k, v in payload["cards"].items() if k in id_map and int(v) > 0}
+                                if st.button("Apply Imported Deck", width="stretch"):
+                                    st.session_state.deck_name = str(payload.get("name", "Imported Deck"))
+                                    st.session_state.deck_cards = valid_cards
+                                    st.session_state.deck_view_mode = "🃏 My Deck Gallery"
+                                    st.rerun()
+                            else:
+                                st.error('JSON must contain `{ "name": ..., "cards": { "A001": 4 } }`.')
+                        except Exception as exc:
+                            st.error(f"Could not parse JSON: {exc}")
+
+        # -------------------- TAB 3: SET ANALYTICS --------------------
+        with tab_analytics:
+            if total_shown == 0:
+                st.info("No cards to analyze for the current filter.")
+            else:
+                m1, m2, m3, m4 = st.columns(4)
+                m1.metric("Matching Cards", f"{total_shown:,}")
+                m2.metric("Avg Energy Cost", f"{filtered['energy_value'].mean():.2f}")
+                m3.metric("Rares", int((filtered["rarity"].str.lower() == "rare").sum()))
+                m4.metric("Creatures", int((filtered["category"] == "Creature").sum()))
+
+                c1, c2 = st.columns(2)
+                with c1:
+                    st.subheader("Energy Cost Curve")
+                    st.bar_chart(filtered["energy_value"].value_counts().sort_index())
+                with c2:
+                    st.subheader("Color Distribution")
+                    st.bar_chart(filtered["color"].replace(CATEGORY_LABEL).value_counts())
+
+                c3, c4 = st.columns(2)
+                with c3:
+                    st.subheader("Card Categories")
+                    st.bar_chart(filtered["category"].replace(CATEGORY_LABEL).value_counts())
+                with c4:
+                    st.subheader("Rarity Breakdown")
+                    st.bar_chart(filtered["rarity"].str.capitalize().value_counts())

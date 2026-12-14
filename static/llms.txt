@@ -1,6 +1,6 @@
 # Kessoku Games
 
-> Independent Roblox game studio (established 2022) building four original worlds on Roblox — Revenants, Heist City, Aura! TCG, and Myths & Legends TCG — connected by Kessoku Companion with official Roblox OAuth 2.0 and DataStore sync.
+> Roblox game studio (established 2022) building four original worlds on Roblox — Revenants, Heist City, Aura! TCG, and Myths & Legends TCG — connected by Kessoku Companion with official Roblox OAuth 2.0 and DataStore sync.
 
 - Canonical Website: https://k-games.streamlit.app/
 - Sitemap: https://k-games.streamlit.app/app/static/sitemap.xml
@@ -17,7 +17,7 @@
 
 ## Kessoku Companion
 
-One official Roblox OAuth 2.0 sign-in automatically syncs and caches live player progression across Revenants, Heist City, Aura! TCG, and Myths & Legends, enabling legal loadout, garage, deck, and cosmetic edits directly back to Roblox DataStore with zero paywalls.
+One official Roblox OAuth 2.0 sign-in automatically syncs and caches live player progression across Revenants, Heist City, Aura! TCG, and Myths & Legends TCG, enabling legal loadout, garage, deck, and cosmetic edits directly back to Roblox DataStore with zero paywalls.
 
 ## Policies
 
