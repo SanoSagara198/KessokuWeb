@@ -9,7 +9,7 @@ This policy covers the Kessoku Games website at [k-games.streamlit.app](https://
 
 - We use your information **only to give you access to your account and run the Companion features you ask for**.
 - We **do not sell, rent or trade** your information, and we do not use it for advertising or profiling.
-- We **keep no user database of our own**. The website holds your sign-in details temporarily, in memory, while you use it.
+- We **keep no user database of our own**. The website holds your sign-in details in memory while you use it; where persistent sign-in is active, a cookie on your device also keeps you signed in for up to 30 days.
 - Your game progress stays in **Roblox's data storage for our games**, where it was already saved when you played.
 - We never see or ask for your Roblox password, email address, phone number, home address, real name or payment details.
 
