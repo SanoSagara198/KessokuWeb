@@ -51,7 +51,7 @@ _PAGE = """
 <style>
 body{margin:0;font-family:"Source Sans Pro",system-ui,sans-serif;color:#F5F3EE}
 .stage{position:relative;height:440px;border-radius:14px;border:1px solid rgba(255,184,77,.3);
-  background:radial-gradient(circle at 50% 35%,#27313f,#0d1117 75%)}
+  background:radial-gradient(circle at 50% 35%,#3a4a63,#0d1117 75%)}
 model-viewer{width:100%;height:100%}
 .name{position:absolute;left:16px;top:12px;font-size:22px;font-weight:800;pointer-events:none}
 .hint{position:absolute;right:14px;bottom:10px;font-size:13px;color:#9aa5b1;pointer-events:none}
@@ -65,7 +65,7 @@ button[aria-pressed=true]{border-color:#FFB84D;color:#FFB84D}
 </style>
 <div class="stage">
   <model-viewer id="view" camera-controls touch-action="pan-y" interaction-prompt="none"
-    shadow-intensity="0.8" exposure="0.72" environment-image="neutral"></model-viewer>
+    shadow-intensity="1" shadow-softness="0.8" exposure="0.95" tone-mapping="neutral" auto-rotate auto-rotate-delay="4000" rotation-per-second="8deg" environment-image="neutral"></model-viewer>
   <div class="name" id="name"></div>
   <div class="hint">Drag to rotate &middot; scroll to zoom</div>
 </div>

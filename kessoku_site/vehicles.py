@@ -1,14 +1,13 @@
 from __future__ import annotations
 
-from typing import Any
+import json
 
-import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 from pydantic import BaseModel, ConfigDict
 
-from kessoku_site.asset_picker import image_picker, vehicle_image
+from kessoku_site.asset_picker import vehicle_image
 from kessoku_site.display_names import display_name
-from kessoku_site.icon_filter import icon_filter
 from kessoku_site.roblox_api import load_live_catalogs
 
 
@@ -63,192 +62,139 @@ def _load_authored_vehicles() -> tuple[VehicleSpec, ...]:
 HEIST_VEHICLES: tuple[VehicleSpec, ...] = _load_authored_vehicles()
 
 
-def _vehicle_radar(v1: VehicleSpec, v2: VehicleSpec | None, accent: str) -> go.Figure:
-    cats = ["TOP SPEED", "ACCELERATION", "BRAKING", "GRIP", "CAPACITY"]
-
-    def norm(v: VehicleSpec) -> list[float]:
-        return [
-            min(100.0, v.max_speed / 3.1),
-            min(100.0, v.acceleration / 0.50),
-            min(100.0, v.braking / 0.55),
-            min(100.0, v.grip / 0.92),
-            min(100.0, (v.seats / 12.0) * 100.0),
-        ]
-
-    fig = go.Figure()
-    vals1 = norm(v1)
-    fig.add_trace(
-        go.Scatterpolar(
-            r=vals1 + [vals1[0]],
-            theta=cats + [cats[0]],
-            fill="toself",
-            name=v1.name,
-            line=dict(color=accent, width=3),
-            fillcolor="rgba(255, 184, 77, 0.24)",
-        )
-    )
-    if v2 and v2.id != v1.id:
-        vals2 = norm(v2)
-        fig.add_trace(
-            go.Scatterpolar(
-                r=vals2 + [vals2[0]],
-                theta=cats + [cats[0]],
-                fill="toself",
-                name=v2.name,
-                line=dict(color="#38BDF8", width=3),
-                fillcolor="rgba(56, 189, 248, 0.18)",
-            )
-        )
-    fig.update_layout(
-        polar=dict(
-            bgcolor="rgba(12,16,22,0.7)",
-            radialaxis=dict(visible=True, range=[0, 100], showticklabels=False, gridcolor="rgba(255,255,255,0.09)"),
-            angularaxis=dict(color="#D8DFE8", tickfont=dict(size=11, color="#F5F3EE")),
-        ),
-        showlegend=True,
-        legend=dict(orientation="h", y=-0.12, x=0.5, xanchor="center", font=dict(color="#F5F3EE", size=12)),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=36, r=36, t=24, b=40),
-        height=390,
-    )
-    return fig
-
-
-def _html(markup: str) -> None:
-    st.markdown("".join(line.strip() for line in markup.splitlines()), unsafe_allow_html=True)
-
-
-def _stat_bar(label: str, val: int, max_val: int, unit: str, color: str) -> str:
-    pct = min(100, int((val / max_val) * 100))
-    return (
-        f'<div style="margin-bottom:10px;">'
-        f'<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:.08em;color:#D4DCE6;">'
-        f'<span>{label}</span><span style="color:{color};">{val} {unit}</span></div>'
-        f'<div class="k-bar-track"><div class="k-bar-fill" style="width:{pct}%;background:{color};"></div></div>'
-        f'</div>'
-    )
-
-
-def _vehicle_img_html(v: VehicleSpec, style: str) -> str:
-    url = vehicle_image(v.id)
-    if not url:
-        return ""
-    return (
-        f'<img src="{url}" alt="{v.name}" loading="lazy" style="display:block;width:100%;object-fit:contain;'
-        f'filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));{style}">'
-    )
+_PAGE = """
+<style>
+body{margin:0;font-family:"Source Sans Pro",system-ui,sans-serif;color:#C6CFD9}
+button,input{font:inherit;color:inherit}
+.show{display:grid;grid-template-columns:3fr 2fr;border:1px solid rgba(255,255,255,.09);border-radius:18px;overflow:hidden;background:#10161f}
+.stage{position:relative;min-height:360px;display:flex;align-items:center;justify-content:center;padding:54px 24px 30px;
+  background:radial-gradient(ellipse 60% 14% at 50% 80%,rgba(255,184,77,.22),transparent 70%),
+  radial-gradient(circle at 50% 30%,#2b3646,#0c1118 72%)}
+.stage img{max-width:100%;max-height:320px;filter:drop-shadow(0 18px 14px rgba(0,0,0,.65));animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(24px)}}
+.rarity{position:absolute;left:18px;top:16px;font-size:12px;font-weight:900;letter-spacing:.14em;border:1px solid;border-radius:99px;padding:3px 12px}
+.arrow{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;cursor:pointer;
+  background:rgba(12,17,24,.75);border:1px solid rgba(255,255,255,.14);font-size:20px}
+.prev{left:12px}.next{right:12px}
+.info{padding:22px 24px}
+.cls{font-size:12px;font-weight:900;letter-spacing:.14em;color:#8d98a6}
+h3{margin:4px 0 10px;font-size:30px;line-height:1.1;color:#F5F3EE}
+.chip{display:inline-block;font-size:12px;font-weight:700;border:1px solid #38465a;border-radius:99px;padding:2px 10px;margin:0 5px 5px 0}
+.stat{margin-top:14px;font-size:12px;font-weight:800;letter-spacing:.1em}
+.stat div{display:flex;justify-content:space-between;margin-bottom:5px}
+.stat b{font-size:17px;letter-spacing:0;color:#F5F3EE}
+.stat b em{font-style:normal;color:#38BDF8}
+.bar{display:block;height:7px;border-radius:7px;background:#222c39;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a3d,#FFB84D);transition:width .3s}
+.bar.other{height:4px;margin-top:3px}.bar.other i{background:#38BDF8}
+.pin{margin-top:18px;cursor:pointer;background:none;border:1px solid #38BDF8;color:#38BDF8;border-radius:10px;padding:8px 14px;font-weight:800}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px;align-items:center}
+.filters button{cursor:pointer;background:#111821;border:1px solid rgba(255,255,255,.09);border-radius:99px;padding:6px 14px;font-weight:700}
+.filters button[aria-pressed=true]{background:#FFB84D;border-color:#FFB84D;color:#0B0E12}
+.filters input{margin-left:auto;background:#111821;border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:7px 14px;min-width:200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:420px;overflow-y:auto;scrollbar-color:#3a4554 transparent}
+.car{cursor:pointer;text-align:left;background:#111821;border:1px solid rgba(255,255,255,.07);border-bottom:3px solid var(--r);border-radius:12px;padding:8px}
+.car:hover{background:#18212d}
+.car[aria-pressed=true]{border-color:#FFB84D;background:#1b2330}
+.car img{width:100%;height:84px;object-fit:contain}
+.car span{display:block;font-size:13px;font-weight:700;color:#F5F3EE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.none{padding:20px}
+@media (max-width:760px){.show{grid-template-columns:1fr}.stage{min-height:240px}.filters input{margin-left:0;width:100%}}
+</style>
+<div class="show">
+  <div class="stage"><span class="rarity" id="rarity"></span><img id="photo" alt="">
+    <button class="arrow prev" id="prev" aria-label="Previous car">&#8249;</button>
+    <button class="arrow next" id="next" aria-label="Next car">&#8250;</button></div>
+  <div class="info" id="info"></div>
+</div>
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid"></div>
+<script>
+const cars = __CARS__, colors = __COLORS__;
+const $ = id => document.getElementById(id);
+const stats = [["TOP SPEED", "speed"], ["ACCELERATION", "accel"], ["BRAKING", "brake"], ["GRIP", "grip"]];
+const top_ = Object.fromEntries(stats.map(([, k]) => [k, Math.max(...cars.map(c => c[k]))]));
+let cls = "All", query = "", current = cars[0], pinned = null;
+const list = () => cars.filter(c => (cls === "All" || c.cls === cls) &&
+  `${c.name} ${c.cls}`.toLowerCase().includes(query));
+function stage() {
+  const c = current, other = pinned && pinned !== c ? pinned : null;
+  $("rarity").textContent = c.rarity;
+  $("rarity").style.color = colors[c.rarity] || "#FFB84D";
+  const photo = $("photo");
+  photo.replaceWith(Object.assign(photo.cloneNode(), {src: c.img, alt: c.name}));
+  $("info").innerHTML = `<div class="cls">${c.cls.toUpperCase()}</div><h3>${c.name}</h3>
+    <span class="chip">${c.seats} seat${c.seats === 1 ? "" : "s"}</span>${c.emergency ? '<span class="chip">Sirens</span>' : ""}` +
+    stats.map(([label, k]) => `<div class="stat"><div><span>${label}</span><b>${c[k]}${other ? ` <em>/ ${other[k]}</em>` : ""}</b></div>
+      <span class="bar"><i style="width:${100 * c[k] / top_[k]}%"></i></span>
+      ${other ? `<span class="bar other"><i style="width:${100 * other[k] / top_[k]}%"></i></span>` : ""}</div>`).join("") +
+    `<button class="pin" id="pin">${pinned ? `Stop comparing with ${pinned.name}` : "Compare with another car"}</button>`;
+  $("pin").onclick = () => { pinned = pinned ? null : current; stage(); };
+  [...$("grid").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.id === c.id));
+}
+function grid() {
+  const rows = list();
+  $("grid").innerHTML = rows.length ? "" : '<div class="none">No cars match.</div>';
+  rows.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "car"; b.dataset.id = c.id; b.style.setProperty("--r", colors[c.rarity] || "#FFB84D");
+    b.innerHTML = `<img src="${c.img}" alt="" loading="lazy"><span>${c.name}</span>`;
+    b.onclick = () => { current = c; stage(); };
+    $("grid").appendChild(b);
+  });
+  if (rows.length && !rows.includes(current)) current = rows[0];
+  stage();
+}
+function step(by) {
+  const rows = list();
+  if (!rows.length) return;
+  current = rows[(rows.indexOf(current) + by + rows.length) % rows.length];
+  stage();
+}
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+["All", ...[...new Set(cars.map(c => c.cls))].sort()].forEach(name => {
+  const b = document.createElement("button");
+  b.textContent = name === "All" ? `All ${cars.length}` : name;
+  b.setAttribute("aria-pressed", name === cls);
+  b.onclick = () => {
+    cls = name;
+    [...$("filters").querySelectorAll("button")].forEach(x => x.setAttribute("aria-pressed", x === b));
+    grid();
+  };
+  $("filters").appendChild(b);
+});
+const search = Object.assign(document.createElement("input"), {placeholder: "Search cars", type: "search"});
+search.oninput = () => { query = search.value.trim().toLowerCase(); grid(); };
+$("filters").appendChild(search);
+grid();
+// Size the same-origin frame and Streamlit's wrapper to the content at any width.
+function fit() {
+  const frame = window.frameElement;
+  if (!frame) return;
+  const height = `${document.body.offsetHeight + 4}px`;
+  if (frame.style.height === height && frame.parentElement.style.height === height) return;
+  frame.style.height = height;
+  Object.assign(frame.parentElement.style, {height, flexBasis: height});
+}
+new ResizeObserver(fit).observe(document.body);
+// Observers pause in background tabs and Streamlit can redraw the wrapper.
+setInterval(fit, 500);
+</script>
+"""
 
 
 def render_heist_vehicle_showroom(accent: str = "#FFB84D") -> None:
-    """Visual showroom & telemetry comparator for Heist City's authored HC_* fleet."""
-    fleet = HEIST_VEHICLES
-    if not fleet:
+    """Showroom for Heist City's authored fleet: stage, comparison and filterable grid."""
+    if not HEIST_VEHICLES:
         st.info("No authored vehicles loaded.")
         return
-
-    all_classes = sorted({v.category for v in fleet})
-    class_img: dict[str, str | None] = {}
-    for v in fleet:
-        if not class_img.get(v.category):
-            class_img[v.category] = vehicle_image(v.id)
-    class_opts = []
-    for cl in all_classes:
-        opt: dict[str, Any] = {"id": cl, "title": cl, "count": sum(1 for v in fleet if v.category == cl)}
-        if class_img.get(cl):
-            opt.update(image=class_img[cl], photo=True)
-        else:
-            opt.update(icon="🚗", color="rgba(255,184,77,.22)")
-        class_opts.append(opt)
-    sel_classes = icon_filter("Vehicle Class", class_opts, key="hc_car_class_icons", accent=accent, all_label=f"All {len(fleet)}")
-    c2, c3 = st.columns([1.6, 0.9], gap="medium")
-    with c2:
-        query = st.text_input("Search Fleet", placeholder="Mustang, Gallardo, Falcon, Bus, Ambulance...", key="hc_car_search")
-    with c3:
-        st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-        only_vp = st.toggle("Visual Pass Verified Only", value=False, key="hc_car_vp_only")
-
-    filtered = list(fleet)
-    if sel_classes:
-        filtered = [v for v in filtered if v.category in sel_classes]
-    if only_vp:
-        filtered = [v for v in filtered if v.visual_pass]
-    if query.strip():
-        q = query.strip().lower()
-        filtered = [v for v in filtered if q in v.name.lower() or q in v.category.lower() or q in v.id.lower()]
-
-    if not filtered:
-        st.warning("No vehicles match those filters.")
-        return
-
-    # Big Interactive 2-Car Visual Comparator: pick each car from a strip of photos.
-    tiles = [{"id": v.id, "title": v.name, "subtitle": v.category.upper(), "image": vehicle_image(v.id)} for v in filtered]
-    id_a = image_picker("Primary Vehicle", tiles, key="hc_cmp_a_pick", layout="strip", tile=150, ratio="16 / 10", accent=accent)
-    v1 = next(v for v in filtered if v.id == id_a)
-    others = [t for t in tiles if t["id"] != id_a]
-    id_b = image_picker(
-        "Compare Against (Optional)",
-        [{"id": "__none__", "title": "— None —", "subtitle": "NO COMPARISON"}] + others,
-        default=others[0]["id"] if others else "__none__",
-        key="hc_cmp_b_pick",
-        layout="strip",
-        tile=150,
-        ratio="16 / 10",
-        accent="#38BDF8",
-    )
-    v2 = next((v for v in filtered if v.id == id_b), None)
-
-    left, right = st.columns([1.05, 0.95], gap="large")
-    with left:
-        rar_col = RARITY_COLORS.get(v1.rarity, accent)
-        vp_badge = '<span class="k-chip" style="border-color:#34D399;color:#34D399;">VISUAL PASS</span>' if v1.visual_pass else ""
-        emg_badge = '<span class="k-chip" style="border-color:#F45338;color:#F45338;">EMERGENCY SIRENS</span>' if v1.emergency else ""
-        _html(
-            f"""
-            <div class="k-gadget" style="border-top:4px solid {rar_col};">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{rar_col};">{v1.id} &bull; {v1.category.upper()}</span>
-                <span class="k-chip" style="color:{rar_col};border-color:{rar_col};">{v1.rarity}</span>
-              </div>
-              <h3 style="margin:10px 0 8px;font-size:28px;font-weight:950;color:#F5F3EE;line-height:1.1;">{v1.name}</h3>
-              {_vehicle_img_html(v1, "max-height:190px;margin:4px 0 12px;")}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
-                <span class="k-chip">{v1.seats} SEATS</span>
-                {vp_badge}
-                {emg_badge}
-              </div>
-              {_stat_bar("TOP SPEED", v1.max_speed, 310, "STUDS/S", accent)}
-              {_stat_bar("ACCELERATION", v1.acceleration, 50, "ACCEL", "#F45338")}
-              {_stat_bar("BRAKING FORCE", v1.braking, 55, "BRK", "#38BDF8")}
-              {_stat_bar("TRACTION / GRIP", v1.grip, 92, "GRIP", "#34D399")}
-            </div>
-            """
-        )
-    with right:
-        st.plotly_chart(_vehicle_radar(v1, v2, accent), width="stretch", config={"displayModeBar": False})
-
-    # Compact Visual Fleet Grid (top 18 matching cards)
-    st.markdown(
-        f"<div style='font-size:11px;font-weight:850;letter-spacing:.12em;color:#9AA4B2;margin:14px 0 10px;'>SHOWING {min(len(filtered), 18)} OF {len(filtered)} AUTHORED VEHICLES</div>",
-        unsafe_allow_html=True,
-    )
-    cols = st.columns(3, gap="small")
-    for idx, v in enumerate(filtered[:18]):
-        rc = RARITY_COLORS.get(v.rarity, accent)
-        with cols[idx % 3]:
-            st.markdown(
-                f"""
-                <div class="k-op-card" style="--accent:{rc};">
-                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:850;letter-spacing:.1em;color:{rc};">
-                    <span>{v.category.upper()}</span>
-                    <span>{v.rarity}</span>
-                  </div>
-                  {_vehicle_img_html(v, "height:96px;margin:6px 0 2px;")}<div style="font-size:16px;font-weight:900;color:#F5F3EE;margin:4px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{v.name}</div>
-                  <div style="display:flex;gap:12px;font-size:11px;color:#C6CFD9;font-weight:700;">
-                    <span>⚡ {v.max_speed} SPD</span>
-                    <span>🛞 {v.grip} GRIP</span>
-                    <span>💺 {v.seats}</span>
-                  </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+    cars = [
+        {"id": v.id, "name": v.name, "cls": v.category, "rarity": v.rarity, "seats": v.seats,
+         "speed": v.max_speed, "accel": v.acceleration, "brake": v.braking, "grip": v.grip,
+         "emergency": v.emergency, "img": vehicle_image(v.id) or ""}
+        for v in HEIST_VEHICLES
+    ]
+    # "</" is escaped so a name can never close the script block.
+    data = json.dumps(cars).replace("</", "<\\/")
+    components.html(_PAGE.replace("__CARS__", data).replace("__COLORS__", json.dumps(RARITY_COLORS)), height=900)

@@ -1002,7 +1002,7 @@ def heist_city_page() -> None:
     with section('explore_la_plata', "THE CITY", "Landmarks of La Plata", "Turn each building around in 3D."):
         render_heist_city_tour()
 
-    with section('authored_vehicles', "GARAGE SHOWROOM", f"{n_cars} Authored Vehicles", "Compare real top speed, acceleration, braking, grip, and seating head-to-head."):
+    with section('authored_vehicles', "GARAGE SHOWROOM", f"{n_cars} Authored Vehicles", "Browse the fleet and put any two cars head to head."):
         render_heist_vehicle_showroom("#FFB84D")
 
     with section('street_work', "WORK THE STREETS", "Crews and Jobs", "Run contracts for a gang, or earn it driving and delivering."):
