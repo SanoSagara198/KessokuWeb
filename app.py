@@ -27,6 +27,7 @@ from kessoku_site.heist_companion import render_heist_companion
 from kessoku_site.companion_copy import render_companion_benefits, render_companion_overview
 from kessoku_site.sections import heading, section
 from kessoku_site.heist_city_tour import render_heist_city_tour
+from kessoku_site.heist_dojo import render_heist_dojo, render_heist_street_work
 from kessoku_site.learn import anchor as learn_anchor, render_learn_to_play
 from kessoku_site.navigation import GAMES, header_css, render_game_tabs, render_home_button
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
@@ -967,7 +968,6 @@ def revenants_page() -> None:
 def heist_city_page() -> None:
     hc = load_live_catalogs().get("heist_city", {})
     n_cars = len(hc.get("vehicles", []))
-    n_vp = sum(1 for v in hc.get("vehicles", []) if v.get("visualPass"))
     n_skills = len(hc.get("skills", []))
     n_martial = len(hc.get("martial_styles", []))
 
@@ -980,7 +980,7 @@ def heist_city_page() -> None:
             <div class="k-hero-bar">HEIST CITY &bull; KESSOKU GAMES</div>
             <h1 class="k-display">HEIST CITY</h1>
             <p class="k-lede">
-              Every street takes a side. A living urban sandbox of high-speed chases, authored vehicles, gang contracts, martial arts combat, and city-wide hacking.
+              Every street takes a side. An open city modelled on La Plata. Drive it, fight through it, run jobs or take a gang's contract.
             </p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>{n_cars}</strong> AUTHORED CARS</span>
@@ -989,30 +989,14 @@ def heist_city_page() -> None:
               <span class="k-badge"><strong>{n_skills}</strong> SKILLS</span>
             </div>
           </div>
-          <div class="k-gadget" style="border-top:4px solid #FFB84D;">
-            <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:#FFB84D;margin-bottom:10px;">URBAN SANDBOX PILLARS</div>
-            <div style="display:grid;gap:8px;font-size:12px;color:#C6CFD9;">
-              <div>🚗 <strong style="color:#F5F3EE;">Authored Fleet</strong> — Exotics, Muscle, Classics, Compacts &amp; Emergency rigs.</div>
-              <div>🥋 <strong style="color:#F5F3EE;">Martial Combat</strong> — 6 fighting disciplines with Q / E / R signature moves.</div>
-              <div>📡 <strong style="color:#F5F3EE;">City Systems</strong> — Cameras, signals, ATMs, pursuits &amp; gang contracts.</div>
-            </div>
-            <div style="margin-top:14px;">
-              <div style="display:block;text-align:center;padding:10px 16px;border-radius:12px;background:rgba(255,184,77,0.16);border:1px solid rgba(255,184,77,0.45);color:#FFB84D;font-weight:950;font-size:12px;letter-spacing:.1em;">
-                🚧 UNDER CONSTRUCTION — STILL IN DEVELOPMENT
-              </div>
+          <div class="k-gadget" style="border-top:4px solid #FFB84D;text-align:center;">
+            <img src="app/static/catalog/heist_city/landmarks/catedral_laplata.webp" alt="La Plata Cathedral in Heist City" style="width:100%;max-height:300px;object-fit:contain;">
+            <div style="padding:10px 16px;border-radius:12px;background:rgba(255,184,77,0.16);border:1px solid rgba(255,184,77,0.45);color:#FFB84D;font-weight:950;font-size:12px;letter-spacing:.1em;">
+              🚧 UNDER CONSTRUCTION — STILL IN DEVELOPMENT
             </div>
           </div>
         </div>
         """
-    )
-
-    _render_kpis(
-        [
-            (str(n_cars), "AUTHORED VEHICLES", f"{n_vp} Visual-Pass verified + full urban fleet", "#FFB84D"),
-            ("3", "GANG FACTIONS", "Dark Eye · Blindsight · Obsessives", "#9B30C3"),
-            (str(n_martial), "MARTIAL ARTS", "Boxing, Karate, Muay Thai, Sumo, TKD, Wrestling", "#F45338"),
-            (str(n_skills), "PROGRESSION SKILLS", "Hacking, Combat, Driving & Intelligence", "#38BDF8"),
-        ]
     )
 
     with section('explore_la_plata', "THE CITY", "Landmarks of La Plata", "Turn each building around in 3D."):
@@ -1021,7 +1005,13 @@ def heist_city_page() -> None:
     with section('authored_vehicles', "GARAGE SHOWROOM", f"{n_cars} Authored Vehicles", "Compare real top speed, acceleration, braking, grip, and seating head-to-head."):
         render_heist_vehicle_showroom("#FFB84D")
 
-    with section('choose_your_crew_combat_style', "FACTIONS & PLAYSTYLES", "Choose Your Crew & Combat Style", "Explore the 3 gang factions, 6 martial arts disciplines, 24 skills, and 60 city weapons."):
+    with section('street_work', "WORK THE STREETS", "Crews and Jobs", "Run contracts for a gang, or earn it driving and delivering."):
+        render_heist_street_work(hc.get("factions", []))
+
+    with section('the_dojo', "MARTIAL ARTS", "The Dojo", "Six fighting styles, each with three signature moves."):
+        render_heist_dojo()
+
+    with section('skills_and_arsenal', "PROGRESSION", "Skills and Arsenal", "Spend skill points and browse the city's weapons."):
         render_heist_factions_and_playstyles("#FFB84D")
 
     learn_anchor("companion")

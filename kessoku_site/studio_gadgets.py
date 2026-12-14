@@ -323,69 +323,11 @@ def render_revenants_mechanics_visualizer(accent: str = "#F45338") -> None:
 
 def render_heist_factions_and_playstyles(accent: str = "#FFB84D") -> None:
     hc = load_live_catalogs().get("heist_city", {})
-    factions = hc.get("factions", [])
-    martial = hc.get("martial_styles", [])
     skills = hc.get("skills", [])
     hc_weps = hc.get("weapons", [])
 
-    # 1. Three Gang Factions
-    if factions:
-        fcols = st.columns(3, gap="medium")
-        for idx, f in enumerate(factions):
-            with fcols[idx]:
-                st.markdown(
-                    f"""
-                    <div class="k-accent-card" style="--accent:{f['accent']};">
-                      <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{f['accent']};">GANG FACTION 0{idx+1}</div>
-                      <h3 style="margin:6px 0 4px;font-size:26px;font-weight:950;color:#F5F3EE;">{f['name']}</h3>
-                      <div style="font-size:12px;font-style:italic;color:{f['accent']};margin-bottom:8px;">“{f['motto']}”</div>
-                      <p style="margin:0;font-size:13px;color:#C6CFD9;line-height:1.5;">{f['description']}</p>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-    st.markdown("<div style='height:18px'></div>", unsafe_allow_html=True)
-
     # 2. Interactive Tabs: Martial Arts Dojo | 24-Skill Tree | City Arsenal
     t_martial, t_skills, t_arsenal = st.tabs(["🥋 6 MARTIAL ARTS PLAYSTYLES", "🧬 24-SKILL PROGRESSION TREE", "🔫 CITY ARSENAL (60)"])
-
-    with t_martial:
-        if martial:
-            art_names = [m["name"] for m in martial]
-            sel_art = st.segmented_control("Select Martial Art", art_names, default=art_names[0], key="hc_martial_sel") or art_names[0]
-            art_obj = next((m for m in martial if m["name"] == sel_art), martial[0])
-
-            st.markdown(
-                f"""
-                <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px;">
-                  <div>
-                    <span style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{accent};">COMBAT DISCIPLINE</span>
-                    <h3 style="margin:2px 0 0;font-size:28px;font-weight:950;color:#F5F3EE;">{art_obj['name'].upper()}</h3>
-                  </div>
-                  <span class="k-chip" style="border-color:{accent};color:{accent};">Q / E / R SIGNATURE COMBO KIT</span>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            tcols = st.columns(3, gap="medium")
-            slot_colors = {"Q": "#38BDF8", "E": "#FFB84D", "R": "#F45338"}
-            for idx, tech in enumerate(art_obj["techniques"]):
-                sc = slot_colors.get(tech["slot"], accent)
-                with tcols[idx % 3]:
-                    st.markdown(
-                        f"""
-                        <div class="k-gadget" style="border-top:4px solid {sc};min-height:155px;">
-                          <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <span style="display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:{sc};color:#0B0E12;font-weight:950;font-size:17px;">{tech['slot']}</span>
-                            <span class="k-chip">TIER {tech['tier']} &bull; {tech['cost']} PT</span>
-                          </div>
-                          <h4 style="margin:12px 0 4px;font-size:20px;font-weight:950;color:#F5F3EE;">{tech['title']}</h4>
-                          <p style="margin:0;font-size:12px;color:#9AA4B2;line-height:1.45;">{tech['desc']}</p>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
 
     with t_skills:
         if skills:

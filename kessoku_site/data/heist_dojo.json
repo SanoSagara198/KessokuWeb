@@ -1,0 +1,300 @@
+[
+ {
+  "id": "Basic",
+  "name": "Street Brawler",
+  "combo": [
+   20,
+   20,
+   25,
+   40
+  ],
+  "cadence": 0.32,
+  "heavy": 55,
+  "reach": 6.0,
+  "guard": 75,
+  "speed": 8.0,
+  "moves": []
+ },
+ {
+  "id": "Boxing",
+  "name": "Boxing",
+  "combo": [
+   22,
+   22,
+   28,
+   45
+  ],
+  "cadence": 0.28,
+  "heavy": 60,
+  "reach": 5.5,
+  "guard": 85,
+  "speed": 8.0,
+  "moves": [
+   {
+    "key": "Q",
+    "name": "Gazelle Punch",
+    "dmg": 75,
+    "cd": 7.5,
+    "reach": 7.0,
+    "guardBreak": false,
+    "grab": false,
+    "dash": true
+   },
+   {
+    "key": "E",
+    "name": "White Fang",
+    "dmg": 85,
+    "cd": 10.0,
+    "reach": 6.0,
+    "guardBreak": true,
+    "grab": false,
+    "dash": true
+   },
+   {
+    "key": "R",
+    "name": "Dempsey Jab Rush",
+    "dmg": 90,
+    "cd": 12.0,
+    "reach": 5.5,
+    "guardBreak": false,
+    "grab": false,
+    "dash": false
+   }
+  ]
+ },
+ {
+  "id": "Karate",
+  "name": "Karate",
+  "combo": [
+   24,
+   24,
+   30,
+   50
+  ],
+  "cadence": 0.34,
+  "heavy": 65,
+  "reach": 6.5,
+  "guard": 80,
+  "speed": 7.5,
+  "moves": [
+   {
+    "key": "Q",
+    "name": "Side Kick",
+    "dmg": 72,
+    "cd": 7.0,
+    "reach": 7.0,
+    "guardBreak": false,
+    "grab": false,
+    "dash": true
+   },
+   {
+    "key": "E",
+    "name": "Axe Kick",
+    "dmg": 80,
+    "cd": 8.5,
+    "reach": 6.5,
+    "guardBreak": true,
+    "grab": false,
+    "dash": false
+   },
+   {
+    "key": "R",
+    "name": "Aikido Throw",
+    "dmg": 85,
+    "cd": 12.0,
+    "reach": 6.0,
+    "guardBreak": true,
+    "grab": true,
+    "dash": false
+   }
+  ]
+ },
+ {
+  "id": "MuayThai",
+  "name": "Muay Thai",
+  "combo": [
+   25,
+   25,
+   32,
+   52
+  ],
+  "cadence": 0.33,
+  "heavy": 68,
+  "reach": 6.2,
+  "guard": 80,
+  "speed": 7.5,
+  "moves": [
+   {
+    "key": "Q",
+    "name": "Flying Knee",
+    "dmg": 85,
+    "cd": 8.0,
+    "reach": 7.5,
+    "guardBreak": true,
+    "grab": false,
+    "dash": true
+   },
+   {
+    "key": "E",
+    "name": "Teep (Front Kick)",
+    "dmg": 65,
+    "cd": 5.5,
+    "reach": 7.0,
+    "guardBreak": true,
+    "grab": false,
+    "dash": false
+   },
+   {
+    "key": "R",
+    "name": "Art of 8 Limbs",
+    "dmg": 120,
+    "cd": 25.0,
+    "reach": 6.0,
+    "guardBreak": true,
+    "grab": true,
+    "dash": true
+   }
+  ]
+ },
+ {
+  "id": "Sumo",
+  "name": "Sumo",
+  "combo": [
+   28,
+   28,
+   35,
+   60
+  ],
+  "cadence": 0.4,
+  "heavy": 75,
+  "reach": 6.0,
+  "guard": 90,
+  "speed": 6.5,
+  "moves": [
+   {
+    "key": "Q",
+    "name": "Sumo Rush",
+    "dmg": 95,
+    "cd": 12.0,
+    "reach": 6.5,
+    "guardBreak": true,
+    "grab": false,
+    "dash": true
+   },
+   {
+    "key": "E",
+    "name": "Rapid Palms",
+    "dmg": 85,
+    "cd": 8.0,
+    "reach": 6.0,
+    "guardBreak": false,
+    "grab": false,
+    "dash": false
+   },
+   {
+    "key": "R",
+    "name": "Earth Stomp",
+    "dmg": 75,
+    "cd": 9.0,
+    "reach": 8.0,
+    "guardBreak": true,
+    "grab": false,
+    "dash": false
+   }
+  ]
+ },
+ {
+  "id": "Taekwondo",
+  "name": "Taekwondo",
+  "combo": [
+   22,
+   26,
+   30,
+   48
+  ],
+  "cadence": 0.3,
+  "heavy": 62,
+  "reach": 7.0,
+  "guard": 70,
+  "speed": 8.5,
+  "moves": [
+   {
+    "key": "Q",
+    "name": "Tornado Kick",
+    "dmg": 88,
+    "cd": 8.5,
+    "reach": 7.5,
+    "guardBreak": false,
+    "grab": false,
+    "dash": true
+   },
+   {
+    "key": "E",
+    "name": "Spinning Back Kick",
+    "dmg": 80,
+    "cd": 7.0,
+    "reach": 7.5,
+    "guardBreak": true,
+    "grab": false,
+    "dash": true
+   },
+   {
+    "key": "R",
+    "name": "Meteor Finisher",
+    "dmg": 115,
+    "cd": 22.0,
+    "reach": 6.5,
+    "guardBreak": true,
+    "grab": true,
+    "dash": true
+   }
+  ]
+ },
+ {
+  "id": "Wrestling",
+  "name": "Wrestling",
+  "combo": [
+   24,
+   24,
+   30,
+   50
+  ],
+  "cadence": 0.36,
+  "heavy": 64,
+  "reach": 5.8,
+  "guard": 80,
+  "speed": 7.0,
+  "moves": [
+   {
+    "key": "Q",
+    "name": "Missile Dropkick",
+    "dmg": 70,
+    "cd": 7.0,
+    "reach": 7.5,
+    "guardBreak": false,
+    "grab": false,
+    "dash": true
+   },
+   {
+    "key": "E",
+    "name": "Body Slam Throw",
+    "dmg": 80,
+    "cd": 10.0,
+    "reach": 5.8,
+    "guardBreak": true,
+    "grab": true,
+    "dash": false
+   },
+   {
+    "key": "R",
+    "name": "German Suplex",
+    "dmg": 95,
+    "cd": 15.0,
+    "reach": 5.5,
+    "guardBreak": true,
+    "grab": true,
+    "dash": false
+   }
+  ]
+ }
+]
