@@ -67,7 +67,11 @@ HEIST_VEHICLES: tuple[VehicleSpec, ...] = _load_authored_vehicles()
 EXTRA_FLEET: list[dict] = json.loads(
     (Path(__file__).parent / "data" / "heist_extra_fleet.json").read_text(encoding="utf-8")
 )
-SHOWROOM_COUNT = len(HEIST_VEHICLES) + len(EXTRA_FLEET)
+# Blocky placeholder models, left out of the showroom: armored truck, bank truck, Daewoo tipper,
+# forklift, food truck, Saveiro, police sedan, Mack chassis, Etios and city taxi.
+LOW_POLY = {f"HC_{n:03d}" for n in (1, 2, 24, 28, 32, 43, 45, 52, 57, 71)}
+SHOWROOM_FLEET = tuple(v for v in HEIST_VEHICLES if v.id not in LOW_POLY)
+SHOWROOM_COUNT = len(SHOWROOM_FLEET) + len(EXTRA_FLEET)
 
 
 _PAGE = """
@@ -247,7 +251,7 @@ def render_heist_vehicle_showroom(accent: str = "#FFB84D") -> None:
         {"id": v.id, "name": v.name, "cls": v.category, "rarity": v.rarity, "seats": v.seats,
          "speed": v.max_speed, "accel": v.acceleration, "brake": v.braking, "grip": v.grip,
          "emergency": v.emergency, "imgs": [{"src": vehicle_image(v.id) or ""}]}
-        for v in HEIST_VEHICLES
+        for v in SHOWROOM_FLEET
     ]
     cars += [
         {**car, "imgs": [{"src": vehicle_image(v["key"]) or "", "colour": v["colour"]} for v in car["variants"]]}
