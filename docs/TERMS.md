@@ -1,62 +1,74 @@
-# Terms of Service — Kessoku Games
+# Terms of Use — Kessoku Games
 
-**Effective Date:** 29 October 2026  
-**Last Updated:** 29 October 2026  
-**Website:** [Kessoku Games Platform](https://k-games.streamlit.app) / [GitHub Repository](https://github.com/SanoSagara198/kessokuweb)
+**Effective date:** 14 December 2026  
+**Last updated:** 14 December 2026
 
-Welcome to Kessoku Games. These Terms of Service ("Terms") govern your access to and use of the Kessoku Games website, offline companion tools, and related web services ("Services"). By accessing our Services or connecting your Roblox account, you agree to comply with and be bound by these Terms.
+These Terms are an agreement between you and the Kessoku Games studio, based in Argentina ("Kessoku Games", "we", "us"), about the website at [k-games.streamlit.app](https://k-games.streamlit.app) and the Kessoku Companion (the "Services"). By using the Services or signing in, you accept these Terms and acknowledge the [Privacy Policy](https://k-games.streamlit.app/?view=Privacy). If you do not agree, do not use the Services.
 
----
+## 1. Who may use the Services
 
-## 1. Relationship with Roblox Corporation
+You must be allowed to use Roblox to sign in. If you are under 18 (or the age of majority where you live), you may use the Services only with the permission of a parent or guardian, who accepts these Terms for you.
 
-1. **Independent Development:** Kessoku Games is an independent game development studio creating experiences hosted on the Roblox platform. This website and its companion tools are operated independently and are not sponsored, endorsed, or administered by Roblox Corporation.
-2. **Roblox Terms Compliance:** All users must adhere to the [Roblox Terms of Use](https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use) and [Roblox Community Standards](https://en.help.roblox.com/hc/en-us/articles/203313410-Roblox-Community-Standards). Any violation of Roblox rules while utilizing our Services is strictly prohibited.
+## 2. Roblox
 
----
+Kessoku Games is independent and is not sponsored, endorsed or administered by Roblox Corporation. You must follow the [Roblox Terms of Use](https://en.help.roblox.com/hc/en-us/articles/115004647846-Roblox-Terms-of-Use) and [Community Standards](https://en.help.roblox.com/hc/en-us/articles/203313410-Roblox-Community-Standards).
 
-## 2. In-Game Economy & No Off-Platform Real-Money Transactions
+## 3. Your account
 
-1. **No Real-Money Sales:** Kessoku Games does **not** sell in-game items, virtual currencies, or game advantages for real-world currency (e.g., USD, PayPal, Stripe, crypto) on this website. Any off-platform real-money trading is strictly against our rules and Roblox policy.
-2. **Virtual In-Game Currencies:** References to "Credits", "Jigsaw pieces", "Keys", or other virtual resources represent earned gameplay metrics within our Roblox experiences. These items have no real-world monetary value, cannot be redeemed for fiat currency, and remain subject to in-game balance updates.
-3. **Official Transactions:** Any optional purchases involving Robux (such as Game Passes or Developer Products) must take place exclusively within official Roblox client interfaces or verified Roblox platform links.
+Signing in is optional and happens on Roblox, so we never receive your password. We use your account information only to give you access to your account and the Companion features, as described in the Privacy Policy. You are responsible for keeping your Roblox account secure. You may sign out or revoke access at any time.
 
----
+## 4. Companion changes
 
-## 3. Account Connection & OAuth 2.0 Access
+Save buttons change your real game record on Roblox. Check your choices before saving. Changes must respect what your account owns and the game's rules, and we may reject or reverse changes that are invalid or result from an error or abuse.
 
-1. **Voluntary Authentication:** Connecting your Roblox account via Roblox OAuth 2.0 is entirely voluntary. Core public website documentation and weapon databases remain accessible without logging in.
-2. **Security & Revocation:** You are responsible for maintaining the security of your Roblox account credentials. You may disconnect or revoke web authorization at any time through your Roblox security settings.
+## 5. Acceptable use
 
----
+You must not:
 
-## 4. Analytical Tools & Gameplay Information
+- access, or try to access, another person's account or data;
+- bypass security, ownership or unlock checks, or exploit bugs;
+- scrape, overload, disrupt or reverse engineer the Services, except where the law permits;
+- submit names or text that are unlawful, hateful, sexual, harassing or that reveal personal information; or
+- use the Services to cheat, scam or trade items or accounts for real money.
 
-1. **Informational & Reference Purposes:** The Gunsmith calculators, damage drop-off graphs, TTK simulators, and atlas maps provided on this website are designed to communicate system intent and mathematical projections.
-2. **Game Balancing:** We reserve the right to tune, balance, or reconfigure weapons, operators, skills, and encounter patterns in **Battle Builds** and **Heist City** to preserve gameplay health. Numerical baselines on the companion website will reflect live game balances accordingly.
+## 6. Virtual items and purchases
 
----
+We sell nothing on this website. Credits, gold, keys, cards and other virtual items have no cash value, cannot be redeemed for money and are not your property; you have a limited, revocable right to use them in our games. Balance changes may affect them. Any Robux purchase happens only inside Roblox and is subject to Roblox's terms and refund rules.
 
-## 5. Intellectual Property
+## 7. Game information
 
-All original game design, concepts, branding, source code, UI layouts, and authored materials for Kessoku Games, Battle Builds, and Heist City are the intellectual property of Kessoku Games. Roblox and its associated trademarks, assets, and engine software remain the property of Roblox Corporation.
+Statistics, calculators, maps and card databases are for information. They may be incomplete, out of date or different from the live game.
 
----
+## 8. Intellectual property
 
-## 6. Limitation of Liability
+The game designs, names, branding, art, text and code of Kessoku Games belong to us or our licensors. You may use the Services for personal, non-commercial purposes. You may not copy or redistribute our materials without permission, except as the law allows. Roblox and third-party materials belong to their owners.
 
-Our Services are provided on an "as-is" and "as-available" basis without warranties of any kind. Kessoku Games is not liable for temporary service interruptions, network latency, or synchronization delays caused by external platform maintenance or third-party API rate limits.
+## 9. Availability and suspension
 
----
+We may change, suspend or end any part of the Services. We may limit or end your access if you break these Terms, create a security risk, or if the law or Roblox requires it. You may stop using the Services at any time.
 
-## 7. Updates to Terms
+## 10. Disclaimer of warranties
 
-We may update these Terms periodically to reflect new features, game modes, or policy requirements. Updated versions will be posted to this document with a revised effective date. Continued use of our Services constitutes acceptance of the revised Terms.
+To the fullest extent permitted by law, the Services are provided "as is" and "as available", without warranties of any kind, express or implied, including fitness for a particular purpose and uninterrupted or error-free operation.
 
----
+## 11. Limitation of liability
 
-## 8. Contact
+To the fullest extent permitted by law, we are not liable for indirect, incidental or consequential loss, or for loss of virtual items or progress, or for outages or changes caused by Roblox, our hosting provider or other third parties. Because the Services are free, our total liability to you is limited to the amount you paid us to use them in the previous 12 months.
 
-For inquiries or support regarding these Terms:
-- **Repository:** [https://github.com/SanoSagara198/kessokuweb](https://github.com/SanoSagara198/kessokuweb)
-- **Studio:** Kessoku Games, Argentina
+Nothing in these Terms excludes liability for intentional wrongdoing or gross negligence, or any liability or consumer right that cannot legally be excluded or limited.
+
+## 12. Changes to these Terms
+
+We may update these Terms and will post the new version here with a new date. Changes apply from that date onwards. If you do not accept them, stop using the Services.
+
+## 13. Governing law and disputes
+
+These Terms are governed by the laws of the Argentine Republic, and disputes go to the competent courts of Argentina. If you are a consumer, this does not take away the protections or the courts you are entitled to under the mandatory law where you live. Please contact us first so we can try to resolve the matter.
+
+## 14. General
+
+If part of these Terms is unenforceable, the rest still applies. Not enforcing a right does not waive it. These Terms and the Privacy Policy are the whole agreement about the Services.
+
+## 15. Contact
+
+Reach us through the [Kessoku Games community on Roblox](https://www.roblox.com/communities/35351759/Kessoku-Games) or the [project repository](https://github.com/SanoSagara198/kessokuweb/issues). Do not post personal information publicly.

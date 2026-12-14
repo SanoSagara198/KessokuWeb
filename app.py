@@ -137,7 +137,7 @@ def _render_account_buttons() -> None:
         auth_url = get_roblox_auth_url(return_view=route_from_query())
         if auth_url:
             with st.container(key="roblox-login"):
-                st.link_button("Login to Roblox", auth_url, width="stretch")
+                st.link_button("Login to Roblox", auth_url, width="stretch", help="By signing in you accept our Terms of Use and Privacy Policy.")
             st.html("""<style>
             .st-key-roblox-login a::before {
               content:""; width:15px; height:15px; display:inline-block;
@@ -294,6 +294,10 @@ def _render_auth_box(game_key: str, accent: str) -> None:
         auth_url = get_roblox_auth_url(return_view=view_for_game)
         if auth_url:
             st.link_button("LOGIN WITH ROBLOX (OAUTH 2.0)", auth_url, width="stretch")
+            st.caption(
+                f"By signing in you accept our [Terms of Use]({route_href('Terms')}) "
+                f"and [Privacy Policy]({route_href('Privacy')})."
+            )
         else:
             st.caption("Official Roblox OAuth activates automatically when client credentials are configured.")
 
@@ -1412,45 +1416,18 @@ def myth_tcg_page() -> None:
 
 # ==================== LEGAL PAGES ====================
 
-def privacy_page() -> None:
-    st.markdown("# Privacy Policy — Kessoku Games")
-    st.markdown(
-        "Kessoku Games builds Roblox experiences — **Revenants**, **Heist City**, **Aura! TCG**, "
-        "and **Myths & Legends TCG** — along with the **Kessoku Companion** web hub.\n\n"
-        "### Roblox OAuth 2.0 & Open Cloud Data\n"
-        "- We use official Roblox OAuth 2.0 (`openid`, `profile`) solely to verify your Roblox User ID, display name, "
-        "username, and public avatar thumbnail inside your active session.\n"
-        "- When signed in, Kessoku Companion reads and saves only authorized in-game progression (loadouts, garage "
-        "selections, saved decks, and unlocked cosmetics) through Roblox Open Cloud DataStore APIs.\n"
-        "- We never collect passwords, email addresses, payment details, or real-world personal contact data.\n\n"
-        "### Session-Only Handling & Your Rights\n"
-        "- Authentication tokens and profile caches stay inside temporary encrypted session state and are cleared when "
-        "you sign out or end your browser session.\n"
-        "- We do not sell data, run third-party ad trackers, or track activity across external websites.\n"
-        "- You can revoke authorization at any time in Roblox Account Settings → Security → Authorized Apps.\n"
-        "- Kessoku Games complies with COPPA and restricts retrieved account identifiers to Roblox's official OAuth flow."
-    )
+def _legal_page(filename: str) -> None:
+    st.markdown((ROOT / "docs" / filename).read_text(encoding="utf-8"))
     if st.button("← Back to Home"):
         set_route("Home")
+
+
+def privacy_page() -> None:
+    _legal_page("PRIVACY.md")
 
 
 def terms_page() -> None:
-    st.markdown("# Terms of Use — Kessoku Games")
-    st.markdown(
-        "This website is the official studio portfolio, interactive catalog, and Kessoku Companion hub for "
-        "**Kessoku Games** (**Revenants**, **Heist City**, **Aura! TCG**, and **Myths & Legends TCG**).\n\n"
-        "### Studio & Roblox Compliance\n"
-        "- Kessoku Games is not sponsored, endorsed, or administered by Roblox Corporation.\n"
-        "- All visitors and companion users must comply with Roblox Terms of Use and Roblox Community Standards.\n\n"
-        "### Fair Play & In-Game Catalogs\n"
-        "- Kessoku Games does not sell virtual items, currencies, or gameplay advantages for real-world currency on this website.\n"
-        "- Operator stats, weapon values, vehicle specs, and card databases reflect active development builds on Roblox "
-        "and may be tuned for competitive balance.\n"
-        "- Connecting a Roblox account via OAuth 2.0 is optional; all public game showcases, card viewers, and interactive "
-        "planners remain accessible without signing in."
-    )
-    if st.button("← Back to Home"):
-        set_route("Home")
+    _legal_page("TERMS.md")
 
 
 # ==================== MAIN ROUTER ====================
