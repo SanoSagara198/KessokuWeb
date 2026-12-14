@@ -875,7 +875,7 @@ def revenants_page() -> None:
         render_revenants_armory_and_loadouts("#F45338")
 
     # 6. Kessoku Companion — after the showcase, as on Aura! TCG.
-    with section('revenants_command_center', "KESSOKU COMPANION", "Revenants Command Center", "Set up your loadouts and review your matches before you jump back in."):
+    with section('revenants_command_center', "KESSOKU COMPANION", "Revenants Companion", "Set up your loadouts and review your matches before you jump back in."):
         _render_auth_box("revenants", "#F45338")
 
 
