@@ -317,8 +317,9 @@ a{{color:inherit;}}
   color:#C6CFD9; margin:0 0 .6rem;
 }}
 .k-footer-links{{
-  list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:.45rem 1rem;
+  list-style:none; margin:0 !important; padding:0 !important; display:flex; flex-wrap:wrap; gap:.45rem 1rem;
 }}
+.k-footer-links li{{ margin:0 !important; padding:0 !important; }}
 .k-footer-links a{{
   color:#9AA4B2; text-decoration:none; font-weight:650; letter-spacing:.04em;
   transition:color .15s ease;

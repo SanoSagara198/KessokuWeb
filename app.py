@@ -195,6 +195,13 @@ def _render_breadcrumbs(current_view: str, label: str) -> None:
 
 
 def _render_footer(current_view: str = "Home") -> None:
+    uri = _logo_data_uri()
+    mini_logo = (
+        f'<img src="{uri}" style="width:26px;height:26px;border-radius:7px;" alt="Kessoku Games logo" width="26" height="26"/>'
+        if uri
+        else ""
+    )
+
     def _nav_link(route: str, text: str) -> str:
         cur = ' aria-current="page"' if current_view == route else ""
         return f'<li><a href="{route_href(route)}" target="_self"{cur}>{html.escape(text)}</a></li>'
@@ -221,8 +228,7 @@ def _render_footer(current_view: str = "Home") -> None:
         f"""
         <footer class="k-footer" role="contentinfo">
           <div class="k-footer-brand">
-            <div class="k-footer-brand-row"><span>KESSOKU GAMES</span></div>
-            <p class="k-footer-desc">Original worlds and unified Kessoku Companion OAuth 2.0 sync.</p>
+            <div class="k-footer-brand-row">{mini_logo}<span>KESSOKU GAMES</span></div>
             <ul class="k-footer-links">{studio_links}</ul>
           </div>
           <nav aria-label="Kessoku Games worlds">
