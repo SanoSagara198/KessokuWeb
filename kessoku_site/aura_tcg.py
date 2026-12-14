@@ -27,6 +27,9 @@ CSV_FILES = [
     ("Alpha", "A", ROOT / "aura_alpha_set.csv"),
     ("Beta", "B", ROOT / "aura_beta_set.csv"),
     ("Delta", "D", ROOT / "aura_delta_set.csv"),
+    ("Chi", "CHI", ROOT / "aura_chi_set.csv"),
+    ("Psi", "PSI", ROOT / "aura_psi_set.csv"),
+    ("Omega", "OME", ROOT / "aura_omega_set.csv"),
 ]
 
 # Exact Basic Lands from src/shared/BasicLands.luau (unlimited copies in any deck)
@@ -575,7 +578,7 @@ def load_cards() -> pd.DataFrame:
     """All Aura cards. Cached per version of the card files, so a deploy that
     updates a CSV is picked up without restarting the app."""
     sources = [path for _, _, path in CSV_FILES] + [ROOT / "basic_lands.json"]
-    signature = tuple((path.name, path.stat().st_mtime_ns) for path in sources if path.exists())
+    signature = tuple((path.name, path.stat().st_mtime_ns) for path in sources)
     return _load_cards(signature)
 
 
@@ -587,6 +590,8 @@ def _load_cards(signature: tuple) -> pd.DataFrame:
             df = pd.read_csv(path, dtype=str, encoding="utf-8-sig").fillna("")
             if "set" not in df.columns:
                 df.insert(0, "set", set_name)
+            if len(df) != 350 or not df["set"].eq(set_name).all():
+                raise ValueError(f"Invalid numbered catalogue for {set_name}")
             nums = list(range(1, len(df) + 1))
             df["set_number"] = nums
             df["id"] = [f"{prefix}{n:03d}" for n in nums]
@@ -598,6 +603,8 @@ def _load_cards(signature: tuple) -> pd.DataFrame:
     frames.append(basic_df)
 
     all_df = pd.concat(frames, ignore_index=True)
+    if all_df["id"].duplicated().any():
+        raise ValueError("Duplicate Aura card IDs")
     all_df["variant"] = all_df["variant"].fillna(0)
     all_df["energy_value"] = all_df["energy_cost"].map(energy_value)
     all_df["atk_num"] = all_df["power"].map(safe_int)
@@ -744,7 +751,6 @@ def card_art(row: pd.Series) -> str:
     return ""
 
 
-@st.cache_data(show_spinner=False)
 def get_aura_stats() -> dict[str, int]:
     df = load_cards()
     sets = df["set"].value_counts().to_dict() if not df.empty else {}
@@ -753,6 +759,9 @@ def get_aura_stats() -> dict[str, int]:
         "alpha": int(sets.get("Alpha", 0)),
         "beta": int(sets.get("Beta", 0)),
         "delta": int(sets.get("Delta", 0)),
+        "chi": int(sets.get("Chi", 0)),
+        "psi": int(sets.get("Psi", 0)),
+        "omega": int(sets.get("Omega", 0)),
         "core": int(sets.get("Core", 0)),
     }
 
@@ -805,9 +814,10 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
         rules = re.sub(r"\(([^()]*)\)", lambda m: m.group(1) if re.match(r"\s*[+-]\d+\s*/\s*[+-]\d+", m.group(1)) else "", raw) if inspect else raw
         rules = re.sub(r" +([.,;:])", r"\1", rules)
         set_name = str(row["set"])
-        icon_set = set_name if set_name in {"Alpha", "Beta", "Delta"} else "Alpha"
+        icon_set = "Alpha" if set_name == "Core" else set_name
         icon_rarity = "common" if basic else rarity if rarity in {"common", "uncommon", "rare"} else "rare"
         icon = local_art_data(f"icons/set_{icon_set}_{icon_rarity}.png")
+        icon_html = f'<img src="{icon}" alt="{html.escape(rarity)}">' if icon else f'<span style="font-weight:900;font-size:3.4cqw;color:var(--rarity,#fff)">{html.escape(set_name[:3].upper())}</span>'
         type_label = html.escape(card_type_str.upper()).replace(" — ", " · ")
 
         # Latest CardBuilder.luau buildV8 full-art layout for ALL Lands (Basic & Non-Basic)
@@ -846,7 +856,7 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
                 f'<div class="v8-land-sweep"></div>'
                 f'<div class="v8-top-shade"></div><div class="v8-low-shade"></div>'
                 f'<div class="v8-gold-rim"></div><div class="v8-inner-rim"></div>'
-                f'<div class="v8-set-badge"><img src="{icon}" alt=""></div>'
+                f'<div class="v8-set-badge">{icon_html}</div>'
                 f'{entry_div}'
                 f'<div class="v8-sigils">{"".join(sigils_html)}</div>'
                 f'<div class="v8-rules" tabindex="0" aria-label="Card rules" style="font-size:{land_text_size:.2f}cqw">{render_rules(rules)}</div>'
@@ -865,8 +875,8 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
         text_size *= min(1.0, (220 / max(text_load, 220)) ** 0.35)
         type_size = max(15, min(32, int(540 / max(len(card_type_str) * .63, 1)))) / 750 * 100
         rules_width = (532 if power else 612) / 710 * 100
-        medallion = f'<div class="aura-medallion"><img src="{icon}" alt="{html.escape(rarity)}"></div>'
-        footer_icon = f'<img class="aura-footer-icon" src="{icon}" alt="">'
+        medallion = f'<div class="aura-medallion">{icon_html}</div>'
+        footer_icon = f'<img class="aura-footer-icon" src="{icon}" alt="">' if icon else ""
         foil_layer = '<div class="aura-rainbow-foil"></div>' if is_foil else ""
         return (
             f'<article class="card-face aura-front aura-{color} rarity-{html.escape(rarity)}{" aura-foil-rare" if is_foil else ""}{" aura-inspect-face" if inspect else ""}" style="--pip-size:{pip_size:.2f}cqw;--name-width:{name_width:.2f}%;--name-size:{name_size:.2f}cqw;--type-size:{type_size:.2f}cqw;--rules-width:{rules_width:.2f}%">'
@@ -1052,7 +1062,7 @@ def auto_generate_deck(
 def deck_to_luau(deck_name: str, deck_cards: dict[str, int]) -> str:
     safe_name = deck_name.replace("\\", "\\\\").replace('"', '\\"')
     lines = [
-        "-- Aura TCG Deck (compatible with DeckRules.luau & CardDatabase.luau)",
+        "-- Aura TCG deck list; verify IDs and revised rules against the live game before use",
         "return {",
         f'\tname = "{safe_name}",',
         "\tcards = {",
@@ -1375,59 +1385,13 @@ def inspect_card_dialog(card_id: str) -> None:
 
 
 
-def render_development_catalogue() -> None:
-    """Read-only design snapshot; intentionally excluded from load_cards and all play tools."""
-    snapshot = ROOT / "development_catalogue.csv"
-    manifest_path = ROOT / "development_catalogue_manifest.json"
-    with section("aura_development_catalogue", "04 • DEVELOPMENT CATALOGUE", "Six-set balance and expansion preview", "Inspect proposed launch balance changes and upcoming expansion designs."):
-        if not snapshot.is_file() or not manifest_path.is_file():
-            st.info("No development snapshot is available.")
-            return
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        cards = pd.read_csv(snapshot, dtype=str, encoding="utf-8").fillna("")
-        st.warning("Design preview only. Revised Alpha, Beta and Delta cards are not the live Roblox balance; Chi, Psi and Omega are unfinished and cannot be acquired or played.")
-        a, b, c = st.columns(3)
-        a.metric("Numbered designs", f"{len(cards):,}")
-        b.metric("Launch revisions", f"{manifest['launch_revisions']:,}")
-        c.metric("Expansion prototypes", f"{manifest['expansion_prototypes']:,}")
-        st.caption(f"Source revision: {manifest['source_commit'][:12]} · Natural Landscape variants are unchanged and remain in the live catalogue.")
-        sets = st.multiselect("Preview sets", list(manifest["counts"]), key="aura_dev_sets")
-        rarities = st.multiselect("Preview rarities", ["common", "uncommon", "rare", "mythic"], key="aura_dev_rarities")
-        search = st.text_input("Search development cards", placeholder="ID, name, type or rules", key="aura_dev_search").strip()
-        filtered = cards
-        if sets:
-            filtered = filtered[filtered["set"].isin(sets)]
-        if rarities:
-            filtered = filtered[filtered["rarity"].isin(rarities)]
-        if search:
-            columns = ["id", "name", "card_type", "rules_text"]
-            mask = pd.Series(False, index=filtered.index)
-            for column in columns:
-                mask = mask | filtered[column].str.contains(search, case=False, regex=False, na=False)
-            filtered = filtered[mask]
-        st.caption(f"{len(filtered):,} matching design records")
-        st.dataframe(filtered[["id", "set", "name", "rarity", "energy_cost", "card_type", "power", "toughness", "rules_text", "status"]], hide_index=True, width="stretch", height=420)
-        if not filtered.empty:
-            names = dict(zip(filtered["id"], filtered["name"]))
-            selected = st.selectbox("Inspect a design", list(names), format_func=lambda cid: f"{cid} · {names[cid]}", key="aura_dev_inspect")
-            row = filtered.loc[filtered["id"] == selected].iloc[0]
-            st.subheader(row["name"])
-            st.caption(f"{row['id']} · {row['set']} · {row['rarity'].title()} · {row['status']}")
-            st.text(f"{row['energy_cost']}   {row['card_type']}   {row['power']}/{row['toughness']}" if row["power"] else f"{row['energy_cost']}   {row['card_type']}")
-            st.text(row["rules_text"] or "No rules text.")
-            if row["flavor_text"]:
-                st.caption(row["flavor_text"])
-        st.download_button("Download design preview CSV", data=filtered.to_csv(index=False).encode("utf-8"), file_name="aura_development_preview.csv", mime="text/csv", key="aura_dev_export", width="stretch")
-
-
 def render_aura_tcg() -> None:
     # ==================== INIT STATE & LOAD DATA ====================
     inject_aura_styles()
     df = load_cards()
     id_map = {row["id"]: row for _, row in df.iterrows()}
 
-    # Separate read-only catalogue: never added to the live deck or booster data.
-    render_development_catalogue()
+    st.caption("All six sets use the updated card catalogue. Web packs and decks are simulations; revised card behaviors are not yet certified for live Roblox matches.")
 
     if "deck_name" not in st.session_state:
         st.session_state.deck_name = "My Aura Deck"
@@ -1437,7 +1401,7 @@ def render_aura_tcg() -> None:
         st.session_state.test_hand = []
 
     # ==================== SECTION 1: BOOSTER PACK OPENING TRIAL ====================
-    with section('aura_booster_pack_trial', '01 • BOOSTER PACK TRIAL', 'Open a 7-Card Aura! Booster Pack', 'Choose Alpha, Beta, or Delta and rip open a pack — 4 Commons, 2 Uncommons, and 1 Guaranteed Rare Foil.'):
+    with section('aura_booster_pack_trial', '01 • BOOSTER PACK TRIAL', 'Open a 7-Card Aura! Booster Pack', 'Choose any of the six expansions and simulate opening a pack — 4 Commons, 2 Uncommons, and 1 Guaranteed Rare Foil.'):
         with st.container():
             st.html(
                 """<style>
@@ -1493,10 +1457,10 @@ def render_aura_tcg() -> None:
 
             pk_c1, pk_c2, pk_c3 = st.columns([1.2, 1.0, 1.0], gap="medium")
             with pk_c1:
-                pack_set = st.segmented_control(
+                pack_set = st.selectbox(
                     "Choose Booster Set",
-                    ["Alpha", "Beta", "Delta"],
-                    default="Alpha",
+                    ["Alpha", "Beta", "Delta", "Chi", "Psi", "Omega"],
+                    index=0,
                     key="aura_pack_set",
                 ) or "Alpha"
             with pk_c2:
@@ -1656,13 +1620,13 @@ def render_aura_tcg() -> None:
                             )
 
     # ==================== SECTION 2: CARD GALLERY ====================
-    with section('aura_card_gallery', '02 • CARD GALLERY', f'Browse All {len(df):,} Full-Art Cards', 'Filter by set, Energy color, type, or rarity — click any card to flip or inspect enlarged artwork.'):
+    with section('aura_card_gallery', '02 • CARD GALLERY', f'Browse All {len(df):,} Cards', 'Filter by set, Energy color, type, or rarity — click any card to flip or inspect enlarged artwork.'):
         # ==================== INLINE KESSOKU GLASS CONTROL DECK ====================
         st.html(
             """<div class="aura-control-deck">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
                 <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F43F5E;">⚡ CARD BROWSER CONTROLS &bull; CLICK ANY CARD TO FLIP &bull; HOVER FOR HOLO FOIL</span>
-                <span style="font-size:11px;color:#9AA4B2;font-weight:700;">ALPHA &middot; BETA &middot; DELTA &middot; CORE NATURAL LANDSCAPES</span>
+                <span style="font-size:11px;color:#9AA4B2;font-weight:700;">ALPHA &middot; BETA &middot; DELTA &middot; CHI &middot; PSI &middot; OMEGA &middot; CORE NATURAL LANDSCAPES</span>
               </div>
             </div>"""
         )
@@ -1693,8 +1657,8 @@ def render_aura_tcg() -> None:
             selected_sets = icon_filter(
                 "Sets",
                 [
-                    {"id": sn, "title": sn, "image": filter_icon_url("aura", f"set-{sn.lower()}"), "count": set_counts.get(sn, 0)}
-                    for sn in ["Alpha", "Beta", "Delta", "Core"]
+                    {"id": sn, "title": sn, "count": set_counts.get(sn, 0), **({"icon": sn[:3].upper(), "color": "#654A76"} if sn in {"Chi", "Psi", "Omega"} else {"image": filter_icon_url("aura", f"set-{sn.lower()}")})}
+                    for sn in ["Alpha", "Beta", "Delta", "Chi", "Psi", "Omega", "Core"]
                 ],
                 key="aura_f_sets_icons",
                 accent=accent_f,
@@ -1703,8 +1667,8 @@ def render_aura_tcg() -> None:
             selected_rarities = icon_filter(
                 "Rarities",
                 [
-                    {"id": r, "title": r.title(), "image": filter_icon_url("aura", f"rarity-{r}"), "count": rarity_counts.get(r, 0)}
-                    for r in ["common", "uncommon", "rare"]
+                    {"id": r, "title": r.title(), "count": rarity_counts.get(r, 0), **({"icon": "M", "color": "#A65C32"} if r == "mythic" else {"image": filter_icon_url("aura", f"rarity-{r}")})}
+                    for r in ["common", "uncommon", "rare", "mythic"]
                 ],
                 key="aura_f_rarities_icons",
                 accent=accent_f,
@@ -1750,11 +1714,11 @@ def render_aura_tcg() -> None:
         if search.strip():
             q = search.strip()
             mask = (
-                filtered["name"].str.contains(q, case=False, na=False)
-                | filtered["id"].str.contains(q, case=False, na=False)
-                | filtered["card_type"].str.contains(q, case=False, na=False)
-                | filtered["rules_text"].str.contains(q, case=False, na=False)
-                | filtered["flavor_text"].str.contains(q, case=False, na=False)
+                filtered["name"].str.contains(q, case=False, regex=False, na=False)
+                | filtered["id"].str.contains(q, case=False, regex=False, na=False)
+                | filtered["card_type"].str.contains(q, case=False, regex=False, na=False)
+                | filtered["rules_text"].str.contains(q, case=False, regex=False, na=False)
+                | filtered["flavor_text"].str.contains(q, case=False, regex=False, na=False)
             )
             filtered = filtered[mask]
 
@@ -1823,7 +1787,7 @@ def render_aura_tcg() -> None:
                 )
 
     # ==================== SECTION 3: DECK EDITOR & ANALYTICS ====================
-    with section('aura_deck_editor', '03 • DECK EDITOR', 'Deck Builder, Hand Simulator & Analytics', 'Construct 40–200 card decks, test 7-card opening hands, inspect curves, and export directly to Roblox Luau.'):
+    with section('aura_deck_editor', '03 • DECK EDITOR', 'Deck Builder, Hand Simulator & Analytics', 'Construct 40–200 card decks, test 7-card opening hands, inspect curves, and export deck lists.'):
         tab_deck, tab_analytics = st.tabs([
             "🛠️ Deck Editor",
             "📊 Set Analytics",
@@ -1840,12 +1804,12 @@ def render_aura_tcg() -> None:
                 st.session_state.deck_name = st.text_input("Deck Name", value=st.session_state.deck_name)
             with top_right:
                 if is_valid:
-                    st.success(f"✅ Valid Aura Deck — **{total_cards}** cards (Rules: {MIN_DECK}–{MAX_DECK} cards, max {MAX_COPIES} per non-basic)")
+                    st.success(f"✅ Deck meets catalogue construction rules — **{total_cards}** cards (Rules: {MIN_DECK}–{MAX_DECK} cards, max {MAX_COPIES} per non-basic)")
                 else:
                     st.warning(f"⚠️ **{total_cards}** / {MIN_DECK} min cards — " + " · ".join(problems[:3]))
 
             # --- Auto-Generate Balanced Deck Bar ---
-            with st.expander("⚡ Auto-Generate a Playable Deck", expanded=(total_cards == 0)):
+            with st.expander("⚡ Auto-Generate a Theorycraft Deck", expanded=(total_cards == 0)):
                 g1, g2, g3, g4 = st.columns([2, 1.4, 1.1, 1.3])
                 with g1:
                     gen_colors = st.multiselect(
@@ -1865,8 +1829,8 @@ def render_aura_tcg() -> None:
                 with g4:
                     gen_sets = st.multiselect(
                         "Pool Sets",
-                        ["Alpha", "Beta", "Delta"],
-                        default=[s for s in selected_sets if s != "Core"] or ["Alpha", "Beta", "Delta"],
+                        ["Alpha", "Beta", "Delta", "Chi", "Psi", "Omega"],
+                        default=[s for s in selected_sets if s != "Core"] or ["Alpha", "Beta", "Delta", "Chi", "Psi", "Omega"],
                         key="gen_sets",
                     )
 
@@ -2051,7 +2015,7 @@ def render_aura_tcg() -> None:
                         csv_src = pd.DataFrame(full_csv_rows).to_csv(index=False)
 
                         with ex1:
-                            st.download_button("🎮 Luau", data=luau_src.encode("utf-8"), file_name=f"{safe_slug}.luau", mime="text/plain", width="stretch")
+                            st.download_button("🎮 Luau list", data=luau_src.encode("utf-8"), file_name=f"{safe_slug}.luau", mime="text/plain", width="stretch")
                         with ex2:
                             st.download_button("📄 JSON", data=json_src.encode("utf-8"), file_name=f"{safe_slug}.json", mime="application/json", width="stretch")
                         with ex3:

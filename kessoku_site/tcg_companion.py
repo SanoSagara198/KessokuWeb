@@ -155,7 +155,7 @@ def _aura_game() -> Game:
         art = next((AURA_STATIC / c for c in candidates if (AURA_STATIC / c).is_file()), None)
         cards[cid] = Card(cid, str(row["name"]), str(row.get("set") or ""), str(row.get("rarity") or "common"), art)
     return Game("aura_tcg", "AURA! TCG", "#F43F5E",
-                {"Alpha": "#F43F5E", "Beta": "#38BDF8", "Delta": "#A78BFA", "Core": "#AEB7C2"}, cards)
+                {"Alpha": "#F43F5E", "Beta": "#38BDF8", "Delta": "#A78BFA", "Chi": "#D7A663", "Psi": "#77C5C7", "Omega": "#C784A9", "Core": "#AEB7C2"}, cards)
 
 
 @st.cache_resource(show_spinner=False)
