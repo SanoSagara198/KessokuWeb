@@ -176,10 +176,15 @@ def persistent_login_enabled() -> bool:
 
         auth = st.secrets["auth"]
         provider = auth[PROVIDER]
+        redirect = str(auth["redirect_uri"])
+        cookie_secret = str(auth["cookie_secret"])
+        values = [str(provider[k]).strip() for k in ("client_id", "client_secret", "server_metadata_url")]
+        # Unfilled "<...>" examples are public, so a placeholder cookie secret would let anyone
+        # forge a signed-in cookie. Treat any placeholder as "not configured".
         return (
-            str(auth["redirect_uri"]).endswith("/oauth2callback")
-            and bool(auth["cookie_secret"])
-            and all(provider[k] for k in ("client_id", "client_secret", "server_metadata_url"))
+            redirect.endswith("/oauth2callback")
+            and len(cookie_secret) >= 32
+            and all(value and not value.startswith("<") for value in [cookie_secret, *values])
         )
     except Exception:
         return False
