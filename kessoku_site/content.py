@@ -40,7 +40,7 @@ SUPER_SOLDIERS = Game(
         ("Physics Battlegrounds", "Movable arena objects create fresh cover lines and tactical situations inside familiar maps."),
         ("Match Continuity", "Cross-server matchmaking with AI substitution fills vacant or disconnected slots until returning players resume control."),
         ("Zombie Descent PvE", "Ten-floor cooperative survival mode built on the same combat system against escalating AI waves."),
-        ("Fair Play, No Paywalls", "No rarity tiers. Every operator, weapon, and upgrade is earnable through gameplay."),
+        ("Fair Play", "No rarity tiers. Every operator, weapon, and upgrade is earnable through gameplay."),
     ),
 )
 

@@ -226,7 +226,7 @@ def _render_footer(current_view: str = "Home") -> None:
         <footer class="k-footer" role="contentinfo">
           <div class="k-footer-brand">
             <div class="k-footer-brand-row"><span>KESSOKU GAMES</span></div>
-            <p class="k-footer-desc">Original worlds, zero paywalls, and unified Kessoku Companion OAuth 2.0 sync.</p>
+            <p class="k-footer-desc">Original worlds and unified Kessoku Companion OAuth 2.0 sync.</p>
           </div>
           <nav aria-label="Kessoku Games pages">
             <div class="k-footer-col-title">Worlds &amp; Studio</div>
@@ -635,7 +635,7 @@ def home_page() -> None:
         studio_cards = [
             ("#F45338", "ENGINEERING", "Systems & Netcode", "Gameplay engineering, Luau architecture, multiplayer systems, persistence & technical production."),
             ("#FFB84D", "DESIGN & UX", "Combat & Worldcraft", "Game design, combat balance, playtesting, user experience & interface direction."),
-            ("#34D399", "FAIR PLAY", "Zero Paywalls", "No rarity power locks. Every operator, weapon, and upgrade is earnable through gameplay."),
+            ("#34D399", "FAIR PLAY", "No Power Locks", "No rarity power locks. Every operator, weapon, and upgrade is earnable through gameplay."),
             ("#38BDF8", "SAFE BY DESIGN", "Respectful Play", "Clean atmospheric presentation, minimal stylized UI feedback, built for competitive integrity."),
         ]
         for col, (c_hex, kicker, title, desc) in zip((t1, t2, t3, t4), studio_cards):

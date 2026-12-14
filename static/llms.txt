@@ -17,7 +17,7 @@
 
 ## Kessoku Companion
 
-One official Roblox OAuth 2.0 sign-in automatically syncs and caches live player progression across Revenants, Heist City, Aura! TCG, and Myths & Legends TCG, enabling legal loadout, garage, deck, and cosmetic edits directly back to Roblox DataStore with zero paywalls.
+One official Roblox OAuth 2.0 sign-in automatically syncs and caches live player progression across Revenants, Heist City, Aura! TCG, and Myths & Legends TCG, enabling legal loadout, garage, deck, and cosmetic edits directly back to Roblox DataStore.
 
 ## Policies
 
