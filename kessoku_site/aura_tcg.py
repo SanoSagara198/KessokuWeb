@@ -564,8 +564,16 @@ def extract_colors(color_field: str, energy_cost: str) -> list[str]:
     return found
 
 
-@st.cache_data(show_spinner=False)
 def load_cards() -> pd.DataFrame:
+    """All Aura cards. Cached per version of the card files, so a deploy that
+    updates a CSV is picked up without restarting the app."""
+    sources = [path for _, _, path in CSV_FILES] + [ROOT / "basic_lands.json"]
+    signature = tuple((path.name, path.stat().st_mtime_ns) for path in sources if path.exists())
+    return _load_cards(signature)
+
+
+@st.cache_data(show_spinner=False, max_entries=2)
+def _load_cards(signature: tuple) -> pd.DataFrame:
     frames: list[pd.DataFrame] = []
     for set_name, prefix, path in CSV_FILES:
         if path.exists():
