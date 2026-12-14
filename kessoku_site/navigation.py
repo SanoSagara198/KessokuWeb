@@ -1,4 +1,4 @@
-"""Site header: the Kessoku logo (Home), one tab per game, and the mobile game menu."""
+"""Site header: the Kessoku logo (Home), and one tab per game."""
 import re
 from collections.abc import Sequence
 from typing import Any, NamedTuple
@@ -27,13 +27,12 @@ NAV_KEY = "main-nav-primary"
 LABELS = {game.page: game.label for game in GAMES}
 ACCENTS = {game.page: game.accent for game in GAMES}
 
-# When the header is narrower than this, the tabs drop to their own row under the logo
-# and account buttons (a container query, so an open sidebar counts too).
-TWO_ROW_MAX = 1240
 # Narrower than this, the tabs stack the icon above the name and drop the genre line.
-COMPACT_MAX = 760
-# Narrower than this, the tabs become one "Explore" menu.
-MOBILE_MAX = 560
+COMPACT_MAX = 1240
+# Narrower than this, the logo and account button lose their text.
+LOGO_ONLY_MAX = 860
+# Narrower than this, the game tabs are icons only.
+ICONS_ONLY_MAX = 560
 
 HEADER_CSS = """
 <style>
@@ -106,69 +105,38 @@ HEADER_CSS = """
 .st-key-game-tabs .stButton > button[kind="primary"] p::after {color:color-mix(in srgb, var(--tab-accent) 55%, #ffffff);}
 .st-key-site-header button:focus-visible {outline:3px solid #ffbd9c !important; outline-offset:2px;}
 
-/* Mobile game menu */
-.st-key-mobile-game-tabs, :has(> .st-key-mobile-game-tabs) {display:none !important;}
-.st-key-mobile-game-tabs [data-testid="stPopover"] {width:100%;}
-.st-key-mobile-game-tabs [data-testid="stPopoverButton"] {
- width:100% !important; min-height:52px !important; padding:10px 16px !important; border-radius:12px !important;
- border:1px solid var(--nav-accent) !important; background:color-mix(in srgb, var(--nav-accent) 16%, #141922) !important;
- color:#fff !important;
-}
-.st-key-mobile-game-tabs [data-testid="stPopoverButton"] p {font-size:17px !important; font-weight:800 !important; color:#fff !important;}
-[data-testid="stPopoverBody"]:has([class*="st-key-main-nav-primary_mobile_"]) {min-width:min(92vw, 360px);}
-[class*="st-key-main-nav-primary_mobile_"] button [data-testid="stIconMaterial"] {color:var(--tab-accent, #F45338) !important; font-size:22px !important;}
-[class*="st-key-main-nav-primary_mobile_"] button p {font-family:"Source Sans", sans-serif !important; font-weight:950 !important; letter-spacing:-.055em !important;}
-[class*="st-key-main-nav-primary_mobile_"] button {min-height:52px !important; font-size:16px !important; border-radius:10px !important; justify-content:flex-start !important;}
-[data-testid="stPopoverBody"] [class*="st-key-main-nav-primary_mobile_"] button[kind="primary"] {
- background:color-mix(in srgb, var(--tab-accent, #F45338) 22%, #141922) !important;
- border-color:var(--tab-accent, #F45338) !important; color:#fff !important;
-}
-[data-testid="stPopoverBody"] [class*="st-key-main-nav-primary_mobile_"] button[kind="primary"] p {color:#fff !important;}
-
-@container site-header (max-width:__TWO_ROW_MAX__px) {
- .st-key-site-header .st-key-header-row {flex-wrap:wrap !important;}
- .st-key-header-row > :has(> .st-key-header-brand-col) {order:1; flex:1 1 auto !important;}
- .st-key-header-row > :has(> .st-key-header-actions-col) {order:2; margin-left:auto;}
- .st-key-header-row > :has(> .st-key-header-tabs-col) {order:3; flex:1 1 100% !important; min-width:100% !important;}
-}
-/* Compact tabs: icon above the name, no genre line. */
+/* One row at every width: logo, the four games, account button. Tabs shrink to fit. */
 @container site-header (max-width:__COMPACT_MAX__px) {
- .st-key-game-tabs .stButton > button {min-height:58px !important; padding:6px 4px !important; justify-content:center !important;}
- .st-key-game-tabs .stButton > button > div > span {flex-direction:column !important; gap:3px !important; align-items:center !important;}
+ .st-key-game-tabs .stButton > button {min-height:54px !important; padding:5px 3px !important; justify-content:center !important;}
+ .st-key-game-tabs .stButton > button > div > span {flex-direction:column !important; gap:2px !important; align-items:center !important;}
  .st-key-game-tabs .stButton > button [data-testid="stIconMaterial"] {font-size:21px !important; margin:0 !important;}
- .st-key-game-tabs .stButton > button p {text-align:center; font-size:13.5px !important;}
+ .st-key-game-tabs .stButton > button p {text-align:center; font-size:12.5px !important; white-space:normal;}
  .st-key-game-tabs .stButton > button p::after {display:none;}
  .st-key-nav-home button p::after {display:none;}
- .st-key-nav-home button {min-height:46px !important;}
- .st-key-nav-home button::before {width:38px; height:38px; flex-basis:38px;}
- .st-key-header-actions-col button, .st-key-header-actions-col a {min-height:42px !important;}
- .st-key-header-actions-col .st-key-profile-menu [data-testid="stPopoverButton"] {min-height:44px !important; padding:4px 10px !important;}
- .st-key-header-actions-col .st-key-profile-menu [data-testid="stPopoverButton"]::before {width:30px !important; height:30px !important; flex-basis:30px !important;}
+ .st-key-nav-home button p {font-size:.72rem !important; letter-spacing:.1em !important;}
 }
-/* Phones: one Explore menu under the logo and account row. */
-@container site-header (max-width:__MOBILE_MAX__px) {
- .st-key-header-row > :has(> .st-key-header-tabs-col) {display:none !important;}
- .st-key-mobile-game-tabs, :has(> .st-key-mobile-game-tabs) {display:flex !important;}
- .st-key-mobile-game-tabs [data-testid="stPopoverButton"] {min-height:44px !important; padding:6px 14px !important;}
- .st-key-mobile-game-tabs [data-testid="stPopoverButton"] p {font-size:15.5px !important;}
- .st-key-header-actions-col button, .st-key-header-actions-col a {padding:6px 10px !important;}
- .st-key-header-actions-col button p, .st-key-header-actions-col a p {font-size:13px !important;}
- /* Signed out, the two account buttons need the room: the logo stands alone. */
- .st-key-site-header:has(.st-key-header_test_profile) .st-key-nav-home button p {display:none;}
- .st-key-site-header:has(.st-key-header_test_profile) .st-key-nav-home button::before {margin-right:0;}
- .st-key-site-header:has(.st-key-header_test_profile) .st-key-nav-home button {padding:3px !important;}
-}
-@container site-header (max-width:430px) {
+/* Narrow: the logo stands alone and the account button keeps only its icon. */
+@container site-header (max-width:__LOGO_ONLY_MAX__px) {
  .st-key-nav-home button p {display:none;}
- .st-key-nav-home button::before {margin-right:0;}
- .st-key-nav-home button {padding:3px !important;}
+ .st-key-nav-home button {padding:3px !important; min-height:44px !important;}
+ .st-key-nav-home button::before {width:36px; height:36px; flex-basis:36px; margin-right:0;}
+ .st-key-header-actions-col button, .st-key-header-actions-col a {padding:6px 9px !important; min-height:42px !important;}
+ .st-key-roblox-login a p {font-size:0 !important;}
+ .st-key-roblox-login a::before {margin-right:0 !important;}
+ .st-key-header-actions-col .st-key-profile-menu [data-testid="stPopoverButton"] p {display:none;}
+}
+/* Phones: game icons only. */
+@container site-header (max-width:__ICONS_ONLY_MAX__px) {
+ .st-key-site-header .st-key-header-row, .st-key-game-tabs {gap:3px !important;}
+ .st-key-game-tabs .stButton > button {min-height:44px !important; min-width:0 !important;}
+ .st-key-game-tabs .stButton > button p {font-size:0 !important;}
 }
 @media (max-width:640px) {
  [data-testid="stLayoutWrapper"]:has(> .st-key-site-header) {top:.3rem;}
  .st-key-site-header {padding:6px 8px;}
 }
 </style>
-""".replace("__TWO_ROW_MAX__", str(TWO_ROW_MAX)).replace("__COMPACT_MAX__", str(COMPACT_MAX)).replace("__MOBILE_MAX__", str(MOBILE_MAX))
+""".replace("__COMPACT_MAX__", str(COMPACT_MAX)).replace("__LOGO_ONLY_MAX__", str(LOGO_ONLY_MAX)).replace("__ICONS_ONLY_MAX__", str(ICONS_ONLY_MAX))
 
 
 def _key(surface: str, page: str) -> str:
@@ -184,7 +152,7 @@ def header_css(current: str, logo_uri: str) -> str:
     """CSS for the header, with the current game's accent and each tab's genre line."""
     accent = ACCENTS.get(current, HOME_ACCENT)
     tab_rules = "".join(
-        f".st-key-site-header .st-key-{_key('desktop', game.page)} button,.st-key-{_key('mobile', game.page)} button"
+        f".st-key-site-header .st-key-{_key('desktop', game.page)} button"
         f'{{--tab-accent:{game.accent};--tab-genre:"{game.genre}";}}'
         for game in GAMES
     )
@@ -220,35 +188,3 @@ def render_game_tabs(current: str) -> None:
     with st.container(key="game-tabs", horizontal=True, wrap=False, gap="small"):
         for game in GAMES:
             _tab(game, current, "desktop", icon=True)
-
-
-def render_mobile_menu(current: str) -> None:
-    with st.container(key="mobile-game-tabs"):
-        title = "Home" if current == HOME else LABELS.get(current, current)
-        with st.popover(f"Explore · {title}", key=f"game_menu_{current}", width="stretch"):
-            st.button(
-                "Home",
-                key=_key("mobile", HOME),
-                icon=":material/home:",
-                type="primary" if current == HOME else "secondary",
-                width="stretch",
-                on_click=_choose,
-                args=(HOME,),
-            )
-            for game in GAMES:
-                _tab(game, current, "mobile", icon=True)
-
-
-def option_menu(
-    menu_title: str | None,
-    options: Sequence[str],
-    icons: Sequence[str] | None = None,
-    menu_icon: str | None = None,
-    default_index: int = 0,
-    orientation: str = "vertical",
-    styles: dict[str, Any] | None = None,
-    key: str | None = None,
-    **_: Any,
-) -> str:
-    """Compatibility shim for streamlit_option_menu: the site header renders the real tabs."""
-    return options[default_index]

@@ -18,7 +18,7 @@ from kessoku_site.heist_companion import render_heist_companion
 from kessoku_site.companion_copy import render_companion_benefits, render_companion_overview
 from kessoku_site.sections import heading, section
 from kessoku_site.learn import anchor as learn_anchor, render_learn_to_play
-from kessoku_site.navigation import header_css, render_game_tabs, render_home_button, render_mobile_menu
+from kessoku_site.navigation import header_css, render_game_tabs, render_home_button
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
 from kessoku_site.myth_history import render_learn_history
 from kessoku_site.aura_world import render_world_intro, render_world_regions
@@ -84,7 +84,6 @@ def _render_topbar(current_view: str) -> None:
                 render_game_tabs(current_view)
             with st.container(key="header-actions-col", width="content", horizontal=True, wrap=False, vertical_alignment="center", gap="small"):
                 _render_account_buttons()
-        render_mobile_menu(current_view)
 
 
 def _render_account_buttons() -> None:
@@ -430,11 +429,17 @@ def home_page() -> None:
       }
     }
     @media(max-width:600px){.home-game-art{height:175px}.home-game-cards > div{width:32%}}
+    [data-testid="stMain"] :is(.k-sec-head,.k-hero,.kcc-grid,.kcc-steps,.k-accent-card,.k-footer),
+    [data-testid="stMain"] :is(.k-sec-head,.k-hero,.kcc-grid,.kcc-steps,.k-accent-card,.k-footer) * {
+      font-family:"Source Sans",sans-serif !important;
+    }
+    @media(max-width:980px),(orientation:portrait){.home-hero .home-logo{order:-1}}
+    @media(max-width:640px){.home-hero .k-display{font-size:7.6vw !important}}
     </style>
     """)
     _html(
         f"""
-        <div class="k-hero" style="--hero-accent:#F45338;">
+        <div class="k-hero home-hero" style="--hero-accent:#F45338;">
           <div class="k-hero-glow"></div>
           <div>
             <div class="k-hero-bar">KESSOKU GAMES</div>
@@ -449,7 +454,7 @@ def home_page() -> None:
               <a class="k-community-cta" href="https://www.roblox.com/communities/35351759/Kessoku-Games" target="_blank" rel="noopener">JOIN THE KESSOKU COMMUNITY ON ROBLOX ↗</a>
             </div>
           </div>
-          <div>{logo_block}</div>
+          <div class="home-logo">{logo_block}</div>
         </div>
         """
     )
