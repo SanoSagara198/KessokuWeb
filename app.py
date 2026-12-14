@@ -775,8 +775,7 @@ def _render_revenants_hero(operators: list[dict]) -> None:
             <div class="k-hero-badges">
               <span class="k-badge"><strong>5v5</strong> TEAM COMBAT</span>
               <span class="k-badge"><strong>4:00</strong> MATCHES</span>
-              <span class="k-badge"><strong>4–6</strong> ACTION BUTTONS</span>
-              <span class="k-badge"><strong>MOBILE &bull; PC &bull; CONSOLE &bull; VR</strong></span>
+              <span class="k-badge"><strong>3</strong> LOADOUTS</span>
             </div>
             <div class="k-cta-row">
               <a class="rev-cta" href="https://www.roblox.com/games/113021875210494" target="_blank" rel="noopener">
@@ -833,7 +832,7 @@ def revenants_page() -> None:
         _render_accent_cards(
             [
                 ("FLAGSHIP / PVP", "5v5 Team Combat",
-                 "4-minute competitive arena matches on physics-driven maps like Cargo Ship. First to 100 points or highest score wins; ties go to overtime.",
+                 "4-minute competitive arena matches on physics-driven maps like Cargo Ship. First to 100 points or highest score wins. A tie goes to overtime, where a team wins by holding the lead for 10 seconds straight.",
                  "#F45338"),
                 ("PRACTICE / SOLO", "Training Arena",
                  "The full 5v5 ruleset against AI bots. Test all three loadouts, aiming cones, and movement routes anytime.",

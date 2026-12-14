@@ -34,7 +34,7 @@ REVENANTS_LESSONS: tuple[Lesson, ...] = (
         (
             "The first team to reach 100 points wins.",
             "If the clock runs out first, the team with the higher score wins.",
-            "A tie at the buzzer goes to overtime.",
+            "Tied when time runs out? In overtime, get ahead and stay ahead for 10 seconds straight to win. If they tie it or pass you, the count starts over.",
         ),
     ),
     Lesson(
