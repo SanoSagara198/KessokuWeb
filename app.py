@@ -48,7 +48,7 @@ from kessoku_site.studio_gadgets import (
     render_revenants_operators_gadget,
 )
 from kessoku_site.theme import get_theme_css
-from kessoku_site.vehicles import render_heist_vehicle_showroom
+from kessoku_site.vehicles import SHOWROOM_COUNT, render_heist_vehicle_showroom
 
 ROOT = Path(__file__).parent
 LOGO_PATH = ROOT / "assets" / "kessoku_logo.png"
@@ -967,7 +967,6 @@ def revenants_page() -> None:
 
 def heist_city_page() -> None:
     hc = load_live_catalogs().get("heist_city", {})
-    n_cars = len(hc.get("vehicles", []))
     n_skills = len(hc.get("skills", []))
     n_martial = len(hc.get("martial_styles", []))
 
@@ -983,7 +982,7 @@ def heist_city_page() -> None:
               Every street takes a side. An open city modelled on La Plata. Drive it, fight through it, run jobs or take a gang's contract.
             </p>
             <div class="k-hero-badges">
-              <span class="k-badge"><strong>{n_cars}</strong> AUTHORED CARS</span>
+              <span class="k-badge"><strong>{SHOWROOM_COUNT}</strong> VEHICLES</span>
               <span class="k-badge"><strong>3</strong> GANG FACTIONS</span>
               <span class="k-badge"><strong>{n_martial}</strong> MARTIAL ARTS</span>
               <span class="k-badge"><strong>{n_skills}</strong> SKILLS</span>
@@ -1002,7 +1001,7 @@ def heist_city_page() -> None:
     with section('explore_la_plata', "THE CITY", "Landmarks of La Plata", "Turn each building around in 3D."):
         render_heist_city_tour()
 
-    with section('authored_vehicles', "GARAGE SHOWROOM", f"{n_cars} Authored Vehicles", "Browse the fleet and put any two cars head to head."):
+    with section('authored_vehicles', "GARAGE SHOWROOM", f"{SHOWROOM_COUNT} Vehicles", "Browse the fleet and put any two cars head to head."):
         render_heist_vehicle_showroom("#FFB84D")
 
     with section('street_work', "WORK THE STREETS", "Crews and Jobs", "Run contracts for a gang, or earn it driving and delivering."):

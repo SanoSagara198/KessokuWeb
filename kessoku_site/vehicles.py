@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -61,6 +62,13 @@ def _load_authored_vehicles() -> tuple[VehicleSpec, ...]:
 
 HEIST_VEHICLES: tuple[VehicleSpec, ...] = _load_authored_vehicles()
 
+# Showroom-only: captured cars outside the HC_ fleet, one entry per car with its colours.
+# Rebuild with scripts/build_heist_extra_fleet.py.
+EXTRA_FLEET: list[dict] = json.loads(
+    (Path(__file__).parent / "data" / "heist_extra_fleet.json").read_text(encoding="utf-8")
+)
+SHOWROOM_COUNT = len(HEIST_VEHICLES) + len(EXTRA_FLEET)
+
 
 _PAGE = """
 <style>
@@ -78,6 +86,9 @@ button,input{font:inherit;color:inherit}
 .prev{left:12px}.next{right:12px}
 .info{padding:22px 24px}
 .cls{font-size:12px;font-weight:900;letter-spacing:.14em;color:#8d98a6}
+.dots{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:10px}
+.dots button{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,.35)}
+.dots button[aria-pressed=true]{outline:2px solid #FFB84D;outline-offset:2px}
 h3{margin:4px 0 10px;font-size:30px;line-height:1.1;color:#F5F3EE}
 .chip{display:inline-block;font-size:12px;font-weight:700;border:1px solid #38465a;border-radius:99px;padding:2px 10px;margin:0 5px 5px 0}
 .stat{margin-top:14px;font-size:12px;font-weight:800;letter-spacing:.1em}
@@ -103,6 +114,7 @@ h3{margin:4px 0 10px;font-size:30px;line-height:1.1;color:#F5F3EE}
 </style>
 <div class="show">
   <div class="stage"><span class="rarity" id="rarity"></span><img id="photo" alt="">
+    <div class="dots" id="dots"></div>
     <button class="arrow prev" id="prev" aria-label="Previous car">&#8249;</button>
     <button class="arrow next" id="next" aria-label="Next car">&#8250;</button></div>
   <div class="info" id="info"></div>
@@ -113,21 +125,34 @@ h3{margin:4px 0 10px;font-size:30px;line-height:1.1;color:#F5F3EE}
 const cars = __CARS__, colors = __COLORS__;
 const $ = id => document.getElementById(id);
 const stats = [["TOP SPEED", "speed"], ["ACCELERATION", "accel"], ["BRAKING", "brake"], ["GRIP", "grip"]];
-const top_ = Object.fromEntries(stats.map(([, k]) => [k, Math.max(...cars.map(c => c[k]))]));
+const top_ = Object.fromEntries(stats.map(([, k]) => [k, Math.max(...cars.map(c => c[k] || 0))]));
+const swatch = {beige:"#d9c7a0", blue:"#2f7fd6", orange:"#f08a24", black:"#15171a", "green camo":"#5c6b3c",
+  pink:"#ee7fb4", "white camo":"#cfd3d6", white:"#f4f4f2", bronze:"#a9743f", aqua:"#35c4c4", red:"#d0342c",
+  green:"#2f9e56", yellow:"#f2c230"};
+let shade = 0;
 let cls = "All", query = "", current = cars[0], pinned = null;
 const list = () => cars.filter(c => (cls === "All" || c.cls === cls) &&
   `${c.name} ${c.cls}`.toLowerCase().includes(query));
 function stage() {
   const c = current, other = pinned && pinned !== c ? pinned : null;
-  $("rarity").textContent = c.rarity;
+  $("rarity").hidden = !c.rarity;
+  $("rarity").textContent = c.rarity || "";
   $("rarity").style.color = colors[c.rarity] || "#FFB84D";
+  if (shade >= c.imgs.length) shade = 0;
+  $("dots").replaceChildren(...(c.imgs.length < 2 ? [] : c.imgs.map((v, i) => {
+    const d = document.createElement("button");
+    d.style.background = swatch[v.colour]; d.title = v.colour; d.setAttribute("aria-label", v.colour);
+    d.setAttribute("aria-pressed", i === shade);
+    d.onclick = () => { shade = i; stage(); };
+    return d;
+  })));
   const photo = $("photo");
-  photo.replaceWith(Object.assign(photo.cloneNode(), {src: c.img, alt: c.name}));
+  photo.replaceWith(Object.assign(photo.cloneNode(), {src: c.imgs[shade].src, alt: c.name}));
   $("info").innerHTML = `<div class="cls">${c.cls.toUpperCase()}</div><h3>${c.name}</h3>
-    <span class="chip">${c.seats} seat${c.seats === 1 ? "" : "s"}</span>${c.emergency ? '<span class="chip">Sirens</span>' : ""}` +
-    stats.map(([label, k]) => `<div class="stat"><div><span>${label}</span><b>${c[k]}${other ? ` <em>/ ${other[k]}</em>` : ""}</b></div>
+    ${c.seats ? `<span class="chip">${c.seats} seat${c.seats === 1 ? "" : "s"}</span>` : ""}${c.emergency ? '<span class="chip">Sirens</span>' : ""}` +
+    (c.speed ? stats : []).map(([label, k]) => `<div class="stat"><div><span>${label}</span><b>${c[k]}${other ? ` <em>/ ${other[k] || "-"}</em>` : ""}</b></div>
       <span class="bar"><i style="width:${100 * c[k] / top_[k]}%"></i></span>
-      ${other ? `<span class="bar other"><i style="width:${100 * other[k] / top_[k]}%"></i></span>` : ""}</div>`).join("") +
+      ${other ? `<span class="bar other"><i style="width:${100 * (other[k] || 0) / top_[k]}%"></i></span>` : ""}</div>`).join("") +
     `<button class="pin" id="pin">${pinned ? `Stop comparing with ${pinned.name}` : "Compare with another car"}</button>`;
   $("pin").onclick = () => { pinned = pinned ? null : current; stage(); };
   [...$("grid").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.id === c.id));
@@ -138,8 +163,8 @@ function grid() {
   rows.forEach(c => {
     const b = document.createElement("button");
     b.className = "car"; b.dataset.id = c.id; b.style.setProperty("--r", colors[c.rarity] || "#FFB84D");
-    b.innerHTML = `<img src="${c.img}" alt="" loading="lazy"><span>${c.name}</span>`;
-    b.onclick = () => { current = c; stage(); };
+    b.innerHTML = `<img src="${c.imgs[0].src}" alt="" loading="lazy"><span>${c.name}</span>`;
+    b.onclick = () => { current = c; shade = 0; stage(); };
     $("grid").appendChild(b);
   });
   if (rows.length && !rows.includes(current)) current = rows[0];
@@ -149,6 +174,7 @@ function step(by) {
   const rows = list();
   if (!rows.length) return;
   current = rows[(rows.indexOf(current) + by + rows.length) % rows.length];
+  shade = 0;
   stage();
 }
 $("prev").onclick = () => step(-1);
@@ -192,8 +218,12 @@ def render_heist_vehicle_showroom(accent: str = "#FFB84D") -> None:
     cars = [
         {"id": v.id, "name": v.name, "cls": v.category, "rarity": v.rarity, "seats": v.seats,
          "speed": v.max_speed, "accel": v.acceleration, "brake": v.braking, "grip": v.grip,
-         "emergency": v.emergency, "img": vehicle_image(v.id) or ""}
+         "emergency": v.emergency, "imgs": [{"src": vehicle_image(v.id) or ""}]}
         for v in HEIST_VEHICLES
+    ]
+    cars += [
+        {**car, "imgs": [{"src": vehicle_image(v["key"]) or "", "colour": v["colour"]} for v in car["variants"]]}
+        for car in EXTRA_FLEET
     ]
     # "</" is escaped so a name can never close the script block.
     data = json.dumps(cars).replace("</", "<\\/")

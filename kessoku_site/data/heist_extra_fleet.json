@@ -1,0 +1,841 @@
+[
+ {
+  "id": " 2019 Dodge Ram 3500 Cummins DIESEL",
+  "name": "2019 Dodge Ram 3500 Cummins DIESEL",
+  "cls": "Pickup",
+  "variants": [
+   {
+    "key": " 2019 Dodge Ram 3500 Cummins DIESEL",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 6,
+  "speed": 132,
+  "accel": 17,
+  "brake": 28,
+  "grip": 44,
+  "emergency": false
+ },
+ {
+  "id": "1996 Dodge Ram 1500",
+  "name": "1996 Dodge Ram 1500",
+  "cls": "Pickup",
+  "variants": [
+   {
+    "key": "1996 Dodge Ram 1500",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 3,
+  "speed": 132,
+  "accel": 17,
+  "brake": 28,
+  "grip": 44,
+  "emergency": false
+ },
+ {
+  "id": "2005 Ford E-Series Van POWER-PASSENGER DIESEL",
+  "name": "2005 Ford E-Series Van POWER-PASSENGER DIESEL",
+  "cls": "Van / delivery",
+  "variants": [
+   {
+    "key": "2005 Ford E-Series Van POWER-PASSENGER DIESEL",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 10,
+  "speed": 120,
+  "accel": 15,
+  "brake": 26,
+  "grip": 40,
+  "emergency": false
+ },
+ {
+  "id": "2013  Mitsubishi Canter Tow Truck",
+  "name": "2013 Mitsubishi Canter Tow Truck",
+  "cls": "Utility",
+  "variants": [
+   {
+    "key": "2013  Mitsubishi Canter Tow Truck",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 3,
+  "speed": 128,
+  "accel": 18,
+  "brake": 28,
+  "grip": 46,
+  "emergency": false
+ },
+ {
+  "id": "2017 Pagani Zonda HP Barchetta",
+  "name": "2017 Pagani Zonda HP Barchetta",
+  "cls": "Exotic",
+  "variants": [
+   {
+    "key": "2017 Pagani Zonda HP Barchetta",
+    "colour": null
+   }
+  ],
+  "rarity": "EPIC",
+  "seats": 1,
+  "speed": 276,
+  "accel": 54,
+  "brake": 54,
+  "grip": 92,
+  "emergency": false
+ },
+ {
+  "id": "2018 Jeep Gladiator",
+  "name": "2018 Jeep Gladiator",
+  "cls": "Pickup",
+  "variants": [
+   {
+    "key": "2018 Jeep Gladiator",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 4,
+  "speed": 132,
+  "accel": 17,
+  "brake": 28,
+  "grip": 44,
+  "emergency": false
+ },
+ {
+  "id": "AMR Ambulance",
+  "name": "AMR Ambulance",
+  "cls": "Emergency",
+  "variants": [
+   {
+    "key": "AMR Ambulance",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 2,
+  "speed": 208,
+  "accel": 32,
+  "brake": 44,
+  "grip": 74,
+  "emergency": true
+ },
+ {
+  "id": "Brz Chassis with seat and tune",
+  "name": "BRZ Tuner",
+  "cls": "Exotic",
+  "variants": [
+   {
+    "key": "Brz Chassis with seat and tune",
+    "colour": null
+   }
+  ],
+  "rarity": "EPIC",
+  "seats": 1,
+  "speed": 276,
+  "accel": 54,
+  "brake": 54,
+  "grip": 92,
+  "emergency": false
+ },
+ {
+  "id": "Bugatti La Voiture Noire",
+  "name": "Bugatti La Voiture Noire",
+  "cls": "Exotic",
+  "variants": [
+   {
+    "key": "Bugatti La Voiture Noire",
+    "colour": null
+   }
+  ],
+  "rarity": "EPIC",
+  "seats": 2,
+  "speed": 276,
+  "accel": 54,
+  "brake": 54,
+  "grip": 92,
+  "emergency": false
+ },
+ {
+  "id": "CarRed",
+  "name": "City Car",
+  "cls": "Sedan / family",
+  "variants": [
+   {
+    "key": "CarRed",
+    "colour": "red"
+   },
+   {
+    "key": "CarWhite",
+    "colour": "white"
+   }
+  ],
+  "rarity": "COMMON",
+  "seats": 4,
+  "speed": 152,
+  "accel": 24,
+  "brake": 34,
+  "grip": 55,
+  "emergency": false
+ },
+ {
+  "id": "Chevrolet Corvette C5 V.Auto",
+  "name": "Chevrolet Corvette C5 V.Auto",
+  "cls": "Exotic",
+  "variants": [
+   {
+    "key": "Chevrolet Corvette C5 V.Auto",
+    "colour": null
+   }
+  ],
+  "rarity": "EPIC",
+  "seats": 2,
+  "speed": 276,
+  "accel": 54,
+  "brake": 54,
+  "grip": 92,
+  "emergency": false
+ },
+ {
+  "id": "Dune Buggy (beige)",
+  "name": "Dune Buggy",
+  "cls": "SUV / off-road",
+  "variants": [
+   {
+    "key": "Dune Buggy (beige)",
+    "colour": "beige"
+   },
+   {
+    "key": "Dune Buggy (blue)",
+    "colour": "blue"
+   },
+   {
+    "key": "Dune Buggy (orange)",
+    "colour": "orange"
+   }
+  ],
+  "rarity": "RARE",
+  "seats": 2,
+  "speed": 148,
+  "accel": 26,
+  "brake": 32,
+  "grip": 60,
+  "emergency": false
+ },
+ {
+  "id": "Ferrari F2004",
+  "name": "Ferrari F2004",
+  "cls": "Formula 1",
+  "variants": [
+   {
+    "key": "Ferrari F2004",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 1,
+  "speed": 300,
+  "accel": 64,
+  "brake": 60,
+  "grip": 96,
+  "emergency": false
+ },
+ {
+  "id": "Ford 4x4",
+  "name": "Ford 4x4",
+  "cls": "Pickup",
+  "variants": [
+   {
+    "key": "Ford 4x4",
+    "colour": null
+   }
+  ],
+  "rarity": "RARE",
+  "seats": 1,
+  "speed": 132,
+  "accel": 17,
+  "brake": 28,
+  "grip": 44,
+  "emergency": true
+ },
+ {
+  "id": "Ford E-series Half-Van Hauling Truck DIESEL",
+  "name": "Ford E-series Half-Van Hauling Truck DIESEL",
+  "cls": "Van / delivery",
+  "variants": [
+   {
+    "key": "Ford E-series Half-Van Hauling Truck DIESEL",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 1,
+  "speed": 120,
+  "accel": 15,
+  "brake": 26,
+  "grip": 40,
+  "emergency": false
+ },
+ {
+  "id": "Jeep",
+  "name": "Jeep",
+  "cls": "SUV / off-road",
+  "variants": [
+   {
+    "key": "Jeep",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 1,
+  "speed": 148,
+  "accel": 26,
+  "brake": 32,
+  "grip": 60,
+  "emergency": false
+ },
+ {
+  "id": "Jeep Rubicon 2019",
+  "name": "Jeep Rubicon 2019",
+  "cls": "SUV / off-road",
+  "variants": [
+   {
+    "key": "Jeep Rubicon 2019",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 1,
+  "speed": 148,
+  "accel": 26,
+  "brake": 32,
+  "grip": 60,
+  "emergency": false
+ },
+ {
+  "id": "Light Utility Vehicle (black)",
+  "name": "Light Utility Vehicle",
+  "cls": "Utility",
+  "variants": [
+   {
+    "key": "Light Utility Vehicle (black)",
+    "colour": "black"
+   },
+   {
+    "key": "Light Utility Vehicle (green camo)",
+    "colour": "green camo"
+   },
+   {
+    "key": "Light Utility Vehicle (pink)",
+    "colour": "pink"
+   },
+   {
+    "key": "Light Utility Vehicle (white camo)",
+    "colour": "white camo"
+   }
+  ],
+  "rarity": "RARE",
+  "seats": 4,
+  "speed": 128,
+  "accel": 18,
+  "brake": 28,
+  "grip": 46,
+  "emergency": false
+ },
+ {
+  "id": "Mclaren MCL36",
+  "name": "McLaren MCL36",
+  "cls": "Formula 1",
+  "variants": [
+   {
+    "key": "Mclaren MCL36",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 1,
+  "speed": 300,
+  "accel": 64,
+  "brake": 60,
+  "grip": 96,
+  "emergency": false
+ },
+ {
+  "id": "Mclaren MP4/19B",
+  "name": "McLaren MP4/19B",
+  "cls": "Formula 1",
+  "variants": [
+   {
+    "key": "Mclaren MP4/19B",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 1,
+  "speed": 300,
+  "accel": 64,
+  "brake": 60,
+  "grip": 96,
+  "emergency": false
+ },
+ {
+  "id": "Mercedes",
+  "name": "Mercedes F1",
+  "cls": "Formula 1",
+  "variants": [
+   {
+    "key": "Mercedes",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 1,
+  "speed": 300,
+  "accel": 64,
+  "brake": 60,
+  "grip": 96,
+  "emergency": false
+ },
+ {
+  "id": "Model",
+  "name": "Ford E-150 Cargo Van",
+  "cls": "Van / delivery",
+  "variants": [
+   {
+    "key": "Model",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 1,
+  "speed": 120,
+  "accel": 15,
+  "brake": 26,
+  "grip": 40,
+  "emergency": false
+ },
+ {
+  "id": "Oshkosh JLTV",
+  "name": "Oshkosh JLTV",
+  "cls": "Police",
+  "variants": [
+   {
+    "key": "Oshkosh JLTV",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 5,
+  "speed": 208,
+  "accel": 32,
+  "brake": 44,
+  "grip": 74,
+  "emergency": true
+ },
+ {
+  "id": "Pickup Truck (blue)",
+  "name": "Pickup Truck",
+  "cls": "Pickup",
+  "variants": [
+   {
+    "key": "Pickup Truck (blue)",
+    "colour": "blue"
+   },
+   {
+    "key": "Pickup Truck (bronze)",
+    "colour": "bronze"
+   },
+   {
+    "key": "Pickup Truck (white)",
+    "colour": "white"
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 4,
+  "speed": 132,
+  "accel": 17,
+  "brake": 28,
+  "grip": 44,
+  "emergency": false
+ },
+ {
+  "id": "Police Car",
+  "name": "Police Car",
+  "cls": "Police",
+  "variants": [
+   {
+    "key": "Police Car",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 4,
+  "speed": 208,
+  "accel": 32,
+  "brake": 44,
+  "grip": 74,
+  "emergency": true
+ },
+ {
+  "id": "Police Helicopter",
+  "name": "Police Helicopter",
+  "cls": "Aircraft",
+  "variants": [
+   {
+    "key": "Police Helicopter",
+    "colour": null
+   }
+  ]
+ },
+ {
+  "id": "RacingAuthorityCar",
+  "name": "Racing Authority Car",
+  "cls": "Sedan / family",
+  "variants": [
+   {
+    "key": "RacingAuthorityCar",
+    "colour": null
+   }
+  ],
+  "rarity": "COMMON",
+  "seats": 1,
+  "speed": 152,
+  "accel": 24,
+  "brake": 34,
+  "grip": 55,
+  "emergency": false
+ },
+ {
+  "id": "Really Really Fast Car!",
+  "name": "Really Really Fast Car!",
+  "cls": "Exotic",
+  "variants": [
+   {
+    "key": "Really Really Fast Car!",
+    "colour": null
+   }
+  ],
+  "rarity": "EPIC",
+  "seats": 2,
+  "speed": 276,
+  "accel": 54,
+  "brake": 54,
+  "grip": 92,
+  "emergency": false
+ },
+ {
+  "id": "Renault R24",
+  "name": "Renault R24",
+  "cls": "Formula 1",
+  "variants": [
+   {
+    "key": "Renault R24",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 1,
+  "speed": 300,
+  "accel": 64,
+  "brake": 60,
+  "grip": 96,
+  "emergency": false
+ },
+ {
+  "id": "SSFD4",
+  "name": "SSFD4",
+  "cls": "Emergency",
+  "variants": [
+   {
+    "key": "SSFD4",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 4,
+  "speed": 208,
+  "accel": 32,
+  "brake": 44,
+  "grip": 74,
+  "emergency": true
+ },
+ {
+  "id": "SUV (black)",
+  "name": "SUV",
+  "cls": "SUV / off-road",
+  "variants": [
+   {
+    "key": "SUV (black)",
+    "colour": "black"
+   },
+   {
+    "key": "SUV (blue)",
+    "colour": "blue"
+   },
+   {
+    "key": "SUV (white)",
+    "colour": "white"
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 4,
+  "speed": 140,
+  "accel": 20,
+  "brake": 30,
+  "grip": 48,
+  "emergency": false
+ },
+ {
+  "id": "Sedan (aqua)",
+  "name": "Sedan",
+  "cls": "Sedan / family",
+  "variants": [
+   {
+    "key": "Sedan (aqua)",
+    "colour": "aqua"
+   },
+   {
+    "key": "Sedan (black)",
+    "colour": "black"
+   },
+   {
+    "key": "Sedan (orange)",
+    "colour": "orange"
+   },
+   {
+    "key": "Sedan (red)",
+    "colour": "red"
+   },
+   {
+    "key": "Sedan (white)",
+    "colour": "white"
+   }
+  ],
+  "rarity": "COMMON",
+  "seats": 4,
+  "speed": 152,
+  "accel": 24,
+  "brake": 34,
+  "grip": 55,
+  "emergency": false
+ },
+ {
+  "id": "Sports Car (blue)",
+  "name": "Sports Car",
+  "cls": "Sports",
+  "variants": [
+   {
+    "key": "Sports Car (blue)",
+    "colour": "blue"
+   },
+   {
+    "key": "Sports Car (red)",
+    "colour": "red"
+   },
+   {
+    "key": "Sports Car (white)",
+    "colour": "white"
+   }
+  ],
+  "rarity": "RARE",
+  "seats": 2,
+  "speed": 196,
+  "accel": 34,
+  "brake": 42,
+  "grip": 72,
+  "emergency": false
+ },
+ {
+  "id": "Supercar (blue)",
+  "name": "Supercar",
+  "cls": "Exotic",
+  "variants": [
+   {
+    "key": "Supercar (blue)",
+    "colour": "blue"
+   },
+   {
+    "key": "Supercar (green)",
+    "colour": "green"
+   },
+   {
+    "key": "Supercar (yellow)",
+    "colour": "yellow"
+   }
+  ],
+  "rarity": "EPIC",
+  "seats": 2,
+  "speed": 244,
+  "accel": 46,
+  "brake": 50,
+  "grip": 88,
+  "emergency": false
+ },
+ {
+  "id": "UPS truck",
+  "name": "UPS truck",
+  "cls": "Van / delivery",
+  "variants": [
+   {
+    "key": "UPS truck",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 1,
+  "speed": 120,
+  "accel": 15,
+  "brake": 26,
+  "grip": 40,
+  "emergency": false
+ },
+ {
+  "id": "Undercover Chicago Police Car",
+  "name": "Undercover Chicago Police Car",
+  "cls": "Police",
+  "variants": [
+   {
+    "key": "Undercover Chicago Police Car",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 5,
+  "speed": 208,
+  "accel": 32,
+  "brake": 44,
+  "grip": 74,
+  "emergency": true
+ },
+ {
+  "id": "Van (1970)",
+  "name": "Van (1970)",
+  "cls": "Van / delivery",
+  "variants": [
+   {
+    "key": "Van (1970)",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 2,
+  "speed": 120,
+  "accel": 15,
+  "brake": 26,
+  "grip": 40,
+  "emergency": false
+ },
+ {
+  "id": "Van (pro)",
+  "name": "Van (pro)",
+  "cls": "Van / delivery",
+  "variants": [
+   {
+    "key": "Van (pro)",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 2,
+  "speed": 120,
+  "accel": 15,
+  "brake": 26,
+  "grip": 40,
+  "emergency": false
+ },
+ {
+  "id": "Van (white)",
+  "name": "Van",
+  "cls": "Van / delivery",
+  "variants": [
+   {
+    "key": "Van (white)",
+    "colour": "white"
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 2,
+  "speed": 120,
+  "accel": 15,
+  "brake": 26,
+  "grip": 40,
+  "emergency": false
+ },
+ {
+  "id": "Williams FW24",
+  "name": "Williams FW24",
+  "cls": "Formula 1",
+  "variants": [
+   {
+    "key": "Williams FW24",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 1,
+  "speed": 300,
+  "accel": 64,
+  "brake": 60,
+  "grip": 96,
+  "emergency": false
+ },
+ {
+  "id": "ZIL 130 milk tanker",
+  "name": "ZIL 130 milk tanker",
+  "cls": "Van / delivery",
+  "variants": [
+   {
+    "key": "ZIL 130 milk tanker",
+    "colour": null
+   }
+  ],
+  "rarity": "UNCOMMON",
+  "seats": 2,
+  "speed": 120,
+  "accel": 15,
+  "brake": 26,
+  "grip": 40,
+  "emergency": false
+ },
+ {
+  "id": "[UV]Lenco Bearcat",
+  "name": "Lenco Bearcat",
+  "cls": "Police",
+  "variants": [
+   {
+    "key": "[UV]Lenco Bearcat",
+    "colour": null
+   }
+  ],
+  "rarity": "LEGENDARY",
+  "seats": 8,
+  "speed": 208,
+  "accel": 32,
+  "brake": 44,
+  "grip": 74,
+  "emergency": true
+ },
+ {
+  "id": "fxxk5",
+  "name": "Ferrari FXX K",
+  "cls": "Exotic",
+  "variants": [
+   {
+    "key": "fxxk5",
+    "colour": null
+   }
+  ],
+  "rarity": "EPIC",
+  "seats": 2,
+  "speed": 276,
+  "accel": 54,
+  "brake": 54,
+  "grip": 92,
+  "emergency": false
+ }
+]
