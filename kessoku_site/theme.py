@@ -148,8 +148,9 @@ a{{color:inherit;}}
   color:#F5F3EE; display:inline-flex; align-items:center; gap:.45rem;
 }}
 .k-badge strong{{color:var(--hero-accent, var(--theme-accent));}}
-.k-cta-row{{display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; margin-top:1.45rem;}}
+.k-cta-row{{display:flex; flex-direction:column; align-items:flex-start; gap:.75rem; margin-top:1.45rem;}}
 .k-cta-row > a{{margin-top:0 !important;}}
+.k-learn-row{{display:flex; flex-wrap:wrap; gap:.6rem;}}
 .k-learn-link{{
   display:inline-flex; align-items:center; gap:.5rem; padding:12px 20px; border-radius:14px;
   border:1px solid color-mix(in srgb, var(--hero-accent, var(--theme-accent)) 65%, transparent);

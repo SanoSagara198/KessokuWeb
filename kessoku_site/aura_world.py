@@ -4,7 +4,9 @@ Sources (sibling game project, C:/ROBLOX/Places/AuraMTG):
 - The creation story is the first-time intro narration, ``docs/onboarding/narration_script.md``,
   quoted as written.
 - Regions, the Lattice and the Confluence come from ``docs/LORE_BIBLE.md``.
-Each region shows its basic Land art and a few cards whose names and types fit it.
+Each region shows a banner and a few cards whose names and types fit it. Banners in
+``aura_tcg_data/static/world/`` are landscape crops of the game's full-size art
+(``AuraMTG/assets/lands/*_v1.jpg``; Ember Orrery and Starweave Binding from ``assets/rares``).
 Confluence cards are only ones whose name prefix matches their color pair.
 """
 from __future__ import annotations
@@ -35,7 +37,7 @@ class Region:
     name: str
     kicker: str          # color or group label
     accent: str
-    banner: str          # land art path, or a card id whose art is used instead
+    banner: str          # high-res banner under aura_tcg_data/static/world/
     place: str
     images: tuple[str, ...]
     voice: str
@@ -71,7 +73,7 @@ PREMISE = (
 
 REGIONS: tuple[Region, ...] = (
     Region(
-        "Sunfield", "WHITE", "#FFF2B0", "lands/sunfield_v1.jpg",
+        "Sunfield", "WHITE", "#FFF2B0", "world/sunfield.jpg",
         "Temple towns, harbors and sunlit ruins, kept by knights and templars sworn to oaths.",
         ("Bellwings", "Temple bells", "Banners", "Cranes", "Lanterns", "Lilies"),
         "Vows and duty. Light that arrives late, but arrives.",
@@ -83,7 +85,7 @@ REGIONS: tuple[Region, ...] = (
         ),
     ),
     Region(
-        "Tidepool", "BLUE", "#58CAFF", "lands/tidepool_v1.jpg",
+        "Tidepool", "BLUE", "#58CAFF", "world/tidepool.jpg",
         "Mist lakes, glasshouses and snow coves, home to scholars who pull cards from still water.",
         ("Creatures of water", "Herons", "Lotus", "Floating cards", "Mirrors"),
         "Patience, memory and order. Sentences that end quietly.",
@@ -95,7 +97,7 @@ REGIONS: tuple[Region, ...] = (
         ),
     ),
     Region(
-        "Gloomfen", "BLACK", "#C88AFF", "lands/gloomfen_v1.jpg",
+        "Gloomfen", "BLACK", "#C88AFF", "world/gloomfen.jpg",
         "Marsh towers lit by green fire, mills and graveyards; the country of hexers, liches and ferrymen.",
         ("Violet smoke", "Ravens", "Caimans", "Circles of names", "The Pit"),
         "Price and loss. Everything is counted, and everything is repaid.",
@@ -107,7 +109,7 @@ REGIONS: tuple[Region, ...] = (
         ),
     ),
     Region(
-        "Cinderpeak", "RED", "#FF684D", "lands/cinderpeak_v1.jpg",
+        "Cinderpeak", "RED", "#FF684D", "world/cinderpeak.jpg",
         "Volcano ridges, forges and storm ledges, where fire-callers and hunting packs live.",
         ("Hounds", "Firebirds", "Lava flows", "Lightning on anvils"),
         "Short, hot and impatient. Hours that grow angrier at odd Rounds.",
@@ -119,7 +121,7 @@ REGIONS: tuple[Region, ...] = (
         ),
     ),
     Region(
-        "Wildgrove", "GREEN", "#7CF48A", "lands/wildgrove_v1.jpg",
+        "Wildgrove", "GREEN", "#7CF48A", "world/wildgrove.jpg",
         "Ancient forest, moss shrines and sapling spirits, watched over by wardens and trackers.",
         ("Stags", "Bears", "Living briars", "Green lanterns"),
         "Growth and roots. Patience, with teeth.",
@@ -131,7 +133,7 @@ REGIONS: tuple[Region, ...] = (
         ),
     ),
     Region(
-        "The Lattice", "ARTIFACTS", "#C6D6E5", "D305",
+        "The Lattice", "ARTIFACTS", "#C6D6E5", "world/lattice.jpg",
         "A guild of brass-wrights whose orreries, cisterns, lanterns and clockwork guardians sit in the ruins of every region.",
         ("Harmonic", "Runic", "Kinetic", "Cogwork", "Opal", "Gilded"),
         "Neither good nor evil. Only faithful.",
@@ -143,7 +145,7 @@ REGIONS: tuple[Region, ...] = (
         ),
     ),
     Region(
-        "The Confluence", "MULTICOLOR", "#F6D46B", "D246",
+        "The Confluence", "MULTICOLOR", "#F6D46B", "world/confluence.jpg",
         "The places where two regions meet. Each meeting has its own name, and its cards carry it.",
         (),
         "Two currents in one place.",
@@ -232,11 +234,6 @@ def render_world_intro() -> None:
     st.html(WORLD_CSS + f'<p class="aw-premise">{html.escape(PREMISE)}</p><div class="aw-creation">{beats}</div>')
 
 
-def _banner_uri(region: Region, by_id: dict[str, pd.Series]) -> str:
-    if region.banner.startswith("lands/"):
-        return local_art_data(region.banner)
-    row = by_id.get(region.banner)
-    return card_art(row) if row is not None else ""
 
 
 def _chips(region: Region) -> str:
@@ -274,7 +271,7 @@ def render_world_regions(df: pd.DataFrame) -> None:
             "</div>"
         )
 
-    banner = _banner_uri(region, by_id)
+    banner = local_art_data(region.banner)
     banner_html = (
         f'<div class="aw-banner" role="img" aria-label="{html.escape(region.name)}" '
         f"style=\"background-image:url('{banner}');\"></div>"

@@ -860,7 +860,9 @@ def _render_revenants_hero(operators: list[dict]) -> None:
               <a class="rev-cta" href="https://www.roblox.com/games/113021875210494" target="_blank" rel="noopener">
                 PLAY REVENANTS ON ROBLOX ↗
               </a>
-              <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
+              <div class="k-learn-row">
+                <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
+              </div>
             </div>
           </div>
           <div class="rev-squad" aria-label="Random five-operator squad">
@@ -1203,8 +1205,10 @@ def aura_tcg_page() -> None:
             <a class="aura-hero-cta" href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank" rel="noopener">
               PLAY AURA! TCG ON ROBLOX ↗
             </a>
-            <a class="k-learn-link" href="#world-of-aura">THE WORLD OF AURA ↓</a>
-            <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
+            <div class="k-learn-row">
+              <a class="k-learn-link" href="#world-of-aura">THE WORLD OF AURA ↓</a>
+              <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
+            </div>
             </div>
           </div>
         </div>
@@ -1386,8 +1390,10 @@ def myth_tcg_page() -> None:
               <a href="https://www.roblox.com/games/102297758969472" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0B0E12;font-weight:950;font-size:13px;letter-spacing:.1em;text-decoration:none;box-shadow:0 12px 30px rgba(245,158,11,.35);">
                 PLAY MYTHS &amp; LEGENDS ON ROBLOX ↗
               </a>
-              <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
-              <a class="k-learn-link" href="#learn-history">LEARN HISTORY ↓</a>
+              <div class="k-learn-row">
+                <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
+                <a class="k-learn-link" href="#learn-history">LEARN HISTORY ↓</a>
+              </div>
             </div>
           </div>
           <div class="myth-fan-stage">
