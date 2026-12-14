@@ -66,8 +66,7 @@ def render_companion_overview() -> None:
     cards = "".join(_card(accent, game, headline, summary) for game, accent, headline, summary, _ in GAMES.values())
     st.html(
         f"{_CSS}<p class=\"kcc-steps\"><strong>Sign in with Roblox once</strong>, pick a game, and your progress is waiting. "
-        "Change what you want, save it, and you'll find it in the game next time you play. "
-        "Curious first? Every game page has a demo profile you can explore.</p>"
+        "Change what you want, save it, and you'll find it in the game next time you play.</p>"
         f'<div class="kcc-grid">{cards}</div>'
     )
 

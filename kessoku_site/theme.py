@@ -309,7 +309,9 @@ a{{color:inherit;}}
   display:grid; grid-template-columns:minmax(220px,1.25fr) repeat(2,minmax(160px,1fr));
   gap:1.5rem 2rem; align-items:start; color:var(--muted); font-size:.76rem;
 }}
-.k-footer-brand{{ display:flex; flex-direction:column; gap:.55rem; }}
+.k-footer-brand{{ display:flex; align-items:stretch; gap:.85rem; }}
+.k-footer-logo{{ width:84px; height:84px; flex:none; border-radius:18px; }}
+.k-footer-brand-text{{ display:flex; flex-direction:column; justify-content:space-between; height:84px; padding:.5rem 0; box-sizing:border-box; }}
 .k-footer-brand-row{{ display:flex; align-items:center; gap:.55rem; color:#F5F3EE; letter-spacing:.14em; font-weight:900; }}
 .k-footer-desc{{ margin:0; font-size:.78rem; line-height:1.55; color:var(--muted); max-width:38ch; }}
 .k-footer-col-title{{

@@ -197,7 +197,7 @@ def _render_breadcrumbs(current_view: str, label: str) -> None:
 def _render_footer(current_view: str = "Home") -> None:
     uri = _logo_data_uri()
     mini_logo = (
-        f'<img src="{uri}" style="width:26px;height:26px;border-radius:7px;" alt="Kessoku Games logo" width="26" height="26"/>'
+        f'<img src="{uri}" class="k-footer-logo" alt="Kessoku Games logo" width="84" height="84"/>'
         if uri
         else ""
     )
@@ -228,8 +228,11 @@ def _render_footer(current_view: str = "Home") -> None:
         f"""
         <footer class="k-footer" role="contentinfo">
           <div class="k-footer-brand">
-            <div class="k-footer-brand-row">{mini_logo}<span>KESSOKU GAMES</span></div>
-            <ul class="k-footer-links">{studio_links}</ul>
+            {mini_logo}
+            <div class="k-footer-brand-text">
+              <div class="k-footer-brand-row">KESSOKU GAMES</div>
+              <ul class="k-footer-links">{studio_links}</ul>
+            </div>
           </div>
           <nav aria-label="Kessoku Games worlds">
             <div class="k-footer-col-title">Our Games</div>
