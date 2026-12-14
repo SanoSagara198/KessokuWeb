@@ -874,17 +874,6 @@ def revenants_page() -> None:
     with section('the_armory', "ARMORY & LOADOUTS", "The Armory", "Make the weapons fit your strategy."):
         render_revenants_armory_and_loadouts("#F45338")
 
-    # 5. Progression
-    with section('every_match_moves_you_forward', "PROGRESSION", "Every Match Moves You Forward", "How the playable alpha rewards play. Values may change before launch."):
-        _render_accent_cards(
-            [
-                ("MATCH REWARDS", "Keys &amp; Silver", "Qualifying matches pay 5–20 keys plus silver, based on your kills and assists.", "#F45338"),
-                ("CHESTS", "100 Keys = 1 Chest", "Chests open automatically and drop silver, operator and weapon parts, and jigsaw pieces.", "#FFB84D"),
-                ("WORKBENCH", "Unlock &amp; Upgrade", "Unlock operators with their own parts, unlock weapons with silver, then climb each upgrade ladder.", "#38BDF8"),
-                ("STORE", "Six-Hour Rotation", "Three fresh offers every six hours: parts for featured operators and for weapons you own.", "#34D399"),
-            ]
-        )
-
     # 6. Kessoku Companion — after the showcase, as on Aura! TCG.
     with section('revenants_command_center', "KESSOKU COMPANION", "Revenants Command Center", "Set up your loadouts and review your matches before you jump back in."):
         _render_auth_box("revenants", "#F45338")
