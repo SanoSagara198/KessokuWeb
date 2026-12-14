@@ -121,8 +121,8 @@ HEADER_CSS = """
  .st-key-nav-home button {padding:3px !important; min-height:44px !important;}
  .st-key-nav-home button::before {width:36px; height:36px; flex-basis:36px; margin-right:0;}
  .st-key-header-actions-col button, .st-key-header-actions-col a {padding:6px 9px !important; min-height:42px !important;}
- .st-key-roblox-login a p {font-size:0 !important;}
- .st-key-roblox-login a::before {margin-right:0 !important;}
+ .st-key-roblox-login [data-testid="stPopoverButton"] p {display:none;}
+ .st-key-roblox-login [data-testid="stPopoverButton"]::before {margin-right:0 !important;}
  .st-key-header-actions-col .st-key-profile-menu [data-testid="stPopoverButton"] p {display:none;}
 }
 /* Phones: game icons only. */

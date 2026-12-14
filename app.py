@@ -18,7 +18,7 @@ from kessoku_site.heist_companion import render_heist_companion
 from kessoku_site.companion_copy import render_companion_benefits, render_companion_overview
 from kessoku_site.sections import heading, section
 from kessoku_site.learn import anchor as learn_anchor, render_learn_to_play
-from kessoku_site.navigation import header_css, render_game_tabs, render_home_button
+from kessoku_site.navigation import GAMES, header_css, render_game_tabs, render_home_button
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
 from kessoku_site.myth_history import render_learn_history
 from kessoku_site.aura_world import render_world_intro, render_world_regions
@@ -41,6 +41,7 @@ from kessoku_site.vehicles import render_heist_vehicle_showroom
 
 ROOT = Path(__file__).parent
 LOGO_PATH = ROOT / "assets" / "kessoku_logo.png"
+LABELS_TITLE = {"Revenants": "Revenants", "Heist City": "Heist City", "Aura TCG": "Aura! TCG", "Myths & Legends": "Myths & Legends TCG"}
 
 _INITIAL_ROUTE = resolve_route(st.query_params.get("view"))
 _INITIAL_SEO = get_page_seo(_INITIAL_ROUTE)
@@ -86,65 +87,122 @@ def _render_topbar(current_view: str) -> None:
                 _render_account_buttons()
 
 
+ACCOUNT_MENU_KEY = "account_menu"
+ACCOUNT_MENU_CSS = """
+<style>
+[data-testid="stPopoverBody"]:has([class*="st-key-acct-"]) {
+  width:min(340px, calc(100vw - 24px)); padding:16px; border-radius:18px;
+  border:1px solid rgba(255,255,255,.12); background:#12161d; box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+#companion {scroll-margin-top:96px;}
+.k-acct-title {font-size:1.05rem; font-weight:900; color:#F5F3EE; line-height:1.3;}
+.k-acct-text {font-size:.82rem; color:#9AA4B2; line-height:1.45; margin-top:6px;}
+.k-acct-legal, .k-acct-legal a {font-size:.72rem; color:#8792A2;}
+.k-acct-id {display:flex; align-items:center; gap:12px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.1);}
+.k-acct-id img, .k-acct-id i {width:52px; height:52px; flex:none; border-radius:50%; background:#373943;}
+.k-acct-id div {min-width:0;}
+.k-acct-id b, .k-acct-id span {display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.k-acct-id b {font-size:1rem; color:#F5F3EE;}
+.k-acct-id span {font-size:.78rem; color:#9AA4B2;}
+.k-acct-label {font-size:.66rem; letter-spacing:.16em; font-weight:900; color:#8792A2;}
+.st-key-acct-links {gap:4px !important;}
+.st-key-acct-links button {
+  justify-content:flex-start !important; min-height:42px !important; border-radius:10px !important;
+  border:1px solid transparent !important; background:transparent !important;
+}
+.st-key-acct-links button > div {justify-content:flex-start !important;}
+.st-key-acct-links button:hover {background:#1b222c !important; border-color:#323c4a !important;}
+.st-key-acct-links button[kind="primary"] {background:#1b222c !important; border-color:var(--nav-accent) !important;}
+.st-key-acct-links button p {color:#E8ECF2 !important;}
+.st-key-acct-guest [data-testid="stLinkButton"] a {min-height:46px; border-radius:12px; background:#F45338; border-color:#F45338;}
+.st-key-acct-guest [data-testid="stLinkButton"] a p {color:#0B0E12; font-weight:900;}
+.st-key-roblox-login [data-testid="stPopoverButton"] {min-height:46px;}
+.st-key-roblox-login [data-testid="stPopoverButton"]::before {
+  content:""; width:15px; height:15px; flex:none; margin-right:9px; background:currentColor; transform:rotate(15deg);
+  mask:linear-gradient(#000 0 0) center/5px 5px no-repeat,linear-gradient(#000 0 0); mask-composite:exclude;
+}
+</style>
+"""
+
+
+def _open_companion(route: str) -> None:
+    """Go to a game's Companion without a page reload, which would drop the sign-in."""
+    st.query_params["view"] = route
+    st.session_state["_jump_companion"] = True
+    st.session_state[ACCOUNT_MENU_KEY] = False
+
+
 def _render_account_buttons() -> None:
+    st.html(ACCOUNT_MENU_CSS)
     user = st.session_state.get("roblox_user")
-    if user:
-        username = str(user.get("username") or "Robloxian")
-        display_name = str(user.get("display_name") or username)
-        avatar_url = str(user.get("avatar_url") or "")
-        parsed_avatar = urlparse(avatar_url)
-        if parsed_avatar.scheme != "https" or not parsed_avatar.netloc:
-            avatar_url = ""
-        avatar_background = f"url({json.dumps(avatar_url)})" if avatar_url else "none"
-        st.html(f"""
-        <style>
-        .st-key-profile-menu [data-testid="stPopoverButton"] {{
-          min-height: 58px; border: 1px solid rgba(255,255,255,.14);
-          border-radius: 14px; background: #181a20; padding: 8px 12px;
-          color: #f5f3ee; box-shadow: 0 4px 18px rgba(0,0,0,.2);
-        }}
-        .st-key-profile-menu [data-testid="stPopoverButton"]:hover {{
-          background: #22242b; border-color: rgba(255,120,80,.65);
-        }}
-        .st-key-profile-menu [data-testid="stPopoverButton"]:focus-visible {{
-          outline: 2px solid #ff987c; outline-offset: 3px;
-        }}
-        .st-key-profile-menu [data-testid="stPopoverButton"]::before {{
-          content: ""; width: 36px; height: 36px; flex: 0 0 36px;
-          border-radius: 50%; border: 1px solid rgba(255,255,255,.2);
-          background: #373943 {avatar_background} center / cover no-repeat;
-          margin-right: 10px;
-        }}
-        .st-key-profile-menu [data-testid="stPopoverButton"] p {{
-          overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-          font-size: 14px; font-weight: 700; text-transform: none;
-          letter-spacing: 0;
-        }}
-        </style>
-        """)
-        with st.container(key="profile-menu"):
-            with st.popover(display_name, width="stretch"):
-                if avatar_url:
-                    st.image(avatar_url, width=64)
-                st.subheader(display_name)
-                st.caption(f"@{username} · " + ("Test profile" if user.get("is_demo") else "Roblox account"))
-                if st.button("Open Companion", key="header_companion", width="stretch"):
-                    set_route("Revenants")
-                if st.button("Sign out", key="header_logout", width="stretch"):
+    current_view = route_from_query()
+    if not user:
+        auth_url = get_roblox_auth_url(return_view=current_view)
+        if not auth_url:
+            return
+        with st.container(key="roblox-login"):
+            with st.popover("Log in with Roblox", width="stretch", key=ACCOUNT_MENU_KEY, on_change="rerun"):
+                with st.container(key="acct-guest"):
+                    st.html(
+                        '<div class="k-acct-title">Log in using your Roblox Account</div>'
+                        '<div class="k-acct-text">See your progress, matches and collection in every Kessoku game. '
+                        "You sign in on Roblox, so we never see your password. Roblox opens in a new tab "
+                        "and brings you back to this page.</div>"
+                    )
+                    st.link_button("Continue with Roblox", auth_url, width="stretch")
+                    st.html(
+                        f'<div class="k-acct-legal">By signing in you accept our '
+                        f'<a href="{route_href("Terms")}" target="_blank">Terms of Use</a> and '
+                        f'<a href="{route_href("Privacy")}" target="_blank">Privacy Policy</a>.</div>'
+                    )
+        return
+
+    username = str(user.get("username") or "Robloxian")
+    display_name = str(user.get("display_name") or username)
+    avatar_url = str(user.get("avatar_url") or "")
+    parsed_avatar = urlparse(avatar_url)
+    if parsed_avatar.scheme != "https" or not parsed_avatar.netloc:
+        avatar_url = ""
+    avatar_background = f"url({json.dumps(avatar_url)})" if avatar_url else "none"
+    st.html(f"""
+    <style>
+    .st-key-profile-menu [data-testid="stPopoverButton"] {{
+      min-height:50px; border:1px solid rgba(255,255,255,.14); border-radius:14px;
+      background:#181a20; padding:6px 10px; color:#f5f3ee;
+    }}
+    .st-key-profile-menu [data-testid="stPopoverButton"]:hover {{background:#22242b; border-color:rgba(255,120,80,.65);}}
+    .st-key-profile-menu [data-testid="stPopoverButton"]::before {{
+      content:""; width:34px; height:34px; flex:0 0 34px; border-radius:50%; margin-right:8px;
+      background:#373943 {avatar_background} center / cover no-repeat;
+    }}
+    .st-key-profile-menu [data-testid="stPopoverButton"] p {{
+      overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; font-weight:700;
+    }}
+    </style>
+    """)
+    with st.container(key="profile-menu"):
+        with st.popover(display_name, width="stretch", key=ACCOUNT_MENU_KEY, on_change="rerun"):
+            with st.container(key="acct-user"):
+                image = f'<img src="{html.escape(avatar_url, quote=True)}" alt="">' if avatar_url else "<i></i>"
+                kind = "Test profile" if user.get("is_demo") else "Signed in with Roblox"
+                st.html(
+                    f'<div class="k-acct-id">{image}<div><b>{html.escape(display_name)}</b>'
+                    f"<span>@{html.escape(username)}</span><span>{kind}</span></div></div>"
+                    '<div class="k-acct-label" style="margin-top:12px">YOUR COMPANIONS</div>'
+                )
+                with st.container(key="acct-links"):
+                    for game in GAMES:
+                        st.button(
+                            LABELS_TITLE[game.page],
+                            key=f"acct_go_{game.page}",
+                            icon=game.icon,
+                            width="stretch",
+                            type="primary" if game.page == current_view else "secondary",
+                            on_click=_open_companion,
+                            args=(game.page,),
+                        )
+                if st.button("Sign out", key="header_logout", icon=":material/logout:", width="stretch"):
                     logout_user()
-    else:
-        auth_url = get_roblox_auth_url(return_view=route_from_query())
-        if auth_url:
-            with st.container(key="roblox-login"):
-                st.link_button("Log in with Roblox", auth_url, width="stretch", help="By signing in you accept our Terms of Use and Privacy Policy.")
-            st.html("""<style>
-            .st-key-roblox-login a::before {
-              content:""; width:15px; height:15px; display:inline-block;
-              background:currentColor; transform:rotate(15deg);
-              mask:linear-gradient(#000 0 0) center/5px 5px no-repeat,linear-gradient(#000 0 0);
-              mask-composite:exclude; margin-right:9px; flex:none;
-            }
-            </style>""")
 
 
 def _render_kpis(items: list[tuple[str, str, str, str]]) -> None:
@@ -290,7 +348,7 @@ def _render_auth_box(game_key: str, accent: str) -> None:
             "**Sign in with Roblox to see your own progress.** You sign in on Roblox, so we never see your password."
         )
     with c2:
-        auth_url = get_roblox_auth_url(return_view=view_for_game)
+        auth_url = get_roblox_auth_url(return_view=view_for_game, companion=True)
         if auth_url:
             st.link_button("LOG IN WITH ROBLOX (OAUTH 2.0)", auth_url, width="stretch")
             st.caption(
@@ -875,6 +933,7 @@ def revenants_page() -> None:
         render_revenants_armory_and_loadouts("#F45338")
 
     # 6. Kessoku Companion — after the showcase, as on Aura! TCG.
+    learn_anchor("companion")
     with section('revenants_command_center', "KESSOKU COMPANION", "Revenants Companion", "Set up your loadouts and review your matches before you jump back in."):
         _render_auth_box("revenants", "#F45338")
 
@@ -938,6 +997,7 @@ def heist_city_page() -> None:
     with section('choose_your_crew_combat_style', "FACTIONS & PLAYSTYLES", "Choose Your Crew & Combat Style", "Explore the 3 gang factions, 6 martial arts disciplines, 24 skills, and 60 city weapons."):
         render_heist_factions_and_playstyles("#FFB84D")
 
+    learn_anchor("companion")
     with section('heist_city_companion', "KESSOKU COMPANION", "Heist City Companion", "Check your cash, gang standing and garage before you hit the streets."):
         _render_auth_box("heist_city", "#FFB84D")
 
@@ -1215,6 +1275,7 @@ def aura_tcg_page() -> None:
                 )
 
     render_aura_tcg()
+    learn_anchor("companion")
     with section('aura_tcg_companion', "KESSOKU COMPANION", "Aura! TCG Companion", "Build your next deck here and find it waiting in the game."):
         _render_auth_box("aura_tcg", "#F43F5E")
 
@@ -1402,6 +1463,7 @@ def myth_tcg_page() -> None:
                 _html(_render_myth_card_html(mc, large=False))
 
     render_myth_tcg_viewer()
+    learn_anchor("companion")
     with section('myths_legends_companion', "KESSOKU COMPANION", "Myths & Legends TCG Companion", "Follow your duels, watch for free packs, and make your profile your own."):
         _render_auth_box("myth_tcg", "#F59E0B")
 
@@ -1431,7 +1493,8 @@ _render_topbar(current_view)
 _render_breadcrumbs(current_view, page_seo.breadcrumb_label)
 previous_view = st.session_state.get("_scroll_route")
 st.session_state["_scroll_route"] = current_view
-if previous_view is not None and previous_view != current_view:
+jump_companion = st.session_state.pop("_jump_companion", False)
+if previous_view is not None and previous_view != current_view and not jump_companion:
     # Change the HTML on every transition so Streamlit executes the script again.
     st.session_state["_scroll_reset_sequence"] = st.session_state.get("_scroll_reset_sequence", 0) + 1
     scroll_reset_sequence = st.session_state["_scroll_reset_sequence"]
@@ -1473,3 +1536,12 @@ else:
         home_page()
 
 _render_footer(current_view)
+
+if jump_companion:
+    st.session_state["_jump_sequence"] = st.session_state.get("_jump_sequence", 0) + 1
+    st.html(f"<script>/* companion {st.session_state['_jump_sequence']} */" + """
+      (() => {
+        const go = () => document.getElementById('companion')?.scrollIntoView({block: 'start'});
+        [100, 500, 1200, 2500].forEach(delay => setTimeout(go, delay));
+      })();
+    </script>""", unsafe_allow_javascript=True)

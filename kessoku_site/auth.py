@@ -10,7 +10,7 @@ import streamlit as st
 
 from kessoku_site.roblox_api import _get_secrets
 
-VALID_RETURN_VIEWS = {"Home", "Revenants", "Heist City", "Aura TCG", "Myths & Legends"}
+VALID_RETURN_VIEWS = {"Home", "Revenants", "Heist City", "Aura TCG", "Myths & Legends", "Privacy", "Terms"}
 
 
 def get_oauth_config() -> dict[str, str]:
@@ -23,14 +23,17 @@ def get_oauth_config() -> dict[str, str]:
     }
 
 
-def get_roblox_auth_url(return_view: str | None = None, redirect_uri: str | None = None) -> str:
-    """Generate the Roblox OAuth 2.0 authorization URL, preserving the current game view in state."""
+def get_roblox_auth_url(return_view: str | None = None, redirect_uri: str | None = None, companion: bool = False) -> str:
+    """Generate the Roblox OAuth 2.0 authorization URL, preserving the visited page in state.
+
+    ``companion`` marks a sign-in started from a Companion section, so the return scrolls back to it.
+    """
     cfg = get_oauth_config()
     if not cfg["client_id"]:
         return ""
     target_redirect = redirect_uri or cfg["redirect_uri"]
     safe_view = return_view if return_view in VALID_RETURN_VIEWS else "Home"
-    state_token = f"kessoku_auth|{safe_view}"
+    state_token = f"kessoku_auth|{safe_view}" + ("|companion" if companion else "")
     params = {
         "client_id": cfg["client_id"],
         "response_type": "code",
@@ -123,10 +126,12 @@ def handle_oauth_flow() -> None:
     if code:
         raw_state = str(st.query_params.get("state", ""))
         return_view = None
+        to_companion = False
         if raw_state.startswith("kessoku_auth|"):
-            candidate = raw_state.split("|", 1)[1]
+            candidate, _, target = raw_state.split("|", 1)[1].partition("|")
             if candidate in VALID_RETURN_VIEWS:
                 return_view = candidate
+                to_companion = target == "companion"
 
         token_resp = exchange_code_for_token(code)
         if token_resp and "access_token" in token_resp:
@@ -151,6 +156,8 @@ def handle_oauth_flow() -> None:
         if return_view:
             st.query_params["view"] = return_view
             st.session_state["_nav_sync_target"] = return_view
+        if to_companion:
+            st.session_state["_jump_companion"] = True
         st.rerun()
 
 

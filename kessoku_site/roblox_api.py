@@ -370,7 +370,6 @@ def fetch_player_profile(user_id: str | int) -> tuple[dict[str, Any], str]:
     return {}, "none"
 
 
-@st.cache_data(ttl=300, show_spinner=False)
 def _normalize_revenants_match(entry: dict[str, Any], uid_str: str) -> dict[str, Any]:
     """Compact one PlayerHistoryStore entry: match facts plus scoreboard rows
     [name, team, isBot, kills, deaths, assists, damage, isMe] (both row formats the game has used)."""
@@ -425,6 +424,7 @@ def fetch_revenants_match_history(user_id: str | int) -> tuple[list[dict[str, An
     return entries, source
 
 
+@st.cache_data(ttl=300, show_spinner=False)
 def fetch_heist_player_profile(user_id: str | int) -> tuple[dict[str, Any], str]:
     """Fetch live Heist City player profile from PlayerProgress_v1 with snapshot fallback."""
     uid_str = str(user_id).strip()
