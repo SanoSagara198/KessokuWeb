@@ -17,6 +17,7 @@ from kessoku_site.companion import render_player_companion, render_tcg_companion
 from kessoku_site.heist_companion import render_heist_companion
 from kessoku_site.companion_copy import render_companion_benefits, render_companion_overview
 from kessoku_site.sections import heading, section
+from kessoku_site.heist_city_tour import render_heist_city_tour
 from kessoku_site.learn import anchor as learn_anchor, render_learn_to_play
 from kessoku_site.navigation import GAMES, header_css, render_game_tabs, render_home_button
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
@@ -990,6 +991,9 @@ def heist_city_page() -> None:
             (str(n_skills), "PROGRESSION SKILLS", "Hacking, Combat, Driving & Intelligence", "#38BDF8"),
         ]
     )
+
+    with section('explore_la_plata', "THE CITY", "Explore La Plata", "A city modelled on La Plata: plazas, diagonals and landmarks. Numbers match the map."):
+        render_heist_city_tour()
 
     with section('authored_vehicles', "GARAGE SHOWROOM", f"{n_cars} Authored Vehicles", "Compare real top speed, acceleration, braking, grip, and seating head-to-head."):
         render_heist_vehicle_showroom("#FFB84D")
