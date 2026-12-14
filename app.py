@@ -1015,7 +1015,7 @@ def heist_city_page() -> None:
         ]
     )
 
-    with section('explore_la_plata', "THE CITY", "Explore La Plata", "A city modelled on La Plata: plazas, diagonals and landmarks. Numbers match the map."):
+    with section('explore_la_plata', "THE CITY", "Landmarks of La Plata", "Turn each building around in 3D."):
         render_heist_city_tour()
 
     with section('authored_vehicles', "GARAGE SHOWROOM", f"{n_cars} Authored Vehicles", "Compare real top speed, acceleration, braking, grip, and seating head-to-head."):
