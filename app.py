@@ -507,16 +507,23 @@ def home_page() -> None:
     .home-game-photos > :nth-child(2) {--fan-x:0%; --fan-y:0px; --fan-z:3}
     .home-game-photos > :nth-child(3) {--fan-x:52%; --fan-y:12px; --fan-z:2}
     /* Back to front: bus, cathedral, then the two cars side by side. */
-    /* Sized from the box height only, so proportions hold at every column width. */
-    .home-scene-art {--s:1}
-    .home-scene-art > img {width:auto; max-width:none}
-    .home-scene-art > .bus {height:calc(var(--s)*40%); bottom:14%; --fan-x:calc(var(--s)*-96px); z-index:1}
-    .home-scene-art > .cathedral {height:calc(var(--s)*108%); bottom:18px; --fan-x:calc(var(--s)*16px); z-index:2}
-    .home-scene-art > .corolla {height:calc(var(--s)*27%); bottom:8%; --fan-x:calc(var(--s)*62px); z-index:3}
-    .home-scene-art > .ferrari {height:calc(var(--s)*28%); bottom:0; --fan-x:calc(var(--s)*-8px); z-index:4}
-    @media(min-width:601px) and (max-width:1200px){.home-scene-art{--s:.69}}
-    @media(min-width:601px) and (max-width:900px){.home-scene-art{--s:.56}}
-    @media(max-width:600px){.home-scene-art{--s:.86}}
+    /* The scene is one fixed-ratio box; every picture is placed inside it in percentages,
+       so it scales as a whole and can never reach the text. Back to front: bus,
+       cathedral, Ferrari, Corolla. --fan-x:50% cancels the fan's centring. */
+    .home-game-art.home-scene-art {height:auto; aspect-ratio:300/262; max-width:330px; justify-self:center}
+    .home-scene-art > img {height:auto; --fan-x:50%}
+    .home-scene-art > .bus {left:1%; width:50%; bottom:16%; z-index:1}
+    .home-scene-art > .cathedral {left:34%; width:60%; bottom:9%; z-index:2}
+    .home-scene-art > .ferrari {left:28%; width:43%; bottom:9%; z-index:3}
+    .home-scene-art > .corolla {left:55%; width:42%; bottom:1%; z-index:4}
+    .k-game-card.home-scene {grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+    /* Cards too narrow for two columns stack, so art never sits against the copy. */
+    [class*="st-key-home-tile-"] {container-type:inline-size}
+    @container (max-width:440px) {
+      .k-game-card, .k-game-card.home-scene {grid-template-columns:minmax(0,1fr)}
+      .k-game-card > .k-game-metrics {grid-column:auto}
+    }
+    @media(max-width:600px){.k-game-card.home-scene{grid-template-columns:minmax(0,1fr)}}
     [class*="st-key-home-tile-"]:hover .home-game-art > *,
     [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > * {
       transform:translateX(calc(-50% + var(--fan-x,0px)))
@@ -597,7 +604,7 @@ def home_page() -> None:
     with r1_c2, st.container(key="home-tile-heist"):
         _html(
             f"""
-            <div class="k-game-card" style="--accent:#FFB84D;--soft:rgba(255,184,77,.14);">
+            <div class="k-game-card home-scene" style="--accent:#FFB84D;--soft:rgba(255,184,77,.14);">
               <div class="k-game-orb"></div>
               <div>
                 <div class="k-game-top">
