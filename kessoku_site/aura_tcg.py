@@ -593,8 +593,16 @@ def _load_cards(signature: tuple) -> pd.DataFrame:
             if len(df) != 350 or not df["set"].eq(set_name).all():
                 raise ValueError(f"Invalid numbered catalogue for {set_name}")
             nums = list(range(1, len(df) + 1))
-            df["set_number"] = nums
-            df["id"] = [f"{prefix}{n:03d}" for n in nums]
+            if set_name in {"Chi", "Psi", "Omega"}:
+                if not {"id", "collector_number"}.issubset(df.columns):
+                    raise ValueError(f"Missing stable IDs or collector numbers for {set_name}")
+                df["set_number"] = pd.to_numeric(df["collector_number"], errors="raise").astype(int)
+                if sorted(df["set_number"].tolist()) != nums or set(df["id"]) != {f"{prefix}{n:03d}" for n in nums}:
+                    raise ValueError(f"Invalid collector sequence or stable IDs for {set_name}")
+                df = df.sort_values("set_number", kind="stable")
+            else:
+                df["set_number"] = nums
+                df["id"] = [f"{prefix}{n:03d}" for n in nums]
             df["basic"] = False
             df["produces"] = ""
             frames.append(df)
@@ -606,6 +614,9 @@ def _load_cards(signature: tuple) -> pd.DataFrame:
     if all_df["id"].duplicated().any():
         raise ValueError("Duplicate Aura card IDs")
     all_df["variant"] = all_df["variant"].fillna(0)
+    all_df["collector_number"] = all_df["set_number"].astype(int)
+    prefixes = {name: prefix for name, prefix, _ in CSV_FILES}
+    all_df["collector_label"] = [f"{prefixes.get(sn, sn)} #{int(n):03d}" if not basic else "" for sn, n, basic in zip(all_df["set"], all_df["set_number"], all_df["basic"])]
     all_df["energy_value"] = all_df["energy_cost"].map(energy_value)
     all_df["atk_num"] = all_df["power"].map(safe_int)
     all_df["base_type"] = all_df["card_type"].map(lambda t: str(t).split("—")[0].strip())
@@ -1315,6 +1326,8 @@ def inspect_card_dialog(card_id: str) -> None:
         f'<span class="k-chip">{esc("rarity").upper() or "BASIC"}</span>',
         f'<span class="k-chip">{esc("color").upper()}</span>',
     ]
+    if not bool(row.get("basic", False)):
+        chips.append(f'<span class="k-chip">{esc("collector_label")}</span>')
     cost = render_pips(esc("energy_cost")) if str(row.get("energy_cost", "")).strip() else ""
     if str(row.get("power", "")).strip():
         chips.append(f'<span class="k-chip">P/T {esc("power")}/{esc("toughness")}</span>')
@@ -1633,11 +1646,11 @@ def render_aura_tcg() -> None:
         color_options = ["White", "Blue", "Black", "Red", "Green", "Multicolor", "Artifact", "Land"]
         fc1, fc6, fc7, fc8 = st.columns([1.6, 1.25, 0.9, 0.7], gap="small")
         with fc1:
-            search = st.text_input("Search Cards", placeholder="Name, ID, type, rules, or flavor...", key="aura_f_search")
+            search = st.text_input("Search Cards", placeholder="Name, ID, collector number (CHI #001), type, rules...", key="aura_f_search")
         with fc6:
             sort_choice = st.selectbox(
                 "Sort By",
-                ["Set Order (Color Mix)", "Set Order (Sequential)", "Energy: Low → High", "Energy: High → Low", "Name: A → Z", "ATK: High → Low"],
+                ["Set Order (Sequential)", "Set Order (Color Mix)", "Energy: Low → High", "Energy: High → Low", "Name: A → Z", "ATK: High → Low"],
                 key="aura_f_sort",
             )
         with fc7:
@@ -1716,6 +1729,7 @@ def render_aura_tcg() -> None:
             mask = (
                 filtered["name"].str.contains(q, case=False, regex=False, na=False)
                 | filtered["id"].str.contains(q, case=False, regex=False, na=False)
+                | filtered["collector_label"].str.contains(q, case=False, regex=False, na=False)
                 | filtered["card_type"].str.contains(q, case=False, regex=False, na=False)
                 | filtered["rules_text"].str.contains(q, case=False, regex=False, na=False)
                 | filtered["flavor_text"].str.contains(q, case=False, regex=False, na=False)
@@ -1739,7 +1753,7 @@ def render_aura_tcg() -> None:
         deck_total = sum(st.session_state.deck_cards.values())
 
         export_cols = [
-            "id", "set", "name", "color", "rarity", "energy_cost",
+            "id", "set", "collector_number", "name", "color", "rarity", "energy_cost",
             "card_type", "power", "toughness", "rules_text", "flavor_text",
         ]
 

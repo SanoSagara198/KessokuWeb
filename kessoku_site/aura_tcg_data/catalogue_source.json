@@ -1,6 +1,6 @@
 {
   "source_repository": "SanoSagara198/AuraMTG",
-  "source_commit": "2ad41603faae073028bab4eeb5dfc6da52a1d746",
+  "source_commit": "24751bfdd9e39a1509d9d13d8891d254b817130f",
   "numbered_cards": 2100,
   "natural_landscape_variants": 65,
   "total": 2165,
@@ -12,5 +12,6 @@
     "Psi": 350,
     "Omega": 350
   },
-  "note": "Normal web card catalogue. Web deck tools are simulations, not runtime certification."
+  "note": "Normal web card catalogue. Web deck tools are simulations, not runtime certification.",
+  "collector_numbering": "Chi, Psi, Omega: explicit collector_number separate from stable id; WUBRG then multicolor, colorless Artifact, Landscape; alphabetical within group."
 }
