@@ -15,6 +15,7 @@ from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
 from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, login_as_demo, logout_user
 from kessoku_site.companion import render_player_companion, render_tcg_companion
 from kessoku_site.heist_companion import render_heist_companion
+from kessoku_site.companion_copy import render_companion_benefits, render_companion_overview
 from kessoku_site.sections import section
 from kessoku_site.learn import anchor as learn_anchor, render_learn_to_play
 from kessoku_site.navigation import header_css, render_game_tabs, render_home_button, render_mobile_menu
@@ -253,45 +254,6 @@ def set_route(route: str) -> None:
 
 # ==================== PLAYER COMPANION WIDGETS ====================
 
-def _render_revenants_companion_showcase(accent: str = "#F45338") -> None:
-    """Highlighted showcase explaining what Kessoku Companion does across all Kessoku Games."""
-    _html(
-        f"""
-        <div class="k-gadget" style="border:1px solid rgba(244,83,56,.38);border-top:4px solid {accent};background:linear-gradient(145deg, rgba(244,83,56,.10), rgba(14,19,26,.94) 55%);margin-bottom:16px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <span style="font-size:11px;font-weight:950;letter-spacing:.16em;color:{accent};">LIVE ROBLOX ACCOUNT INTEGRATION &bull; KESSOKU COMPANION</span>
-            <span class="k-chip" style="border-color:#34D399;color:#34D399;">OAUTH 2.0 + LIVE DATASTORE SYNC</span>
-          </div>
-          <p style="margin:0 0 16px;font-size:14px;color:#CFD7E2;line-height:1.55;max-width:80ch;">
-            One Roblox OAuth 2.0 sign-in automatically syncs and caches your live progression across Revenants, Heist City, Aura! TCG, and Myths &amp; Legends TCG — and lets you safely edit legal loadouts, cosmetics, decks, and profile settings straight back to Roblox DataStore.
-          </p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
-            <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #F45338;border-radius:12px;padding:12px;">
-              <div style="font-size:10px;font-weight:900;color:#F45338;letter-spacing:.1em;">01 &bull; AUTO-SYNC &amp; CACHE</div>
-              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">Instant Game Lookup</div>
-              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Sign in once — opening any game automatically loads and caches your live Roblox DataStore profile.</div>
-            </div>
-            <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #38BDF8;border-radius:12px;padding:12px;">
-              <div style="font-size:10px;font-weight:900;color:#38BDF8;letter-spacing:.1em;">02 &bull; LEGAL WEB EDITING</div>
-              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">Save Directly to Roblox</div>
-              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Customize loadouts, active garage vehicles, TCG decks, and unlocked cosmetics with strict legality checks.</div>
-            </div>
-            <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #FFB84D;border-radius:12px;padding:12px;">
-              <div style="font-size:10px;font-weight:900;color:#FFB84D;letter-spacing:.1em;">03 &bull; 4 CONNECTED WORLDS</div>
-              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">Unified Identity</div>
-              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Revenants, Heist City, Aura! TCG, and Myths &amp; Legends TCG each have a tailored Kessoku Companion panel.</div>
-            </div>
-            <div style="background:rgba(11,14,18,.65);border:1px solid rgba(255,255,255,.10);border-left:3px solid #34D399;border-radius:12px;padding:12px;">
-              <div style="font-size:10px;font-weight:900;color:#34D399;letter-spacing:.1em;">04 &bull; INSTANT LAUNCH</div>
-              <div style="font-size:14px;font-weight:900;color:#F5F3EE;margin:4px 0;">One-Click Roblox Join</div>
-              <div style="font-size:11.5px;color:#9AA4B2;line-height:1.4;">Verified OAuth 2.0 identity keeps your account safe with direct deep links back into each game.</div>
-            </div>
-          </div>
-        </div>
-        """
-    )
-
-
 def _render_auth_box(game_key: str, accent: str) -> None:
     user = st.session_state.get("roblox_user")
     if user:
@@ -313,39 +275,16 @@ def _render_auth_box(game_key: str, accent: str) -> None:
         "revenants": "Revenants",
         "heist_city": "Heist City",
         "aura_tcg": "Aura TCG",
-        "myth_tcg": "Myths & Legends TCG",
+        "myth_tcg": "Myths & Legends",
     }.get(game_key, "Home")
 
-    auth_copy = {
-        "revenants": (
-            "Kessoku Companion — Revenants",
-            "Authenticate with official Roblox OAuth 2.0 to automatically sync and cache your Revenants profile, inspect career K/D and all 3 loadouts, and save legal loadout & preference edits back to Roblox DataStore.",
-        ),
-        "aura_tcg": (
-            "Kessoku Companion — Aura! TCG",
-            "Authenticate with official Roblox OAuth 2.0 to automatically load and cache your Aura! TCG profile, owned card collection, and saved Roblox decks — and sync legal profile or deck updates directly back to Roblox.",
-        ),
-        "myth_tcg": (
-            "Kessoku Companion — Myths & Legends TCG",
-            "Authenticate with official Roblox OAuth 2.0 to automatically load and cache your Myths & Legends TCG profile, Civilizaciones collection, and career stats — and customize unlocked titles, banners, frames, and showcase cards live.",
-        ),
-        "heist_city": (
-            "Kessoku Companion — Heist City",
-            "Authenticate with official Roblox OAuth 2.0 to automatically load and cache your Heist City wallet, gang standing, and owned garage — and save legal alias, gang, active vehicle, and preference changes live.",
-        ),
-    }
-    title, desc = auth_copy.get(game_key, auth_copy["revenants"])
+    render_companion_benefits(game_key)
 
-    c1, c2 = st.columns([1.45, 0.95], gap="large")
+    c1, c2 = st.columns([1.45, 0.95], gap="large", vertical_alignment="center")
     with c1:
-        _html(
-            f"""
-            <div class="k-gadget" style="border-left:4px solid {accent};">
-              <div style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{accent};">KESSOKU COMPANION ACCESS</div>
-              <h3 style="margin:6px 0 6px;font-size:22px;font-weight:950;color:#F5F3EE;">{title}</h3>
-              <p style="margin:0;font-size:13px;color:#9AA4B2;line-height:1.5;">{desc}</p>
-            </div>
-            """
+        st.markdown(
+            "**Sign in with Roblox to see your own progress.** You sign in on Roblox, so we never see your password. "
+            "Just looking? Open the demo profile."
         )
     with c2:
         auth_url = get_roblox_auth_url(return_view=view_for_game)
@@ -625,8 +564,8 @@ def home_page() -> None:
                 set_route("Myths & Legends")
 
     # KESSOKU COMPANION SPOTLIGHT ON HOME
-    with section('kessoku_companion', "CONNECTED EXPERIENCE", "Kessoku Companion", "One Roblox OAuth 2.0 sign-in syncs, caches, and unlocks legal live editing across all four Kessoku Games worlds."):
-        _render_revenants_companion_showcase("#F45338")
+    with section('kessoku_companion', "CONNECTED EXPERIENCE", "Kessoku Companion", "Your games, between sessions: check your progress and get set up from your phone or computer."):
+        render_companion_overview()
 
     # Studio Principles
     with section('studio_principles', "KESSOKU GAMES", "Studio Principles", "Developing original Roblox experiences since 2022."):
@@ -938,7 +877,7 @@ def revenants_page() -> None:
         )
 
     # 6. Kessoku Companion — after the showcase, as on Aura! TCG.
-    with section('revenants_command_center', "KESSOKU COMPANION", "Revenants Command Center", "Connect your Roblox account to auto-sync career telemetry, edit unlocked loadouts, and save directly to Roblox DataStore."):
+    with section('revenants_command_center', "KESSOKU COMPANION", "Revenants Command Center", "Set up your loadouts and review your matches before you jump back in."):
         _render_auth_box("revenants", "#F45338")
 
 
@@ -1001,7 +940,7 @@ def heist_city_page() -> None:
     with section('choose_your_crew_combat_style', "FACTIONS & PLAYSTYLES", "Choose Your Crew & Combat Style", "Explore the 3 gang factions, 6 martial arts disciplines, 24 skills, and 60 city weapons."):
         render_heist_factions_and_playstyles("#FFB84D")
 
-    with section('heist_city_companion', "KESSOKU COMPANION", "Heist City Companion", "Auto-sync your live wallet, gang standing, owned garage, and legal profile settings."):
+    with section('heist_city_companion', "KESSOKU COMPANION", "Heist City Companion", "Check your cash, gang standing and garage before you hit the streets."):
         _render_auth_box("heist_city", "#FFB84D")
 
 
@@ -1277,9 +1216,9 @@ def aura_tcg_page() -> None:
                     """
                 )
 
-    with section('aura_tcg_companion', "KESSOKU COMPANION", "Aura! TCG Companion", "Auto-sync your Roblox collection, saved decks, and legal in-game profile settings."):
-        _render_auth_box("aura_tcg", "#F43F5E")
     render_aura_tcg()
+    with section('aura_tcg_companion', "KESSOKU COMPANION", "Aura! TCG Companion", "Build your next deck here and find it waiting in the game."):
+        _render_auth_box("aura_tcg", "#F43F5E")
 
 
 # ==================== PAGE: MYTHS & LEGENDS TCG ====================
@@ -1464,9 +1403,9 @@ def myth_tcg_page() -> None:
             with col:
                 _html(_render_myth_card_html(mc, large=False))
 
-    with section('myths_legends_companion', "KESSOKU COMPANION", "Myths & Legends TCG Companion", "Auto-sync your Civilizaciones collection, career stats, and unlocked profile cosmetics."):
-        _render_auth_box("myth_tcg", "#F59E0B")
     render_myth_tcg_viewer()
+    with section('myths_legends_companion', "KESSOKU COMPANION", "Myths & Legends TCG Companion", "Follow your duels, watch for free packs, and make your profile your own."):
+        _render_auth_box("myth_tcg", "#F59E0B")
 
 
 # ==================== LEGAL PAGES ====================

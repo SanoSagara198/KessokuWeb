@@ -441,7 +441,8 @@ class _AuraView:
                     st.session_state["deck_cards"] = counts
                     st.session_state["deck_name"] = str(d.get("name") or key)
                     st.session_state["deck_view_mode"] = "🃏 My Deck Gallery"
-                    st.toast(f"Loaded '{d.get('name') or key}' into the Deck Builder further down the page.")
+                    st.toast(f"Loaded '{d.get('name') or key}' into the Deck Builder above.")
+                    st.rerun()
 
         builder = st.session_state.get("deck_cards")
         if isinstance(builder, dict) and builder:
