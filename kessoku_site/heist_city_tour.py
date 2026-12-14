@@ -13,37 +13,42 @@ _DIR = Path(__file__).resolve().parents[1] / "static" / "catalog" / "heist_city"
 _BASE = "app/static/catalog/heist_city/landmarks"
 _VIEWER_JS = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"
 
+# slug: (title, built, architecture, about). Facts are about the real buildings.
 LANDMARKS = {
-    "catedral_laplata": "Catedral de La Plata",
-    "palacio_municipal": "Palacio Municipal",
-    "casa_de_gobierno": "Casa de Gobierno",
-    "legislatura": "Legislatura",
-    "teatro_argentino": "Teatro Argentino",
-    "pasaje_dardo_rocha": "Pasaje Dardo Rocha",
-    "museo_la_plata": "Museo de La Plata",
-    "estacion_la_plata": "Estación La Plata",
-    "estacion_provincial": "Estación Provincial",
-    "palacio_justicia": "Palacio de Justicia",
-    "palacio_educacion": "Palacio de Educación",
-    "palacio_campodonico": "Palacio Campodónico",
-    "palacio_lopez_merino": "Palacio López Merino",
-    "ministerio_seguridad": "Ministerio de Seguridad",
-    "ministerio_salud": "Ministerio de Salud",
-    "ministerio_infraestructura": "Ministerio de Infraestructura",
-    "banco_provincia": "Banco Provincia",
-    "banco_nacion": "Banco Nación",
-    "basilica_san_ponciano": "Basílica San Ponciano",
-    "colegio_nacional": "Colegio Nacional",
-    "coliseo_podesta": "Coliseo Podestá",
-    "club_universitario": "Club Universitario",
-    "estadio_maradona": "Estadio Diego A. Maradona",
-    "estadio_del_bosque": "Estadio del Bosque",
-    "planetario_observatorio": "Planetario y Observatorio",
-    "hospital_sor_maria_ludovica": "Hospital Sor María Ludovica",
-    "edificio_tres_pitones": "Edificio Tres Pitones",
-    "casa_curutchet": "Casa Curutchet",
-    "talleres_ferroviarios_tolosa": "Talleres de Tolosa",
-    "usina_hidraulica_saavedra": "Usina Saavedra",
+    "catedral_laplata": (
+        "Catedral de La Plata", "First stone 1884; towers completed around 2000", "Neo-Gothic",
+        "Pedro Benoit's design looks to the great Gothic cathedrals of Europe, such as Amiens and Cologne: "
+        "pointed arches, a rose window and tall spires, all in exposed brick."),
+    "palacio_municipal": (
+        "Palacio Municipal", "1880s", "German Renaissance",
+        "The city hall, designed by German architect Hubert Stier. It faces the cathedral across Plaza "
+        "Moreno, at the very centre of the city plan."),
+    "casa_de_gobierno": (
+        "Casa de Gobierno", "1880s", "Flemish Renaissance",
+        "Seat of the Buenos Aires provincial government, by Belgian architect Julio Dormal, with steep "
+        "slate roofs and a richly worked central block."),
+    "legislatura": (
+        "Legislatura", "1880s", "German Renaissance with a neoclassical portico",
+        "Home of the provincial legislature, from a design by the Hannover architects Heine and Hagemann."),
+    "museo_la_plata": (
+        "Museo de La Plata", "Opened in the 1880s", "Neoclassical",
+        "A natural history museum in the Paseo del Bosque, founded by Francisco P. Moreno. A columned "
+        "Greek-style entrance leads into long curved galleries."),
+    "estacion_la_plata": (
+        "Estación La Plata", "Opened 1906", "French-influenced academicism",
+        "The city's main railway terminus, known for its great dome and its long, symmetrical front."),
+    "estacion_provincial": (
+        "Estación Provincial", "Early 20th century", "Railway architecture in brick",
+        "Terminus of the old Provincial Railway in the Meridiano V neighbourhood. Trains no longer call; "
+        "the building is now a cultural centre."),
+    "palacio_educacion": (
+        "Palacio de Educación", "Founding-era institutional building", "Academic classicism",
+        "Offices of the province's education authority: an orderly, symmetrical palace in the style the "
+        "new capital chose for its public buildings."),
+    "estadio_maradona": (
+        "Estadio Diego A. Maradona", "Opened 2003; roof finished 2011", "Contemporary tensile structure",
+        "Roberto Ferreira's design joins two overlapping circles around the pitch under a light fabric "
+        "roof hung from masts and cables."),
 }
 
 _PAGE = """
@@ -62,14 +67,33 @@ button{font:inherit;color:#C6CFD9;background:#111821;border:1px solid rgba(255,2
 button img{width:100%;display:block}
 button span{display:block;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button[aria-pressed=true]{border-color:#FFB84D;color:#FFB84D}
+.story h3{margin:0 0 8px;font-size:21px;line-height:1.2}
+.story p{margin:0 0 10px;font-size:14px;line-height:1.5;color:#C6CFD9}
+.story h4{margin:16px 0 4px;font-size:17px;color:#FFB84D}
+.story dt{font-size:11px;font-weight:900;letter-spacing:.12em;color:#8d98a6}
+.story dd{margin:0 0 8px;font-size:14px}
+.story{padding:4px 2px 12px}
 @media (min-width:860px){
-  .wrap{display:grid;grid-template-columns:320px 1fr;gap:12px}
-  .stage{order:2;height:620px}
-  .strip{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-columns:auto;
+  .wrap{display:grid;grid-template-columns:230px 1fr;gap:12px}
+  .story{grid-column:1/-1}
+  .stage{order:3;height:620px}
+  .strip{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-columns:auto;
     align-content:start;height:622px;overflow-y:auto;overflow-x:hidden;padding:0 4px 0 0}
+}
+@media (min-width:1100px){
+  .wrap{grid-template-columns:260px 230px minmax(0,1fr)}
+  .story{grid-column:auto;height:622px;overflow-y:auto}
 }
 </style>
 <div class="wrap">
+<div class="story">
+  <h3>Discover these iconic places from La Plata</h3>
+  <p>A planned city, founded in 1882 by Dardo Rocha and laid out by Pedro Benoit: a square grid cut by
+  diagonals, with its public palaces built to impress. Heist City is modelled on it.</p>
+  <h4 id="title"></h4>
+  <dl><dt>BUILT</dt><dd id="built"></dd><dt>ARCHITECTURE</dt><dd id="style"></dd></dl>
+  <p id="about"></p>
+</div>
 <div class="stage">
   <model-viewer id="view" camera-controls touch-action="pan-y" interaction-prompt="none"
     shadow-intensity="1" shadow-softness="0.8" exposure="0.95" tone-mapping="neutral" auto-rotate auto-rotate-delay="4000" rotation-per-second="8deg" environment-image="neutral"></model-viewer>
@@ -92,7 +116,9 @@ setInterval(fit, 500);
 const base = "__BASE__", items = __ITEMS__;
 const view = document.getElementById("view"), strip = document.getElementById("strip");
 function show(i) {
-  const [slug, title, theta, phi] = items[i];
+  const [slug, title, built, style, about, theta, phi] = items[i];
+  for (const [id, text] of [["title", title], ["built", built], ["style", style], ["about", about]])
+    document.getElementById(id).textContent = text;
   view.cameraOrbit = `${theta}deg ${phi}deg auto`;
   view.alt = `3D model of ${title}`;
   view.poster = `${base}/${slug}.webp`;
@@ -115,7 +141,7 @@ customElements.whenDefined("model-viewer").then(() => show(0));
 
 def render_heist_city_tour() -> None:
     views = json.loads((_DIR / "views.json").read_text(encoding="utf-8"))
-    items = [[slug, title, *views[slug]] for slug, title in LANDMARKS.items()]
+    items = [[slug, *facts, *views[slug]] for slug, facts in LANDMARKS.items()]
     page = (_PAGE.replace("__JS__", _VIEWER_JS).replace("__BASE__", _BASE)
             .replace("__ITEMS__", json.dumps(items, ensure_ascii=False)))
     components.html(page, height=715)

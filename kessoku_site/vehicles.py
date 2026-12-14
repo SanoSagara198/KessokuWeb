@@ -108,8 +108,14 @@ h3{margin:4px 0 10px;font-size:30px;line-height:1.1;color:#F5F3EE}
 .car img{width:100%;height:84px;object-fit:contain}
 .car span{display:block;font-size:13px;font-weight:700;color:#F5F3EE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .none{padding:20px}
+.story{padding:4px 2px 12px}
+.story h3{font-size:21px;margin:0 0 8px}
+.story h4{margin:16px 0 6px;font-size:17px;color:#FFB84D}
+.story p{margin:0 0 10px;font-size:14px;line-height:1.5}
+.story b{color:#F5F3EE}
 @media (min-width:860px){
-  .wrap{display:grid;grid-template-columns:340px 1fr;gap:12px}
+  .wrap{display:grid;grid-template-columns:280px 1fr;gap:12px}
+  .story{grid-column:1/-1}
   .menu{display:flex;flex-direction:column;height:720px}
   .filters{margin:0 0 10px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:hidden;align-content:start;max-height:none;flex:1;min-height:0}
@@ -119,9 +125,21 @@ h3{margin:4px 0 10px;font-size:30px;line-height:1.1;color:#F5F3EE}
   .info .cls,.info h3,.info .chips,.info .pin{grid-column:1/-1}
   .pin{justify-self:start;margin-top:12px}
 }
+@media (min-width:1100px){
+  .wrap{grid-template-columns:250px 280px minmax(0,1fr)}
+  .story{grid-column:auto}
+}
 @media (max-width:859px){.show{grid-template-columns:1fr}.stage{min-height:240px}}
 </style>
 <div class="wrap">
+<div class="story">
+  <h3>Find the car that matches your style</h3>
+  <p>In Heist City your ride says who you are: a classic sedan, a muscle car, a pickup, a bus or a
+  Formula 1 machine. The one you want may not come cheap.</p>
+  <h4>Which path will you take?</h4>
+  <p><b>Earn it honestly.</b> Deliver packages, drive passengers and run errands until you can afford it.</p>
+  <p><b>Or take it.</b> Find it out on the streets and make it your own, if you can get away with it.</p>
+</div>
 <div class="menu">
 <div class="filters" id="filters"></div>
 <div class="grid" id="grid"></div>
