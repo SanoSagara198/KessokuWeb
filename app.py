@@ -20,6 +20,16 @@ from kessoku_site.navigation import header_css, render_game_tabs, render_home_bu
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
 from kessoku_site.myth_history import render_learn_history
 from kessoku_site.roblox_api import authored_weapons, load_live_catalogs
+from kessoku_site.seo import (
+    AURA_ROBLOX_URL,
+    MYTH_ROBLOX_URL,
+    REVENANTS_ROBLOX_URL,
+    ROBLOX_COMMUNITY_URL,
+    get_page_seo,
+    inject_seo_head,
+    resolve_route,
+    route_href,
+)
 from kessoku_site.studio_gadgets import (
     render_heist_factions_and_playstyles,
     render_revenants_armory_and_loadouts,
@@ -32,12 +42,15 @@ from kessoku_site.vehicles import render_heist_vehicle_showroom
 ROOT = Path(__file__).parent
 LOGO_PATH = ROOT / "assets" / "kessoku_logo.png"
 
+_INITIAL_ROUTE = resolve_route(st.query_params.get("view"))
+_INITIAL_SEO = get_page_seo(_INITIAL_ROUTE)
+
 st.set_page_config(
-    page_title="Kessoku Games — Revenants, Heist City, Aura TCG & Myths & Legends",
+    page_title=_INITIAL_SEO.title,
     page_icon=str(LOGO_PATH) if LOGO_PATH.is_file() else "K",
     layout="wide",
     initial_sidebar_state="collapsed",
-    menu_items={"About": "Kessoku Games — Independent Roblox Game Studio."},
+    menu_items={"About": "Kessoku Games — Independent Roblox Game Studio (Revenants, Heist City, Aura! TCG & Myths & Legends)."},
 )
 
 handle_oauth_flow()
@@ -165,32 +178,94 @@ def _render_kpis(items: list[tuple[str, str, str, str]]) -> None:
     st.markdown(f'<div class="k-kpi-grid">{"".join(cards)}</div>', unsafe_allow_html=True)
 
 
-def _render_footer() -> None:
+@st.cache_data(show_spinner=False)
+def _seo_stats() -> dict[str, int]:
+    catalogs = load_live_catalogs()
+    rev = catalogs.get("revenants", {})
+    hc = catalogs.get("heist_city", {})
+    aura = get_aura_stats()
+    myth_cards = load_myth_cards()
+    myth_civs = sum(1 for civ in CIV_THEME if any(c.get("civ") == civ for c in myth_cards))
+    return {
+        "rev_operators": len(rev.get("operators", [])),
+        "rev_weapons": len(authored_weapons(rev)),
+        "hc_vehicles": len(hc.get("vehicles", [])),
+        "hc_skills": len(hc.get("skills", [])),
+        "hc_martial": len(hc.get("martial_styles", [])),
+        "aura_total": int(aura.get("total", 0)),
+        "myth_total": len(myth_cards),
+        "myth_civs": myth_civs,
+    }
+
+
+def _render_breadcrumbs(current_view: str, label: str) -> None:
+    if current_view == "Home":
+        return
+    st.html(
+        f"""
+        <nav class="k-breadcrumbs" aria-label="Breadcrumb">
+          <a href="{route_href('Home')}" target="_self">Home</a>
+          <span class="k-crumb-sep" aria-hidden="true">/</span>
+          <span aria-current="page">{html.escape(label)}</span>
+        </nav>
+        """
+    )
+
+
+def _render_footer(current_view: str = "Home") -> None:
     uri = _logo_data_uri()
     mini_logo = (
-        f'<img src="{uri}" style="width:24px;height:24px;border-radius:6px;vertical-align:middle;margin-right:8px;" alt="KSSK"/>'
+        f'<img src="{uri}" style="width:26px;height:26px;border-radius:7px;" alt="Kessoku Games logo" width="26" height="26"/>'
         if uri
         else ""
     )
-    _html(
+
+    def _nav_link(route: str, text: str) -> str:
+        cur = ' aria-current="page"' if current_view == route else ""
+        return f'<li><a href="{route_href(route)}" target="_self"{cur}>{html.escape(text)}</a></li>'
+
+    site_links = "".join(
+        [
+            _nav_link("Home", "Home"),
+            _nav_link("Revenants", "Revenants"),
+            _nav_link("Heist City", "Heist City"),
+            _nav_link("Aura TCG", "Aura! TCG"),
+            _nav_link("Myths & Legends", "Myths & Legends"),
+        ]
+    )
+    legal_links = "".join(
+        [
+            f'<li><a href="{ROBLOX_COMMUNITY_URL}" target="_blank" rel="noopener">Roblox Community</a></li>',
+            f'<li><a href="{REVENANTS_ROBLOX_URL}" target="_blank" rel="noopener">Play Revenants</a></li>',
+            f'<li><a href="{AURA_ROBLOX_URL}" target="_blank" rel="noopener">Play Aura! TCG</a></li>',
+            f'<li><a href="{MYTH_ROBLOX_URL}" target="_blank" rel="noopener">Play Myths &amp; Legends</a></li>',
+            _nav_link("Privacy", "Privacy"),
+            _nav_link("Terms", "Terms"),
+            '<li><a href="./app/static/sitemap.xml" target="_blank" rel="noopener">Sitemap</a></li>',
+        ]
+    )
+    st.html(
         f"""
-        <div class="k-footer">
-          <div>{mini_logo}<strong>KESSOKU GAMES</strong></div>
-          <div>
-            <a href="?view=Privacy" target="_self" style="margin-right:16px;text-decoration:none;color:#9AA4B2;">PRIVACY</a>
-            <a href="?view=Terms" target="_self" style="text-decoration:none;color:#9AA4B2;">TERMS</a>
+        <footer class="k-footer" role="contentinfo">
+          <div class="k-footer-brand">
+            <div class="k-footer-brand-row">{mini_logo}<span>KESSOKU GAMES</span></div>
+            <p class="k-footer-desc">Independent Roblox game studio since 2022. Original worlds, zero paywalls, and unified Kessoku Companion OAuth 2.0 sync.</p>
           </div>
-        </div>
+          <nav aria-label="Kessoku Games pages">
+            <div class="k-footer-col-title">Worlds &amp; Studio</div>
+            <ul class="k-footer-links">{site_links}</ul>
+          </nav>
+          <nav aria-label="Roblox and policies">
+            <div class="k-footer-col-title">Roblox &amp; Legal</div>
+            <ul class="k-footer-links">{legal_links}</ul>
+          </nav>
+        </footer>
         """
     )
 
 
 def route_from_query() -> str:
-    route = st.query_params.get("view", "Home")
-    if route in {"Super Soldiers", "Battle Builds", "Kessoku Companion"}:
-        route = "Revenants"
-    valid = {"Home", "Revenants", "Heist City", "Aura TCG", "Myths & Legends", "Privacy", "Terms"}
-    return route if route in valid else "Home"
+    return resolve_route(st.query_params.get("view"))
 
 
 def set_route(route: str) -> None:
@@ -328,12 +403,12 @@ def home_page() -> None:
         else ""
     )
 
-    operator_art = [operator_image(op["name"]) for op in rev.get("operators", [])]
-    vehicle_art = [vehicle_image(car["id"]) for car in hc.get("vehicles", [])]
+    operator_art = [(operator_image(op["name"]), f"Revenants operator {op['name']}") for op in rev.get("operators", [])]
+    vehicle_art = [(vehicle_image(car["id"]), f"Heist City vehicle {car.get('name', car['id'])}") for car in hc.get("vehicles", [])]
     def photo_strip(images):
         return '<div class="home-game-art home-game-photos">' + "".join(
-            f'<img src="{html.escape(src, quote=True)}" alt="" loading="lazy">'
-            for src in [image for image in images if image][:3]
+            f'<img src="{html.escape(src, quote=True)}" alt="{html.escape(alt, quote=True)}" loading="lazy">'
+            for src, alt in [(image, label) for image, label in images if image][:3]
         ) + "</div>"
 
     land_ids = ("L-W", "L-U", "L-B", "L-R", "L-G")
@@ -441,6 +516,7 @@ def home_page() -> None:
         <div class="k-hero" style="--hero-accent:#F45338;">
           <div class="k-hero-glow"></div>
           <div>
+            <div class="k-hero-bar">KESSOKU GAMES &bull; INDEPENDENT ROBLOX STUDIO</div>
             <h1 class="k-display">WE BUILD THE GAMES<br>WE WANT TO PLAY</h1>
             <p class="k-lede">Only in Roblox.</p>
             <div class="k-hero-badges">
@@ -608,13 +684,13 @@ def home_page() -> None:
           <div class="k-hero-glow"></div>
           <div>
             <div class="k-hero-bar">KESSOKU GAMES &bull; ROBLOX COMMUNITY</div>
-            <h2 style="margin:8px 0 10px;font-size:28px;font-weight:950;color:#F5F3EE;">Join the Kessoku Games Community</h2>
+            <h3 style="margin:8px 0 10px;font-size:28px;font-weight:950;color:#F5F3EE;">Join the Kessoku Games Community</h3>
             <p class="k-lede" style="margin-bottom:0;">
               Every playtest, balance suggestion, decklist, and bug report helps us build better games. Join our official Roblox group to stay connected, share feedback, and be part of what comes next.
             </p>
           </div>
           <div style="display:flex;align-items:center;justify-content:flex-end;">
-            <a href="https://www.roblox.com/communities/35351759/Kessoku-Games" target="_blank" style="display:inline-block;text-align:center;padding:14px 24px;border-radius:12px;background:#38BDF8;color:#0B0E12;font-weight:950;font-size:13px;letter-spacing:.08em;text-decoration:none;white-space:nowrap;">
+            <a href="https://www.roblox.com/communities/35351759/Kessoku-Games" target="_blank" rel="noopener" style="display:inline-block;text-align:center;padding:14px 24px;border-radius:12px;background:#38BDF8;color:#0B0E12;font-weight:950;font-size:13px;letter-spacing:.08em;text-decoration:none;white-space:nowrap;">
               JOIN ROBLOX COMMUNITY ↗
             </a>
           </div>
@@ -1123,7 +1199,7 @@ def aura_tcg_page() -> None:
               <span class="k-badge"><strong>7-CARD</strong> OPENING HAND</span>
             </div>
             <div class="k-cta-row">
-            <a class="aura-hero-cta" href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank">
+            <a class="aura-hero-cta" href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank" rel="noopener">
               PLAY AURA! TCG ON ROBLOX ↗
             </a>
             <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
@@ -1300,7 +1376,7 @@ def myth_tcg_page() -> None:
               <span class="k-badge"><strong>FIRST TO 3</strong> POINTS</span>
             </div>
             <div class="k-cta-row" style="margin-top:1.5rem;">
-              <a href="https://www.roblox.com/games/102297758969472" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0B0E12;font-weight:950;font-size:13px;letter-spacing:.1em;text-decoration:none;box-shadow:0 12px 30px rgba(245,158,11,.35);">
+              <a href="https://www.roblox.com/games/102297758969472" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0B0E12;font-weight:950;font-size:13px;letter-spacing:.1em;text-decoration:none;box-shadow:0 12px 30px rgba(245,158,11,.35);">
                 PLAY MYTHS &amp; LEGENDS ON ROBLOX ↗
               </a>
               <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
@@ -1415,20 +1491,41 @@ def myth_tcg_page() -> None:
 # ==================== LEGAL PAGES ====================
 
 def privacy_page() -> None:
-    st.markdown("## Privacy Policy — Kessoku Games")
+    st.markdown("# Privacy Policy — Kessoku Games")
     st.markdown(
-        "Kessoku Games uses official Roblox OAuth 2.0 solely to display your player profile and in-game progression inside the companion view. "
-        "We do not collect passwords, sell data, or track users outside active session state."
+        "Kessoku Games builds independent Roblox experiences — **Revenants**, **Heist City**, **Aura! TCG**, "
+        "and **Myths & Legends TCG** — along with the **Kessoku Companion** web hub.\n\n"
+        "### Roblox OAuth 2.0 & Open Cloud Data\n"
+        "- We use official Roblox OAuth 2.0 (`openid`, `profile`) solely to verify your Roblox User ID, display name, "
+        "username, and public avatar thumbnail inside your active session.\n"
+        "- When signed in, Kessoku Companion reads and saves only authorized in-game progression (loadouts, garage "
+        "selections, saved decks, and unlocked cosmetics) through Roblox Open Cloud DataStore APIs.\n"
+        "- We never collect passwords, email addresses, payment details, or real-world personal contact data.\n\n"
+        "### Session-Only Handling & Your Rights\n"
+        "- Authentication tokens and profile caches stay inside temporary encrypted session state and are cleared when "
+        "you sign out or end your browser session.\n"
+        "- We do not sell data, run third-party ad trackers, or track activity across external websites.\n"
+        "- You can revoke authorization at any time in Roblox Account Settings → Security → Authorized Apps.\n"
+        "- Kessoku Games complies with COPPA and restricts retrieved account identifiers to Roblox's official OAuth flow."
     )
     if st.button("← Back to Home"):
         set_route("Home")
 
 
 def terms_page() -> None:
-    st.markdown("## Terms of Use — Kessoku Games")
+    st.markdown("# Terms of Use — Kessoku Games")
     st.markdown(
-        "This website is the official portfolio and companion hub for Kessoku Games (Revenants, Heist City, Aura! TCG, and Myths & Legends TCG). "
-        "All game assets, rosters, and card catalogs reflect active development builds on Roblox."
+        "This website is the official studio portfolio, interactive catalog, and Kessoku Companion hub for "
+        "**Kessoku Games** (**Revenants**, **Heist City**, **Aura! TCG**, and **Myths & Legends TCG**).\n\n"
+        "### Independent Studio & Roblox Compliance\n"
+        "- Kessoku Games is an independent developer studio and is not sponsored, endorsed, or administered by Roblox Corporation.\n"
+        "- All visitors and companion users must comply with Roblox Terms of Use and Roblox Community Standards.\n\n"
+        "### Fair Play & In-Game Catalogs\n"
+        "- Kessoku Games does not sell virtual items, currencies, or gameplay advantages for real-world currency on this website.\n"
+        "- Operator stats, weapon values, vehicle specs, and card databases reflect active development builds on Roblox "
+        "and may be tuned for competitive balance.\n"
+        "- Connecting a Roblox account via OAuth 2.0 is optional; all public game showcases, card viewers, and interactive "
+        "planners remain accessible without signing in."
     )
     if st.button("← Back to Home"):
         set_route("Home")
@@ -1437,7 +1534,10 @@ def terms_page() -> None:
 # ==================== MAIN ROUTER ====================
 
 current_view = route_from_query()
+page_seo = get_page_seo(current_view, _seo_stats())
+inject_seo_head(page_seo)
 _render_topbar(current_view)
+_render_breadcrumbs(current_view, page_seo.breadcrumb_label)
 previous_view = st.session_state.get("_scroll_route")
 st.session_state["_scroll_route"] = current_view
 if previous_view is not None and previous_view != current_view:
@@ -1481,4 +1581,4 @@ else:
     else:
         home_page()
 
-_render_footer()
+_render_footer(current_view)

@@ -280,11 +280,44 @@ a{{color:inherit;}}
 .k-loop-title{{font-size:1.05rem; font-weight:900; color:#F5F3EE; margin:.35rem 0 .25rem;}}
 .k-loop-desc{{font-size:.74rem; color:var(--muted); line-height:1.4;}}
 
-/* Footer */
+/* Breadcrumbs & Semantic Footer */
+.k-breadcrumbs{{
+  display:flex; align-items:center; flex-wrap:wrap; gap:.45rem;
+  margin:0 0 .75rem .15rem; font-size:.72rem; font-weight:750;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--muted);
+}}
+.k-breadcrumbs a{{
+  color:#C6CFD9; text-decoration:none; transition:color .15s ease;
+}}
+.k-breadcrumbs a:hover, .k-breadcrumbs a:focus-visible{{
+  color:var(--theme-accent); text-decoration:underline;
+}}
+.k-breadcrumbs .k-crumb-sep{{ opacity:.45; }}
+.k-breadcrumbs [aria-current="page"]{{ color:#F5F3EE; }}
+
 .k-footer{{
-  margin-top:3.5rem; padding:1.6rem 0 .6rem; border-top:1px solid var(--line);
-  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
-  gap:1rem; color:var(--muted); font-size:.74rem; letter-spacing:.06em;
+  margin-top:3.5rem; padding:2rem 0 .9rem; border-top:1px solid var(--line);
+  display:grid; grid-template-columns:minmax(220px,1.25fr) repeat(2,minmax(160px,1fr));
+  gap:1.5rem 2rem; align-items:start; color:var(--muted); font-size:.76rem;
+}}
+.k-footer-brand{{ display:flex; flex-direction:column; gap:.55rem; }}
+.k-footer-brand-row{{ display:flex; align-items:center; gap:.55rem; color:#F5F3EE; letter-spacing:.14em; font-weight:900; }}
+.k-footer-desc{{ margin:0; font-size:.78rem; line-height:1.55; color:var(--muted); max-width:38ch; }}
+.k-footer-col-title{{
+  font-size:.66rem; font-weight:900; letter-spacing:.16em; text-transform:uppercase;
+  color:#C6CFD9; margin:0 0 .6rem;
+}}
+.k-footer-links{{
+  list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:.45rem 1rem;
+}}
+.k-footer-links a{{
+  color:#9AA4B2; text-decoration:none; font-weight:650; letter-spacing:.04em;
+  transition:color .15s ease;
+}}
+.k-footer-links a:hover, .k-footer-links a:focus-visible{{ color:#F5F3EE; text-decoration:underline; }}
+.k-footer-links a[aria-current="page"]{{ color:var(--theme-accent); }}
+@media(max-width:760px){{
+  .k-footer{{ grid-template-columns:1fr; gap:1.25rem; }}
 }}
 
 /* Streamlit Native Overrides */
