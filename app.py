@@ -19,6 +19,7 @@ from kessoku_site.learn import anchor as learn_anchor, render_learn_to_play
 from kessoku_site.navigation import header_css, render_game_tabs, render_home_button, render_mobile_menu
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
 from kessoku_site.myth_history import render_learn_history
+from kessoku_site.aura_world import render_world_intro, render_world_regions
 from kessoku_site.roblox_api import authored_weapons, load_live_catalogs
 from kessoku_site.seo import (
     AURA_ROBLOX_URL,
@@ -1202,6 +1203,7 @@ def aura_tcg_page() -> None:
             <a class="aura-hero-cta" href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank" rel="noopener">
               PLAY AURA! TCG ON ROBLOX ↗
             </a>
+            <a class="k-learn-link" href="#world-of-aura">THE WORLD OF AURA ↓</a>
             <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
             </div>
           </div>
@@ -1243,6 +1245,11 @@ def aura_tcg_page() -> None:
         if row is None:
             return ""
         return render_card_html(row, False, f"learn_{card_id}", compact=True, show_inspect=False)
+
+    learn_anchor("world-of-aura")
+    _render_section_head("THE WORLD OF AURA", "Five Energies, One World", "How the universe began, and the lands its duelists come from.")
+    render_world_intro()
+    render_world_regions(df_aura)
 
     learn_anchor("learn-to-play")
     _render_section_head("LEARN TO PLAY", "Your First Duel", "Six short lessons, from winning a duel to reading a fight.")
