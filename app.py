@@ -16,7 +16,7 @@ from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, logout_use
 from kessoku_site.companion import render_player_companion, render_tcg_companion
 from kessoku_site.heist_companion import render_heist_companion
 from kessoku_site.companion_copy import render_companion_benefits, render_companion_overview
-from kessoku_site.sections import section
+from kessoku_site.sections import heading, section
 from kessoku_site.learn import anchor as learn_anchor, render_learn_to_play
 from kessoku_site.navigation import header_css, render_game_tabs, render_home_button, render_mobile_menu
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
@@ -455,167 +455,166 @@ def home_page() -> None:
     )
 
     # 4-GAME PORTFOLIO (2x2 BIG VISUAL CARDS)
-    with section('our_games', "", "OUR GAMES"):
+    heading("", "OUR GAMES")
 
-        r1_c1, r1_c2 = st.columns(2, gap="medium")
-        with r1_c1, st.container(key="home-tile-rev"):
-            _html(
-                f"""
-                <div class="k-game-card" style="--accent:#F45338;--soft:rgba(244,83,56,.14);">
-                  <div class="k-game-orb"></div>
-                  <div>
-                    <div class="k-game-top">
-                      <span>5V5 TACTICAL SHOOTER</span>
-                      <span class="k-status-pill">PLAYABLE ALPHA</span>
-                    </div>
-                    <h3 class="k-game-title">REVENANTS</h3>
-                    <div class="k-game-tag">Accessible controls. Competitive depth.</div>
-                    <p class="k-game-copy">4-minute 5v5 top-down battles, directional firing cone, 3 adaptive loadouts, physics cover, 10-floor Zombie Descent, and Kessoku Companion live sync.</p>
-                  </div>
-                  {photo_strip(operator_art)}
-                  <div class="k-game-metrics">
-                    <span class="k-chip">5v5 PVP</span>
-                    <span class="k-chip">15 OPERATORS</span>
-                    <span class="k-chip">{len(authored_weapons(rev))} WEAPONS</span>
-                    <span class="k-chip">KESSOKU COMPANION</span>
-                  </div>
-                </div>
-                """
-            )
-            if st.button("Open Revenants", key="home_tile_rev", width="stretch"):
-                set_route("Revenants")
-
-        with r1_c2, st.container(key="home-tile-heist"):
-            _html(
-                f"""
-                <div class="k-game-card" style="--accent:#FFB84D;--soft:rgba(255,184,77,.14);">
-                  <div class="k-game-orb"></div>
-                  <div>
-                    <div class="k-game-top">
-                      <span>SYSTEMIC OPEN WORLD</span>
-                      <span class="k-status-pill">UNDER DEVELOPMENT</span>
-                    </div>
-                    <h3 class="k-game-title">HEIST CITY</h3>
-                    <div class="k-game-tag">Every street takes a side.</div>
-                    <p class="k-game-copy">Drive 71 authored vehicles, master 6 martial arts disciplines, specialize across 24 skills, and run jobs for Dark Eye, Blindsight, or Obsessives.</p>
-                  </div>
-                  {photo_strip(vehicle_art)}
-                  <div class="k-game-metrics">
-                    <span class="k-chip">71 CARS</span>
-                    <span class="k-chip">3 FACTIONS</span>
-                    <span class="k-chip">6 MARTIAL ARTS</span>
-                    <span class="k-chip">24 SKILLS</span>
-                  </div>
-                </div>
-                """
-            )
-            if st.button("Open Heist City", key="home_tile_heist", width="stretch"):
-                set_route("Heist City")
-
-        st.markdown("<div style='height:14px'></div>", unsafe_allow_html=True)
-
-        r2_c1, r2_c2 = st.columns(2, gap="medium")
-        with r2_c1, st.container(key="home-tile-aura"):
-            _html(
-                f"""
-                <div class="k-game-card" style="--accent:#F43F5E;--soft:rgba(244,63,94,.14);">
-                  <div class="k-game-orb"></div>
-                  <div>
-                    <div class="k-game-top">
-                      <span>COMIC TRADING CARD GAME</span>
-                      <span class="k-status-pill">PLAYABLE ALPHA</span>
-                    </div>
-                    <h3 class="k-game-title">AURA! TCG</h3>
-                    <div class="k-game-tag">Every draw shifts momentum.</div>
-                    <p class="k-game-copy">Build 40–200 card decks across {aura['total']:,} full-art cards in Alpha, Beta, and Delta sets with Energy curves, opening-hand testing, and Roblox Luau export.</p>
-                  </div>
-                  {land_art}
-                  <div class="k-game-metrics">
-                    <span class="k-chip">{aura['total']:,} FULL-ART CARDS</span>
-                    <span class="k-chip">5 ENERGY COLORS</span>
-                    <span class="k-chip">DECK EDITOR</span>
-                    <span class="k-chip">HAND SIM</span>
-                  </div>
-                </div>
-                """
-            )
-            if st.button("Open Aura TCG", key="home_tile_aura", width="stretch"):
-                set_route("Aura TCG")
-
-        with r2_c2, st.container(key="home-tile-myth"):
-            _html(
-                f"""
-                <div class="k-game-card" style="--accent:#F59E0B;--soft:rgba(245,158,11,.14);">
-                  <div class="k-game-orb"></div>
-                  <div>
-                    <div class="k-game-top">
-                      <span>MYTHOLOGICAL CARD BATTLER</span>
-                      <span class="k-status-pill">PLAYABLE ALPHA</span>
-                    </div>
-                    <h3 class="k-game-title">MYTHS &amp; LEGENDS TCG</h3>
-                    <div class="k-game-tag">Sixteen civilizations. One tactical arena.</div>
-                    <p class="k-game-copy">Fast 20-card tactical duels: {len(myth_cards):,} cards from Greece, Rome, Persia and Mesopotamia, with 18 attack types, evolutions, and Unique Relics.</p>
-                  </div>
-                  {myth_art}
-                  <div class="k-game-metrics">
-                    <span class="k-chip">{len(myth_cards):,} CARDS</span>
-                    <span class="k-chip">4 CIVILIZATIONS</span>
-                    <span class="k-chip">20-CARD DECKS</span>
-                    <span class="k-chip">FIRST TO 3 PTS</span>
-                  </div>
-                </div>
-                """
-            )
-            if st.button("Open Myths & Legends TCG", key="home_tile_myth", width="stretch"):
-                set_route("Myths & Legends")
-
-    # KESSOKU COMPANION SPOTLIGHT ON HOME
-    with section('kessoku_companion', "CONNECTED EXPERIENCE", "Kessoku Companion", "Your games, between sessions: check your progress and get set up from your phone or computer."):
-        render_companion_overview()
-
-    # Studio Principles
-    with section('studio_principles', "KESSOKU GAMES", "Studio Principles", "Developing original Roblox experiences since 2022."):
-
-        t1, t2, t3, t4 = st.columns(4, gap="medium")
-        studio_cards = [
-            ("#F45338", "ENGINEERING", "Systems & Netcode", "Gameplay engineering, Luau architecture, multiplayer systems, persistence & technical production."),
-            ("#FFB84D", "DESIGN & UX", "Combat & Worldcraft", "Game design, combat balance, playtesting, user experience & interface direction."),
-            ("#34D399", "FAIR PLAY", "No Power Locks", "No rarity power locks. Every operator, weapon, and upgrade is earnable through gameplay."),
-            ("#38BDF8", "SAFE BY DESIGN", "Respectful Play", "Clean atmospheric presentation, minimal stylized UI feedback, built for competitive integrity."),
-        ]
-        for col, (c_hex, kicker, title, desc) in zip((t1, t2, t3, t4), studio_cards):
-            with col:
-                _html(
-                    f"""
-                    <div class="k-accent-card" style="--accent:{c_hex};">
-                      <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{c_hex};">{kicker}</div>
-                      <h3 style="margin:6px 0 6px;font-size:22px;font-weight:950;color:#F5F3EE;">{title}</h3>
-                      <p style="margin:0;font-size:12px;color:#9AA4B2;line-height:1.5;">{desc}</p>
-                    </div>
-                    """
-                )
-
-    # Community Section
-    with section('built_together_with_our_players', "COMMUNITY", "Built Together With Our Players", "Our community is the heart of Kessoku Games — your feedback, matches, and ideas shape every update."):
+    r1_c1, r1_c2 = st.columns(2, gap="medium")
+    with r1_c1, st.container(key="home-tile-rev"):
         _html(
-            """
-            <div class="k-hero" style="--hero-accent:#38BDF8;padding:26px 28px;margin-top:4px;">
-              <div class="k-hero-glow"></div>
+            f"""
+            <div class="k-game-card" style="--accent:#F45338;--soft:rgba(244,83,56,.14);">
+              <div class="k-game-orb"></div>
               <div>
-                <div class="k-hero-bar">KESSOKU GAMES &bull; ROBLOX COMMUNITY</div>
-                <h3 style="margin:8px 0 10px;font-size:28px;font-weight:950;color:#F5F3EE;">Join the Kessoku Games Community</h3>
-                <p class="k-lede" style="margin-bottom:0;">
-                  Every playtest, balance suggestion, decklist, and bug report helps us build better games. Join our official Roblox group to stay connected, share feedback, and be part of what comes next.
-                </p>
+                <div class="k-game-top">
+                  <span>5V5 TACTICAL SHOOTER</span>
+                  <span class="k-status-pill">PLAYABLE ALPHA</span>
+                </div>
+                <h3 class="k-game-title">REVENANTS</h3>
+                <div class="k-game-tag">Accessible controls. Competitive depth.</div>
+                <p class="k-game-copy">4-minute 5v5 top-down battles, directional firing cone, 3 adaptive loadouts, physics cover, 10-floor Zombie Descent, and Kessoku Companion live sync.</p>
               </div>
-              <div style="display:flex;align-items:center;justify-content:flex-end;">
-                <a href="https://www.roblox.com/communities/35351759/Kessoku-Games" target="_blank" rel="noopener" style="display:inline-block;text-align:center;padding:14px 24px;border-radius:12px;background:#38BDF8;color:#0B0E12;font-weight:950;font-size:13px;letter-spacing:.08em;text-decoration:none;white-space:nowrap;">
-                  JOIN ROBLOX COMMUNITY ↗
-                </a>
+              {photo_strip(operator_art)}
+              <div class="k-game-metrics">
+                <span class="k-chip">5v5 PVP</span>
+                <span class="k-chip">15 OPERATORS</span>
+                <span class="k-chip">{len(authored_weapons(rev))} WEAPONS</span>
+                <span class="k-chip">KESSOKU COMPANION</span>
               </div>
             </div>
             """
         )
+        if st.button("Open Revenants", key="home_tile_rev", width="stretch"):
+            set_route("Revenants")
+
+    with r1_c2, st.container(key="home-tile-heist"):
+        _html(
+            f"""
+            <div class="k-game-card" style="--accent:#FFB84D;--soft:rgba(255,184,77,.14);">
+              <div class="k-game-orb"></div>
+              <div>
+                <div class="k-game-top">
+                  <span>SYSTEMIC OPEN WORLD</span>
+                  <span class="k-status-pill">UNDER DEVELOPMENT</span>
+                </div>
+                <h3 class="k-game-title">HEIST CITY</h3>
+                <div class="k-game-tag">Every street takes a side.</div>
+                <p class="k-game-copy">Drive 71 authored vehicles, master 6 martial arts disciplines, specialize across 24 skills, and run jobs for Dark Eye, Blindsight, or Obsessives.</p>
+              </div>
+              {photo_strip(vehicle_art)}
+              <div class="k-game-metrics">
+                <span class="k-chip">71 CARS</span>
+                <span class="k-chip">3 FACTIONS</span>
+                <span class="k-chip">6 MARTIAL ARTS</span>
+                <span class="k-chip">24 SKILLS</span>
+              </div>
+            </div>
+            """
+        )
+        if st.button("Open Heist City", key="home_tile_heist", width="stretch"):
+            set_route("Heist City")
+
+    st.markdown("<div style='height:14px'></div>", unsafe_allow_html=True)
+
+    r2_c1, r2_c2 = st.columns(2, gap="medium")
+    with r2_c1, st.container(key="home-tile-aura"):
+        _html(
+            f"""
+            <div class="k-game-card" style="--accent:#F43F5E;--soft:rgba(244,63,94,.14);">
+              <div class="k-game-orb"></div>
+              <div>
+                <div class="k-game-top">
+                  <span>COMIC TRADING CARD GAME</span>
+                  <span class="k-status-pill">PLAYABLE ALPHA</span>
+                </div>
+                <h3 class="k-game-title">AURA! TCG</h3>
+                <div class="k-game-tag">Every draw shifts momentum.</div>
+                <p class="k-game-copy">Build 40–200 card decks across {aura['total']:,} full-art cards in Alpha, Beta, and Delta sets with Energy curves, opening-hand testing, and Roblox Luau export.</p>
+              </div>
+              {land_art}
+              <div class="k-game-metrics">
+                <span class="k-chip">{aura['total']:,} FULL-ART CARDS</span>
+                <span class="k-chip">5 ENERGY COLORS</span>
+                <span class="k-chip">DECK EDITOR</span>
+                <span class="k-chip">HAND SIM</span>
+              </div>
+            </div>
+            """
+        )
+        if st.button("Open Aura TCG", key="home_tile_aura", width="stretch"):
+            set_route("Aura TCG")
+
+    with r2_c2, st.container(key="home-tile-myth"):
+        _html(
+            f"""
+            <div class="k-game-card" style="--accent:#F59E0B;--soft:rgba(245,158,11,.14);">
+              <div class="k-game-orb"></div>
+              <div>
+                <div class="k-game-top">
+                  <span>MYTHOLOGICAL CARD BATTLER</span>
+                  <span class="k-status-pill">PLAYABLE ALPHA</span>
+                </div>
+                <h3 class="k-game-title">MYTHS &amp; LEGENDS TCG</h3>
+                <div class="k-game-tag">Sixteen civilizations. One tactical arena.</div>
+                <p class="k-game-copy">Fast 20-card tactical duels: {len(myth_cards):,} cards from Greece, Rome, Persia and Mesopotamia, with 18 attack types, evolutions, and Unique Relics.</p>
+              </div>
+              {myth_art}
+              <div class="k-game-metrics">
+                <span class="k-chip">{len(myth_cards):,} CARDS</span>
+                <span class="k-chip">4 CIVILIZATIONS</span>
+                <span class="k-chip">20-CARD DECKS</span>
+                <span class="k-chip">FIRST TO 3 PTS</span>
+              </div>
+            </div>
+            """
+        )
+        if st.button("Open Myths & Legends TCG", key="home_tile_myth", width="stretch"):
+            set_route("Myths & Legends")
+
+    # KESSOKU COMPANION SPOTLIGHT ON HOME
+    heading("CONNECTED EXPERIENCE", "Kessoku Companion", "Your games, between sessions: check your progress and get set up from your phone or computer.")
+    render_companion_overview()
+
+    # Studio Principles
+    heading("KESSOKU GAMES", "What You Can Expect", "Four things we care about in every game we make, since 2022.")
+
+    t1, t2, t3, t4 = st.columns(4, gap="medium")
+    studio_cards = [
+        ("#F45338", "BUILT TO LAST", "Your Progress Matters", "We build the multiplayer and saving behind each game ourselves, so what you earn stays yours to play with."),
+        ("#FFB84D", "MADE TO BE PLAYED", "Easy to Start, Deep to Master", "Clear rules from your first match, with plenty of room to get better. We keep tuning balance through playtests."),
+        ("#34D399", "FAIR PLAY", "Earned by Playing", "No rarity power locks. Every operator, weapon, and upgrade is earnable through gameplay."),
+        ("#38BDF8", "RESPECT", "Skill Comes First", "Stylized action that is easy to read, and competition designed to reward how you play."),
+    ]
+    for col, (c_hex, kicker, title, desc) in zip((t1, t2, t3, t4), studio_cards):
+        with col:
+            _html(
+                f"""
+                <div class="k-accent-card" style="--accent:{c_hex};">
+                  <div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:{c_hex};">{kicker}</div>
+                  <h3 style="margin:6px 0 6px;font-size:22px;font-weight:950;color:#F5F3EE;">{title}</h3>
+                  <p style="margin:0;font-size:12px;color:#9AA4B2;line-height:1.5;">{desc}</p>
+                </div>
+                """
+            )
+
+    # Community Section
+    _html(
+        """
+        <div class="k-hero" style="--hero-accent:#38BDF8;padding:26px 28px;margin-top:28px;">
+          <div class="k-hero-glow"></div>
+          <div>
+            <div class="k-hero-bar">KESSOKU GAMES &bull; ROBLOX COMMUNITY</div>
+            <h3 style="margin:8px 0 10px;font-size:28px;font-weight:950;color:#F5F3EE;">Join the Kessoku Games Community</h3>
+            <p class="k-lede" style="margin-bottom:0;">
+              Every playtest, balance suggestion, decklist, and bug report helps us build better games. Join our official Roblox group to stay connected, share feedback, and be part of what comes next.
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:flex-end;">
+            <a href="https://www.roblox.com/communities/35351759/Kessoku-Games" target="_blank" rel="noopener" style="display:inline-block;text-align:center;padding:14px 24px;border-radius:12px;background:#38BDF8;color:#0B0E12;font-weight:950;font-size:13px;letter-spacing:.08em;text-decoration:none;white-space:nowrap;">
+              JOIN ROBLOX COMMUNITY ↗
+            </a>
+          </div>
+        </div>
+        """
+    )
 
 
 # ==================== PAGE: REVENANTS ====================

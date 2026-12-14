@@ -28,3 +28,10 @@ def section(key: str, kicker: str, title: str, subtitle: str = ""):
     if subtitle:
         fold.html(f'<p class="k-sec-sub">{subtitle}</p>')
     return fold
+
+
+def heading(kicker: str, title: str, subtitle: str = "") -> None:
+    """A fixed section heading for pages that do not collapse."""
+    sub_html = f'<p class="k-sec-sub">{subtitle}</p>' if subtitle else ""
+    kick_html = f'<div class="k-sec-kicker">{kicker}</div>' if kicker else ""
+    st.html(f'<div class="k-sec-head"><div>{kick_html}<h2 class="k-sec-title">{title}</h2></div>{sub_html}</div>')

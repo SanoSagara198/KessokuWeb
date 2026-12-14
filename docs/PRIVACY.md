@@ -23,7 +23,7 @@ This policy covers the Kessoku Games website at [k-games.streamlit.app](https://
 
 **Technical data.** The website is hosted on Streamlit Community Cloud, a service of Snowflake Inc. The host and other providers listed in section 4 receive ordinary technical data such as your IP address, browser type and time of request, and may set cookies needed to run or measure their service. We do not add advertising or tracking cookies, and we do not use this technical data to identify you.
 
-You can browse the public pages and the demo profile without signing in.
+You can browse the public pages without signing in.
 
 ## 2. Why we use it
 
