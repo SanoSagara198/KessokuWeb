@@ -24,9 +24,6 @@ from kessoku_site.myth_history import render_learn_history
 from kessoku_site.aura_world import render_world_intro, render_world_regions
 from kessoku_site.roblox_api import authored_weapons, load_live_catalogs
 from kessoku_site.seo import (
-    AURA_ROBLOX_URL,
-    MYTH_ROBLOX_URL,
-    REVENANTS_ROBLOX_URL,
     ROBLOX_COMMUNITY_URL,
     get_page_seo,
     inject_seo_head,
@@ -214,9 +211,6 @@ def _render_footer(current_view: str = "Home") -> None:
     legal_links = "".join(
         [
             f'<li><a href="{ROBLOX_COMMUNITY_URL}" target="_blank" rel="noopener">Roblox Community</a></li>',
-            f'<li><a href="{REVENANTS_ROBLOX_URL}" target="_blank" rel="noopener">Play Revenants</a></li>',
-            f'<li><a href="{AURA_ROBLOX_URL}" target="_blank" rel="noopener">Play Aura! TCG</a></li>',
-            f'<li><a href="{MYTH_ROBLOX_URL}" target="_blank" rel="noopener">Play Myths &amp; Legends TCG</a></li>',
             _nav_link("Privacy", "Privacy"),
             _nav_link("Terms", "Terms"),
             '<li><a href="./app/static/sitemap.xml" target="_blank" rel="noopener">Sitemap</a></li>',
