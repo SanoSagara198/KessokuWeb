@@ -593,16 +593,12 @@ def _load_cards(signature: tuple) -> pd.DataFrame:
             if len(df) != 350 or not df["set"].eq(set_name).all():
                 raise ValueError(f"Invalid numbered catalogue for {set_name}")
             nums = list(range(1, len(df) + 1))
-            if set_name in {"Chi", "Psi", "Omega"}:
-                if not {"id", "collector_number"}.issubset(df.columns):
-                    raise ValueError(f"Missing stable IDs or collector numbers for {set_name}")
-                df["set_number"] = pd.to_numeric(df["collector_number"], errors="raise").astype(int)
-                if sorted(df["set_number"].tolist()) != nums or set(df["id"]) != {f"{prefix}{n:03d}" for n in nums}:
-                    raise ValueError(f"Invalid collector sequence or stable IDs for {set_name}")
-                df = df.sort_values("set_number", kind="stable")
-            else:
-                df["set_number"] = nums
-                df["id"] = [f"{prefix}{n:03d}" for n in nums]
+            if not {"id", "collector_number"}.issubset(df.columns):
+                raise ValueError(f"Missing stable IDs or collector numbers for {set_name}")
+            df["set_number"] = pd.to_numeric(df["collector_number"], errors="raise").astype(int)
+            if sorted(df["set_number"].tolist()) != nums or set(df["id"]) != {f"{prefix}{n:03d}" for n in nums}:
+                raise ValueError(f"Invalid collector sequence or stable IDs for {set_name}")
+            df = df.sort_values("set_number", kind="stable")
             df["basic"] = False
             df["produces"] = ""
             frames.append(df)
