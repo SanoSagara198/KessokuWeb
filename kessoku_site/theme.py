@@ -152,14 +152,13 @@ a{{color:inherit;}}
 .k-cta-row > a{{margin-top:0 !important;}}
 .k-learn-row{{display:flex; flex-wrap:wrap; gap:.6rem;}}
 .k-home-play{{margin-top:1.3rem;}}
-.k-play-link{{
-  grid-column:1 / -1; justify-self:start; display:inline-flex; align-items:center; gap:.45rem;
-  margin-top:.9rem; padding:10px 18px; border-radius:12px; font-weight:950; font-size:12.5px;
-  letter-spacing:.1em; text-decoration:none !important; color:#0B0E12 !important;
-  background:var(--accent, #F45338); box-shadow:0 10px 24px color-mix(in srgb, var(--accent, #F45338) 35%, transparent);
-  transition:transform .18s ease;
+.k-community-cta{{
+  display:inline-flex; align-items:center; gap:.45rem; padding:13px 22px; border-radius:14px;
+  font-weight:950; font-size:13px; letter-spacing:.1em; text-decoration:none !important; color:#0B0E12 !important;
+  background:linear-gradient(135deg, var(--hero-accent, #F45338), color-mix(in srgb, var(--hero-accent, #F45338) 70%, #000));
+  box-shadow:0 12px 30px color-mix(in srgb, var(--hero-accent, #F45338) 35%, transparent); transition:transform .18s ease;
 }}
-.k-play-link:hover, .k-play-link:focus-visible{{transform:translateY(-2px);}}
+.k-community-cta:hover, .k-community-cta:focus-visible{{transform:translateY(-2px);}}
 .k-learn-link{{
   display:inline-flex; align-items:center; gap:.5rem; padding:12px 20px; border-radius:14px;
   border:1px solid color-mix(in srgb, var(--hero-accent, var(--theme-accent)) 65%, transparent);

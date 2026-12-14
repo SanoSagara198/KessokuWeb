@@ -523,9 +523,7 @@ def home_page() -> None:
               <span class="k-badge"><strong>NO PAYWALLS</strong></span>
             </div>
             <div class="k-learn-row k-home-play">
-              <a class="k-learn-link" href="https://www.roblox.com/games/113021875210494" target="_blank" rel="noopener">PLAY REVENANTS ↗</a>
-              <a class="k-learn-link" href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank" rel="noopener">PLAY AURA! TCG ↗</a>
-              <a class="k-learn-link" href="https://www.roblox.com/games/102297758969472" target="_blank" rel="noopener">PLAY MYTHS &amp; LEGENDS ↗</a>
+              <a class="k-community-cta" href="https://www.roblox.com/communities/35351759/Kessoku-Games" target="_blank" rel="noopener">JOIN THE KESSOKU COMMUNITY ON ROBLOX ↗</a>
             </div>
           </div>
           <div>{logo_block}</div>
@@ -558,7 +556,6 @@ def home_page() -> None:
                 <span class="k-chip">{len(authored_weapons(rev))} WEAPONS</span>
                 <span class="k-chip">KESSOKU COMPANION</span>
               </div>
-              <a class="k-play-link" href="https://www.roblox.com/games/113021875210494" target="_blank" rel="noopener">PLAY ON ROBLOX ↗</a>
             </div>
             """
         )
@@ -616,7 +613,6 @@ def home_page() -> None:
                 <span class="k-chip">DECK EDITOR</span>
                 <span class="k-chip">HAND SIM</span>
               </div>
-              <a class="k-play-link" href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank" rel="noopener">PLAY ON ROBLOX ↗</a>
             </div>
             """
         )
@@ -644,7 +640,6 @@ def home_page() -> None:
                 <span class="k-chip">20-CARD DECKS</span>
                 <span class="k-chip">FIRST TO 3 PTS</span>
               </div>
-              <a class="k-play-link" href="https://www.roblox.com/games/102297758969472" target="_blank" rel="noopener">PLAY ON ROBLOX ↗</a>
             </div>
             """
         )
