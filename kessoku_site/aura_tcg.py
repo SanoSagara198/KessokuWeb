@@ -680,14 +680,13 @@ def _cached_art_data(path_string: str, modified_ns: int) -> str:
     return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
 
 
-BASIC_ART_NAME = {"W": "sunfield", "U": "tidepool", "B": "gloomfen", "R": "cinderpeak", "G": "wildgrove"}
+BASIC_ART_NAME = {"W": "meadow", "U": "archipelago", "B": "marsh", "R": "highland", "G": "woodland"}
 
 
 def card_art(row: pd.Series) -> str:
     card_id = str(row["id"])
     if bool(row.get("basic", False)):
-        # Art files keep the original region names; the cards are now named
-        # Meadow, Archipelago, Marsh, Highland and Woodland.
+        # Art files are named for the Natural Landscape each symbol produces.
         name = BASIC_ART_NAME.get(str(row.get("produces", "")), str(row["name"]).lower())
         variant = int(row.get("variant", 1) or 1)
         set_name = str(row.get("set", "")).lower()

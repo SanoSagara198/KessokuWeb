@@ -58,14 +58,14 @@ def build_aura() -> None:
     icons = AURA / "icons"
     for set_name in ("Alpha", "Beta", "Delta"):
         _save(Image.open(icons / f"set_{set_name}_rare.png"), "aura", f"set-{set_name.lower()}")
-    _save(_circle(Image.open(AURA / "lands" / "sunfield_v1.jpg")), "aura", "set-core")
+    _save(_circle(Image.open(AURA / "lands" / "meadow_v1.jpg")), "aura", "set-core")
     for rarity in ("common", "uncommon", "rare"):
         _save(Image.open(icons / f"set_Delta_{rarity}.png"), "aura", f"rarity-{rarity}")
     for sym, name in (("W", "white"), ("U", "blue"), ("B", "black"), ("R", "red"), ("G", "green")):
         _save(Image.open(icons / f"sigil_{sym}.png"), "aura", f"color-{name}")
     _save(_multicolor(), "aura", "color-multicolor")
     _save(Image.open(icons / "sigil_generic.png"), "aura", "color-artifact")
-    _save(_circle(Image.open(AURA / "lands" / "wildgrove_v1.jpg")), "aura", "color-land")
+    _save(_circle(Image.open(AURA / "lands" / "woodland_v1.jpg")), "aura", "color-land")
 
 
 def build_myth() -> None:
