@@ -201,16 +201,17 @@ def _render_footer(current_view: str = "Home") -> None:
 
     site_links = "".join(
         [
-            _nav_link("Home", "Home"),
             _nav_link("Revenants", "Revenants"),
             _nav_link("Heist City", "Heist City"),
             _nav_link("Aura TCG", "Aura! TCG"),
             _nav_link("Myths & Legends", "Myths & Legends TCG"),
         ]
     )
+    studio_links = _nav_link("Home", "Home") + (
+        f'<li><a href="{ROBLOX_COMMUNITY_URL}" target="_blank" rel="noopener">Community</a></li>'
+    )
     legal_links = "".join(
         [
-            f'<li><a href="{ROBLOX_COMMUNITY_URL}" target="_blank" rel="noopener">Roblox Community</a></li>',
             _nav_link("Privacy", "Privacy"),
             _nav_link("Terms", "Terms"),
             '<li><a href="./app/static/sitemap.xml" target="_blank" rel="noopener">Sitemap</a></li>',
@@ -222,13 +223,14 @@ def _render_footer(current_view: str = "Home") -> None:
           <div class="k-footer-brand">
             <div class="k-footer-brand-row"><span>KESSOKU GAMES</span></div>
             <p class="k-footer-desc">Original worlds and unified Kessoku Companion OAuth 2.0 sync.</p>
+            <ul class="k-footer-links">{studio_links}</ul>
           </div>
-          <nav aria-label="Kessoku Games pages">
-            <div class="k-footer-col-title">Worlds &amp; Studio</div>
+          <nav aria-label="Kessoku Games worlds">
+            <div class="k-footer-col-title">Our Games</div>
             <ul class="k-footer-links">{site_links}</ul>
           </nav>
-          <nav aria-label="Roblox and policies">
-            <div class="k-footer-col-title">Roblox &amp; Legal</div>
+          <nav aria-label="Policies">
+            <div class="k-footer-col-title">Legal</div>
             <ul class="k-footer-links">{legal_links}</ul>
           </nav>
         </footer>
