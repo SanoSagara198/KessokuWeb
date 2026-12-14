@@ -71,7 +71,10 @@ EXTRA_FLEET: list[dict] = json.loads(
 # forklift, food truck, Saveiro, police sedan, Mack chassis, Etios and city taxi.
 LOW_POLY = {f"HC_{n:03d}" for n in (1, 2, 24, 28, 32, 43, 45, 52, 57, 71)}
 SHOWROOM_FLEET = tuple(v for v in HEIST_VEHICLES if v.id not in LOW_POLY)
-SHOWROOM_COUNT = len(SHOWROOM_FLEET) + len(EXTRA_FLEET)
+# Their captures come out see-through or patchy.
+BAD_PICTURE = {"Oshkosh JLTV", "Lenco Bearcat"}
+SHOWROOM_EXTRA = tuple(car for car in EXTRA_FLEET if car["name"] not in BAD_PICTURE)
+SHOWROOM_COUNT = len(SHOWROOM_FLEET) + len(SHOWROOM_EXTRA)
 
 
 _PAGE = """
@@ -255,7 +258,7 @@ def render_heist_vehicle_showroom(accent: str = "#FFB84D") -> None:
     ]
     cars += [
         {**car, "imgs": [{"src": vehicle_image(v["key"]) or "", "colour": v["colour"]} for v in car["variants"]]}
-        for car in EXTRA_FLEET
+        for car in SHOWROOM_EXTRA
     ]
     # "</" is escaped so a name can never close the script block.
     data = json.dumps(cars).replace("</", "<\\/")
