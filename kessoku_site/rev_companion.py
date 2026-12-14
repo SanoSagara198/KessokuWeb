@@ -1,6 +1,6 @@
 """Kessoku Companion for Revenants: a console-style menu over the signed-in player's profile.
 
-The left menu switches between Profile, Loadouts, Operators, Armory, Store, Accolades and
+The left menu switches between Profile, Missions, Loadouts, Operators, Armory, Store, Accolades and
 Settings. Loadouts reuse the site's 3-row, 5-slot builder, seeded from the player's saved
 loadouts, offering only owned and enabled gear, and saving back to PlayerDataStore.
 """
@@ -17,6 +17,7 @@ from kessoku_site.console_menu import console_menu
 from kessoku_site.console_shell import esc, hero, page_css, pips, section_head, sub_head, to_int
 from kessoku_site.countries import countries, country_name, flag_url
 from kessoku_site.loadout_slots import current_loadout, loadout_row
+from kessoku_site.rev_missions import claimable, render_missions
 from kessoku_site.roblox_api import (
     REVENANTS_LEGAL_MOODS,
     REVENANTS_LEGAL_THEMES,
@@ -109,6 +110,7 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
     items = [
         {"id": "profile", "label": "Profile", "sub": "Career & identity", "icon": "👤"},
         {"id": "matches", "label": "Matches", "sub": "Recent results", "icon": "⚔", "badge": len(matches) or ""},
+        {"id": "missions", "label": "Missions", "sub": "Daily, weekly, monthly", "icon": "📋", "badge": claimable(profile) or ""},
         {"id": "loadouts", "label": "Loadouts", "sub": "Edit & save to the game", "icon": "🎯", "badge": f"{unlocked}/3"},
         {"id": "operators", "label": "Operators", "sub": "Ranks & health", "icon": "🧬", "badge": f"{owned_ops}/{len(ops)}"},
         {"id": "armory", "label": "Armory", "sub": "Weapons & levels", "icon": "🔫", "badge": f"{owned_w}/{len(weapons)}"},
@@ -124,6 +126,8 @@ def render_player_companion(user_info: dict[str, Any]) -> None:
     with body_col:
         if section == "matches":
             _render_matches(matches)
+        elif section == "missions":
+            render_missions(profile, ops)
         elif section == "loadouts":
             _render_loadouts(profile, user_id, ops, weapons, source, is_demo, unlocked)
         elif section == "operators":
