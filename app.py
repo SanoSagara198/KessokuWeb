@@ -407,7 +407,7 @@ def home_page() -> None:
     )
 
     operator_art = [(operator_image(op["name"]), f"Revenants operator {op['name']}") for op in rev.get("operators", [])]
-    # A wide scene: cathedral in the middle, bus to its left, two cars to its right.
+    # The cathedral stands behind the two cars and hides part of the bus.
     city = "app/static/catalog/heist_city/home_"
     vehicle_art = '<div class="home-game-art home-scene-art">' + "".join(
         f'<img class="{slot}" src="{city}{slot}.webp" alt="{alt}" loading="lazy">'
@@ -506,14 +506,12 @@ def home_page() -> None:
     .home-game-photos > :nth-child(1) {--fan-x:-52%; --fan-y:12px; --fan-z:1}
     .home-game-photos > :nth-child(2) {--fan-x:0%; --fan-y:0px; --fan-z:3}
     .home-game-photos > :nth-child(3) {--fan-x:52%; --fan-y:12px; --fan-z:2}
-    .k-game-card.home-scene {grid-template-columns:minmax(0,1fr); align-content:space-between}
-    .home-scene > .k-game-metrics {grid-column:auto}
-    .home-scene-art {height:auto; aspect-ratio:2.1; max-width:560px; margin:0 auto}
+    /* Back to front: bus, cathedral, then the two cars side by side. */
     .home-scene-art > img {height:auto; object-fit:contain}
-    .home-scene-art > .cathedral {width:auto; height:100%; bottom:0; z-index:1}
-    .home-scene-art > .bus {width:37%; bottom:2%; --fan-x:-85%; z-index:2}
-    .home-scene-art > .corolla {width:28%; bottom:34%; --fan-x:118%; z-index:2}
-    .home-scene-art > .ferrari {width:33%; bottom:2%; --fan-x:92%; z-index:3}
+    .home-scene-art > .bus {width:64%; bottom:24%; --fan-x:-46%; z-index:1}
+    .home-scene-art > .cathedral {width:80%; max-height:112%; object-position:bottom; bottom:8px; --fan-x:12%; z-index:2}
+    .home-scene-art > .corolla {width:52%; bottom:13%; --fan-x:40%; z-index:3}
+    .home-scene-art > .ferrari {width:55%; bottom:0; --fan-x:-10%; z-index:4}
     [class*="st-key-home-tile-"]:hover .home-game-art > *,
     [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > * {
       transform:translateX(calc(-50% + var(--fan-x,0px)))
@@ -529,7 +527,7 @@ def home_page() -> None:
                   translateY(var(--fan-y,0px)) rotate(var(--fan-angle,0deg));
       }
     }
-    @media(max-width:600px){.home-game-art:not(.home-scene-art){height:175px}.home-game-cards > div{width:32%}}
+    @media(max-width:600px){.home-game-art{height:175px}.home-game-cards > div{width:32%}}
     [data-testid="stMain"] :is(.k-sec-head,.k-hero,.kcc-grid,.kcc-steps,.k-accent-card,.k-footer),
     [data-testid="stMain"] :is(.k-sec-head,.k-hero,.kcc-grid,.kcc-steps,.k-accent-card,.k-footer) * {
       font-family:"Source Sans",sans-serif !important;
@@ -594,7 +592,7 @@ def home_page() -> None:
     with r1_c2, st.container(key="home-tile-heist"):
         _html(
             f"""
-            <div class="k-game-card home-scene" style="--accent:#FFB84D;--soft:rgba(255,184,77,.14);">
+            <div class="k-game-card" style="--accent:#FFB84D;--soft:rgba(255,184,77,.14);">
               <div class="k-game-orb"></div>
               <div>
                 <div class="k-game-top">
