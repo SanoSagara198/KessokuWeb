@@ -3,8 +3,10 @@ from __future__ import annotations
 import ast
 import base64
 import binascii
+import importlib.util
 import json
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
@@ -125,12 +127,64 @@ def validate_required_files() -> None:
         "kessoku_site/editorial.py",
         "kessoku_site/media.py",
         "kessoku_site/navigation.py",
+        "kessoku_site/seo.py",
         "assets/media/manifest.json",
         "docs/KESSOKU_WEBSITE_V2_3_EDITORIAL.md",
+        "static/sitemap.xml",
+        "static/llms.txt",
+        "static/seo/og-kessoku.png",
+        "static/seo/kessoku-logo.png",
     )
     for relative in required:
         if not (ROOT / relative).is_file():
             fail(f"Missing required file: {relative}")
+
+
+def validate_seo() -> int:
+    sitemap_path = ROOT / "static" / "sitemap.xml"
+    try:
+        tree = ET.parse(sitemap_path)
+    except ET.ParseError as exc:
+        fail(f"Invalid XML in static/sitemap.xml: {exc}")
+    root = tree.getroot()
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locs = [el.text.strip() for el in root.findall("sm:url/sm:loc", ns) if el.text and el.text.strip()]
+    if not locs:
+        fail("static/sitemap.xml contains no <loc> URLs")
+    if any("HeistCity_Operations" in loc for loc in locs):
+        fail("Private HeistCity_Operations page must not appear in static/sitemap.xml")
+
+    seo_path = ROOT / "kessoku_site" / "seo.py"
+    spec = importlib.util.spec_from_file_location("kessoku_seo_standalone", seo_path)
+    if spec is None or spec.loader is None:
+        fail("Unable to load kessoku_site/seo.py")
+    seo_mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = seo_mod
+    spec.loader.exec_module(seo_mod)
+    PUBLIC_ROUTES = seo_mod.PUBLIC_ROUTES
+    canonical_url = seo_mod.canonical_url
+    get_page_seo = seo_mod.get_page_seo
+
+    expected_urls = {canonical_url(route) for route in PUBLIC_ROUTES}
+    missing_urls = sorted(expected_urls - set(locs))
+    if missing_urls:
+        fail(f"static/sitemap.xml missing canonical URLs: {missing_urls}")
+
+    for route in PUBLIC_ROUTES:
+        seo = get_page_seo(route)
+        if not seo.title or not seo.description:
+            fail(f"Missing SEO title/description for route: {route}")
+        if not seo.canonical_url.startswith("https://"):
+            fail(f"Non-HTTPS canonical URL for route {route}: {seo.canonical_url}")
+        if "@graph" not in seo.jsonld or not seo.jsonld["@graph"]:
+            fail(f"Empty JSON-LD @graph for route: {route}")
+        json.dumps(seo.jsonld)
+
+    ops_source = (ROOT / "pages" / "HeistCity_Operations.py").read_text(encoding="utf-8")
+    if "inject_noindex_head" not in ops_source:
+        fail("pages/HeistCity_Operations.py must call inject_noindex_head")
+
+    return len(locs)
 
 
 def main() -> int:
@@ -139,10 +193,12 @@ def main() -> int:
     validate_source_policy()
     slots = validate_manifest()
     present, missing = validate_media(slots)
+    sitemap_urls = validate_seo()
     print(
         "Kessoku validation passed: "
         f"{python_files} Python files, {len(slots)} media slots, "
-        f"{present} media assets present, {missing} using fallback."
+        f"{present} media assets present, {missing} using fallback, "
+        f"{sitemap_urls} sitemap URLs verified."
     )
     return 0
 

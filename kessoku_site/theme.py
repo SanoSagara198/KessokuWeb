@@ -148,6 +148,18 @@ a{{color:inherit;}}
   color:#F5F3EE; display:inline-flex; align-items:center; gap:.45rem;
 }}
 .k-badge strong{{color:var(--hero-accent, var(--theme-accent));}}
+.k-cta-row{{display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; margin-top:1.45rem;}}
+.k-cta-row > a{{margin-top:0 !important;}}
+.k-learn-link{{
+  display:inline-flex; align-items:center; gap:.5rem; padding:12px 20px; border-radius:14px;
+  border:1px solid color-mix(in srgb, var(--hero-accent, var(--theme-accent)) 65%, transparent);
+  background:rgba(11,14,18,.55); color:#F5F3EE !important; font-weight:900; font-size:13px;
+  letter-spacing:.1em; text-decoration:none !important; transition:background .18s ease, transform .18s ease;
+}}
+.k-learn-link:hover, .k-learn-link:focus-visible{{
+  background:color-mix(in srgb, var(--hero-accent, var(--theme-accent)) 22%, rgba(11,14,18,.55));
+  transform:translateY(-2px);
+}}
 
 /* Big Visual KPI Strip */
 .k-kpi-grid{{

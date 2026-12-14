@@ -715,7 +715,8 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
     is_land = basic or ("Land" in card_type_str)
     art = card_art(row)
     subtype = card_type_str.split("—")[-1].strip().upper()
-    art_html = f'<div class="aura-art-placeholder"><i></i><span>{html.escape(subtype)}</span></div><img class="aura-art" src="{html.escape(art, quote=True)}" alt="" loading="lazy">' if art else f'<div class="aura-art-placeholder"><i></i><span>{html.escape(subtype)}</span></div>'
+    art_alt = html.escape(f"{row['name']} — Aura! TCG card art", quote=True)
+    art_html = f'<div class="aura-art-placeholder"><i></i><span>{html.escape(subtype)}</span></div><img class="aura-art" src="{html.escape(art, quote=True)}" alt="{art_alt}" loading="lazy">' if art else f'<div class="aura-art-placeholder"><i></i><span>{html.escape(subtype)}</span></div>'
     tokens = re.findall(r"\{([^}]+)\}", str(row["energy_cost"]))
     pip_size = 82 / 750 * 100
     def cost_icon(token: str) -> str:

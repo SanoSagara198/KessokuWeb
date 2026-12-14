@@ -15,8 +15,10 @@ from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
 from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, login_as_demo, logout_user
 from kessoku_site.companion import render_player_companion, render_tcg_companion
 from kessoku_site.heist_companion import render_heist_companion
+from kessoku_site.learn import anchor as learn_anchor, render_learn_to_play
 from kessoku_site.navigation import header_css, render_game_tabs, render_home_button, render_mobile_menu
 from kessoku_site.myth_tcg import CIV_THEME, get_civ_pack_uri, load_myth_cards, render_myth_tcg_viewer
+from kessoku_site.myth_history import render_learn_history
 from kessoku_site.roblox_api import authored_weapons, load_live_catalogs
 from kessoku_site.studio_gadgets import (
     render_heist_factions_and_playstyles,
@@ -777,9 +779,12 @@ def _render_revenants_hero(operators: list[dict]) -> None:
               <span class="k-badge"><strong>4–6</strong> ACTION BUTTONS</span>
               <span class="k-badge"><strong>MOBILE &bull; PC &bull; CONSOLE</strong></span>
             </div>
-            <a class="rev-cta" href="https://www.roblox.com/games/113021875210494" target="_blank" rel="noopener">
-              PLAY REVENANTS ON ROBLOX ↗
-            </a>
+            <div class="k-cta-row">
+              <a class="rev-cta" href="https://www.roblox.com/games/113021875210494" target="_blank" rel="noopener">
+                PLAY REVENANTS ON ROBLOX ↗
+              </a>
+              <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
+            </div>
           </div>
           <div class="rev-squad" aria-label="Random five-operator squad">
             {_REV_FLOOR_HTML}
@@ -851,6 +856,11 @@ def revenants_page() -> None:
         for n, t, d in loop_steps
     )
     st.markdown(f'<div class="k-loop-grid">{step_html}</div>', unsafe_allow_html=True)
+
+    # Learn to Play: step-by-step lessons (videos can be attached in kessoku_site/learn.py).
+    learn_anchor("learn-to-play")
+    _render_section_head("LEARN TO PLAY", "Your First Match", "Six short lessons, from the win condition to upgrading your gear.")
+    render_learn_to_play("revenants", "#F45338")
 
     # 2. Interactive Mechanics & Physics Battlefield
     _render_section_head("CORE GAMEPLAY", "Movement Is the Expression of Skill", "Test the auto-aim cone and see how movable cover transforms arenas.")
@@ -1112,9 +1122,12 @@ def aura_tcg_page() -> None:
               <span class="k-badge"><strong>40–200</strong> DECK SIZE</span>
               <span class="k-badge"><strong>7-CARD</strong> OPENING HAND</span>
             </div>
+            <div class="k-cta-row">
             <a class="aura-hero-cta" href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank">
               PLAY AURA! TCG ON ROBLOX ↗
             </a>
+            <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
+            </div>
           </div>
         </div>
         """
@@ -1146,6 +1159,18 @@ def aura_tcg_page() -> None:
                 </div>
                 """
             )
+
+    aura_by_id = {str(row["id"]): row for _, row in df_aura.iterrows()}
+
+    def _aura_example(card_id: str) -> str:
+        row = aura_by_id.get(card_id)
+        if row is None:
+            return ""
+        return render_card_html(row, False, f"learn_{card_id}", compact=True, show_inspect=False)
+
+    learn_anchor("learn-to-play")
+    _render_section_head("LEARN TO PLAY", "Your First Duel", "Six short lessons, from winning a duel to reading a fight.")
+    render_learn_to_play("aura", "#F43F5E", _aura_example)
 
     _render_section_head("EXPANSION BOOSTERS", "Three Collectible Sets", "Each expansion brings distinct color identities, mechanics, and full-art collectibles.")
     ap1, ap2, ap3 = st.columns(3, gap="medium")
@@ -1274,10 +1299,12 @@ def myth_tcg_page() -> None:
               <span class="k-badge"><strong>20-CARD</strong> DECKS</span>
               <span class="k-badge"><strong>FIRST TO 3</strong> POINTS</span>
             </div>
-            <div style="margin-top:1.5rem;">
+            <div class="k-cta-row" style="margin-top:1.5rem;">
               <a href="https://www.roblox.com/games/102297758969472" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:14px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#0B0E12;font-weight:950;font-size:13px;letter-spacing:.1em;text-decoration:none;box-shadow:0 12px 30px rgba(245,158,11,.35);">
                 PLAY MYTHS &amp; LEGENDS ON ROBLOX ↗
               </a>
+              <a class="k-learn-link" href="#learn-to-play">LEARN TO PLAY ↓</a>
+              <a class="k-learn-link" href="#learn-history">LEARN HISTORY ↓</a>
             </div>
           </div>
           <div class="myth-fan-stage">
@@ -1349,6 +1376,24 @@ def myth_tcg_page() -> None:
                 </div>
                 """
             )
+
+    myth_by_id = {str(c.get("id")): c for c in cards}
+
+    def _myth_example(card_id: str) -> str:
+        card = myth_by_id.get(card_id)
+        return _render_myth_card_html(card, large=False) if card else ""
+
+    learn_anchor("learn-to-play")
+    _render_section_head("LEARN TO PLAY", "Your First Duel", "Six short lessons, from scoring points to attack matchups.")
+    render_learn_to_play("myths", "#F59E0B", _myth_example)
+
+    learn_anchor("learn-history")
+    _render_section_head(
+        "LEARN HISTORY",
+        "The Stories Behind the Cards",
+        "Every civilization's myths and kings, told chapter by chapter with the cards that carry them.",
+    )
+    render_learn_history(cards, get_civ_pack_uri)
 
     _render_section_head("FEATURED HIGH-RARITY CARDS", "Mythic & Rare Highlights", "Four high-rarity cards sampled from across the collection.")
     import random as _rand

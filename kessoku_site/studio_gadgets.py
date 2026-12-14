@@ -440,7 +440,7 @@ def render_heist_factions_and_playstyles(accent: str = "#FFB84D") -> None:
                         f"""
                         <div class="k-op-card" style="--accent:{accent};padding:.8rem .9rem;">
                           <div style="font-size:10px;font-weight:850;color:{accent};letter-spacing:.08em;">{w.get('sub','WEAPON')}</div>
-                          {f'<img src="{heist_weapon_image(w["id"])}" alt="" loading="lazy" style="display:block;width:100%;height:70px;object-fit:contain;margin:6px 0 2px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));">' if heist_weapon_image(w["id"]) else ''}<div style="font-size:15px;font-weight:900;color:#F5F3EE;margin:3px 0 6px;">{w['id']}</div>
+                          {f'<img src="{heist_weapon_image(w["id"])}" alt="{w["id"]} — Heist City weapon" loading="lazy" style="display:block;width:100%;height:70px;object-fit:contain;margin:6px 0 2px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));">' if heist_weapon_image(w["id"]) else ''}<div style="font-size:15px;font-weight:900;color:#F5F3EE;margin:3px 0 6px;">{w['id']}</div>
                           <div style="font-size:11px;color:#C6CFD9;font-weight:700;">💥 {w.get('dmg',0):,} &bull; 📦 {w.get('mag',0)} &bull; 🎯 {w.get('rng',0)}m</div>
                         </div>
                         """,

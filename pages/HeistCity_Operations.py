@@ -20,8 +20,10 @@ from kessoku_site.city_ops_catalog import (
     mission_rows,
     review_export,
 )
+from kessoku_site.seo import inject_noindex_head
 
 st.set_page_config(page_title="HeistCity Operations · Kessoku Games", page_icon="🗺️", layout="wide")
+inject_noindex_head("HeistCity Operations · Kessoku Games")
 
 
 def required_password() -> str | None:

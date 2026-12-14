@@ -1,6 +1,6 @@
-# Kessoku Games Website V2.4
+# Kessoku Games — Official Website & Roblox Web Companion
 
-A visual game-developer portfolio, interactive card viewer, and live Roblox Web Companion for **Kessoku Games** — **Revenants** (5v5 Tactical Shooter), **Heist City**, **Aura! TCG**, and **Myths & Legends TCG**.
+The official studio hub, interactive game catalogs, card viewers, and Roblox OAuth 2.0 Web Companion for **Kessoku Games** (`https://k-games.streamlit.app/`) — featuring **Revenants** (5v5 Tactical Shooter), **Heist City** (Open-World Action Sandbox), **Aura! TCG** (Comic Trading Card Game), and **Myths & Legends TCG** (Mythological Card Battler).
 
 ## Current experience
 
@@ -15,7 +15,8 @@ A visual game-developer portfolio, interactive card viewer, and live Roblox Web 
 - Hero metadata rails and project-signature panels
 - Scroll-progress indicator and restrained studio marquee
 - Public roadmap and development-signal cards
-- Expanded studio footer with truthful public status
+- Expanded studio footer with truthful public status and crawlable internal links
+- Per-route SEO metadata (`kessoku_site/seo.py`), Open Graph & Twitter cards, Schema.org JSON-LD (`Organization`, `WebSite`, `VideoGame`, `BreadcrumbList`), `static/sitemap.xml`, `static/llms.txt`, and `noindex` isolation for `pages/HeistCity_Operations.py`
 
 ### Revenants
 
@@ -126,7 +127,7 @@ Use the exact filenames and placement rules in `assets/media/manifest.json`. Gen
 
 ## Public-data policy
 
-Charts and simulators communicate design intent. They are not live telemetry, player counts, balance guarantees, or release promises. Structural counts—two games, two Super Soldiers operations, three Heist City alignments, and 24 planned skill nodes—are sourced directly from the published content model.
+Charts and simulators communicate design intent. They are not live telemetry, player counts, balance guarantees, or release promises. Structural counts across Revenants, Heist City, Aura! TCG, and Myths & Legends are sourced directly from the published catalogs.
 
 ## Public-link policy
 

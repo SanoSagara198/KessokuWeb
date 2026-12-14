@@ -1,0 +1,25 @@
+# Kessoku Games
+
+> Independent Roblox game studio (established 2022) building four original worlds on Roblox — Revenants, Heist City, Aura! TCG, and Myths & Legends TCG — connected by Kessoku Companion with official Roblox OAuth 2.0 and DataStore sync.
+
+- Canonical Website: https://k-games.streamlit.app/
+- Sitemap: https://k-games.streamlit.app/app/static/sitemap.xml
+- Official Roblox Community: https://www.roblox.com/communities/35351759/Kessoku-Games
+- Source Repository: https://github.com/SanoSagara198/kessokuweb
+
+## Games & Interactive Pages
+
+- [Home — Kessoku Games Studio Hub](https://k-games.streamlit.app/): Studio overview, 4-game portfolio, Kessoku Companion spotlight, studio principles, and official Roblox community link.
+- [Revenants (5v5 Tactical Shooter)](https://k-games.streamlit.app/?view=Revenants): 4-minute 5v5 top-down tactical battles on Roblox with 15 authored operators, 45 authored weapons across Main/Secondary/Special slots, 3 adaptive loadouts, physics cover visualizer, Zombie Descent co-op, and Kessoku Companion integration. Play on Roblox: https://www.roblox.com/games/113021875210494
+- [Heist City (Open-World Action Sandbox)](https://k-games.streamlit.app/?view=Heist+City): Systemic open-world Roblox game under development featuring 71 authored vehicles in an interactive garage showroom, 3 gang factions (Dark Eye, Blindsight, Obsessives), 6 martial arts disciplines, 24 progression skills, and city weapons catalog.
+- [Aura! TCG (Comic Trading Card Game)](https://k-games.streamlit.app/?view=Aura+TCG): Playable alpha comic trading card game on Roblox with 1,115 full-art cards across Alpha (370), Beta (370), Delta (370), and Core (5) sets, 5 Energy colors, 40–200 card deck editor, 7-card opening hand simulator, booster pack trial, and Luau deck export. Play on Roblox: https://www.roblox.com/games/109976441791380/Aura-TCG
+- [Myths & Legends TCG (Mythological Card Battler)](https://k-games.streamlit.app/?view=Myths+%26+Legends): Fast 20-card tactical duels on Roblox (first to 3 victory points) with 1,095 cards across active civilizations (Grecia, Roma, Persia, Mesopotamia), civilization booster trials, card browser, and companion sync. Play on Roblox: https://www.roblox.com/games/102297758969472
+
+## Kessoku Companion
+
+One official Roblox OAuth 2.0 sign-in automatically syncs and caches live player progression across Revenants, Heist City, Aura! TCG, and Myths & Legends, enabling legal loadout, garage, deck, and cosmetic edits directly back to Roblox DataStore with zero paywalls.
+
+## Policies
+
+- [Privacy Policy](https://k-games.streamlit.app/?view=Privacy)
+- [Terms of Use](https://k-games.streamlit.app/?view=Terms)
