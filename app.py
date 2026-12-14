@@ -136,7 +136,7 @@ def _render_account_buttons() -> None:
         auth_url = get_roblox_auth_url(return_view=route_from_query())
         if auth_url:
             with st.container(key="roblox-login"):
-                st.link_button("Login to Roblox", auth_url, width="stretch", help="By signing in you accept our Terms of Use and Privacy Policy.")
+                st.link_button("Log in with Roblox", auth_url, width="stretch", help="By signing in you accept our Terms of Use and Privacy Policy.")
             st.html("""<style>
             .st-key-roblox-login a::before {
               content:""; width:15px; height:15px; display:inline-block;
@@ -292,7 +292,7 @@ def _render_auth_box(game_key: str, accent: str) -> None:
     with c2:
         auth_url = get_roblox_auth_url(return_view=view_for_game)
         if auth_url:
-            st.link_button("LOGIN WITH ROBLOX (OAUTH 2.0)", auth_url, width="stretch")
+            st.link_button("LOG IN WITH ROBLOX (OAUTH 2.0)", auth_url, width="stretch")
             st.caption(
                 f"By signing in you accept our [Terms of Use]({route_href('Terms')}) "
                 f"and [Privacy Policy]({route_href('Privacy')})."
@@ -444,7 +444,7 @@ def home_page() -> None:
           <div>
             <div class="k-hero-bar">KESSOKU GAMES</div>
             <h1 class="k-display">WE BUILD THE GAMES<br>WE WANT TO PLAY</h1>
-            <p class="k-lede">Only in Roblox.</p>
+            <p class="k-lede">Only on Roblox.</p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>3</strong> ACTIVE WORLDS</span>
               <span class="k-badge"><strong>KESSOKU</strong> COMPANION</span>
