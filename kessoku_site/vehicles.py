@@ -7,6 +7,7 @@ import streamlit as st
 from pydantic import BaseModel, ConfigDict
 
 from kessoku_site.asset_picker import image_picker, vehicle_image
+from kessoku_site.display_names import display_name
 from kessoku_site.icon_filter import icon_filter
 from kessoku_site.roblox_api import load_live_catalogs
 
@@ -44,7 +45,7 @@ def _load_authored_vehicles() -> tuple[VehicleSpec, ...]:
         specs.append(
             VehicleSpec(
                 id=str(item.get("id", "")),
-                name=str(item.get("name", "")),
+                name=display_name(str(item.get("name", ""))),
                 category=str(item.get("class", "Vehicle")),
                 rarity=str(item.get("rarity", "COMMON")).upper(),
                 seats=int(item.get("seats", 1) or 1),

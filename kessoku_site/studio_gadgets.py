@@ -8,6 +8,7 @@ from kessoku_site.asset_picker import heist_weapon_image, image_picker, operator
 from kessoku_site.icon_filter import icon_filter
 from kessoku_site.loadout_slots import current_loadout, loadout_row
 from kessoku_site.roblox_api import authored_weapons, load_live_catalogs
+from kessoku_site.display_names import display_name
 
 
 def _html(markup: str) -> None:
@@ -272,8 +273,8 @@ def _render_armory_compartment(slot: str, slot_weps: list[dict[str, Any]]) -> No
                     <span style="font-size:11px;font-weight:900;letter-spacing:.14em;color:{color};">{w['slot'].upper()} &bull; {w['sub']}</span>
                     <span class="k-chip">{kind.upper()}</span>
                   </div>
-                  <h2 style="margin:8px 0 10px;font-size:34px;font-weight:950;color:#F5F3EE;line-height:1;">{w['name']}</h2>
-                  {f'<img src="{w_img}" alt="{w["name"]}" style="display:block;width:100%;max-height:150px;object-fit:contain;margin:0 0 14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));">' if w_img else ''}
+                  <h2 style="margin:8px 0 10px;font-size:34px;font-weight:950;color:#F5F3EE;line-height:1;">{display_name(w['name'])}</h2>
+                  {f'<img src="{w_img}" alt="{display_name(w["name"])}" style="display:block;width:100%;max-height:150px;object-fit:contain;margin:0 0 14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));">' if w_img else ''}
                   {_bar_html("DAMAGE", f"{w['dmg']:,}", min(100, (w['dmg'] / 6000) * 100), color)}
                   {_bar_html("CADENCE / COOLDOWN", fire_lbl, min(100, (rpm / 1200) * 100) if rpm and kind == "Firearm" else 45, "#FFB84D")}
                   {_bar_html("CAPACITY", ammo_lbl, min(100, (w['ammo'] / 100) * 100) if w['ammo'] else 70, "#38BDF8")}

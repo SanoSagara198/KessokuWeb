@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import streamlit as st
+from kessoku_site.display_names import display_name
 
 _ROOT = Path(__file__).resolve().parents[1]
 _STATIC = _ROOT / "static"
@@ -244,7 +245,7 @@ def image_picker(
 
 def weapon_options(weapons: list[dict[str, Any]], game: str = "revenants", sub_key: str = "sub") -> list[dict[str, Any]]:
     return [
-        {"id": w["name"], "title": w["name"], "subtitle": str(w.get(sub_key) or ""), "image": weapon_image(w["name"], game)}
+        {"id": w["name"], "title": display_name(w["name"]), "subtitle": str(w.get(sub_key) or ""), "image": weapon_image(w["name"], game)}
         for w in weapons
     ]
 

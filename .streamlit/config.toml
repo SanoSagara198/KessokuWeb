@@ -15,3 +15,8 @@ enableStaticServing = true
 
 [browser]
 gatherUsageStats = false
+
+[client]
+# Hide Streamlit's automatic page list: it would advertise the private
+# HeistCity Operations page. That page stays reachable by its URL.
+showSidebarNavigation = false

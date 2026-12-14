@@ -90,9 +90,6 @@ def _render_topbar(current_view: str) -> None:
 
 def _render_account_buttons() -> None:
     user = st.session_state.get("roblox_user")
-    if not user and st.button("Show Test profile", key="header_test_profile"):
-        login_as_demo(rerun=False)
-        set_route("Revenants")
     if user:
         username = str(user.get("username") or "Robloxian")
         display_name = str(user.get("display_name") or username)
@@ -286,7 +283,6 @@ def _render_revenants_companion_showcase(accent: str = "#F45338") -> None:
             <span style="font-size:11px;font-weight:950;letter-spacing:.16em;color:{accent};">LIVE ROBLOX ACCOUNT INTEGRATION &bull; KESSOKU COMPANION</span>
             <span class="k-chip" style="border-color:#34D399;color:#34D399;">OAUTH 2.0 + LIVE DATASTORE SYNC</span>
           </div>
-          <h3 style="margin:8px 0 6px;font-size:28px;font-weight:950;color:#F5F3EE;">Kessoku Companion</h3>
           <p style="margin:0 0 16px;font-size:14px;color:#CFD7E2;line-height:1.55;max-width:80ch;">
             One Roblox OAuth 2.0 sign-in automatically syncs and caches your live progression across Revenants, Heist City, Aura! TCG, and Myths &amp; Legends — and lets you safely edit legal loadouts, cosmetics, decks, and profile settings straight back to Roblox DataStore.
           </p>
@@ -526,6 +522,11 @@ def home_page() -> None:
               <span class="k-badge"><strong>MOBILE &bull; PC &bull; CONSOLE</strong></span>
               <span class="k-badge"><strong>NO PAYWALLS</strong></span>
             </div>
+            <div class="k-learn-row k-home-play">
+              <a class="k-learn-link" href="https://www.roblox.com/games/113021875210494" target="_blank" rel="noopener">PLAY REVENANTS ↗</a>
+              <a class="k-learn-link" href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank" rel="noopener">PLAY AURA! TCG ↗</a>
+              <a class="k-learn-link" href="https://www.roblox.com/games/102297758969472" target="_blank" rel="noopener">PLAY MYTHS &amp; LEGENDS ↗</a>
+            </div>
           </div>
           <div>{logo_block}</div>
         </div>
@@ -557,6 +558,7 @@ def home_page() -> None:
                 <span class="k-chip">{len(authored_weapons(rev))} WEAPONS</span>
                 <span class="k-chip">KESSOKU COMPANION</span>
               </div>
+              <a class="k-play-link" href="https://www.roblox.com/games/113021875210494" target="_blank" rel="noopener">PLAY ON ROBLOX ↗</a>
             </div>
             """
         )
@@ -614,6 +616,7 @@ def home_page() -> None:
                 <span class="k-chip">DECK EDITOR</span>
                 <span class="k-chip">HAND SIM</span>
               </div>
+              <a class="k-play-link" href="https://www.roblox.com/games/109976441791380/Aura-TCG" target="_blank" rel="noopener">PLAY ON ROBLOX ↗</a>
             </div>
             """
         )
@@ -632,15 +635,16 @@ def home_page() -> None:
                 </div>
                 <h3 class="k-game-title">MYTHS &amp; LEGENDS</h3>
                 <div class="k-game-tag">Sixteen civilizations. One tactical arena.</div>
-                <p class="k-game-copy">Fast 20-card tactical duels across {len(myth_cards):,} cards spanning 16 civilizations with 18 attack types, evolutions, and Unique Relics.</p>
+                <p class="k-game-copy">Fast 20-card tactical duels: {len(myth_cards):,} cards from Greece, Rome, Persia and Mesopotamia, with 18 attack types, evolutions, and Unique Relics.</p>
               </div>
               {myth_art}
               <div class="k-game-metrics">
                 <span class="k-chip">{len(myth_cards):,} CARDS</span>
-                <span class="k-chip">16 CIVILIZATIONS</span>
+                <span class="k-chip">4 CIVILIZATIONS</span>
                 <span class="k-chip">20-CARD DECKS</span>
                 <span class="k-chip">FIRST TO 3 PTS</span>
               </div>
+              <a class="k-play-link" href="https://www.roblox.com/games/102297758969472" target="_blank" rel="noopener">PLAY ON ROBLOX ↗</a>
             </div>
             """
         )
