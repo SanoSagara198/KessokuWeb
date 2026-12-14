@@ -1317,7 +1317,10 @@ def aura_tcg_page() -> None:
 
 def myth_tcg_page() -> None:
     import random as _rand
-    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html, _myth_thumbnail, _art_url, STATIC_DIR
+    from kessoku_site import myth_tcg as _myth_mod
+    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html, _myth_thumbnail, STATIC_DIR
+    # getattr: Streamlit Cloud can rerun a new app.py against a not-yet-reloaded module.
+    _art_url = getattr(_myth_mod, "_art_url", lambda _name: "")
     cards = load_myth_cards()
     by_civ = {c: sum(1 for x in cards if x.get("civ") == c) for c in CIV_THEME}
     n_art = sum(1 for x in cards if x.get("art_file"))
