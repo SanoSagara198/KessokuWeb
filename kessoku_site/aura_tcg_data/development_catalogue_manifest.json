@@ -1,0 +1,17 @@
+{
+  "source_repository": "SanoSagara198/AuraMTG",
+  "source_commit": "112d8e1c08436fbac6a9fde8645de9ffecd443d6",
+  "numbered_cards": 1821,
+  "launch_revisions": 1050,
+  "expansion_prototypes": 771,
+  "additional_natural_landscapes_unchanged": 65,
+  "playable": false,
+  "counts": {
+    "Alpha": 350,
+    "Beta": 350,
+    "Delta": 350,
+    "Chi": 257,
+    "Psi": 257,
+    "Omega": 257
+  }
+}

@@ -1374,11 +1374,60 @@ def inspect_card_dialog(card_id: str) -> None:
     )
 
 
+
+def render_development_catalogue() -> None:
+    """Read-only design snapshot; intentionally excluded from load_cards and all play tools."""
+    snapshot = ROOT / "development_catalogue.csv"
+    manifest_path = ROOT / "development_catalogue_manifest.json"
+    with section("aura_development_catalogue", "04 • DEVELOPMENT CATALOGUE", "Six-set balance and expansion preview", "Inspect proposed launch balance changes and upcoming expansion designs."):
+        if not snapshot.is_file() or not manifest_path.is_file():
+            st.info("No development snapshot is available.")
+            return
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        cards = pd.read_csv(snapshot, dtype=str, encoding="utf-8").fillna("")
+        st.warning("Design preview only. Revised Alpha, Beta and Delta cards are not the live Roblox balance; Chi, Psi and Omega are unfinished and cannot be acquired or played.")
+        a, b, c = st.columns(3)
+        a.metric("Numbered designs", f"{len(cards):,}")
+        b.metric("Launch revisions", f"{manifest['launch_revisions']:,}")
+        c.metric("Expansion prototypes", f"{manifest['expansion_prototypes']:,}")
+        st.caption(f"Source revision: {manifest['source_commit'][:12]} · Natural Landscape variants are unchanged and remain in the live catalogue.")
+        sets = st.multiselect("Preview sets", list(manifest["counts"]), key="aura_dev_sets")
+        rarities = st.multiselect("Preview rarities", ["common", "uncommon", "rare", "mythic"], key="aura_dev_rarities")
+        search = st.text_input("Search development cards", placeholder="ID, name, type or rules", key="aura_dev_search").strip()
+        filtered = cards
+        if sets:
+            filtered = filtered[filtered["set"].isin(sets)]
+        if rarities:
+            filtered = filtered[filtered["rarity"].isin(rarities)]
+        if search:
+            columns = ["id", "name", "card_type", "rules_text"]
+            mask = pd.Series(False, index=filtered.index)
+            for column in columns:
+                mask = mask | filtered[column].str.contains(search, case=False, regex=False, na=False)
+            filtered = filtered[mask]
+        st.caption(f"{len(filtered):,} matching design records")
+        st.dataframe(filtered[["id", "set", "name", "rarity", "energy_cost", "card_type", "power", "toughness", "rules_text", "status"]], hide_index=True, width="stretch", height=420)
+        if not filtered.empty:
+            names = dict(zip(filtered["id"], filtered["name"]))
+            selected = st.selectbox("Inspect a design", list(names), format_func=lambda cid: f"{cid} · {names[cid]}", key="aura_dev_inspect")
+            row = filtered.loc[filtered["id"] == selected].iloc[0]
+            st.subheader(row["name"])
+            st.caption(f"{row['id']} · {row['set']} · {row['rarity'].title()} · {row['status']}")
+            st.text(f"{row['energy_cost']}   {row['card_type']}   {row['power']}/{row['toughness']}" if row["power"] else f"{row['energy_cost']}   {row['card_type']}")
+            st.text(row["rules_text"] or "No rules text.")
+            if row["flavor_text"]:
+                st.caption(row["flavor_text"])
+        st.download_button("Download design preview CSV", data=filtered.to_csv(index=False).encode("utf-8"), file_name="aura_development_preview.csv", mime="text/csv", key="aura_dev_export", width="stretch")
+
+
 def render_aura_tcg() -> None:
     # ==================== INIT STATE & LOAD DATA ====================
     inject_aura_styles()
     df = load_cards()
     id_map = {row["id"]: row for _, row in df.iterrows()}
+
+    # Separate read-only catalogue: never added to the live deck or booster data.
+    render_development_catalogue()
 
     if "deck_name" not in st.session_state:
         st.session_state.deck_name = "My Aura Deck"
