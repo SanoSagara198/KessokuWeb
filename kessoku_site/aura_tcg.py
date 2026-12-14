@@ -30,32 +30,32 @@ CSV_FILES = [
 # Exact Basic Lands from src/shared/BasicLands.luau (unlimited copies in any deck)
 BASIC_LANDS = [
     {
-        "id": "L-W", "set": "Core", "set_number": 1, "name": "Sunfield", "color": "Land",
-        "rarity": "common", "energy_cost": "", "card_type": "Basic Land — Sunfield",
+        "id": "L-W", "set": "Core", "set_number": 1, "name": "Meadow", "color": "Land",
+        "rarity": "common", "energy_cost": "", "card_type": "Natural Landscape — Meadow",
         "power": "", "toughness": "", "rules_text": "{TURN}: Add {W} to your Energy pool.",
         "flavor_text": "Where the dawn first touches the world.", "basic": True, "produces": "W",
     },
     {
-        "id": "L-U", "set": "Core", "set_number": 2, "name": "Tidepool", "color": "Land",
-        "rarity": "common", "energy_cost": "", "card_type": "Basic Land — Tidepool",
+        "id": "L-U", "set": "Core", "set_number": 2, "name": "Archipelago", "color": "Land",
+        "rarity": "common", "energy_cost": "", "card_type": "Natural Landscape — Archipelago",
         "power": "", "toughness": "", "rules_text": "{TURN}: Add {U} to your Energy pool.",
         "flavor_text": "Every current remembers where it came from.", "basic": True, "produces": "U",
     },
     {
-        "id": "L-B", "set": "Core", "set_number": 3, "name": "Gloomfen", "color": "Land",
-        "rarity": "common", "energy_cost": "", "card_type": "Basic Land — Gloomfen",
+        "id": "L-B", "set": "Core", "set_number": 3, "name": "Marsh", "color": "Land",
+        "rarity": "common", "energy_cost": "", "card_type": "Natural Landscape — Marsh",
         "power": "", "toughness": "", "rules_text": "{TURN}: Add {B} to your Energy pool.",
         "flavor_text": "Nothing sinks here that doesn't come back changed.", "basic": True, "produces": "B",
     },
     {
-        "id": "L-R", "set": "Core", "set_number": 4, "name": "Cinderpeak", "color": "Land",
-        "rarity": "common", "energy_cost": "", "card_type": "Basic Land — Cinderpeak",
+        "id": "L-R", "set": "Core", "set_number": 4, "name": "Highland", "color": "Land",
+        "rarity": "common", "energy_cost": "", "card_type": "Natural Landscape — Highland",
         "power": "", "toughness": "", "rules_text": "{TURN}: Add {R} to your Energy pool.",
         "flavor_text": "The mountain never stopped burning; it just learned patience.", "basic": True, "produces": "R",
     },
     {
-        "id": "L-G", "set": "Core", "set_number": 5, "name": "Wildgrove", "color": "Land",
-        "rarity": "common", "energy_cost": "", "card_type": "Basic Land — Wildgrove",
+        "id": "L-G", "set": "Core", "set_number": 5, "name": "Woodland", "color": "Land",
+        "rarity": "common", "energy_cost": "", "card_type": "Natural Landscape — Woodland",
         "power": "", "toughness": "", "rules_text": "{TURN}: Add {G} to your Energy pool.",
         "flavor_text": "Roots older than any kingdom.", "basic": True, "produces": "G",
     },
@@ -680,10 +680,15 @@ def _cached_art_data(path_string: str, modified_ns: int) -> str:
     return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
 
 
+BASIC_ART_NAME = {"W": "sunfield", "U": "tidepool", "B": "gloomfen", "R": "cinderpeak", "G": "wildgrove"}
+
+
 def card_art(row: pd.Series) -> str:
     card_id = str(row["id"])
     if bool(row.get("basic", False)):
-        name = str(row["name"]).lower()
+        # Art files keep the original region names; the cards are now named
+        # Meadow, Archipelago, Marsh, Highland and Woodland.
+        name = BASIC_ART_NAME.get(str(row.get("produces", "")), str(row["name"]).lower())
         variant = int(row.get("variant", 1) or 1)
         set_name = str(row.get("set", "")).lower()
         directory = f"lands/{set_name}" if set_name in {"beta", "delta"} else "lands"

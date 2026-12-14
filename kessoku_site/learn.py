@@ -99,20 +99,20 @@ AURA_LESSONS: tuple[Lesson, ...] = (
         "Build a Deck",
         "A deck holds 40 to 200 cards, drawn from five Energy colors.",
         (
-            "Up to 4 copies of any card. Basic Lands are unlimited.",
-            "Each color comes from a region: Sunfield (White), Tidepool (Blue), Gloomfen (Black), "
-            "Cinderpeak (Red) and Wildgrove (Green).",
+            "Up to 4 copies of any card. Natural Landscapes are unlimited.",
+            "Each color has its Natural Landscape: Meadow (White), Archipelago (Blue), Marsh (Black), "
+            "Highland (Red) and Woodland (Green).",
             "Use the Deck Builder below to try a list before you play it.",
         ),
         example="L-W",
-        caption="Sunfield, the Basic Land of White.",
+        caption="Meadow, the Natural Landscape of White.",
     ),
     Lesson(
         "Your Opening Hand",
         "The duel starts with a hand of 7 cards.",
         (
             "Not happy with it? Mulligan for a fresh hand, one card smaller each time.",
-            "A hand with 2 to 5 Lands is usually worth keeping.",
+            "A hand with 2 to 5 Landscapes is usually worth keeping.",
             "The duelist who goes first skips their first Pick.",
         ),
     ),
@@ -123,18 +123,20 @@ AURA_LESSONS: tuple[Lesson, ...] = (
             "Straighten: straighten your Turned cards.",
             "Maintenance: effects that start the Round happen now.",
             "Pick: pick the top card of your deck.",
-            "Main: play a Land and your cards.",
+            "Main: establish a Landscape and play your cards.",
             "Fight: confront your opponent with your creatures.",
             "End of Round: effects that end the Round happen, then play passes.",
         ),
     ),
     Lesson(
         "Energy and Card Types",
-        "Lands pay for everything. You can play one Land per Round.",
+        "Landscapes pay for everything. You can establish one Landscape per Round.",
         (
-            "Turn a Land to add its Energy to your Energy pool.",
-            "Creatures fight for you, Seals stay in play, and Artifacts are colorless tools.",
-            "Mudras are fast hand-signs you can play in response. Mantras are chants for your Main phase.",
+            "Turn a Landscape to add its Energy to your Energy pool.",
+            "You invoke Creatures to fight for you, inscribe Seals that stay in play, "
+            "and conjure Artifacts, the colorless tools.",
+            "Mudras and Mantras are Manifestations. Mudras are fast hand-signs you can manifest in response; "
+            "Mantras are chants for your Main phase.",
         ),
         example="A031",
         caption="Just Twist, a Mudra you can play during a fight.",

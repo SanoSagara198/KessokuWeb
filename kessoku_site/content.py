@@ -85,14 +85,14 @@ AURA_TCG = Game(
     ),
     long_description=(
         "Aura! TCG brings Kessoku Games' systemic design philosophy to a tactical trading card battlefield. "
-        "Combine five distinct Energy colors, Multicolor synergies, Artifacts, and Basic Lands across Alpha, Beta, and Delta expansions. "
+        "Combine five distinct Energy colors, Multicolor synergies, Artifacts, and Natural Landscapes across Alpha, Beta, and Delta expansions. "
         "Test opening hands, analyze mana curves, and export decks directly for Roblox."
     ),
     accent="#F43F5E",
     accent_rgb=(244, 63, 94),
     status="PLAYABLE ALPHA",
     features=(
-        ("Three expansions", "Alpha, Beta, and Delta card sets plus Core Basic Lands with distinct color identities."),
+        ("Three expansions", "Alpha, Beta, and Delta card sets plus Core Natural Landscapes with distinct color identities."),
         ("Deckbuilder & curve", "Construct 40–200 card decks with live Energy curve analysis and 4-copy limits."),
         ("Hand simulator", "Draw opening 7-card hands and test mulligans before taking your list into battle."),
         ("Roblox Luau export", "Export validated decks directly to Luau tables compatible with CardDatabase.luau."),

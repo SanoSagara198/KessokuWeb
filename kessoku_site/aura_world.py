@@ -73,7 +73,7 @@ PREMISE = (
 
 REGIONS: tuple[Region, ...] = (
     Region(
-        "Sunfield", "WHITE", "#FFF2B0", "world/sunfield.jpg",
+        "Sunfield", "WHITE · MEADOW LANDSCAPES", "#FFF2B0", "world/sunfield.jpg",
         "Temple towns, harbors and sunlit ruins, kept by knights and templars sworn to oaths.",
         ("Bellwings", "Temple bells", "Banners", "Cranes", "Lanterns", "Lilies"),
         "Vows and duty. Light that arrives late, but arrives.",
@@ -85,7 +85,7 @@ REGIONS: tuple[Region, ...] = (
         ),
     ),
     Region(
-        "Tidepool", "BLUE", "#58CAFF", "world/tidepool.jpg",
+        "Tidepool", "BLUE · ARCHIPELAGO LANDSCAPES", "#58CAFF", "world/tidepool.jpg",
         "Mist lakes, glasshouses and snow coves, home to scholars who pull cards from still water.",
         ("Creatures of water", "Herons", "Lotus", "Floating cards", "Mirrors"),
         "Patience, memory and order. Sentences that end quietly.",
@@ -97,7 +97,7 @@ REGIONS: tuple[Region, ...] = (
         ),
     ),
     Region(
-        "Gloomfen", "BLACK", "#C88AFF", "world/gloomfen.jpg",
+        "Gloomfen", "BLACK · MARSH LANDSCAPES", "#C88AFF", "world/gloomfen.jpg",
         "Marsh towers lit by green fire, mills and graveyards; the country of hexers, liches and ferrymen.",
         ("Violet smoke", "Ravens", "Caimans", "Circles of names", "The Pit"),
         "Price and loss. Everything is counted, and everything is repaid.",
@@ -109,7 +109,7 @@ REGIONS: tuple[Region, ...] = (
         ),
     ),
     Region(
-        "Cinderpeak", "RED", "#FF684D", "world/cinderpeak.jpg",
+        "Cinderpeak", "RED · HIGHLAND LANDSCAPES", "#FF684D", "world/cinderpeak.jpg",
         "Volcano ridges, forges and storm ledges, where fire-callers and hunting packs live.",
         ("Hounds", "Firebirds", "Lava flows", "Lightning on anvils"),
         "Short, hot and impatient. Hours that grow angrier at odd Rounds.",
@@ -121,7 +121,7 @@ REGIONS: tuple[Region, ...] = (
         ),
     ),
     Region(
-        "Wildgrove", "GREEN", "#7CF48A", "world/wildgrove.jpg",
+        "Wildgrove", "GREEN · WOODLAND LANDSCAPES", "#7CF48A", "world/wildgrove.jpg",
         "Ancient forest, moss shrines and sapling spirits, watched over by wardens and trackers.",
         ("Stags", "Bears", "Living briars", "Green lanterns"),
         "Growth and roots. Patience, with teeth.",

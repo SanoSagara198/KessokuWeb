@@ -1226,7 +1226,7 @@ def aura_tcg_page() -> None:
 
     p1, p2, p3 = st.columns(3, gap="medium")
     pillars = [
-        ("#F43F5E", "DECKBUILDING RULES", "40–200 Card Decks", "Up to 4 copies of any non-basic card, unlimited Basic Lands, and multicolor Energy balance."),
+        ("#F43F5E", "DECKBUILDING RULES", "40–200 Card Decks", "Up to 4 copies of any card, unlimited Natural Landscapes, and multicolor Energy balance."),
         ("#FFB84D", "HAND SIMULATOR", "Test Opening 7 Cards", "Draw realistic opening hands, test mulligans, and inspect Energy curves before entering a match."),
         ("#38BDF8", "ROBLOX READY", "One-Click Deck Export", "Build and validate your deck right here, then export directly into Roblox-compatible Luau tables."),
     ]
