@@ -5,6 +5,7 @@ import base64
 import html
 import json
 import math
+import os
 import random
 import re
 from collections import Counter
@@ -688,8 +689,39 @@ def _cached_art_data(path_string: str, modified_ns: int) -> str:
 BASIC_ART_NAME = {"W": "meadow", "U": "archipelago", "B": "marsh", "R": "highland", "G": "woodland"}
 
 
+# High-res card art, built by scripts/build_aura_art.py. Streamlit serves ./static at
+# /app/static, so cards reference these files by URL: browsers download and cache
+# them, and the server holds no image data in memory.
+STATIC_ART_DIR = Path(__file__).resolve().parents[1] / "static" / "aura" / "art"
+STATIC_ART_URL = "app/static/aura/art"
+
+
+def _static_art_index() -> dict[str, int]:
+    """Card id -> file version for the high-res art, re-read when the folder changes."""
+    global _art_index, _art_index_stamp
+    try:
+        stamp = STATIC_ART_DIR.stat().st_mtime_ns
+    except OSError:
+        return {}
+    if stamp != _art_index_stamp:
+        _art_index = {
+            entry.name[:-4]: entry.stat().st_mtime_ns // 1_000_000_000
+            for entry in os.scandir(STATIC_ART_DIR)
+            if entry.name.endswith(".jpg")
+        }
+        _art_index_stamp = stamp
+    return _art_index
+
+
+_art_index: dict[str, int] = {}
+_art_index_stamp: int | None = None
+
+
 def card_art(row: pd.Series) -> str:
     card_id = str(row["id"])
+    version = _static_art_index().get(card_id)
+    if version is not None:
+        return f"{STATIC_ART_URL}/{card_id}.jpg?v={version}"
     if bool(row.get("basic", False)):
         # Art files are named for the Natural Landscape each symbol produces.
         name = BASIC_ART_NAME.get(str(row.get("produces", "")), str(row["name"]).lower())
