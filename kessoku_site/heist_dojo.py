@@ -82,7 +82,7 @@ function show(i) {
 // The frame is same-origin, so it can size itself to its content at any screen width.
 function fit() {
   const frame = window.frameElement;
-  if (!frame) return;
+  if (!frame || !document.body.offsetHeight) return;
   const height = `${document.body.offsetHeight + 4}px`;
   frame.style.height = height;
   // Streamlit reserves the original height on the wrapper as well.

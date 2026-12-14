@@ -321,13 +321,13 @@ def render_revenants_mechanics_visualizer(accent: str = "#F45338") -> None:
 
 # ==================== HEIST CITY: FACTIONS, MARTIAL ARTS & 24-SKILL TREE ====================
 
-def render_heist_factions_and_playstyles(accent: str = "#FFB84D") -> None:
+def render_heist_factions_and_playstyles(accent: str = "#FFB84D", tabs=None) -> None:
     hc = load_live_catalogs().get("heist_city", {})
     skills = hc.get("skills", [])
     hc_weps = hc.get("weapons", [])
 
     # 2. Interactive Tabs: Martial Arts Dojo | 24-Skill Tree | City Arsenal
-    t_martial, t_skills, t_arsenal = st.tabs(["🥋 6 MARTIAL ARTS PLAYSTYLES", "🧬 24-SKILL PROGRESSION TREE", "🔫 CITY ARSENAL (60)"])
+    t_skills, t_arsenal = tabs or st.tabs(["🧬 24-SKILL PROGRESSION TREE", "🔫 CITY ARSENAL (60)"])
 
     with t_skills:
         if skills:

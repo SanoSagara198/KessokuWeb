@@ -73,8 +73,8 @@ SHOWROOM_COUNT = len(HEIST_VEHICLES) + len(EXTRA_FLEET)
 _PAGE = """
 <style>
 body{margin:0;font-family:"Source Sans Pro",system-ui,sans-serif;color:#C6CFD9}
-button,input{font:inherit;color:inherit}
-.show{display:grid;grid-template-columns:3fr 2fr;border:1px solid rgba(255,255,255,.09);border-radius:18px;overflow:hidden;background:#10161f}
+button,input,select{font:inherit;color:inherit}
+.show{display:grid;grid-template-columns:1fr;border:1px solid rgba(255,255,255,.09);border-radius:18px;overflow:hidden;background:#10161f}
 .stage{position:relative;min-height:360px;display:flex;align-items:center;justify-content:center;padding:54px 24px 30px;
   background:radial-gradient(ellipse 60% 14% at 50% 80%,rgba(255,184,77,.22),transparent 70%),
   radial-gradient(circle at 50% 30%,#2b3646,#0c1118 72%)}
@@ -99,10 +99,8 @@ h3{margin:4px 0 10px;font-size:30px;line-height:1.1;color:#F5F3EE}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a3d,#FFB84D);transition:width .3s}
 .bar.other{height:4px;margin-top:3px}.bar.other i{background:#38BDF8}
 .pin{margin-top:18px;cursor:pointer;background:none;border:1px solid #38BDF8;color:#38BDF8;border-radius:10px;padding:8px 14px;font-weight:800}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px;align-items:center}
-.filters button{cursor:pointer;background:#111821;border:1px solid rgba(255,255,255,.09);border-radius:99px;padding:6px 14px;font-weight:700}
-.filters button[aria-pressed=true]{background:#FFB84D;border-color:#FFB84D;color:#0B0E12}
-.filters input{margin-left:auto;background:#111821;border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:7px 14px;min-width:200px}
+.filters{display:flex;gap:8px;margin:14px 0 10px}
+.filters select,.filters input{flex:1;min-width:0;background:#111821;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:420px;overflow-y:auto;scrollbar-color:#3a4554 transparent}
 .car{cursor:pointer;text-align:left;background:#111821;border:1px solid rgba(255,255,255,.07);border-bottom:3px solid var(--r);border-radius:12px;padding:8px}
 .car:hover{background:#18212d}
@@ -110,8 +108,24 @@ h3{margin:4px 0 10px;font-size:30px;line-height:1.1;color:#F5F3EE}
 .car img{width:100%;height:84px;object-fit:contain}
 .car span{display:block;font-size:13px;font-weight:700;color:#F5F3EE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .none{padding:20px}
-@media (max-width:760px){.show{grid-template-columns:1fr}.stage{min-height:240px}.filters input{margin-left:0;width:100%}}
+@media (min-width:860px){
+  .wrap{display:grid;grid-template-columns:340px 1fr;gap:12px}
+  .menu{display:flex;flex-direction:column;height:720px}
+  .filters{margin:0 0 10px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:hidden;align-content:start;max-height:none;flex:1;min-height:0}
+  .show{order:2;display:flex;flex-direction:column;height:718px}
+  .stage{flex:1;min-height:0}
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding:16px 22px}
+  .info .cls,.info h3,.info .chips,.info .pin{grid-column:1/-1}
+  .pin{justify-self:start;margin-top:12px}
+}
+@media (max-width:859px){.show{grid-template-columns:1fr}.stage{min-height:240px}}
 </style>
+<div class="wrap">
+<div class="menu">
+<div class="filters" id="filters"></div>
+<div class="grid" id="grid"></div>
+</div>
 <div class="show">
   <div class="stage"><span class="rarity" id="rarity"></span><img id="photo" alt="">
     <div class="dots" id="dots"></div>
@@ -119,8 +133,7 @@ h3{margin:4px 0 10px;font-size:30px;line-height:1.1;color:#F5F3EE}
     <button class="arrow next" id="next" aria-label="Next car">&#8250;</button></div>
   <div class="info" id="info"></div>
 </div>
-<div class="filters" id="filters"></div>
-<div class="grid" id="grid"></div>
+</div>
 <script>
 const cars = __CARS__, colors = __COLORS__;
 const $ = id => document.getElementById(id);
@@ -149,7 +162,7 @@ function stage() {
   const photo = $("photo");
   photo.replaceWith(Object.assign(photo.cloneNode(), {src: c.imgs[shade].src, alt: c.name}));
   $("info").innerHTML = `<div class="cls">${c.cls.toUpperCase()}</div><h3>${c.name}</h3>
-    ${c.seats ? `<span class="chip">${c.seats} seat${c.seats === 1 ? "" : "s"}</span>` : ""}${c.emergency ? '<span class="chip">Sirens</span>' : ""}` +
+    <div class="chips">${c.seats ? `<span class="chip">${c.seats} seat${c.seats === 1 ? "" : "s"}</span>` : ""}${c.emergency ? '<span class="chip">Sirens</span>' : ""}</div>` +
     (c.speed ? stats : []).map(([label, k]) => `<div class="stat"><div><span>${label}</span><b>${c[k]}${other ? ` <em>/ ${other[k] || "-"}</em>` : ""}</b></div>
       <span class="bar"><i style="width:${100 * c[k] / top_[k]}%"></i></span>
       ${other ? `<span class="bar other"><i style="width:${100 * (other[k] || 0) / top_[k]}%"></i></span>` : ""}</div>`).join("") +
@@ -179,17 +192,14 @@ function step(by) {
 }
 $("prev").onclick = () => step(-1);
 $("next").onclick = () => step(1);
+const picker = document.createElement("select");
+picker.setAttribute("aria-label", "Vehicle class");
 ["All", ...[...new Set(cars.map(c => c.cls))].sort()].forEach(name => {
-  const b = document.createElement("button");
-  b.textContent = name === "All" ? `All ${cars.length}` : name;
-  b.setAttribute("aria-pressed", name === cls);
-  b.onclick = () => {
-    cls = name;
-    [...$("filters").querySelectorAll("button")].forEach(x => x.setAttribute("aria-pressed", x === b));
-    grid();
-  };
-  $("filters").appendChild(b);
+  const count = name === "All" ? cars.length : cars.filter(c => c.cls === name).length;
+  picker.add(new Option(`${name === "All" ? "All classes" : name} (${count})`, name));
 });
+picker.onchange = () => { cls = picker.value; grid(); };
+$("filters").appendChild(picker);
 const search = Object.assign(document.createElement("input"), {placeholder: "Search cars", type: "search"});
 search.oninput = () => { query = search.value.trim().toLowerCase(); grid(); };
 $("filters").appendChild(search);

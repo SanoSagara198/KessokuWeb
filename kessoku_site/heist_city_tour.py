@@ -62,7 +62,14 @@ button{font:inherit;color:#C6CFD9;background:#111821;border:1px solid rgba(255,2
 button img{width:100%;display:block}
 button span{display:block;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 button[aria-pressed=true]{border-color:#FFB84D;color:#FFB84D}
+@media (min-width:860px){
+  .wrap{display:grid;grid-template-columns:320px 1fr;gap:12px}
+  .stage{order:2;height:620px}
+  .strip{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-columns:auto;
+    align-content:start;height:622px;overflow-y:auto;overflow-x:hidden;padding:0 4px 0 0}
+}
 </style>
+<div class="wrap">
 <div class="stage">
   <model-viewer id="view" camera-controls touch-action="pan-y" interaction-prompt="none"
     shadow-intensity="1" shadow-softness="0.8" exposure="0.95" tone-mapping="neutral" auto-rotate auto-rotate-delay="4000" rotation-per-second="8deg" environment-image="neutral"></model-viewer>
@@ -70,7 +77,18 @@ button[aria-pressed=true]{border-color:#FFB84D;color:#FFB84D}
   <div class="hint">Drag to rotate &middot; scroll to zoom</div>
 </div>
 <div class="strip" id="strip"></div>
+</div>
 <script>
+function fit() {
+  const frame = window.frameElement;
+  if (!frame || !document.body.offsetHeight) return;
+  const height = `${document.body.offsetHeight + 4}px`;
+  if (frame.style.height === height && frame.parentElement.style.height === height) return;
+  frame.style.height = height;
+  Object.assign(frame.parentElement.style, {height, flexBasis: height});
+}
+new ResizeObserver(fit).observe(document.body);
+setInterval(fit, 500);
 const base = "__BASE__", items = __ITEMS__;
 const view = document.getElementById("view"), strip = document.getElementById("strip");
 function show(i) {

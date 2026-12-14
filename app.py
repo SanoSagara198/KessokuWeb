@@ -407,11 +407,17 @@ def home_page() -> None:
     )
 
     operator_art = [(operator_image(op["name"]), f"Revenants operator {op['name']}") for op in rev.get("operators", [])]
-    vehicle_art = [(vehicle_image(car["id"]), f"Heist City vehicle {car.get('name', car['id'])}") for car in hc.get("vehicles", [])]
+    # Left to right: bus, cathedral, supercar, sedan.
+    vehicle_art = [
+        (vehicle_image("HC_003"), "Heist City Daewoo bus"),
+        ("app/static/catalog/heist_city/home_cathedral.webp", "Catedral de La Plata in Heist City"),
+        (vehicle_image("HC_021"), "Heist City Lamborghini Gallardo"),
+        (vehicle_image("HC_058"), "Heist City 2021 Toyota Corolla"),
+    ]
     def photo_strip(images):
         return '<div class="home-game-art home-game-photos">' + "".join(
             f'<img src="{html.escape(src, quote=True)}" alt="{html.escape(alt, quote=True)}" loading="lazy">'
-            for src, alt in [(image, label) for image, label in images if image][:3]
+            for src, alt in [(image, label) for image, label in images if image][:4]
         ) + "</div>"
 
     land_ids = ("L-W", "L-U", "L-B", "L-R", "L-G")
@@ -493,9 +499,10 @@ def home_page() -> None:
     .home-myth-fan > :nth-child(3) {--fan-x:16%; --fan-y:1px; --fan-angle:6deg; --fan-z:3}
     .home-myth-fan > :nth-child(4) {--fan-x:48%; --fan-y:15px; --fan-angle:18deg; --fan-z:4}
     .home-game-photos img {width:46%; height:82%; object-fit:contain}
-    .home-game-photos > :nth-child(1) {--fan-x:-52%; --fan-y:12px; --fan-z:1}
-    .home-game-photos > :nth-child(2) {--fan-x:0%; --fan-y:0px; --fan-z:3}
-    .home-game-photos > :nth-child(3) {--fan-x:52%; --fan-y:12px; --fan-z:2}
+    .home-game-photos > :nth-child(1) {--fan-x:-58%; --fan-y:8px; --fan-z:2}
+    .home-game-photos > :nth-child(2) {--fan-x:0%; --fan-y:0px; --fan-z:1; height:104%}
+    .home-game-photos > :nth-child(3) {--fan-x:56%; --fan-y:-46px; --fan-z:2; height:62%}
+    .home-game-photos > :nth-child(4) {--fan-x:46%; --fan-y:16px; --fan-z:3; height:62%}
     [class*="st-key-home-tile-"]:hover .home-game-art > *,
     [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > * {
       transform:translateX(calc(-50% + var(--fan-x,0px)))
@@ -585,11 +592,11 @@ def home_page() -> None:
                 </div>
                 <h3 class="k-game-title">HEIST CITY</h3>
                 <div class="k-game-tag">Every street takes a side.</div>
-                <p class="k-game-copy">Drive 71 authored vehicles, master 6 martial arts disciplines, specialize across 24 skills, and run jobs for Dark Eye, Blindsight, or Obsessives.</p>
+                <p class="k-game-copy">Drive {SHOWROOM_COUNT} vehicles, master 6 martial arts disciplines, specialize across 24 skills, and run jobs for Dark Eye, Blindsight, or Obsessives.</p>
               </div>
               {photo_strip(vehicle_art)}
               <div class="k-game-metrics">
-                <span class="k-chip">71 CARS</span>
+                <span class="k-chip">{SHOWROOM_COUNT} VEHICLES</span>
                 <span class="k-chip">3 FACTIONS</span>
                 <span class="k-chip">6 MARTIAL ARTS</span>
                 <span class="k-chip">24 SKILLS</span>
@@ -1007,11 +1014,11 @@ def heist_city_page() -> None:
     with section('street_work', "WORK THE STREETS", "Crews and Jobs", "Run contracts for a gang, or earn it driving and delivering."):
         render_heist_street_work(hc.get("factions", []))
 
-    with section('the_dojo', "MARTIAL ARTS", "The Dojo", "Six fighting styles, each with three signature moves."):
-        render_heist_dojo()
-
-    with section('skills_and_arsenal', "PROGRESSION", "Skills and Arsenal", "Spend skill points and browse the city's weapons."):
-        render_heist_factions_and_playstyles("#FFB84D")
+    with section('the_dojo', "COMBAT AND PROGRESSION", "The Dojo", "Fighting styles, skills and the city's weapons."):
+        t_styles, t_skills, t_arsenal = st.tabs(["🥋 MARTIAL ARTS", "🧬 SKILL TREE", "🔫 ARSENAL"])
+        with t_styles:
+            render_heist_dojo()
+        render_heist_factions_and_playstyles("#FFB84D", tabs=(t_skills, t_arsenal))
 
     learn_anchor("companion")
     with section('heist_city_companion', "KESSOKU COMPANION", "Heist City Companion", "Check your cash, gang standing and garage before you hit the streets."):
