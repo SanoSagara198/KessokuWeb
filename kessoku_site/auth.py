@@ -161,6 +161,104 @@ def handle_oauth_flow() -> None:
         st.rerun()
 
 
+# --------------------------------------------------------------------------- persistent sign-in
+# With an [auth] block in the secrets, Streamlit's st.login keeps the player signed in with a
+# 30-day cookie, in the same tab. Without it, the query-parameter flow above stays in charge.
+
+PROVIDER = "roblox"
+RETURN_COOKIE = "kk_return"
+
+
+def persistent_login_enabled() -> bool:
+    try:
+        # What st.login imports: Authlib and httpx. Without both it answers with a server error.
+        from authlib.integrations import starlette_client  # noqa: F401
+
+        auth = st.secrets["auth"]
+        provider = auth[PROVIDER]
+        return (
+            str(auth["redirect_uri"]).endswith("/oauth2callback")
+            and bool(auth["cookie_secret"])
+            and all(provider[k] for k in ("client_id", "client_secret", "server_metadata_url"))
+        )
+    except Exception:
+        return False
+
+
+def login_button(label: str, key: str) -> None:
+    """Start the persistent sign-in. ``key`` must begin with ``login_`` (see return_page_script)."""
+    if st.button(label, key=key, width="stretch"):
+        st.login(PROVIDER)
+
+
+def sync_persistent_session() -> None:
+    """Mirror the st.login cookie into the session state the pages read."""
+    if not persistent_login_enabled():
+        return
+    user = st.session_state.get("roblox_user")
+    signed_in = bool(st.user.get("is_logged_in")) and st.user.get("provider") == PROVIDER
+    user_id = str(st.user.get("sub") or "").strip() if signed_in else ""
+    if not user_id:
+        if user and user.get("persistent"):
+            st.session_state["roblox_user"] = None
+            st.session_state.pop("kessoku_player_cache", None)
+        return
+    if user and user.get("user_id") == user_id:
+        return
+    st.session_state["roblox_user"] = {
+        "user_id": user_id,
+        "username": st.user.get("preferred_username") or "Robloxian",
+        "display_name": st.user.get("name") or "Robloxian",
+        "avatar_url": fetch_avatar_headshot(user_id) or st.user.get("picture"),
+        "is_demo": False,
+        "persistent": True,
+    }
+    st.session_state.pop("kessoku_player_cache", None)
+
+
+def restore_return_page() -> None:
+    """st.login and st.logout come back to "/": reopen the page the player left from."""
+    if st.session_state.get("_return_checked"):
+        return
+    st.session_state["_return_checked"] = True
+    if st.query_params.get("view") or st.query_params.get("code"):
+        return
+    raw = st.context.cookies.get(RETURN_COOKIE)
+    if not raw:
+        return
+    view, _, mode = urllib.parse.unquote(raw).partition("|")
+    if view in VALID_RETURN_VIEWS:
+        st.query_params["view"] = view
+        if mode == "companion":
+            st.session_state["_jump_companion"] = True
+    st.session_state["_clear_return"] = True
+
+
+def return_page_script() -> None:
+    """Note the current page in a short-lived cookie when a sign-in or sign-out button is clicked.
+
+    Written in the browser on the click itself, so it cannot lose the race against the redirect.
+    """
+    if not persistent_login_enabled():
+        return
+    clear = f"document.cookie = '{RETURN_COOKIE}=; Max-Age=0; Path=/';" if st.session_state.pop("_clear_return", False) else ""
+    st.html(
+        "<script>(() => {" + clear + """
+          if (window.__kkReturn) return;
+          window.__kkReturn = true;
+          document.addEventListener('click', event => {
+            const hit = event.target.closest('[class*="st-key-login_"], .st-key-header_logout, .st-key-kc_hero_logout, [class*="st-key-logout_heist"]');
+            if (!hit) return;
+            const view = new URLSearchParams(location.search).get('view') || 'Home';
+            const mode = hit.className.includes('st-key-login_companion') ? 'companion' : '';
+            document.cookie = '""" + RETURN_COOKIE + """=' + encodeURIComponent(view + '|' + mode)
+              + '; Max-Age=600; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+          }, true);
+        })();</script>""",
+        unsafe_allow_javascript=True,
+    )
+
+
 def login_as_demo(rerun: bool = True) -> None:
     """Sign in as verified developer demo account (User 2725352577, read-only for DataStore writes)."""
     user_id = "2725352577"
@@ -179,8 +277,12 @@ def login_as_demo(rerun: bool = True) -> None:
 
 
 def logout_user() -> None:
-    """Clear user session and cached player profiles."""
+    """Clear user session and cached player profiles (and the sign-in cookie, if there is one)."""
+    persistent = bool((st.session_state.get("roblox_user") or {}).get("persistent"))
     st.session_state["roblox_user"] = None
     st.session_state.pop("kessoku_player_cache", None)
     st.session_state.pop("auth_error", None)
+    if persistent:
+        st.logout()
+        st.stop()
     st.rerun()

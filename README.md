@@ -138,3 +138,24 @@ Do not publish invented Roblox, Discord, YouTube, press, playtest, or contact de
 The Heist City page embeds the actual NewCity geometry snapshot captured on 28 October 2026, replacing the synthetic Pydeck grid. `assets/maps/newcity.svg` preserves the source atlas geometry; `assets/maps/atlas.html` provides responsive Kessoku styling, layer toggles, junction selection, pan, zoom and keyboard navigation. `kessoku_site/city_atlas.py` caches and embeds the self-contained viewer without external requests.
 
 The snapshot is a geometric projection. Mesh bounds do not establish triangle surfaces or collision, and optional planning reservations do not represent installed landmarks. It is not live gameplay telemetry. Source: HeistCity-CityPlanner `NewCity/docs/evidence/asbuilt_20261028/index.html`. Refresh the geometry from a new documented capture rather than editing roads in the website.
+
+## Persistent sign-in (optional)
+
+Without an `[auth]` block, sign-in lasts only for the open tab. To keep players signed in for 30 days:
+
+1. In the Roblox Creator Dashboard, add `https://k-games.streamlit.app/oauth2callback` to the OAuth app's redirect URLs (keep the existing one).
+2. Add to the app's Streamlit secrets, keeping the current `roblox_*` keys (top-level keys must stay above the `[auth]` line):
+
+```toml
+[auth]
+redirect_uri = "https://k-games.streamlit.app/oauth2callback"
+cookie_secret = "<long random string>"
+
+[auth.roblox]
+client_id = "<Roblox OAuth client id>"
+client_secret = "<Roblox OAuth client secret>"
+server_metadata_url = "https://apis.roblox.com/oauth/.well-known/openid-configuration"
+client_kwargs = { scope = "openid profile" }
+```
+
+Removing the `[auth]` block restores the previous sign-in.

@@ -12,7 +12,16 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
-from kessoku_site.auth import get_roblox_auth_url, handle_oauth_flow, logout_user
+from kessoku_site.auth import (
+    get_roblox_auth_url,
+    handle_oauth_flow,
+    login_button,
+    logout_user,
+    persistent_login_enabled,
+    restore_return_page,
+    return_page_script,
+    sync_persistent_session,
+)
 from kessoku_site.companion import render_player_companion, render_tcg_companion
 from kessoku_site.heist_companion import render_heist_companion
 from kessoku_site.companion_copy import render_companion_benefits, render_companion_overview
@@ -56,6 +65,8 @@ st.set_page_config(
 )
 
 handle_oauth_flow()
+sync_persistent_session()
+restore_return_page()
 
 if "theme" not in st.session_state:
     st.session_state.theme = "coral"
@@ -115,8 +126,8 @@ ACCOUNT_MENU_CSS = """
 .st-key-acct-links button:hover {background:#1b222c !important; border-color:#323c4a !important;}
 .st-key-acct-links button[kind="primary"] {background:#1b222c !important; border-color:var(--nav-accent) !important;}
 .st-key-acct-links button p {color:#E8ECF2 !important;}
-.st-key-acct-guest [data-testid="stLinkButton"] a {min-height:46px; border-radius:12px; background:#F45338; border-color:#F45338;}
-.st-key-acct-guest [data-testid="stLinkButton"] a p {color:#0B0E12; font-weight:900;}
+.st-key-acct-guest [data-testid="stLinkButton"] a, .st-key-login_header button {min-height:46px; border-radius:12px; background:#F45338 !important; border-color:#F45338 !important;}
+.st-key-acct-guest [data-testid="stLinkButton"] a p, .st-key-login_header button p {color:#0B0E12; font-weight:900;}
 .st-key-roblox-login [data-testid="stPopoverButton"] {min-height:46px;}
 .st-key-roblox-login [data-testid="stPopoverButton"]::before {
   content:""; width:15px; height:15px; flex:none; margin-right:9px; background:currentColor; transform:rotate(15deg);
@@ -138,19 +149,27 @@ def _render_account_buttons() -> None:
     user = st.session_state.get("roblox_user")
     current_view = route_from_query()
     if not user:
-        auth_url = get_roblox_auth_url(return_view=current_view)
-        if not auth_url:
+        persistent = persistent_login_enabled()
+        auth_url = "" if persistent else get_roblox_auth_url(return_view=current_view)
+        if not (persistent or auth_url):
             return
+        note = (
+            "You stay signed in on this browser for 30 days, until you sign out."
+            if persistent
+            else "Roblox opens in a new tab and brings you back to this page."
+        )
         with st.container(key="roblox-login"):
             with st.popover("Log in with Roblox", width="stretch", key=ACCOUNT_MENU_KEY, on_change="rerun"):
                 with st.container(key="acct-guest"):
                     st.html(
                         '<div class="k-acct-title">Log in using your Roblox Account</div>'
                         '<div class="k-acct-text">See your progress, matches and collection in every Kessoku game. '
-                        "You sign in on Roblox, so we never see your password. Roblox opens in a new tab "
-                        "and brings you back to this page.</div>"
+                        f"You sign in on Roblox, so we never see your password. {note}</div>"
                     )
-                    st.link_button("Continue with Roblox", auth_url, width="stretch")
+                    if persistent:
+                        login_button("Continue with Roblox", "login_header")
+                    else:
+                        st.link_button("Continue with Roblox", auth_url, width="stretch")
                     st.html(
                         f'<div class="k-acct-legal">By signing in you accept our '
                         f'<a href="{route_href("Terms")}" target="_blank">Terms of Use</a> and '
@@ -349,9 +368,13 @@ def _render_auth_box(game_key: str, accent: str) -> None:
             "**Sign in with Roblox to see your own progress.** You sign in on Roblox, so we never see your password."
         )
     with c2:
-        auth_url = get_roblox_auth_url(return_view=view_for_game, companion=True)
-        if auth_url:
-            st.link_button("LOG IN WITH ROBLOX (OAUTH 2.0)", auth_url, width="stretch")
+        persistent = persistent_login_enabled()
+        auth_url = "" if persistent else get_roblox_auth_url(return_view=view_for_game, companion=True)
+        if persistent or auth_url:
+            if persistent:
+                login_button("LOG IN WITH ROBLOX (OAUTH 2.0)", f"login_companion_{game_key}")
+            else:
+                st.link_button("LOG IN WITH ROBLOX (OAUTH 2.0)", auth_url, width="stretch")
             st.caption(
                 f"By signing in you accept our [Terms of Use]({route_href('Terms')}) "
                 f"and [Privacy Policy]({route_href('Privacy')})."
@@ -1540,6 +1563,7 @@ else:
         home_page()
 
 _render_footer(current_view)
+return_page_script()
 
 if jump_companion:
     st.session_state["_jump_sequence"] = st.session_state.get("_jump_sequence", 0) + 1

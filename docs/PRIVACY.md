@@ -15,13 +15,13 @@ This policy covers the Kessoku Games website at [k-games.streamlit.app](https://
 
 ## 1. Information we process
 
-**When you sign in with Roblox** (OAuth 2.0, permissions `openid` and `profile` only), we receive your Roblox user ID, username, display name and avatar image, along with the basic public profile fields Roblox includes in that response. We use the ID, username, display name and avatar. The access token is used once to read your profile and is then discarded. We do not save it.
+**When you sign in with Roblox** (OAuth 2.0, permissions `openid` and `profile` only), we receive your Roblox user ID, username, display name and avatar image, along with the basic public profile fields Roblox includes in that response. We use the ID, username, display name and avatar. We use the sign-in tokens Roblox returns only to sign you in and read your profile. We keep no copy of them on our servers; where persistent sign-in is active, they are stored in the sign-in cookie on your own device (section 3).
 
 **Your game data.** To show your Companion, we read the records our games already keep for your user ID in Roblox DataStores: progress, currencies, unlocks, loadouts, vehicles, card collections, decks, statistics, settings and match history. Match history can include the in-game names and scores of other players who were in the same match.
 
 **Changes you make.** When you press a save button, we write your change (for example a loadout, deck, display name, alias or look) to your game record in Roblox DataStores.
 
-**Technical data.** The website is hosted on Streamlit Community Cloud, a service of Snowflake Inc. The host and other providers listed in section 4 receive ordinary technical data such as your IP address, browser type and time of request, and may set cookies needed to run or measure their service. We do not add advertising or tracking cookies, and we do not use this technical data to identify you.
+**Technical data.** The website is hosted on Streamlit Community Cloud, a service of Snowflake Inc. The host and other providers listed in section 4 receive ordinary technical data such as your IP address, browser type and time of request, and may set cookies needed to run or measure their service. Apart from the sign-in cookies described in section 3, we add no cookies of our own; we add no advertising or tracking cookies, and we do not use this technical data to identify you.
 
 You can browse the public pages without signing in.
 
@@ -39,7 +39,9 @@ The legal basis is your consent, given when you authorize the sign-in, and our n
 
 ## 3. Storage and retention
 
-- **Sign-in session:** kept in the web server's memory and dropped when you sign out, reload or close the page, or the session ends.
+- **Sign-in cookie:** so you stay signed in, your browser stores a signed cookie with your Roblox profile details (section 1) and the sign-in tokens. It lasts up to 30 days and is removed when you sign out. Anyone using the same browser profile is signed in as you until then, so sign out on shared devices.
+- **Return-page cookie:** when you sign in or out, a cookie remembers which page you were on for up to 10 minutes.
+- **Sign-in session:** the web server also holds your sign-in details in memory while a page is open.
 - **Temporary cache:** to avoid repeated requests to Roblox, game data and avatar links may be cached in server memory for a few minutes (normally no more than 10), after which they are no longer used. The cache is cleared when the server restarts.
 - **Game records:** held in Roblox DataStores as part of our games, for as long as the game needs them or until a valid deletion request is completed.
 - **Logs:** our hosting providers keep technical logs under their own retention rules.
@@ -58,7 +60,7 @@ These providers may process data outside your country, including in the United S
 
 ## 5. Your choices and rights
 
-- **Sign out** at any time to end your session.
+- **Sign out** at any time to end your session and remove the sign-in cookie.
 - **Revoke access** in Roblox Settings → Security → Authorized Apps (or the connected apps section Roblox provides).
 - **Access, correction and deletion:** you may ask what we hold about you, and ask us to correct or delete it, including your game records. We may ask you to verify that the account is yours. Deleting game records can erase your progress permanently.
 
