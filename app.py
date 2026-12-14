@@ -507,11 +507,16 @@ def home_page() -> None:
     .home-game-photos > :nth-child(2) {--fan-x:0%; --fan-y:0px; --fan-z:3}
     .home-game-photos > :nth-child(3) {--fan-x:52%; --fan-y:12px; --fan-z:2}
     /* Back to front: bus, cathedral, then the two cars side by side. */
-    .home-scene-art > img {height:auto; object-fit:contain}
-    .home-scene-art > .bus {width:64%; bottom:24%; --fan-x:-46%; z-index:1}
-    .home-scene-art > .cathedral {width:80%; max-height:112%; object-position:bottom; bottom:8px; --fan-x:12%; z-index:2}
-    .home-scene-art > .corolla {width:52%; bottom:13%; --fan-x:40%; z-index:3}
-    .home-scene-art > .ferrari {width:55%; bottom:0; --fan-x:-10%; z-index:4}
+    /* Sized from the box height only, so proportions hold at every column width. */
+    .home-scene-art {--s:1}
+    .home-scene-art > img {width:auto; max-width:none}
+    .home-scene-art > .bus {height:calc(var(--s)*40%); bottom:14%; --fan-x:calc(var(--s)*-96px); z-index:1}
+    .home-scene-art > .cathedral {height:calc(var(--s)*108%); bottom:18px; --fan-x:calc(var(--s)*16px); z-index:2}
+    .home-scene-art > .corolla {height:calc(var(--s)*27%); bottom:8%; --fan-x:calc(var(--s)*62px); z-index:3}
+    .home-scene-art > .ferrari {height:calc(var(--s)*28%); bottom:0; --fan-x:calc(var(--s)*-8px); z-index:4}
+    @media(min-width:601px) and (max-width:1200px){.home-scene-art{--s:.69}}
+    @media(min-width:601px) and (max-width:900px){.home-scene-art{--s:.56}}
+    @media(max-width:600px){.home-scene-art{--s:.86}}
     [class*="st-key-home-tile-"]:hover .home-game-art > *,
     [class*="st-key-home-tile-"]:has(button:focus-visible) .home-game-art > * {
       transform:translateX(calc(-50% + var(--fan-x,0px)))
