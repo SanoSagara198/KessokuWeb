@@ -5,6 +5,7 @@ import base64
 import html
 import io
 import json
+import os
 import random
 import re
 from collections import Counter
@@ -421,6 +422,32 @@ def _myth_thumbnail_cached(rel_path: str, stamp: tuple[int, int], max_size: int)
         return _myth_asset_b64(rel_path)
 
 
+# Static, high-res card art and frames built by scripts/build_myth_art.py. Streamlit
+# serves ./static at /app/static, so cards reference these files by URL: browsers
+# download and cache them and the server holds no image data in memory.
+_STATIC_MYTHS = Path(__file__).resolve().parents[1] / "static" / "myths"
+_static_index: dict[str, tuple[int | None, dict[str, int]]] = {}
+
+
+def _static_url(kind: str, filename: str) -> str:
+    """URL for static/myths/<kind>/<filename>, or "" if it has not been built."""
+    folder = _STATIC_MYTHS / kind
+    try:
+        stamp = folder.stat().st_mtime_ns
+    except OSError:
+        return ""
+    cached = _static_index.get(kind)
+    if cached is None or cached[0] != stamp:
+        files = {e.name: e.stat().st_mtime_ns // 1_000_000_000 for e in os.scandir(folder) if e.is_file()}
+        _static_index[kind] = cached = (stamp, files)
+    version = cached[1].get(filename)
+    return f"app/static/myths/{kind}/{filename}?v={version}" if version is not None else ""
+
+
+def _art_url(art_file: str) -> str:
+    return _static_url("art", f"{Path(art_file).stem}.jpg")
+
+
 def _myth_thumbnail(rel_path: str, max_size: int = 512) -> str:
     return _myth_thumbnail_cached(rel_path, _file_stamp((STATIC_DIR / rel_path).resolve()), max_size)
 
@@ -484,7 +511,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
 
     # Frame overlay (full opacity 1.0 just like CardRenderer.CivFrames)
     theme = CIV_THEME.get(civ, CIV_THEME["Grecia"])
-    frame_src = (_myth_asset_b64 if large else _myth_thumbnail)(f"card-frames/png/{theme['frame']}")
+    frame_src = _static_url("frames", theme["frame"]) or (_myth_asset_b64 if large else _myth_thumbnail)(f"card-frames/png/{theme['frame']}")
     frame_html = f'<img src="{frame_src}" class="cr-civ-frame" alt=""/>' if frame_src else ""
 
     # Header: stage/faction pill + evolvesFrom + name + MAX badge + PS HP
@@ -516,7 +543,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
     content_h = "29.5%" if is_creature else "28.5%"
 
     art_file = card.get("art_file") or ""
-    art_src = (_myth_asset_b64 if large else _myth_thumbnail)(f"card-art/{art_file}") if art_file else ""
+    art_src = (_art_url(art_file) or (_myth_asset_b64 if large else _myth_thumbnail)(f"card-art/{art_file}")) if art_file else ""
     if art_src:
         art_inner = f'<img src="{art_src}" alt="{name}" loading="lazy"/>'
     else:
@@ -621,7 +648,7 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
     civ = str(card.get("civ") or "Grecia")
     accent = CIV_COLORS.get(civ, "#F59E0B")
     art_file = card.get("art_file") or ""
-    art = _myth_thumbnail(f"card-art/{art_file}", 1000) if art_file else ""
+    art = (_art_url(art_file) or _myth_thumbnail(f"card-art/{art_file}", 1000)) if art_file else ""
     backdrop = f'url("{art}")' if art else "none"
     art_only = st.session_state.get(f"myth_inspector_art_{card['id']}", False)
     overlay = "transparent" if art_only else "linear-gradient(90deg,rgba(15,14,17,.94),rgba(15,14,17,.84))"

@@ -1317,14 +1317,14 @@ def aura_tcg_page() -> None:
 
 def myth_tcg_page() -> None:
     import random as _rand
-    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html, _myth_thumbnail, STATIC_DIR
+    from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html, _myth_thumbnail, _art_url, STATIC_DIR
     cards = load_myth_cards()
     by_civ = {c: sum(1 for x in cards if x.get("civ") == c) for c in CIV_THEME}
     n_art = sum(1 for x in cards if x.get("art_file"))
     myth_candidates = [str(card["art_file"]) for card in cards
                        if card.get("art_file") and (STATIC_DIR / "card-art" / card["art_file"]).is_file()]
     myth_art_file = _choose_page_art("Myths & Legends", myth_candidates)
-    myth_background = _myth_thumbnail(f"card-art/{myth_art_file}", 1440) if myth_art_file else ""
+    myth_background = (_art_url(myth_art_file) or _myth_thumbnail(f"card-art/{myth_art_file}", 1440)) if myth_art_file else ""
 
     high_pool = [c for c in cards if str(c.get("rarity", "")).lower() in {"mythic", "legend", "legendary", "rare", "epic"} and c.get("art_file")]
     if len(high_pool) < 5:

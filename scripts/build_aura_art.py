@@ -29,6 +29,9 @@ WIDTH = 720
 QUALITY = 80
 MAX_DIFF = 6.0  # mean grey-level difference on a 64x86 thumbnail; same picture scores under 1
 
+# Originals chosen on purpose although they differ from the site's earlier art.
+OVERRIDES = {"A001": "gilded_scarab_art.png"}
+
 # Game land art still uses the region names.
 LAND_FILE = {"W": "sunfield", "U": "tidepool", "B": "gloomfen", "R": "cinderpeak", "G": "wildgrove"}
 
@@ -75,6 +78,9 @@ def _thumb(path: Path) -> Image.Image:
 
 
 def pick_source(row) -> tuple[Path | None, str]:
+    override = OVERRIDES.get(str(row["id"]))
+    if override and (GAME_ASSETS / override).is_file():
+        return GAME_ASSETS / override, "original"
     current = site_source(row)
     if current is None:
         return None, "no art"
