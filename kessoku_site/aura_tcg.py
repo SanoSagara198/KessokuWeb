@@ -533,6 +533,11 @@ def safe_int(val: str) -> int:
     return int(s) if s.lstrip("-").isdigit() else -1
 
 
+# Display names for internal category keys. Keys stay "Land" so filters, CSS and
+# deck logic keep working; players see the game's current term.
+CATEGORY_LABEL = {"Land": "Landscape"}
+
+
 def card_category(card_type: str) -> str:
     t = str(card_type)
     if "Land" in t:
@@ -1585,7 +1590,7 @@ def render_aura_tcg() -> None:
         """<div class="aura-control-deck">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
             <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F43F5E;">⚡ CARD BROWSER CONTROLS &bull; CLICK ANY CARD TO FLIP &bull; HOVER FOR HOLO FOIL</span>
-            <span style="font-size:11px;color:#9AA4B2;font-weight:700;">ALPHA &middot; BETA &middot; DELTA &middot; CORE BASIC LANDS</span>
+            <span style="font-size:11px;color:#9AA4B2;font-weight:700;">ALPHA &middot; BETA &middot; DELTA &middot; CORE NATURAL LANDSCAPES</span>
           </div>
         </div>"""
     )
@@ -1635,7 +1640,7 @@ def render_aura_tcg() -> None:
     selected_colors = icon_filter(
         "Energy Colors",
         [
-            {"id": c, "title": c, "image": filter_icon_url("aura", f"color-{c.lower()}"), "count": color_counts.get(c, 0)}
+            {"id": c, "title": CATEGORY_LABEL.get(c, c), "image": filter_icon_url("aura", f"color-{c.lower()}"), "count": color_counts.get(c, 0)}
             for c in color_options
         ],
         key="aura_f_colors_icons",
@@ -1646,7 +1651,7 @@ def render_aura_tcg() -> None:
     selected_types = icon_filter(
         "Card Types",
         [
-            {"id": t, "title": t, "icon": type_glyph[t], "color": type_color[t], "count": type_counts.get(t, 0)}
+            {"id": t, "title": CATEGORY_LABEL.get(t, t), "icon": type_glyph[t], "color": type_color[t], "count": type_counts.get(t, 0)}
             for t in ["Creature", "Mudra", "Mantra", "Seal", "Artifact", "Land"]
         ],
         key="aura_f_types_icons",
@@ -1821,7 +1826,7 @@ def render_aura_tcg() -> None:
                     st.session_state.deck_view_mode = "🃏 My Deck Gallery"
 
         # --- Quick-Add Basic Lands Strip (always available without duplicating the full card gallery) ---
-        st.markdown("##### 🌿 Quick-Add Basic Lands (+2 per tap · Unlimited) &nbsp;·&nbsp; <span style='font-size:12px;color:#9AA4B2;font-weight:600;'>Tap ➕ on any card in Section 02 (Card Gallery) above to add cards here</span>", unsafe_allow_html=True)
+        st.markdown("##### 🌿 Quick-Add Natural Landscapes (+2 per tap · Unlimited) &nbsp;·&nbsp; <span style='font-size:12px;color:#9AA4B2;font-weight:600;'>Tap ➕ on any card in Section 02 (Card Gallery) above to add cards here</span>", unsafe_allow_html=True)
         land_cols = st.columns(5)
         for col_widget, (cname, lid) in zip(land_cols, COLOR_TO_BASIC_ID.items()):
             land_card = id_map[lid]
@@ -1854,7 +1859,7 @@ def render_aura_tcg() -> None:
         # ==================== MODE 1: MY DECK VISUAL COMIC GALLERY ====================
         if chosen_view == "🃏 My Deck Gallery":
             if not st.session_state.deck_cards:
-                st.info("Your deck is empty! Tap **➕** on cards in **02 • Card Gallery** above, tap a Basic Land button, or click **⚡ Auto-Generate Deck**.")
+                st.info("Your deck is empty! Tap **➕** on cards in **02 • Card Gallery** above, tap a Natural Landscape button, or click **⚡ Auto-Generate Deck**.")
             else:
                 # Build ordered dataframe of chosen cards
                 chosen_ids = [cid for cid in st.session_state.deck_cards if cid in id_map]
@@ -1873,15 +1878,15 @@ def render_aura_tcg() -> None:
                 dm1, dm2, dm3, dm4, dm5 = st.columns([1, 1, 1, 1, 1.3])
                 dm1.metric("Total Cards", total_cards)
                 dm2.metric("Creatures", n_creatures)
-                dm3.metric("Techniques / Art.", n_spells)
-                dm4.metric("Lands", n_lands)
+                dm3.metric("Non-Creature", n_spells)
+                dm4.metric("Landscapes", n_lands)
                 dm5.metric("Avg Energy Cost", f"{avg_cost:.2f}")
 
                 # Render chosen cards grouped cleanly by role in full Comic Edition gallery!
                 groups = [
                     ("⚔️ Creatures", deck_cards_df[deck_cards_df["category"] == "Creature"]),
-                    ("⚡ Techniques & Artifacts (Mudra · Mantra · Seal · Artifact)", deck_cards_df[deck_cards_df["category"].isin(["Mudra", "Mantra", "Seal", "Artifact"])]),
-                    ("🌿 Lands", deck_cards_df[deck_cards_df["category"] == "Land"]),
+                    ("⚡ Manifestations, Seals & Artifacts (Mudra · Mantra · Seal · Artifact)", deck_cards_df[deck_cards_df["category"].isin(["Mudra", "Mantra", "Seal", "Artifact"])]),
+                    ("🌿 Landscapes", deck_cards_df[deck_cards_df["category"] == "Land"]),
                 ]
                 for grp_title, grp_df in groups:
                     if grp_df.empty:
@@ -1923,10 +1928,10 @@ def render_aura_tcg() -> None:
                                 "Qty": qty,
                                 "ID": cid,
                                 "Name": c["name"],
-                                "Color": c["color"],
+                                "Color": CATEGORY_LABEL.get(c["color"], c["color"]),
                                 "Cost": c["energy_cost"],
                                 "Energy": int(c["energy_value"]),
-                                "Type": c["category"],
+                                "Type": CATEGORY_LABEL.get(c["category"], c["category"]),
                                 "Rarity": c["rarity"],
                             })
                     deck_df = pd.DataFrame(deck_rows).sort_values(["Type", "Energy", "Name"])
@@ -1959,8 +1964,8 @@ def render_aura_tcg() -> None:
 
             with ex_right:
                 if st.session_state.deck_cards:
-                    nonland_df = deck_df[deck_df["Type"] != "Land"]
-                    st.markdown("#### 📈 Non-Land Energy Curve")
+                    nonland_df = deck_df[deck_df["Type"] != CATEGORY_LABEL["Land"]]
+                    st.markdown("#### 📈 Non-Landscape Energy Curve")
                     if nonland_df["Qty"].sum() > 0:
                         curve_series = nonland_df.groupby("Energy")["Qty"].sum().sort_index()
                         st.bar_chart(curve_series, height=220)
@@ -2019,12 +2024,12 @@ def render_aura_tcg() -> None:
                 st.bar_chart(filtered["energy_value"].value_counts().sort_index())
             with c2:
                 st.subheader("Color Distribution")
-                st.bar_chart(filtered["color"].value_counts())
+                st.bar_chart(filtered["color"].replace(CATEGORY_LABEL).value_counts())
 
             c3, c4 = st.columns(2)
             with c3:
                 st.subheader("Card Categories")
-                st.bar_chart(filtered["category"].value_counts())
+                st.bar_chart(filtered["category"].replace(CATEGORY_LABEL).value_counts())
             with c4:
                 st.subheader("Rarity Breakdown")
                 st.bar_chart(filtered["rarity"].str.capitalize().value_counts())

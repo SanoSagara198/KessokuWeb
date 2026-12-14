@@ -65,7 +65,7 @@ CREATION: tuple[Beat, ...] = (
 
 PREMISE = (
     "Aura is the living current that runs through every body, field and machine. "
-    "Duelists channel it with Techniques: Mudra, the quick hand-signs, and Mantra, the slow chants. "
+    "Duelists channel it through Manifestations: Mudra, the quick hand-signs, and Mantra, the slow chants. "
     "Seals are bindings that stay in the world once placed, and whatever loses its Aura falls into the Pit. "
     "It is a world of stone pagoda towns and lantern stairs, ruined temples, misty marsh towers, "
     "torii gates, lava ridges and standing stones: calm and ceremonial, with strong weather."
