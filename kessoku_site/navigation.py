@@ -31,7 +31,7 @@ ACCENTS = {game.page: game.accent for game in GAMES}
 COMPACT_MAX = 1240
 # Narrower than this, the logo and account button lose their text.
 LOGO_ONLY_MAX = 860
-# Narrower than this, the game tabs are icons only.
+# Narrower than this, use smaller labels for phone screens.
 ICONS_ONLY_MAX = 560
 
 HEADER_CSS = """
@@ -125,11 +125,11 @@ HEADER_CSS = """
  .st-key-roblox-login [data-testid="stPopoverButton"]::before {margin-right:0 !important;}
  .st-key-header-actions-col .st-key-profile-menu [data-testid="stPopoverButton"] p {display:none;}
 }
-/* Phones: game icons only. */
+/* Phones: keep game names visible beneath their icons. */
 @container site-header (max-width:__ICONS_ONLY_MAX__px) {
  .st-key-site-header .st-key-header-row, .st-key-game-tabs {gap:3px !important;}
  .st-key-game-tabs .stButton > button {min-height:44px !important; min-width:0 !important;}
- .st-key-game-tabs .stButton > button p {font-size:0 !important;}
+ .st-key-game-tabs .stButton > button p {font-size:9px !important; line-height:1.05; overflow-wrap:anywhere;}
 }
 @media (max-width:640px) {
  [data-testid="stLayoutWrapper"]:has(> .st-key-site-header) {top:.3rem;}
