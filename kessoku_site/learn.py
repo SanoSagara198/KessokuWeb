@@ -135,11 +135,11 @@ AURA_LESSONS: tuple[Lesson, ...] = (
             "Turn a Landscape to add its Energy to your Energy pool.",
             "You invoke Creatures to fight for you, inscribe Seals that stay in play, "
             "and conjure Artifacts, the colorless tools.",
-            "Mudras and Mantras are Manifestations. Mudras are fast hand-signs you can manifest in response; "
-            "Mantras are chants for your Main phase.",
+            "Interruptions and Wishes are Manifestations. You can manifest Interruptions in response; "
+            "Make a Wish during your Main Phase while the Stack is empty.",
         ),
         example="A031",
-        caption="Just Twist, a Mudra you can play during a fight.",
+        caption="Just Twist, an Interruption you can manifest during a fight.",
     ),
     Lesson(
         "Confront and Respond",
