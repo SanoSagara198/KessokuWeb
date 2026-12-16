@@ -1,25 +1,25 @@
 set,name,color,rarity,energy_cost,card_type,power,toughness,rules_text,flavor_text,id,collector_number
-Delta,Aegis Convergence,White,rare,{2}{W}{W},Mantra,,,"Extinguish target non-Landscape permanent an opponent controls.
+Delta,Aegis Convergence,White,rare,{2}{W}{W},Wish,,,"Extinguish target non-Landscape permanent an opponent controls.
 If you control an Artifact, this Manifestation costs {1} less to play.",Two guards stand in the pillars of light. Everyone else has been sent home.,D039,1
-Delta,Aegis Decree,White,rare,{2}{W}{W},Mantra,,,"Each player who controls more than two creatures chooses two creatures they control and Extinguishes the rest.
+Delta,Aegis Decree,White,rare,{2}{W}{W},Wish,,,"Each player who controls more than two creatures chooses two creatures they control and Extinguishes the rest.
 If you control two or more Special Landscapes, Gain 2 Aura.",A golden crossbeam at the ruin's mouth reads off the heaviest names.,D033,2
-Delta,Bellwing Lull,White,common,{2}{W},Mudra,,,"Turn up to two target creatures.
+Delta,Bellwing Lull,White,common,{2}{W},Interruption,,,"Turn up to two target creatures.
 If you control two or more Special Landscapes, Gain 2 Aura.",Bellwing Lull is a door that the harbor lanterns forgot to lock.,D025,3
 Delta,Bellwing Owl,White,uncommon,{2}{W}{W},Creature — Avian,3,3,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 Whenever this creature responds, Gain Aura equal to the number of other responding creatures you control.",It passes through the ruined hall at the exact moment the sunlight does.,D022,4
-Delta,Bright Harvest,White,rare,{3}{W}{W},Mantra,,,Extinguish target creature an opponent controls. Creatures you control get +2/+2 until end of Round.,"Lilies, a glowing pagoda, a harvest that takes all and then lets everyone breathe.",D034,5
+Delta,Bright Harvest,White,rare,{3}{W}{W},Wish,,,Extinguish target creature an opponent controls. Creatures you control get +2/+2 until end of Round.,"Lilies, a glowing pagoda, a harvest that takes all and then lets everyone breathe.",D034,5
 Delta,Bright Lion,White,common,{2}{W},Creature — Feline,3,2,"{2}, {TURN}: Turn target creature an opponent controls.",The Bright Lion heals with every blow.,D020,6
 Delta,Bright Moth,White,rare,{2}{W},Creature — Insect,2,2,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 {2}{W}, {TURN}: Prevent the next 2 damage that would be dealt to target creature this Round.","A wing of gold among the wildflowers, and every kindness blooms warmer.",D015,7
-Delta,Chalice Harvest,White,common,{2}{W},Mantra,,,"Eliminate target Turned creature. Gain 2 Aura.
+Delta,Chalice Harvest,White,common,{2}{W},Wish,,,"Eliminate target Turned creature. Gain 2 Aura.
 If you spent Energy of two or more colors to play this Manifestation, Gain 2 Aura.","After Chalice Harvest, the survivors in the temple court count each other twice.",D037,8
 Delta,Chalice Stag,White,common,{1}{W},Creature — Beast,2,1,Deals fighting damage before other creatures.,The Chalice Stag strikes before the echo of the bell.,D003,9
 Delta,Crowned Ram,White,rare,{W}{W},Creature — Beast,2,2,"Deals fighting damage before other creatures.
 Whenever this creature deals fighting damage to a player, Gain 2 Aura.",The Crowned Ram strikes before the echo of the bell.,D004,10
-Delta,Dawn Break,White,uncommon,{1}{W},Mudra,,,"Target creature you control gains cannot be targeted by opponents' Techniques or abilities until end of Round.
+Delta,Dawn Break,White,uncommon,{1}{W},Interruption,,,"Target creature you control gains cannot be targeted by opponents' Techniques or abilities until end of Round.
 If you control two or more Special Landscapes, Gain 2 Aura.",Ask Dawn Break one question and it hands back three.,D031,11
-Delta,Dawn Decree,White,common,{1}{W},Mantra,,,Return target creature card with Energy cost 2 or less from your Pit to your hand. Gain 2 Aura.,"Nothing is lost to Dawn Decree, only misplaced.",D036,12
-Delta,Dawn Gesture,White,rare,{1}{W},Mudra,,,"Prevent the next 4 damage that would be dealt to target creature or player this Round.
+Delta,Dawn Decree,White,common,{1}{W},Wish,,,Return target creature card with Energy cost 2 or less from your Pit to your hand. Gain 2 Aura.,"Nothing is lost to Dawn Decree, only misplaced.",D036,12
+Delta,Dawn Gesture,White,rare,{1}{W},Interruption,,,"Prevent the next 4 damage that would be dealt to target creature or player this Round.
 If you spent Energy of two or more colors to play this Manifestation, Gain 2 Aura.",Dawn Gesture opens a page nobody had read in the Sunfield stairs.,D024,13
 Delta,Dawn Templar,White,uncommon,{W},Creature — Warrior,1,1,"Confronting does not cause this creature to Turn.
 {1}{W}, {TURN}: Prevent the next 2 damage that would be dealt to target creature this Round.",The Dawn Templar never sleeps on watch.,D013,14
@@ -27,7 +27,7 @@ Delta,Gilded Crest,White,common,{2}{W},Seal — Binding,,,Bind to target creatur
 Delta,Gilded Ram,White,uncommon,{1}{W},Creature — Beast,2,1,"Confronting does not cause this creature to Turn.
 {1}{W}, {TURN}: Prevent the next 2 damage that would be dealt to target creature this Round.
 When this creature leaves play, straighten target Landscape you control.","The ram stands on the cliff. The cliff, being sensible, holds its ground.",D001,16
-Delta,Haloed Veil,White,common,{2}{W},Mudra,,,"Target creature you control gets +4/+4 until end of Round. If it is responding, Gain 3 Aura.
+Delta,Haloed Veil,White,common,{2}{W},Interruption,,,"Target creature you control gets +4/+4 until end of Round. If it is responding, Gain 3 Aura.
 If you control an Artifact, this Manifestation costs {1} less to play.","After Haloed Veil, even the Sunfield walls breathes easier.",D026,17
 Delta,Ivory Eagle,White,uncommon,{2}{W},Creature — Avian,2,3,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 When this creature comes into play, straighten target creature you control.",The Ivory Eagle crosses the harbor lanterns without landing.,D019,18
@@ -35,7 +35,7 @@ Delta,Just Stag,White,common,{1}{W},Creature — Beast,1,3,,The Just Stag gives 
 Delta,Lumen Blessing,White,common,{1}{W},Seal — Binding,,,"Bind to target creature. Bound creature gets +1/+3 and gains cannot be targeted by opponents' Techniques or abilities.
 When it comes into play, if you control two or more Special Landscapes, Gain 2 Aura.",Lumen Blessing is a promise made in the bellwing tower that the body agrees to keep.,D041,20
 Delta,Lumen Mastiff,White,common,{4}{W},Creature — Canine,4,5,Damage this deals also gains you that much Aura.,"In the bellwing tower, the Lumen Mastiff heals with every blow.",D011,21
-Delta,Marble Glimpse,White,common,{1}{W},Mudra,,,"Target creature you control gets +2/+4 until end of Round. Straighten it.
+Delta,Marble Glimpse,White,common,{1}{W},Interruption,,,"Target creature you control gets +2/+4 until end of Round. Straighten it.
 If you spent Energy of two or more colors to play this Manifestation, Gain 2 Aura.",Marble Glimpse is a door that the temple court forgot to lock.,D028,22
 Delta,Morning Banner,White,rare,{2}{W}{W},Seal,,,"Creatures you control get +0/+2.
 Creatures cannot confront you unless their controller pays {1} for each creature they confront with.","No one in the Sunfield stairs remembers who cut Morning Banner, only that it holds.",D043,23
@@ -52,17 +52,17 @@ Delta,Radiant Yaguareté,White,uncommon,{W}{W},Creature — Feline,1,2,"Damage t
 When this creature comes into play, another target creature you control gets +1/+1 until end of Round.",The Radiant Yaguareté heals with every blow.,D016,31
 Delta,Silver Charm,White,common,{1}{W},Seal — Binding,,,"Bind to target creature. Bound creature gets +1/+1 and gains Deals fighting damage before other creatures.
 When it comes into play, if you control two or more Special Landscapes, Gain 2 Aura.",Silver Charm is a promise made in the Sunfield stairs that the body agrees to keep.,D045,32
-Delta,Silver Leech,White,uncommon,{3}{W},Mantra,,,"Turn up to two target creatures. Gain 3 Aura.
+Delta,Silver Leech,White,uncommon,{3}{W},Wish,,,"Turn up to two target creatures. Gain 3 Aura.
 If you control two or more Special Landscapes, Gain 2 Aura.",The names it takes are never spoken in the temple court again.,D038,33
-Delta,Silver Pulse,White,uncommon,{1}{W}{W},Mudra,,,"Extinguish target confronting creature. Gain Aura equal to its toughness.
+Delta,Silver Pulse,White,uncommon,{1}{W}{W},Interruption,,,"Extinguish target confronting creature. Gain Aura equal to its toughness.
 If you control two or more Special Landscapes, Gain 2 Aura.","A pulse of silver through the ruined court, and the dark creature stops.",D029,34
 Delta,Solstice Wisp,White,common,{5}{W},Creature — Spirit,6,5,,"In the Sunfield stairs, the Solstice Wisp is done before the thought is finished.",D012,35
 Delta,Sovereign Crane,White,uncommon,{2}{W},Creature — Avian,2,2,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 When this creature comes into play, prevent the next 3 damage that would be dealt to target creature you control this Round.",The Sovereign Crane rides the wind above the bellwing tower.,D006,36
 Delta,Sovereign Moth,White,common,{3}{W},Creature — Insect,4,3,"When this creature leaves play, straighten target Landscape you control.",The Sovereign Moth never sleeps on watch.,D021,37
-Delta,Sovereign Renewal,White,uncommon,{1}{W}{W},Mudra,,,"Prevent all fighting damage creatures you do not control would deal this Round. Gain 3 Aura.
+Delta,Sovereign Renewal,White,uncommon,{1}{W}{W},Interruption,,,"Prevent all fighting damage creatures you do not control would deal this Round. Gain 3 Aura.
 If you control an Artifact, this Manifestation costs {1} less to play.","After Sovereign Renewal, even the harbor lanterns breathes easier.",D035,38
-Delta,Spire Twist,White,common,{2}{W},Mudra,,,"Prevent all fighting damage creatures you do not control would deal this Round.
+Delta,Spire Twist,White,common,{2}{W},Interruption,,,"Prevent all fighting damage creatures you do not control would deal this Round.
 If you control two or more Special Landscapes, Gain 2 Aura.",Spire Twist opens a page nobody had read in the Sunfield stairs.,D027,39
 Delta,Steadfast Crane,White,common,{4}{W},Creature — Avian,4,4,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,The Steadfast Crane rides the wind above the bellwing tower.,D023,40
 Delta,Steadfast Vow,White,uncommon,{2}{W},Seal,,,"Once your End of Round phase begins: straighten one Landscape you control. Gain 1 Aura.
@@ -70,80 +70,80 @@ If you control an Artifact, this Inscription costs {1} less to play.","The great
 Delta,Sunmane Crane,White,common,{1}{W},Creature — Avian,1,2,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,The Sunmane Crane rides the wind above the Sunfield stairs.,D017,42
 Delta,Sunmane Panther,White,uncommon,{W},Creature — Feline,1,1,"Damage this deals also gains you that much Aura.
 Once your Maintenance phase begins: Gain 1 Aura.",The Sunmane Panther heals with every blow.,D002,43
-Delta,Vigilant Pulse,White,rare,{3}{W},Mudra,,,"Creatures you control get +3/+0 until end of Round. Gain 2 Aura.
+Delta,Vigilant Pulse,White,rare,{3}{W},Interruption,,,"Creatures you control get +3/+0 until end of Round. Gain 2 Aura.
 If you spent Energy of two or more colors to play this Manifestation, Gain 2 Aura.","Banners up, shoulders back. The light finds all of them at once.",D032,44
-Delta,Vigilant Respite,White,common,{3}{W},Mudra,,,"Target creature you control gets +4/+4 until end of Round. If it is responding, Gain 4 Aura.
+Delta,Vigilant Respite,White,common,{3}{W},Interruption,,,"Target creature you control gets +4/+4 until end of Round. If it is responding, Gain 4 Aura.
 If you control an Artifact, this Manifestation costs {1} less to play.",Vigilant Respite warms the bellwing tower for one more Round.,D030,45
-Delta,Aether Albatross,Blue,uncommon,{2}{U},Creature — Avian,2,3,"Can be played any time you could manifest a Mudra.
+Delta,Aether Albatross,Blue,uncommon,{2}{U},Creature — Avian,2,3,"Can be played any time you could manifest an Interruption.
 Whenever you manifest a Manifestation, this creature gets +1/+1 until end of Round.","In the glasshouse, the Aether Albatross swells when it is pressed.",D051,46
 Delta,Arcane Albatross,Blue,common,{2}{U},Creature — Avian,2,2,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,The Arcane Albatross watches before it wades.,D063,47
-Delta,Arcane Wisp,Blue,common,{5}{U},Creature — Spirit,4,6,Can be played any time you could manifest a Mudra.,The Arcane Wisp remembers what the water forgets.,D057,48
-Delta,Astral Omen,Blue,uncommon,{4}{U},Mantra,,,Pick three cards and straighten up to two Landscapes you control. Look at the top card of your deck; you may put it into your Pit.,The stars settle over the cove. She picks three before they change their minds.,D081,49
-Delta,Cerulean Snare,Blue,rare,{3}{U}{U},Mudra,,,"Pick three cards.
+Delta,Arcane Wisp,Blue,common,{5}{U},Creature — Spirit,4,6,Can be played any time you could manifest an Interruption.,The Arcane Wisp remembers what the water forgets.,D057,48
+Delta,Astral Omen,Blue,uncommon,{4}{U},Wish,,,Pick three cards and straighten up to two Landscapes you control. Look at the top card of your deck; you may put it into your Pit.,The stars settle over the cove. She picks three before they change their minds.,D081,49
+Delta,Cerulean Snare,Blue,rare,{3}{U}{U},Interruption,,,"Pick three cards.
 If you spent Energy of two or more colors to play this Manifestation, Pick a card.","Between the standing stones the sea spirals, and three cards rise from the spray.",D077,50
 Delta,Chrono Banner,Blue,uncommon,{1}{U},Seal — Binding,,,Bind to target creature. Bound creature gets +1/+0 and gains Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,Wear Chrono Banner and the mist lake will make room.,D089,51
 Delta,Chrono Fox,Blue,common,{1}{U},Creature — Canine,1,3,,"In the drowned stairs, the Chrono Fox swells when it is pressed.",D050,52
 Delta,Crystal Drake,Blue,rare,{3}{U},Creature — Reptile,2,2,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
-Can be played any time you could manifest a Mudra.
+Can be played any time you could manifest an Interruption.
 When this creature comes into play, Turn target creature an opponent controls.",It slides down the sea wind on wings of glass.,D053,53
 Delta,Crystal Echo,Blue,common,{2}{U},Creature — Spirit,2,3,"When this creature is put into the Pit from play, Pick a card.",The Crystal Echo crosses the glasshouse without landing.,D052,54
-Delta,Crystal Glimpse,Blue,common,{1}{U}{U},Mudra,,,"Change the target of target Technique with a single target to another legal target of your choice. Pick a card.
+Delta,Crystal Glimpse,Blue,common,{1}{U}{U},Interruption,,,"Change the target of target Technique with a single target to another legal target of your choice. Pick a card.
 If you control an Artifact, this Manifestation costs {1} less to play.",Crystal Glimpse is a door that the glasshouse forgot to lock.,D075,55
-Delta,Crystal Rebuke,Blue,uncommon,{1}{U}{U},Mudra,,,"Cancel target Technique.
+Delta,Crystal Rebuke,Blue,uncommon,{1}{U}{U},Interruption,,,"Cancel target Technique.
 If you spent Energy of two or more colors to play this Manifestation, Pick a card.",Crystal Rebuke: the shortest sentence in the snow cove.,D069,56
-Delta,Deep Tempest,Blue,rare,{3}{U}{U},Mantra,,,"Return up to two target non-Landscape permanents to their owners' hands. Pick two cards.
+Delta,Deep Tempest,Blue,rare,{3}{U}{U},Wish,,,"Return up to two target non-Landscape permanents to their owners' hands. Pick two cards.
 If you control two or more Special Landscapes, Gain 2 Aura.",The whirlpool turns every Turned creature back toward home.,D079,57
-Delta,Drifting Scholar,Blue,uncommon,{3}{U},Creature — Wizard,1,4,"Can be played any time you could manifest a Mudra.
+Delta,Drifting Scholar,Blue,uncommon,{3}{U},Creature — Wizard,1,4,"Can be played any time you could manifest an Interruption.
 {1}{U}, {TURN}: Pick a card, then put a card from your hand into the Pit.",The Drifting Scholar brings back what the others forgot.,D064,58
 Delta,Drifting Vow,Blue,rare,{2}{U},Seal,,,"You may look at the top card of your deck.
-You may play Mudra cards from the top of your deck.","No one in the snow cove remembers who cut Drifting Vow, only that it holds.",D087,59
+You may play Interruption cards from the top of your deck.","No one in the snow cove remembers who cut Drifting Vow, only that it holds.",D087,59
 Delta,Echoing Albatross,Blue,common,{1}{U},Creature — Avian,1,2,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,The Echoing Albatross crosses the mist lake without landing.,D047,60
 Delta,Frost Moth,Blue,common,{2}{U},Creature — Insect,3,2,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,The Frost Moth crosses the glasshouse without landing.,D065,61
-Delta,Frost Nautilus,Blue,uncommon,{2}{U},Creature — Aquatic,1,3,"Can be played any time you could manifest a Mudra.
+Delta,Frost Nautilus,Blue,uncommon,{2}{U},Creature — Aquatic,1,3,"Can be played any time you could manifest an Interruption.
 When this creature comes into play, Pick a card, then put a card from your hand into the Pit.",Beneath the northern lights a spiral older than the sea turns once.,D060,62
-Delta,Frost Reversal,Blue,common,{1}{U},Mudra,,,"Cancel target Technique unless its controller pays {2}. If you control two or more Special Landscapes, Gain 2 Aura.",Frost Reversal gives each of them one chance to rethink.,D070,63
+Delta,Frost Reversal,Blue,common,{1}{U},Interruption,,,"Cancel target Technique unless its controller pays {2}. If you control two or more Special Landscapes, Gain 2 Aura.",Frost Reversal gives each of them one chance to rethink.,D070,63
 Delta,Frost Wisp,Blue,rare,{2}{U}{U},Creature — Spirit,3,4,"Cannot be targeted by opponents' Techniques or abilities.
 Whenever this creature deals fighting damage to a player, look at the top card of your deck; you may put it on the bottom.",A snowflake the size of a moon rises from the water. No one knows what it wants.,D067,64
 Delta,Glass Moth,Blue,common,{2}{U}{U},Creature — Insect,3,4,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,The Glass Moth crosses the drowned stairs without landing.,D055,65
-Delta,Glimmering Glimpse,Blue,common,{U},Mudra,,,Pick a card. Look at the top 1 cards of your deck; put any on the bottom in any order.,Glimmering Glimpse opens a page nobody had read in the glasshouse.,D071,66
-Delta,Glimmering Pact,Blue,common,{2}{U},Seal,,,"During even Rounds, Mudras cost {1} less for all players to play.
+Delta,Glimmering Glimpse,Blue,common,{U},Interruption,,,Pick a card. Look at the top 1 cards of your deck; put any on the bottom in any order.,Glimmering Glimpse opens a page nobody had read in the glasshouse.,D071,66
+Delta,Glimmering Pact,Blue,common,{2}{U},Seal,,,"During even Rounds, Interruptions cost {1} less for all players to play.
 When it comes into play, Look at the top card of your deck; you may put it into your Pit.","No one in the mist lake remembers who cut Glimmering Pact, only that it holds.",D088,67
-Delta,Glimmering Seer,Blue,uncommon,{1}{U},Creature — Wizard,1,1,"Can be played any time you could manifest a Mudra.
+Delta,Glimmering Seer,Blue,uncommon,{1}{U},Creature — Wizard,1,1,"Can be played any time you could manifest an Interruption.
 When this creature comes into play, Pick a card.",The Glimmering Seer finds a page nobody had read.,D058,68
-Delta,Glimmering Toll,Blue,uncommon,{4}{U},Mantra,,,"Target player puts the top 5 cards of their deck into the Pit. Pick two cards.
+Delta,Glimmering Toll,Blue,uncommon,{4}{U},Wish,,,"Target player puts the top 5 cards of their deck into the Pit. Pick two cards.
 If you control an Artifact, this Manifestation costs {1} less to play.",Glimmering Toll is a door that the Tidepool shallows forgot to lock.,D084,69
-Delta,Horizon Eel,Blue,uncommon,{1}{U},Creature — Aquatic,1,2,"Can be played any time you could manifest a Mudra.
+Delta,Horizon Eel,Blue,uncommon,{1}{U},Creature — Aquatic,1,2,"Can be played any time you could manifest an Interruption.
 When this creature comes into play, Turn target creature an opponent controls.",The Horizon Eel keeps its own counsel.,D062,70
 Delta,Horizon Mirage,Blue,common,{3}{U},Creature — Spirit,2,5,,"They say the Horizon Mirage keeps its own counsel. In the glasshouse, they are right.",D066,71
 Delta,Horizon Owl,Blue,common,{4}{U},Creature — Avian,3,5,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,The Horizon Owl rides the wind above the Tidepool shallows.,D068,72
-Delta,Horizon Spark,Blue,common,{1}{U},Mudra,,,Return target creature or Artifact to its owner's hand. Look at the top 1 cards of your deck; put any on the bottom in any order. Look at the top card of your deck; you may put it into your Pit.,"Nothing is lost to Horizon Spark, only misplaced.",D072,73
+Delta,Horizon Spark,Blue,common,{1}{U},Interruption,,,Return target creature or Artifact to its owner's hand. Look at the top 1 cards of your deck; put any on the bottom in any order. Look at the top card of your deck; you may put it into your Pit.,"Nothing is lost to Horizon Spark, only misplaced.",D072,73
 Delta,Ink Brand,Blue,common,{1}{U},Seal — Binding,,,"Bind to target creature. Bound creature gets -2/-0.
 If you spent Energy of two or more colors to play this Inscription, Pick a card.",Whoever carries Ink Brand walks a little slower in the Tidepool shallows.,D085,74
-Delta,Ink Echo,Blue,common,{3}{U},Creature — Spirit,2,4,"Whenever you manifest a Mudra, Look at the top 2 cards of your deck; put any on the bottom in any order.",The Ink Echo remembers what the water forgets.,D054,75
+Delta,Ink Echo,Blue,common,{3}{U},Creature — Spirit,2,4,"Whenever you manifest an Interruption, Look at the top 2 cards of your deck; put any on the bottom in any order.",The Ink Echo remembers what the water forgets.,D054,75
 Delta,Ink Owl,Blue,common,{U},Creature — Avian,1,1,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,The Ink Owl rides the wind above the drowned stairs.,D059,76
-Delta,Ink Riposte,Blue,common,{U},Mudra,,,"Turn or straighten target permanent. If it is a creature, it gets -2/-0 until end of Round. Look at the top card of your deck; you may put it into your Pit.",Ink Riposte: the shortest sentence in the snow cove.,D076,77
-Delta,Ink Siphon,Blue,rare,{3}{U},Mantra,,,"Target player puts the top 4 cards of their deck into the Pit. Pick two cards.
+Delta,Ink Riposte,Blue,common,{U},Interruption,,,"Turn or straighten target permanent. If it is a creature, it gets -2/-0 until end of Round. Look at the top card of your deck; you may put it into your Pit.",Ink Riposte: the shortest sentence in the snow cove.,D076,77
+Delta,Ink Siphon,Blue,rare,{3}{U},Wish,,,"Target player puts the top 4 cards of their deck into the Pit. Pick two cards.
 If you spent Energy of two or more colors to play this Manifestation, Pick a card.",Ink Siphon is a door that the snow cove forgot to lock.,D082,78
 Delta,Skyward Moth,Blue,common,{1}{U},Creature — Insect,2,2,,The Skyward Moth crosses the drowned stairs without landing.,D048,79
-Delta,Skyward Stillness,Blue,common,{3}{U},Mudra,,,"Turn up to two target creatures. Look at the top 3 cards of your deck; put any on the bottom in any order.
+Delta,Skyward Stillness,Blue,common,{3}{U},Interruption,,,"Turn up to two target creatures. Look at the top 3 cards of your deck; put any on the bottom in any order.
 If you spent Energy of two or more colors to play this Manifestation, Pick a card.",Skyward Stillness is a door that the Tidepool shallows forgot to lock.,D073,80
 Delta,Still Owl,Blue,uncommon,{U},Creature — Avian,1,1,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 Whenever this creature deals fighting damage to a player, look at the top card of your deck; you may put it on the bottom.",On a moonlit limb above the pool it counts the cards in the dark.,D046,81
 Delta,Still Presence,Blue,uncommon,{3}{U},Seal,,,"At the beginning of each player's Maintenance Phase, that player may put a card from their hand into their Pit. If they do, that player Picks a card.","A blue lotus on black water. On even Rounds, it opens.",D090,82
 Delta,Still Wisp,Blue,uncommon,{U}{U},Creature — Spirit,1,3,This creature cannot be responded to unless the responding player pays {2}.,The Still Wisp walks through any gate that has a price.,D049,83
-Delta,Tidal Gesture,Blue,common,{3}{U},Mantra,,,"Pick three cards, then put two cards from your hand into the Pit.
+Delta,Tidal Gesture,Blue,common,{3}{U},Wish,,,"Pick three cards, then put two cards from your hand into the Pit.
 If you control two or more Special Landscapes, Gain 2 Aura.",Tidal Gesture is a door that the Tidepool shallows forgot to lock.,D083,84
 Delta,Tidal Owl,Blue,uncommon,{U}{U},Creature — Avian,1,2,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
-Whenever you manifest a Mudra, Look at the top 2 cards of your deck; put any on the bottom in any order.",The Tidal Owl crosses the snow cove without landing.,D061,85
-Delta,Tidal Verdict,Blue,uncommon,{U}{U},Mudra,,,Cancel target Inscription.,Tidal Verdict closes a chapter. It does not write the next one.,D074,86
+Whenever you manifest an Interruption, Look at the top 2 cards of your deck; put any on the bottom in any order.",The Tidal Owl crosses the snow cove without landing.,D061,85
+Delta,Tidal Verdict,Blue,uncommon,{U}{U},Interruption,,,Cancel target Inscription.,Tidal Verdict closes a chapter. It does not write the next one.,D074,86
 Delta,Vapor Coyote,Blue,common,{4}{U},Creature — Canine,3,6,,The Vapor Coyote remembers what the water forgets.,D056,87
 Delta,Vapor Oath,Blue,uncommon,{3}{U},Seal — Binding,,,"Bind to target creature. Bound creature gets -3/-0.
 When it comes into play, if you control two or more Special Landscapes, Gain 2 Aura.",The sea dragon bows because the oath was written in its own foam.,D086,88
-Delta,Vapor Tithe,Blue,common,{2}{U},Mantra,,,"Look at the top four cards of your deck. Put a Manifestation from among them into your hand and the rest on the bottom.
+Delta,Vapor Tithe,Blue,common,{2}{U},Wish,,,"Look at the top four cards of your deck. Put a Manifestation from among them into your hand and the rest on the bottom.
 If you control an Artifact, this Manifestation costs {1} less to play.",Vapor Tithe closes a chapter. It does not write the next one.,D080,89
-Delta,Whispering Toll,Blue,common,{3}{U},Mantra,,,"Pick two cards, then put a card from your hand into the Pit unless you manifested no other Manifestations this Round.
+Delta,Whispering Toll,Blue,common,{3}{U},Wish,,,"Pick two cards, then put a card from your hand into the Pit unless you manifested no other Manifestations this Round.
 If you spent Energy of two or more colors to play this Manifestation, Pick a card.",Whispering Toll is a door that the glasshouse forgot to lock.,D078,90
-Delta,Ash Rebuke,Black,uncommon,{2}{B},Mudra,,,Eliminate target creature with attack 3 or greater. Its controller loses 1 Aura. Look at the top card of your deck; you may put it into your Pit.,Ash Rebuke: the shortest sentence in the Gloomfen.,D117,91
+Delta,Ash Rebuke,Black,uncommon,{2}{B},Interruption,,,Eliminate target creature with attack 3 or greater. Its controller loses 1 Aura. Look at the top card of your deck; you may put it into your Pit.,Ash Rebuke: the shortest sentence in the Gloomfen.,D117,91
 Delta,Ash Shade,Black,uncommon,{1}{B},Creature — Undead,1,1,"Must be responded to by two or more creatures.
 Whenever another creature is put into the Pit from play, Gain 1 Aura.",The Ash Shade hunts in the gap between two guards.,D103,92
 Delta,Ash Widow,Black,uncommon,{B}{B},Creature — Insect,1,2,"Any damage this deals to a creature sends it to the Pit.
@@ -151,7 +151,7 @@ When this creature is put into the Pit from play, target opponent puts a card fr
 Delta,Bleak Devourer,Black,common,{3}{B},Creature — Fiend,4,4,,The Bleak Devourer needs only one touch.,D099,94
 Delta,Bleak Jackal,Black,uncommon,{2}{B},Creature — Canine,2,3,"Damage this deals also gains you that much Aura.
 Whenever you put a card from your hand into your Pit, this creature gets +1/+1 until end of Round.",The Bleak Jackal drinks the light from the wound it makes.,D109,95
-Delta,Cindered Rebuke,Black,uncommon,{2}{B},Mudra,,,"Target creature gets -2/-2 until your next Round. Target opponent loses 2 Aura.
+Delta,Cindered Rebuke,Black,uncommon,{2}{B},Interruption,,,"Target creature gets -2/-2 until your next Round. Target opponent loses 2 Aura.
 If you spent Energy of two or more colors to play this Manifestation, Pick a card.",Cindered Rebuke: the shortest sentence in the fen graves.,D122,96
 Delta,Crypt Dreadlord,Black,common,{4}{B},Creature — Fiend,4,5,"When this creature is put into the Pit from play, target opponent puts a card from their hand into the Pit.","In the marsh tower, the Crypt Dreadlord counts everyone who passes.",D101,97
 Delta,Cursed Leech,Black,common,{2}{B},Creature — Insect,2,3,"{2}{B}, Sacrifice this: Eliminate target creature with attack 3 or less.",The Cursed Leech is done before the thought is finished.,D110,98
@@ -161,33 +161,33 @@ Delta,Dusk Locust,Black,common,{B},Creature — Insect,1,1,,"They say the Dusk L
 Delta,Dusk Sigil,Black,common,{2}{B},Seal,,,"Whenever a creature an opponent controls is put into the Pit from play, Gain 1 Aura.
 If you control an Artifact, this Inscription costs {1} less to play.",Dusk Sigil was laid into the mill pond long ago and has not asked to leave.,D132,101
 Delta,Ebon Shade,Black,common,{1}{B},Creature — Undead,1,2,Any damage this deals to a creature sends it to the Pit.,"They say the Ebon Shade needs only one touch. In the Gloomfen, they are right.",D107,102
-Delta,Fading Harvest,Black,common,{1}{B},Mantra,,,Pick two cards and lose 2 Aura. You may put the top card of your deck into your Pit.,Fading Harvest is a door that the mill pond forgot to lock.,D126,103
+Delta,Fading Harvest,Black,common,{1}{B},Wish,,,Pick two cards and lose 2 Aura. You may put the top card of your deck into your Pit.,Fading Harvest is a door that the mill pond forgot to lock.,D126,103
 Delta,Gloom Devourer,Black,uncommon,{B}{B},Creature — Fiend,2,1,"Whenever this creature deals fighting damage to a player, that player loses 1 additional Aura.",The Gloom Devourer waits where the dead wait.,D094,104
-Delta,Gloom Gesture,Black,uncommon,{2}{B},Mantra,,,"Return target creature card from your Pit to your hand. Pick a card and lose 2 Aura.
+Delta,Gloom Gesture,Black,uncommon,{2}{B},Wish,,,"Return target creature card from your Pit to your hand. Pick a card and lose 2 Aura.
 If you control an Artifact, this Manifestation costs {1} less to play.",Gloom Gesture gives each of them one chance to rethink.,D125,105
-Delta,Gloom Snuff,Black,uncommon,{2}{B},Mantra,,,"Target player sacrifices a creature with the lowest attack among creatures they control. Pick a card.
+Delta,Gloom Snuff,Black,uncommon,{2}{B},Wish,,,"Target player sacrifices a creature with the lowest attack among creatures they control. Pick a card.
 If you control two or more Special Landscapes, Gain 2 Aura.",Gloom Snuff is a door that the fen graves forgot to lock.,D124,106
 Delta,Gloom Widow,Black,common,{5}{B},Creature — Insect,5,5,Damage this deals also gains you that much Aura.,The Gloom Widow drinks the light from the wound it makes.,D102,107
 Delta,Grim Hyena,Black,common,{1}{B},Creature — Canine,1,2,Any damage this deals to a creature sends it to the Pit.,"They say the Grim Hyena leaves nothing to bury. In the Gloomfen, they are right.",D093,108
 Delta,Grim Shade,Black,common,{3}{B},Creature — Undead,3,3,Any damage this deals to a creature sends it to the Pit.,"They say the Grim Shade needs only one touch. In the fen graves, they are right.",D111,109
-Delta,Grim Vision,Black,rare,{3}{B}{B},Mantra,,,"All creatures get -4/-4 until end of Round. You lose 3 Aura.
+Delta,Grim Vision,Black,rare,{3}{B}{B},Wish,,,"All creatures get -4/-4 until end of Round. You lose 3 Aura.
 If you spent Energy of two or more colors to play this Manifestation, Pick a card.","In the dark, everything is a little smaller than you remembered. Then smaller.",D127,110
 Delta,Hollow Devourer,Black,common,{2}{B},Creature — Fiend,2,3,"When this creature comes into play, each opponent loses 1 Aura. Gain 1 Aura.","They say the Hollow Devourer needs only one touch. In the fen graves, they are right.",D108,111
-Delta,Hollow Harvest,Black,uncommon,{1}{B}{B},Mantra,,,"Target opponent shows their hand. Choose a noncreature, non-Landscape card in it. If you do, that player puts it into their Pit and loses 1 Aura.
+Delta,Hollow Harvest,Black,uncommon,{1}{B}{B},Wish,,,"Target opponent shows their hand. Choose a noncreature, non-Landscape card in it. If you do, that player puts it into their Pit and loses 1 Aura.
 If you spent Energy of two or more colors to play this Manifestation, Pick a card.",Hollow Harvest opens a page nobody had read in the fen graves.,D123,112
-Delta,Hollow Shift,Black,rare,{1}{B}{B},Mudra,,,"Eliminate target creature with attack 4 or greater. Pick a card.
+Delta,Hollow Shift,Black,rare,{1}{B}{B},Interruption,,,"Eliminate target creature with attack 4 or greater. Pick a card.
 If you control two or more Special Landscapes, Gain 2 Aura.","The glyph spins, and a creature ceases to have ever been.",D119,113
 Delta,Mire Viper,Black,common,{4}{B},Creature — Reptile,4,5,"When this creature comes into play, target creature gets -2/-2 until end of Round.",The Mire Viper strikes before the echo of the bell.,D113,114
 Delta,Mourning Blessing,Black,uncommon,{2}{B},Seal,,,"Whenever a nontoken creature is put into the Pit from play, each opponent loses 1 Aura. Look at the top card of your deck; you may put it into your Pit.","A black cauldron in a torii gate. Every loss is counted, and every loss repaid.",D133,115
-Delta,Mourning Verdict,Black,common,{1}{B},Mudra,,,Eliminate target Turned creature.,Mourning Verdict: the shortest sentence in the Gloomfen.,D115,116
+Delta,Mourning Verdict,Black,common,{1}{B},Interruption,,,Eliminate target Turned creature.,Mourning Verdict: the shortest sentence in the Gloomfen.,D115,116
 Delta,Night Wraith,Black,common,{B},Creature — Undead,1,1,Deals fighting damage before other creatures.,"In the marsh tower, the Night Wraith strikes before the echo of the bell.",D092,117
 Delta,Nocturne Presence,Black,rare,{3}{B},Seal,,,"{B}, Pay 3 Aura: Return target creature card from your Pit to play Turned.
 When it comes into play, if you control two or more Special Landscapes, Gain 2 Aura.",A circle of violet fire in the ferns. The dead step through for a price.,D135,118
-Delta,Nocturne Renewal,Black,uncommon,{1}{B}{B},Mantra,,,"Return target creature card from your Pit to your hand. Pick a card and lose 3 Aura.
+Delta,Nocturne Renewal,Black,uncommon,{1}{B}{B},Wish,,,"Return target creature card from your Pit to your hand. Pick a card and lose 3 Aura.
 If you control an Artifact, this Manifestation costs {1} less to play.",In the library of closed books she opens the one that costs her three Aura.,D129,119
 Delta,Obsidian Caiman,Black,uncommon,{2}{B},Creature — Reptile,2,2,"Any damage this deals to a creature sends it to the Pit.
 {2}{B}, {TURN}: Target creature gets -1/-1 until end of Round.",The purple water is not water. The caiman has lived in it a very long time.,D105,120
-Delta,Obsidian Wave,Black,common,{B},Mudra,,,Return target creature card from your Pit to your hand. You lose 1 Aura. Look at the top card of your deck; you may put it into your Pit.,Obsidian Wave gives each of them one chance to rethink.,D121,121
+Delta,Obsidian Wave,Black,common,{B},Interruption,,,Return target creature card from your Pit to your hand. You lose 1 Aura. Look at the top card of your deck; you may put it into your Pit.,Obsidian Wave gives each of them one chance to rethink.,D121,121
 Delta,Pale Locust,Black,uncommon,{2}{B},Creature — Insect,2,2,"Damage this deals also gains you that much Aura.
 When this creature comes into play, Return target creature card from your Pit to your hand. You lose 2 Aura.","They say the Pale Locust heals with every blow. In the marsh tower, they are right.",D097,122
 Delta,Pale Shade,Black,common,{1}{B},Creature — Undead,2,2,,"In the Gloomfen, the Pale Shade is done before the thought is finished.",D095,123
@@ -198,15 +198,15 @@ If you spent Energy of two or more colors to play this Inscription, Pick a card.
 Delta,Sable Devourer,Black,rare,{3}{B},Creature — Fiend,3,2,"Must be responded to by two or more creatures.
 When this creature comes into play, you may put the top 2 cards of your deck into the Pit.
 {1}{B}, Sacrifice another creature: Pick a card.","Horned and hollow-eyed, it waits in the fen to be fed.",D098,126
-Delta,Shadow Snuff,Black,common,{1}{B}{B},Mudra,,,"Target creature gets -2/-1 until end of Round. Target opponent Fumbles two cards unless they pay 2 Aura.
+Delta,Shadow Snuff,Black,common,{1}{B}{B},Interruption,,,"Target creature gets -2/-1 until end of Round. Target opponent Fumbles two cards unless they pay 2 Aura.
 If you control an Artifact, this Manifestation costs {1} less to play.",Shadow Snuff: the shortest sentence in the violet mire.,D120,127
-Delta,Shadow Tithe,Black,uncommon,{1}{B},Mudra,,,"Target opponent loses 3 Aura. Gain 1 Aura.
+Delta,Shadow Tithe,Black,uncommon,{1}{B},Interruption,,,"Target opponent loses 3 Aura. Gain 1 Aura.
 If you control an Artifact, this Manifestation costs {1} less to play.",The names it takes are never spoken in the violet mire again.,D116,128
-Delta,Shadow Vision,Black,common,{2}{B},Mudra,,,"Return target creature card from your Pit to your hand. Pick a card and lose 2 Aura.
+Delta,Shadow Vision,Black,common,{2}{B},Interruption,,,"Return target creature card from your Pit to your hand. Pick a card and lose 2 Aura.
 If you spent Energy of two or more colors to play this Manifestation, Pick a card.","Nothing is lost to Shadow Vision, only misplaced.",D114,129
-Delta,Silent Collapse,Black,uncommon,{2}{B},Mantra,,,"Search your deck for a creature card, put it into your hand, then shuffle. You lose 2 Aura.
+Delta,Silent Collapse,Black,uncommon,{2}{B},Wish,,,"Search your deck for a creature card, put it into your hand, then shuffle. You lose 2 Aura.
 If you control two or more Special Landscapes, Gain 2 Aura.",Silent Collapse: the shortest sentence in the violet mire.,D128,130
-Delta,Silent Snare,Black,common,{2}{B},Mudra,,,Eliminate target creature.,Silent Snare: the shortest sentence in the fen graves.,D118,131
+Delta,Silent Snare,Black,common,{2}{B},Interruption,,,Eliminate target creature.,Silent Snare: the shortest sentence in the fen graves.,D118,131
 Delta,Umbral Crow,Black,common,{2}{B}{B},Creature — Avian,3,4,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,The Umbral Crow rides the wind above the marsh tower.,D100,132
 Delta,Umbral Devourer,Black,rare,{B}{B},Creature — Fiend,1,1,"Any damage this deals to a creature sends it to the Pit.
 When this creature is put into the Pit from play, target opponent puts a card from their hand into the Pit.
@@ -224,40 +224,40 @@ When this creature is put into the Pit from play, it deals 1 damage to target cr
 Delta,Brimstone Hound,Red,rare,{R}{R},Creature — Canine,2,1,"Can confront and Turn on the Round it comes into play.
 When this creature confronts, target creature cannot respond this Round if its attack is 2 or less.
 {1}{R}, {TURN}: This creature deals 1 damage to target creature or player.","Magma runs through its mane, and small things stop mid-sentence.",D136,139
-Delta,Brimstone Lance,Red,common,{2}{R},Mudra,,,"This Mudra deals 3 damage to target creature, or 3 damage to target player. That creature cannot respond this Round.
+Delta,Brimstone Lance,Red,common,{2}{R},Interruption,,,"This Interruption deals 3 damage to target creature, or 3 damage to target player. That creature cannot respond this Round.
 If you control two or more Special Landscapes, Gain 2 Aura.",Brimstone Lance lands where the Cinderpeak ridge is thinnest.,D160,140
 Delta,Brimstone Sigil,Red,rare,{2}{R},Seal,,,"Whenever a creature an opponent controls is put into the Pit from play, deal 1 damage to that player.
 When it comes into play, if you control two or more Special Landscapes, Gain 2 Aura.","No one in the Cinderpeak ridge remembers who cut Brimstone Sigil, only that it holds.",D176,141
 Delta,Brimstone Tiger,Red,uncommon,{R}{R},Creature — Feline,2,1,"Deals fighting damage before other creatures.
 Whenever this creature responds, it gets +2/+0 until end of Round.","In the Cinderpeak ridge, the Brimstone Tiger strikes before the echo of the bell.",D139,142
-Delta,Cinder Flash,Red,common,{1}{R},Mudra,,,This Mudra deals 3 damage to target creature. That creature cannot respond this Round.,"the storm ledge does not warn twice, and Cinder Flash is the second time.",D166,143
-Delta,Cinder Strike,Red,common,{3}{R},Mudra,,,"This Mudra deals 5 damage to target creature. You lose 2 Aura.
+Delta,Cinder Flash,Red,common,{1}{R},Interruption,,,This Interruption deals 3 damage to target creature. That creature cannot respond this Round.,"the storm ledge does not warn twice, and Cinder Flash is the second time.",D166,143
+Delta,Cinder Strike,Red,common,{3}{R},Interruption,,,"This Interruption deals 5 damage to target creature. You lose 2 Aura.
 If you control two or more Special Landscapes, Gain 2 Aura.",Cinder Strike lands where the lava flow is thinnest.,D164,144
 Delta,Crackling Bison,Red,common,{R},Creature — Beast,2,1,,"In the ash slope, the Crackling Bison is done before the thought is finished.",D149,145
-Delta,Crackling Glimpse,Red,uncommon,{1}{R},Mudra,,,"Deal 3 damage to target player. Pick a card, then put a card from your hand into the Pit.",Crackling Glimpse is a door that the lava flow forgot to lock.,D159,146
+Delta,Crackling Glimpse,Red,uncommon,{1}{R},Interruption,,,"Deal 3 damage to target player. Pick a card, then put a card from your hand into the Pit.",Crackling Glimpse is a door that the lava flow forgot to lock.,D159,146
 Delta,Crimson Beetle,Red,common,{2}{R},Creature — Insect,4,1,,The Crimson Beetle grows bolder under pressure.,D153,147
-Delta,Crimson Tempest,Red,common,{3}{R},Mantra,,,"Eliminate target Special Landscape. Its controller takes 1 damage.
+Delta,Crimson Tempest,Red,common,{3}{R},Wish,,,"Eliminate target Special Landscape. Its controller takes 1 damage.
 If you control two or more Special Landscapes, Gain 2 Aura.","When Crimson Tempest is spoken, the ash slope holds its breath.",D169,148
-Delta,Ember Bolt,Red,uncommon,{2}{R},Mudra,,,This Mudra deals 4 damage to target creature. Look at the top 2 cards of your deck; put any on the bottom in any order.,Ember Bolt lands where the storm ledge is thinnest.,D163,149
+Delta,Ember Bolt,Red,uncommon,{2}{R},Interruption,,,This Interruption deals 4 damage to target creature. Look at the top 2 cards of your deck; put any on the bottom in any order.,Ember Bolt lands where the storm ledge is thinnest.,D163,149
 Delta,Feral Brawler,Red,common,{3}{R},Creature — Warrior,4,3,"When this creature comes into play, Pick a card, then put a card from your hand into the Pit.","In the storm ledge, the Feral Brawler is there before the horn is blown.",D156,150
 Delta,Feral Field,Red,uncommon,{1}{R}{R},Seal,,,"Once your Maintenance phase begins: deal 2 damage to each opponent. You lose 1 Aura.
 If you control an Artifact, this Inscription costs {1} less to play.","Under a blood-red sky, a shadow feeds the card on top of your deck to the flames.",D177,151
 Delta,Feral Toad,Red,common,{2}{R},Creature — Reptile,2,2,"Whenever a creature an opponent controls is put into the Pit from play, deal 1 damage to that player.","In the lava flow, the Feral Toad leaves the wall behind and keeps going.",D140,152
-Delta,Flash Might,Red,uncommon,{1}{R},Mudra,,,"If you control an Artifact, this Mudra costs {1} less to manifest.
+Delta,Flash Might,Red,uncommon,{1}{R},Interruption,,,"If you control an Artifact, this Interruption costs {1} less to manifest.
 Target creature gets +3/+0 until end of Round. It can confront and Turn on the Round it comes into play until end of Round. Straighten it.",Flash Might is a shout that the storm ledge answers with a wall.,D165,153
 Delta,Furious Beetle,Red,uncommon,{R},Creature — Insect,1,1,"Deals fighting damage before other creatures.
 When this creature comes into play, it deals 2 damage to target creature.","In the Cinderpeak ridge, the Furious Beetle strikes before the echo of the bell.",D148,154
 Delta,Furious Brawler,Red,common,{2}{R},Creature — Warrior,3,2,Deals fighting damage before other creatures.,"In the ash slope, the Furious Brawler is done before the thought is finished.",D141,155
-Delta,Furious Collapse,Red,rare,{2}{R}{R},Mantra,,,"Take control of target creature until end of Round. Straighten it. It gains Can confront and Turn on the Round it comes into play until end of Round.
+Delta,Furious Collapse,Red,rare,{2}{R}{R},Wish,,,"Take control of target creature until end of Round. Straighten it. It gains Can confront and Turn on the Round it comes into play until end of Round.
 If you control two or more Special Landscapes, Gain 2 Aura.",Furious Collapse does not choose. the forge stair remembers the quiet after it.,D172,156
 Delta,Furious Firebird,Red,uncommon,{1}{R}{R},Creature — Avian,2,2,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 Can confront and Turn on the Round it comes into play.","On odd Rounds it flies angry. On even Rounds, furious.",D150,157
 Delta,Ignited Crest,Red,common,{1}{R},Seal — Binding,,,Bind to target creature. Bound creature gets +1/+1 and gains Can confront and Turn on the Round it comes into play.,Ignited Crest is a promise made in the Cinderpeak ridge that the body agrees to keep.,D179,158
-Delta,Ignited Flare,Red,common,{2}{R},Mudra,,,"Eliminate target Artifact. This Mudra deals 2 damage to its controller.
+Delta,Ignited Flare,Red,common,{2}{R},Interruption,,,"Eliminate target Artifact. This Interruption deals 2 damage to its controller.
 If you control an Artifact, this Manifestation costs {1} less to play.",Ignited Flare lands where the ash slope is thinnest.,D161,159
 Delta,Ignited Puma,Red,uncommon,{R}{R},Creature — Feline,3,1,"Deals fighting damage before other creatures.
 When this creature confronts, target creature cannot respond this Round if its attack is 2 or less.","In the ash slope, the Ignited Puma is done before the thought is finished.",D151,160
-Delta,Iron Awakening,Red,rare,{3}{R}{R},Mantra,,,"This Mantra deals 5 damage divided as you choose among one or two targets.
+Delta,Iron Awakening,Red,rare,{3}{R}{R},Wish,,,"This Wish deals 5 damage divided as you choose among one or two targets.
 If you control two or more Special Landscapes, Gain 2 Aura.",The fire climbs the broken wall and brings the wall along.,D171,161
 Delta,Kiln Ram,Red,uncommon,{2}{R},Creature — Beast,3,2,"Can confront and Turn on the Round it comes into play.
 When this creature comes into play, target creature an opponent controls cannot respond this Round.","In the lava flow, the Kiln Ram leaves the wall behind and keeps going.",D142,162
@@ -265,29 +265,29 @@ Delta,Magma Crest,Red,uncommon,{2}{R},Seal,,,"Whenever another creature comes in
 Delta,Magma Lynx,Red,common,{1}{R},Creature — Feline,2,1,Must be responded to by two or more creatures.,The Magma Lynx strikes before the echo of the bell.,D152,164
 Delta,Magma Raider,Red,common,{4}{R},Creature — Warrior,5,4,"Deals fighting damage before other creatures.
 When this creature is put into the Pit from play, it deals 2 damage to target opponent.","In the forge stair, the Magma Raider is done before the thought is finished.",D158,165
-Delta,Magma Veil,Red,common,{R},Mudra,,,Target creature gets +2/+0 and gains Walk Down until end of Round.,"Magma Veil: a good oath, a borrowed hour, one more step.",D162,166
+Delta,Magma Veil,Red,common,{R},Interruption,,,Target creature gets +2/+0 and gains Walk Down until end of Round.,"Magma Veil: a good oath, a borrowed hour, one more step.",D162,166
 Delta,Molten Toad,Red,common,{3}{R},Creature — Reptile,4,3,Can confront and Turn on the Round it comes into play.,The Molten Toad strikes before the echo of the bell.,D144,167
 Delta,Pyre Bison,Red,rare,{2}{R}{R},Creature — Beast,4,3,"Can confront and Turn on the Round it comes into play.
 Whenever this creature deals fighting damage to an opponent, you may discard a card. If you do, it deals damage to target creature equal to the discarded card's Energy cost, up to 4.","It charges through the cooling ash, and the ash catches fire again.",D157,168
 Delta,Pyre Dingo,Red,common,{5}{R},Creature — Canine,6,5,,The Pyre Dingo is done before the thought is finished.,D147,169
-Delta,Pyre Harvest,Red,common,{2}{R},Mantra,,,"This Mantra deals 1 damage to each creature and 2 damage to each player.
+Delta,Pyre Harvest,Red,common,{2}{R},Wish,,,"This Wish deals 1 damage to each creature and 2 damage to each player.
 If you control an Artifact, this Manifestation costs {1} less to play.",Pyre Harvest does not choose. the lava flow remembers the quiet after it.,D170,170
 Delta,Pyre Lynx,Red,uncommon,{2}{R},Creature — Feline,2,1,"Must be responded to by two or more creatures.
 Whenever this creature confronts, it gets +1/+0 for each other confronting creature you control until end of Round.",The Pyre Lynx hunts in the gap between two guards.,D137,171
 Delta,Roaring Brawler,Red,common,{4}{R},Creature — Warrior,6,4,"{1}{R}, {TURN}: This creature deals 1 damage to target creature or player.",The Roaring Brawler answers insults with sparks.,D146,172
-Delta,Roaring Spark,Red,uncommon,{3}{R},Mantra,,,This Mantra deals 5 damage to target player. You lose 2 Aura.,Roaring Spark lands where the storm ledge is thinnest.,D168,173
+Delta,Roaring Spark,Red,uncommon,{3}{R},Wish,,,This Wish deals 5 damage to target player. You lose 2 Aura.,Roaring Spark lands where the storm ledge is thinnest.,D168,173
 Delta,Scarlet Bison,Red,common,{2}{R},Creature — Beast,3,1,"Whenever this creature deals fighting damage to a player, it deals 1 damage to target creature.",The Scarlet Bison is there before the horn is blown.,D155,174
-Delta,Scarlet Rebuke,Red,rare,{2}{R}{R},Mudra,,,"This Mudra deals 5 damage to target creature or player.
+Delta,Scarlet Rebuke,Red,rare,{2}{R}{R},Interruption,,,"This Interruption deals 5 damage to target creature or player.
 If you control an Artifact, this Manifestation costs {1} less to play.","Two lines of fire cross, and the second remembers the first.",D167,175
-Delta,Scorching Surge,Red,uncommon,{3}{R},Mantra,,,"This Mantra deals 4 damage to target creature or 3 damage to target player.
+Delta,Scorching Surge,Red,uncommon,{3}{R},Wish,,,"This Wish deals 4 damage to target creature or 3 damage to target player.
 If you control two or more Special Landscapes, Gain 2 Aura.","After Scorching Surge, the survivors in the ash slope count each other twice.",D173,176
 Delta,Spark Wyvern,Red,uncommon,{2}{R}{R},Creature — Reptile,4,2,"Deals fighting damage before other creatures.
 When this creature comes into play, it deals 2 damage to target creature.","In the forge stair, the Spark Wyvern is done before the thought is finished.",D145,177
 Delta,Volcanic Firebird,Red,common,{2}{R},Creature — Avian,3,1,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,The Volcanic Firebird rides the wind above the storm ledge.,D154,178
-Delta,Wildfire Bolt,Red,uncommon,{4}{R},Mantra,,,"This Mantra deals 5 damage divided as you choose among one or two targets.
+Delta,Wildfire Bolt,Red,uncommon,{4}{R},Wish,,,"This Wish deals 5 damage divided as you choose among one or two targets.
 If you control an Artifact, this Manifestation costs {1} less to play.","the ash slope does not warn twice, and Wildfire Bolt is the second time.",D174,179
 Delta,Wildfire Hound,Red,common,{1}{R},Creature — Canine,3,1,Can confront and Turn on the Round it comes into play.,The Wildfire Hound arrives before the warning does.,D138,180
-Delta,Ancient Reverie,Green,common,{2}{G},Mantra,,,"Search your deck for a Natural Landscape card, put it into play Turned, then shuffle.
+Delta,Ancient Reverie,Green,common,{2}{G},Wish,,,"Search your deck for a Natural Landscape card, put it into play Turned, then shuffle.
 If you control an Artifact, this Manifestation costs {1} less to play.",Ask Ancient Reverie one question and it hands back three.,D213,181
 Delta,Ancient Shaper,Green,common,{4}{G},Creature — Wizard,5,5,,The Ancient Shaper rides the wind above the root gate.,D191,182
 Delta,Ancient Wolf,Green,rare,{2}{G}{G},Creature — Canine,4,3,"Extra fighting damage beyond a responder's defense hits the responding player.
@@ -296,8 +296,8 @@ Whenever this creature deals fighting damage to an opponent, put an Aura Stack o
 Delta,Bark Mantle,Green,uncommon,{1}{G},Seal — Binding,,,"Bind to target Landscape.
 Whenever bound Landscape is Turned for Energy, add an additional {G} to your Energy pool.",Wear Bark Mantle and the fern hollow will make room.,D220,184
 Delta,Blooming Briar,Green,common,{2}{G},Creature — Flora,2,3,"Whenever another creature comes into play under your control, this creature gets +1/+1 until end of Round.",The Blooming Briar rides the wind above the moss shrine.,D186,185
-Delta,Blooming Cataclysm,Green,common,{1}{G},Mantra,,,"Look at the top three cards of your deck. Show a Landscape from among them, put it into your hand, and the rest on the bottom.",The rule behind Blooming Cataclysm was written in the moss shrine before the rules were.,D216,186
-Delta,Blooming Spark,Green,uncommon,{2}{G}{G},Mantra,,,"Target creature you control gets +3/+3 until end of Round, then deals damage equal to its attack to target creature an opponent controls.
+Delta,Blooming Cataclysm,Green,common,{1}{G},Wish,,,"Look at the top three cards of your deck. Show a Landscape from among them, put it into your hand, and the rest on the bottom.",The rule behind Blooming Cataclysm was written in the moss shrine before the rules were.,D216,186
+Delta,Blooming Spark,Green,uncommon,{2}{G}{G},Wish,,,"Target creature you control gets +3/+3 until end of Round, then deals damage equal to its attack to target creature an opponent controls.
 If you control an Artifact, this Manifestation costs {1} less to play.","Under Blooming Spark, a small hope stands taller than it should.",D215,187
 Delta,Blooming Stag,Green,common,{3}{G},Creature — Beast,4,3,{1}{G}: This creature gets +1/+1 until end of Round.,The Blooming Stag never sleeps on watch.,D201,188
 Delta,Blooming Tracker,Green,common,{3}{G},Creature — Warrior,3,3,"When this creature confronts, this creature gets +2/+2 until end of Round.",The Blooming Tracker rides the wind above the fern hollow.,D189,189
@@ -307,31 +307,31 @@ If you control an Artifact, this Inscription costs {1} less to play.",A seal lik
 Delta,Bramble Treant,Green,uncommon,{G}{G},Creature — Flora,2,2,"Can respond to Airborne creatures.
 When this creature comes into play, put an Aura Stack on another target creature you control.",The Bramble Treant rides the wind above the fern hollow.,D184,192
 Delta,Briar Elk,Green,common,{5}{G},Creature — Beast,7,5,Extra fighting damage beyond a responder's defense hits the responding player.,The Briar Elk leaves the wall behind and keeps going.,D192,193
-Delta,Briar Respite,Green,common,{2}{G},Mudra,,,"Prevent all fighting damage creatures you do not control would deal this Round. Gain 2 Aura.
+Delta,Briar Respite,Green,common,{2}{G},Interruption,,,"Prevent all fighting damage creatures you do not control would deal this Round. Gain 2 Aura.
 If you control two or more Special Landscapes, Gain 2 Aura.","After Briar Respite, even the Wildgrove breathes easier.",D209,194
 Delta,Canopy Elk,Green,common,{2}{G},Creature — Beast,2,3,"When this creature comes into play, Pick a card.",The Canopy Elk rides the wind above the fern hollow.,D199,195
 Delta,Canopy Vow,Green,rare,{2}{G}{G},Seal,,,"Whenever a Landscape comes into play under your control, put an Aura Stack on target creature you control.
 When it comes into play, if you control two or more Special Landscapes, Gain 2 Aura.",A seal like Canopy Vow outlasts the one who set it in the fern hollow.,D225,196
-Delta,Deepwood Bloom,Green,uncommon,{1}{G},Mantra,,,"Search your deck for a Natural Landscape card, put it into play Turned, then shuffle.
+Delta,Deepwood Bloom,Green,uncommon,{1}{G},Wish,,,"Search your deck for a Natural Landscape card, put it into play Turned, then shuffle.
 If you control two or more Special Landscapes, Gain 2 Aura.",Ask Deepwood Bloom one question and it hands back three.,D208,197
 Delta,Deepwood Grovekeeper,Green,uncommon,{1}{G},Creature — Spirit,2,2,"Can respond to Airborne creatures.
 Whenever this creature deals fighting damage to a player, you may put the top card of your deck into your Pit.",The Deepwood Grovekeeper rides the wind above the moss shrine.,D183,198
 Delta,Emerald Blessing,Green,uncommon,{3}{G},Seal — Binding,,,"Bind to target creature. Bound creature gets +3/+3 and gains Can respond to Airborne creatures.
 When it comes into play, if you control two or more Special Landscapes, Gain 2 Aura.","She traces the green ribbon with one hand, and the grove obeys her fingers.",D221,199
-Delta,Emerald Glimpse,Green,common,{1}{G},Mudra,,,Straighten up to two Landscapes you control. Gain 3 Aura.,Emerald Glimpse is a door that the fern hollow forgot to lock.,D212,200
+Delta,Emerald Glimpse,Green,common,{1}{G},Interruption,,,Straighten up to two Landscapes you control. Gain 3 Aura.,Emerald Glimpse is a door that the fern hollow forgot to lock.,D212,200
 Delta,Fern Jaguar,Green,uncommon,{2}{G}{G},Creature — Feline,3,4,"Extra fighting damage beyond a responder's defense hits the responding player.
 When this creature comes into play, Pick a card.",The Fern Jaguar leaves the wall behind and keeps going.,D190,201
-Delta,Grove Roar,Green,common,{4}{G},Mantra,,,"Search your deck for up to two Landscape cards, put one into play Turned and one into your hand, then shuffle.
+Delta,Grove Roar,Green,common,{4}{G},Wish,,,"Search your deck for up to two Landscape cards, put one into play Turned and one into your hand, then shuffle.
 If you control two or more Special Landscapes, Gain 2 Aura.",Grove Roar warms the old canopy for one more Round.,D214,202
 Delta,Living Mantle,Green,uncommon,{2}{G},Seal,,,"Whenever a Landscape comes into play under your control, target creature you control gets +1/+1 until end of Round.","A robe left on the stone, and the garden climbing over it like a throne.",D224,203
-Delta,Living Surge,Green,common,{1}{G},Mudra,,,Target creature gets +2/+2 and gains Walk Down until end of Round.,"Under Living Surge, a small hope stands taller than it should.",D207,204
-Delta,Moss Shift,Green,common,{G},Mudra,,,Target creature gets +2/+2 and gains Can respond to Airborne creatures until end of Round.,Moss Shift is a shout that the moss shrine answers with a wall.,D211,205
+Delta,Living Surge,Green,common,{1}{G},Interruption,,,Target creature gets +2/+2 and gains Walk Down until end of Round.,"Under Living Surge, a small hope stands taller than it should.",D207,204
+Delta,Moss Shift,Green,common,{G},Interruption,,,Target creature gets +2/+2 and gains Can respond to Airborne creatures until end of Round.,Moss Shift is a shout that the moss shrine answers with a wall.,D211,205
 Delta,Oaken Treant,Green,uncommon,{2}{G},Creature — Flora,2,2,"Can respond to Airborne creatures.
 When this creature comes into play, straighten target Landscape you control and target creature you control gets +2/+2 until end of Round.",The Oaken Treant crosses the root gate without landing.,D185,206
-Delta,Overgrown Collapse,Green,uncommon,{3}{G},Mantra,,,"Put two Aura Stacks on target creature you control.
+Delta,Overgrown Collapse,Green,uncommon,{3}{G},Wish,,,"Put two Aura Stacks on target creature you control.
 If you control two or more Special Landscapes, Gain 2 Aura.",Two stags in a clearing of falling light. The grove blesses each of them twice.,D217,207
 Delta,Overgrown Field,Green,common,{1}{G},Seal — Binding,,,Bind to target creature. Bound creature gets +1/+3 and can respond to Airborne creatures.,Wear Overgrown Field and the Wildgrove will make room.,D223,208
-Delta,Overgrown Rebuke,Green,uncommon,{2}{G},Mudra,,,"If you control an Artifact, this Manifestation costs {1} less to play.
+Delta,Overgrown Rebuke,Green,uncommon,{2}{G},Interruption,,,"If you control an Artifact, this Manifestation costs {1} less to play.
 Target creature you control deals damage equal to its attack to target creature you do not control.",The bear's roar has a color: a ribbon of green and gold.,D210,209
 Delta,Primal Basilisk,Green,rare,{2}{G},Creature — Reptile,2,2,"Confronting does not cause this creature to Turn.
 Whenever this creature responds, it gets +0/+2 until end of Round.
@@ -339,10 +339,10 @@ Whenever this creature responds, it gets +0/+2 until end of Round.
 Delta,Primal Tracker,Green,common,{1}{G},Creature — Warrior,2,2,,The Primal Tracker crosses the old canopy without landing.,D197,211
 Delta,Rootbound Dewspirit,Green,rare,{3}{G},Creature — Spirit,3,2,"Extra fighting damage beyond a responder's defense hits the responding player.
 Whenever another creature comes into play under your control, this creature gets +1/+1 until end of Round.",Green light in the shape of a girl who was a tree who was a river.,D188,212
-Delta,Rootbound Renewal,Green,uncommon,{G}{G},Mudra,,,Target creature gets +4/+4 until end of Round.,Rootbound Renewal warms the moss shrine for one more Round.,D205,213
-Delta,Rootbound Roar,Green,common,{2}{G},Mudra,,,"Target creature you control gets +3/+2 and gains Can confront and Turn on the Round it comes into play until end of Round.
+Delta,Rootbound Renewal,Green,uncommon,{G}{G},Interruption,,,Target creature gets +4/+4 until end of Round.,Rootbound Renewal warms the moss shrine for one more Round.,D205,213
+Delta,Rootbound Roar,Green,common,{2}{G},Interruption,,,"Target creature you control gets +3/+2 and gains Can confront and Turn on the Round it comes into play until end of Round.
 If you control an Artifact, this Manifestation costs {1} less to play.",Rootbound Roar is a shout that the fern hollow answers with a wall.,D206,214
-Delta,Rootbound Vigor,Green,common,{3}{G},Mantra,,,"Creatures you control get +3/+3 until end of Round. Gain 2 Aura.
+Delta,Rootbound Vigor,Green,common,{3}{G},Wish,,,"Creatures you control get +3/+3 until end of Round. Gain 2 Aura.
 If you control two or more Special Landscapes, Gain 2 Aura.","After Rootbound Vigor, even the root gate breathes easier.",D218,215
 Delta,Rootbound Yaguareté,Green,common,{G},Creature — Feline,1,2,"When this creature is put into the Pit from play, Search your deck for a Natural Landscape card, show it, put it into your hand, then shuffle.",The Rootbound Yaguareté crosses the root gate without landing.,D194,216
 Delta,Sunbark Mantis,Green,uncommon,{2}{G},Creature — Insect,3,2,"Confronting does not cause this creature to Turn.
@@ -351,12 +351,12 @@ Delta,Sylvan Mantis,Green,common,{2}{G},Creature — Insect,3,2,Extra fighting d
 Delta,Sylvan Treant,Green,uncommon,{G}{G},Creature — Flora,2,2,"Confronting does not cause this creature to Turn.
 When this creature is put into the Pit from play, Search your deck for a Natural Landscape card, show it, put it into your hand, then shuffle.","In the old canopy, the Sylvan Treant leaves the wall behind and keeps going.",D196,219
 Delta,Timber Sapling,Green,common,{G},Creature — Flora,1,1,{TURN}: Add {G} to your Energy pool.,"A little tree of bark and moss, stalking the sunbeams.",D181,220
-Delta,Timber Strike,Green,uncommon,{1}{G},Mudra,,,"Target creature gets +3/+3 until end of Round. If it responds to an Airborne creature, straighten it.",Timber Strike opens a page nobody had read in the moss shrine.,D204,221
+Delta,Timber Strike,Green,uncommon,{1}{G},Interruption,,,"Target creature gets +3/+3 until end of Round. If it responds to an Airborne creature, straighten it.",Timber Strike opens a page nobody had read in the moss shrine.,D204,221
 Delta,Verdant Sapling,Green,uncommon,{1}{G},Creature — Flora,1,2,"Extra fighting damage beyond a responder's defense hits the responding player.
 When this creature comes into play, put an Aura Stack (+1/+1) on another target creature you control.",The Verdant Sapling does not go around.,D193,222
 Delta,Verdant Tracker,Green,common,{2}{G},Creature — Warrior,3,2,Extra fighting damage beyond a responder's defense hits the responding player.,"They say the Verdant Tracker does not go around. In the root gate, they are right.",D200,223
 Delta,Vine Mantis,Green,common,{1}{G},Creature — Insect,2,2,,The Vine Mantis rides the wind above the root gate.,D182,224
-Delta,Wild Renewal,Green,rare,{3}{G}{G},Mantra,,,"Search your deck for a creature card, put it into your hand, then shuffle. Creatures you control get +2/+2 until end of Round.",A stag crowned in vines finds its kin in the dark and brings them home.,D219,225
+Delta,Wild Renewal,Green,rare,{3}{G}{G},Wish,,,"Search your deck for a creature card, put it into your hand, then shuffle. Creatures you control get +2/+2 until end of Round.",A stag crowned in vines finds its kin in the dark and brings them home.,D219,225
 Delta,Barrowmoss Crow,Multicolor,uncommon,{3}{B}{G},Creature — Avian,5,4,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 When this creature is put into the Pit from play, Search your deck for a Natural Landscape card, show it, put it into your hand, then shuffle.","It lands on a barrow, and the earth gives the land back.",D263,226
 Delta,Concord Tether,Multicolor,rare,{2}{W}{B},Seal,,,"Whenever a creature is put into a Pit from play, Gain 1 Aura.
@@ -367,10 +367,10 @@ Delta,Duskbloom Blessing,Multicolor,rare,{2}{B}{R},Seal,,,"Whenever a creature a
 Delta,Dustpaw Fox,Multicolor,rare,{3}{U}{B},Creature — Canine,5,4,"This creature cannot be responded to unless the responding player pays {1}.
 When this creature comes into play, target opponent puts a card from their hand into the Pit.",The fox leaps the canyon. The thief it carries is the fox.,D257,231
 Delta,Eclipse Manta,Multicolor,uncommon,{U}{B},Creature — Aquatic,2,1,"When this creature comes into play, Pick a card, then put a card from your hand into the Pit.","In the meeting stones, the Eclipse Manta brings back what the others forgot.",D227,232
-Delta,Emberlight Rebuke,Multicolor,uncommon,{2}{G}{U},Mudra,,,"Choose one — Return target non-Landscape permanent to its owner's hand; or Pick two cards, then you may put a Landscape card from your hand into play Turned.",Emberlight Rebuke gives each of them one chance to rethink.,D235,233
-Delta,Frostflame Shift,Multicolor,uncommon,{1}{W}{U},Mudra,,,Choose one — Cancel target Technique unless its controller pays {3}; or Extinguish target confronting creature and Gain 2 Aura.,Frostflame Shift is the word that ends the sentence before it is spoken.,D236,234
-Delta,Frostflame Wave,Multicolor,uncommon,{1}{U}{R},Mudra,,,"Choose one — This Mudra deals 3 damage to any target; or Pick two cards, then put a card from your hand into the Pit.
-If you manifest this Mudra during an even Round, you may choose both modes. If both are chosen, resolve them in the listed order.",Frostflame Wave opens a page nobody had read in the shared shrine.,D232,235
+Delta,Emberlight Rebuke,Multicolor,uncommon,{2}{G}{U},Interruption,,,"Choose one — Return target non-Landscape permanent to its owner's hand; or Pick two cards, then you may put a Landscape card from your hand into play Turned.",Emberlight Rebuke gives each of them one chance to rethink.,D235,233
+Delta,Frostflame Shift,Multicolor,uncommon,{1}{W}{U},Interruption,,,Choose one — Cancel target Technique unless its controller pays {3}; or Extinguish target confronting creature and Gain 2 Aura.,Frostflame Shift is the word that ends the sentence before it is spoken.,D236,234
+Delta,Frostflame Wave,Multicolor,uncommon,{1}{U}{R},Interruption,,,"Choose one — This Interruption deals 3 damage to any target; or Pick two cards, then put a card from your hand into the Pit.
+If you manifest this Interruption during an even Round, you may choose both modes. If both are chosen, resolve them in the listed order.",Frostflame Wave opens a page nobody had read in the shared shrine.,D232,235
 Delta,Grovewarden Sanctuary,Multicolor,rare,{2}{B}{G},Seal,,,"At the beginning of your Maintenance Phase, you may put the top two cards of your deck into your Pit.
 You may establish one Landscape card from your Pit during each of your Rounds.","Mossy hut, green lanterns. The wardens wait for the lost, and what the lost leave.",D243,236
 Delta,Hallowmere Stag,Multicolor,rare,{3}{W}{B},Creature — Beast,5,4,"Damage this deals also gains you that much Aura.
@@ -380,28 +380,28 @@ When this creature comes into play, Pick a card.",It crosses the glade as though
 Delta,Mistveil Lion,Multicolor,uncommon,{W}{B},Creature — Feline,2,2,Damage this deals also gains you that much Aura.,The Mistveil Lion gives more light than it takes.,D231,239
 Delta,Mistveil Ram,Multicolor,uncommon,{R}{G},Creature — Beast,3,2,Extra fighting damage beyond a responder's defense hits the responding player.,The Mistveil Ram is there before the horn is blown.,D229,240
 Delta,Moonwake Stag,Multicolor,uncommon,{3}{W}{U},Creature — Beast,5,4,"Deals fighting damage before other creatures.
-When this creature comes into play, Turn target creature an opponent controls.",A black stag on the cliff beneath a lightless sun. Each Mudra ripples its eclipse.,D256,241
+When this creature comes into play, Turn target creature an opponent controls.",A black stag on the cliff beneath a lightless sun. Each Interruption ripples its eclipse.,D256,241
 Delta,Mossgrave Elk,Multicolor,rare,{3}{B}{G},Creature — Beast,5,4,"Extra fighting damage beyond a responder's defense hits the responding player.
 When this creature is put into the Pit from play, you may return another target creature card from your Pit to your hand.","Where it lands, moss covers old graves and old lands come home.",D253,242
 Delta,Oathbreaker Seer,Multicolor,common,{3}{R}{W},Creature — Wizard,5,5,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 Deals fighting damage before other creatures.",A dark-winged seer above the spire reads the oaths aloud and marks the broken ones.,D264,243
 Delta,Prism Crane,Multicolor,uncommon,{W}{U},Creature — Avian,2,2,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 When this creature comes into play, you may return another target creature you control to its owner's hand.",The Prism Crane leaves the meeting stones a little brighter.,D226,244
-Delta,Prism Rebuke,Multicolor,uncommon,{1}{U}{B},Mudra,,,"Choose one — Cancel target Invocation; or Eliminate target creature with defense 3 or less, then look at the top card of your deck. You may put it on the bottom.",Prism Rebuke: the shortest sentence in the Confluence.,D237,245
+Delta,Prism Rebuke,Multicolor,uncommon,{1}{U}{B},Interruption,,,"Choose one — Cancel target Invocation; or Eliminate target creature with defense 3 or less, then look at the top card of your deck. You may put it on the bottom.",Prism Rebuke: the shortest sentence in the Confluence.,D237,245
 Delta,Skyroot Crow,Multicolor,rare,{3}{G}{W},Creature — Avian,5,4,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 When this creature comes into play, put an Aura Stack on another target creature you control.",It perches above the clouds. Each friend that arrives is crowned with growth.,D260,246
-Delta,Skyroot Gesture,Multicolor,uncommon,{1}{B}{R},Mudra,,,Choose one — Eliminate target creature with attack 3 or less; or this Mudra deals 2 damage to target opponent and that player puts a card from their hand into the Pit.,"the Confluence does not warn twice, and Skyroot Gesture is the second time.",D238,247
-Delta,Skyroot Guard,Multicolor,uncommon,{1}{R}{G},Mudra,,,"Choose one — Target creature gets +3/+3 and gains the ability to deal excess fighting damage to the responding player until end of Round; or eliminate target Artifact, then this Mudra deals 2 damage to that Artifact's last controller if it was eliminated this way.","the Confluence does not warn twice, and Skyroot Guard is the second time.",D239,248
-Delta,Starweave Binding,Multicolor,rare,{2}{W}{U},Seal,,,"Mudras you manifest that target a creature you control cost {1} less to play.
-Whenever such a Mudra resolves, Gain 2 Aura.",A web of silver light over a still pool. Each Mudra plucks a strand.,D246,249
+Delta,Skyroot Gesture,Multicolor,uncommon,{1}{B}{R},Interruption,,,Choose one — Eliminate target creature with attack 3 or less; or this Interruption deals 2 damage to target opponent and that player puts a card from their hand into the Pit.,"the Confluence does not warn twice, and Skyroot Gesture is the second time.",D238,247
+Delta,Skyroot Guard,Multicolor,uncommon,{1}{R}{G},Interruption,,,"Choose one — Target creature gets +3/+3 and gains the ability to deal excess fighting damage to the responding player until end of Round; or eliminate target Artifact, then this Interruption deals 2 damage to that Artifact's last controller if it was eliminated this way.","the Confluence does not warn twice, and Skyroot Guard is the second time.",D239,248
+Delta,Starweave Binding,Multicolor,rare,{2}{W}{U},Seal,,,"Interruptions you manifest that target a creature you control cost {1} less to play.
+Whenever such an Interruption resolves, Gain 2 Aura.",A web of silver light over a still pool. Each Interruption plucks a strand.,D246,249
 Delta,Stormforge Dominion,Multicolor,rare,{2}{R}{G},Seal,,,"Creatures you control with attack 4 or greater can confront and Turn on the Round they come into play.
 Whenever a creature you control with attack 4 or greater confronts, it gets +1/+0 until end of Round.","Lightning strikes the anvil in the surf, and every giant in reach breaks into a run.",D249,250
-Delta,Stormglass Shroud,Multicolor,rare,{2}{U}{R},Seal,,,"Whenever you manifest a Mudra, this Seal deals 1 damage to target creature.
-Whenever you manifest a Mantra, look at the top two cards of your deck. Put one on top and the other on the bottom.",Red and blue smoke curl from a glass. Every Technique tilts the pour.,D242,251
+Delta,Stormglass Shroud,Multicolor,rare,{2}{U}{R},Seal,,,"Whenever you manifest an Interruption, this Seal deals 1 damage to target creature.
+Whenever you make a Wish, look at the top two cards of your deck. Put one on top and the other on the bottom.",Red and blue smoke curl from a glass. Every Technique tilts the pour.,D242,251
 Delta,Storm Hawk,Multicolor,rare,{3}{B}{R},Creature — Avian,5,4,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 When this creature comes into play, it deals 2 damage to target creature or player.","A hawk of red and violet cuts the lightning, and every enemy that falls pleases it.",D258,252
 Delta,Stormwing Warden,Multicolor,rare,{3}{U}{R},Creature — Warrior,5,4,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
-Whenever you manifest a Mudra, this creature gets +1/+0 until end of Round.","She flies no flag. The sky is her banner, and it flashes at every Technique.",D252,253
+Whenever you manifest an Interruption, this creature gets +1/+0 until end of Round.","She flies no flag. The sky is her banner, and it flashes at every Technique.",D252,253
 Delta,Sunforge Crow,Multicolor,rare,{4}{R}{W},Creature — Avian,5,5,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 Whenever this creature confronts, up to one other target confronting creature you control gets +2/+0 until end of Round. Straighten that creature.","Gold-feathered above the magma, it stands guard, and no ally beneath it flinches.",D254,254
 Delta,Thornhorn Elk,Multicolor,uncommon,{3}{R}{G},Creature — Beast,5,5,"Extra fighting damage beyond a responder's defense hits the responding player.
@@ -409,8 +409,8 @@ Can confront and Turn on the Round it comes into play.",In the purple fen a blac
 Delta,Thunderhead Sovereign,Multicolor,uncommon,{3}{U}{R},Creature — Spirit,5,4,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 When this creature comes into play, Pick a card, then put a card from your hand into the Pit.","A winged figure above the peaks, and the sky chooses lightning or insight.",D262,256
 Delta,Tidebound Decree,Multicolor,rare,{2}{U}{B},Seal,,,"Whenever an opponent puts a card from their hand into the Pit, you may pay 1 Aura. If you do, Pick a card.","A violet whirl rolls over a gold sea. Whatever an opponent drops, you pick up.",D247,257
-Delta,Tidebound Deflection,Multicolor,uncommon,{1}{R}{W},Mudra,,,Choose one — This Mudra deals 3 damage to target confronting or responding creature and you Gain 3 Aura; or creatures you control get +2/+0 and deal fighting damage before other creatures until end of Round.,Tidebound Deflection is a debt that the meeting stones pays in light.,D234,258
-Delta,Tidebound Pulse,Multicolor,uncommon,{1}{G}{W},Mudra,,,Choose one — Eliminate target Artifact or Seal and Gain 3 Aura; or creatures you control get +2/+2 until end of Round.,The names it takes are never spoken in the border road again.,D240,259
+Delta,Tidebound Deflection,Multicolor,uncommon,{1}{R}{W},Interruption,,,Choose one — This Interruption deals 3 damage to target confronting or responding creature and you Gain 3 Aura; or creatures you control get +2/+0 and deal fighting damage before other creatures until end of Round.,Tidebound Deflection is a debt that the meeting stones pays in light.,D234,258
+Delta,Tidebound Pulse,Multicolor,uncommon,{1}{G}{W},Interruption,,,Choose one — Eliminate target Artifact or Seal and Gain 3 Aura; or creatures you control get +2/+2 until end of Round.,The names it takes are never spoken in the border road again.,D240,259
 Delta,Tideforge Crow,Multicolor,uncommon,{B}{R},Creature — Avian,2,2,"Deals fighting damage before other creatures.
 When this creature is put into the Pit from play, it deals 1 damage to target opponent.","In the Confluence, the Tideforge Crow walks the line between regions.",D228,260
 Delta,Tideforge Elk,Multicolor,uncommon,{G}{W},Creature — Beast,2,2,"Confronting does not cause this creature to Turn.
@@ -418,7 +418,7 @@ When this creature comes into play, put an Aura Stack on another target creature
 Delta,Tidegrove Banner,Multicolor,rare,{2}{G}{U},Seal,,,"Whenever a Landscape comes into play under your control, look at the top card of your deck. If it is a creature card, you may show it and put it into your hand.",A tattered banner on a ridge. The roots below know whose land it is.,D245,262
 Delta,Tidegrove Lion,Multicolor,rare,{3}{G}{U},Creature — Feline,5,4,"Extra fighting damage beyond a responder's defense hits the responding player.
 Whenever a Landscape comes into play under your control, this creature gets +1/+1 until end of Round.",The lion walks the shore of the sunlit stone. Every land is a path it finds.,D265,263
-Delta,Twilight Guard,Multicolor,uncommon,{1}{B}{G},Mudra,,,Choose one — Eliminate target non-Landscape permanent with Energy cost 3 or less; or return target creature card from your Pit to your hand and Gain 2 Aura.,Twilight Guard closes a chapter. It does not write the next one.,D233,264
+Delta,Twilight Guard,Multicolor,uncommon,{1}{B}{G},Interruption,,,Choose one — Eliminate target non-Landscape permanent with Energy cost 3 or less; or return target creature card from your Pit to your hand and Gain 2 Aura.,Twilight Guard closes a chapter. It does not write the next one.,D233,264
 Delta,Twilight Pact,Multicolor,rare,{2}{W}{B},Seal,,,"Whenever another creature you control is put into the Pit from play, each opponent loses 1 Aura and you Gain 1 Aura.","Gold hand, violet hand. Neither lets go, and neither admits it.",D241,265
 Delta,Aether Anvil,Artifact,common,{5},Artifact,,,"{2}, {TURN}: target creature gets +2/+2 until end of Round.","Aether Anvil is older than the vault that keeps it, and quieter.",D295,266
 Delta,Aether Colossus,Artifact,uncommon,{3},Artifact Creature — Construct,2,2,"{2}, {TURN}: Turn target Artifact.","It towers over the city, yet asks only a single Energy for its time.",D266,267
