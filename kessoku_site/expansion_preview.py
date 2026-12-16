@@ -12,11 +12,11 @@ GAMES = {
 }
 
 
-def countdown_parts(now: datetime, target: datetime = RELEASE_UTC) -> tuple[int, int, int, int]:
-    """Complete UTC calendar months followed by total remaining hours (no days field)."""
+def countdown_parts(now: datetime, target: datetime = RELEASE_UTC) -> tuple[int, int, int, int, int]:
+    """Complete UTC calendar months followed by days, hours, minutes and seconds."""
     now = now.astimezone(timezone.utc)
     if now >= target:
-        return (0, 0, 0, 0)
+        return (0, 0, 0, 0, 0)
     months = (target.year - now.year) * 12 + target.month - now.month
 
     def shifted(n: int) -> datetime:
@@ -27,9 +27,10 @@ def countdown_parts(now: datetime, target: datetime = RELEASE_UTC) -> tuple[int,
     if shifted(months) > target:
         months -= 1
     seconds = max(0, int((target - shifted(months)).total_seconds()))
+    days, seconds = divmod(seconds, 86400)
     hours, seconds = divmod(seconds, 3600)
     minutes, seconds = divmod(seconds, 60)
-    return months, hours, minutes, seconds
+    return months, days, hours, minutes, seconds
 
 
 def render_countdown(game: str, surface: str) -> None:
@@ -37,7 +38,7 @@ def render_countdown(game: str, surface: str) -> None:
     node = f"expansion-clock-{game}-{surface}"
     target = RELEASE_UTC.isoformat()
     values = countdown_parts(datetime.now(timezone.utc))
-    units = ("Months", "Hours", "Minutes", "Seconds")
+    units = ("Months", "Days", "Hours", "Minutes", "Seconds")
     cells = "".join(
         f'<div><strong data-unit="{i}">{value:02d}</strong><span>{unit}</span></div>'
         for i, (value, unit) in enumerate(zip(values, units))
@@ -47,7 +48,7 @@ def render_countdown(game: str, surface: str) -> None:
       .expansion-clock {{padding:18px 20px;border:1px solid #ffffff26;border-radius:16px;
         background:linear-gradient(120deg,#161a22,#0b0e12);margin:8px 0 12px;color:#f5f3ee;}}
       .expansion-clock .expansion-clock-title {{font-weight:900;font-size:clamp(16px,2vw,25px);}}
-      .expansion-clock .expansion-clock-units {{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0;}}
+      .expansion-clock .expansion-clock-units {{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0;}}
       .expansion-clock .expansion-clock-units div {{text-align:center;background:#ffffff08;border-radius:10px;padding:12px 3px;}}
       .expansion-clock strong {{display:block;font-size:clamp(20px,4vw,42px);font-variant-numeric:tabular-nums;line-height:1.1;}}
       .expansion-clock span {{display:block;font-size:clamp(10px,1.2vw,13px);color:#bdc5d0;}}
@@ -56,7 +57,7 @@ def render_countdown(game: str, surface: str) -> None:
         <div class="expansion-clock-title" style="color:{accent}">Next expansion · {name}</div>
         <span>January 1, 2027 · 00:00 UTC</span>
         <div class="expansion-clock-units" role="timer" aria-label="Time until scheduled expansion">{cells}</div>
-        <span data-status>Remaining hours include days; all times are UTC.</span>
+        <span data-status>All times are UTC.</span>
       </div>
       <script>
       (() => {{
@@ -82,7 +83,7 @@ def render_countdown(game: str, surface: str) -> None:
             if (shift(now,months)>target) months--;
             seconds = Math.max(0,Math.floor((target-shift(now,months))/1000));
           }}
-          const values = [months, Math.floor(seconds/3600), Math.floor(seconds%3600/60), seconds%60];
+          const values = [months, Math.floor(seconds/86400), Math.floor(seconds%86400/3600), Math.floor(seconds%3600/60), seconds%60];
           values.forEach((v,i)=>{{root.querySelector('[data-unit="'+i+'"]').textContent=String(v).padStart(2,'0');}});
           if (now >= target) {{
             root.querySelector('[data-status]').textContent = 'Scheduled release time reached. Check back for the official release.';

@@ -39,11 +39,12 @@ def test_catalogues():
 
 def test_countdown():
     utc = timezone.utc
-    assert countdown_parts(datetime(2026, 12, 1, tzinfo=utc)) == (1, 0, 0, 0)
-    assert countdown_parts(datetime(2026, 12, 16, tzinfo=utc)) == (0, 384, 0, 0)
-    assert countdown_parts(datetime(2026, 12, 31, 23, 59, 59, tzinfo=utc)) == (0, 0, 0, 1)
-    assert countdown_parts(RELEASE_UTC) == (0, 0, 0, 0)
-    assert countdown_parts(datetime(2027, 1, 2, tzinfo=utc)) == (0, 0, 0, 0)
+    assert countdown_parts(datetime(2026, 12, 1, tzinfo=utc)) == (1, 0, 0, 0, 0)
+    assert countdown_parts(datetime(2026, 12, 16, tzinfo=utc)) == (0, 16, 0, 0, 0)
+    assert countdown_parts(datetime(2026, 12, 31, 23, 59, 59, tzinfo=utc)) == (0, 0, 0, 0, 1)
+    assert countdown_parts(datetime(2026, 12, 30, 21, 58, 57, tzinfo=utc)) == (0, 1, 2, 1, 3)
+    assert countdown_parts(RELEASE_UTC) == (0, 0, 0, 0, 0)
+    assert countdown_parts(datetime(2027, 1, 2, tzinfo=utc)) == (0, 0, 0, 0, 0)
 
 
 def test_preview_routes():
