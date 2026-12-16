@@ -670,6 +670,36 @@ def render_pips(text: str) -> str:
     return re.sub(r"\{([^}]+)\}", repl, text) if text else ""
 
 
+PRINTED_KEYWORDS = frozenset({
+    "Airborne",
+    "Speedblitz",
+    "On Sight",
+    "Ten Toes",
+    "Skycheck",
+    "Walk Down",
+    "One-Shot",
+    "Heavy Aura",
+    "Unbothered",
+    "Pop Out",
+    "Aura Drain",
+    "Deals fighting damage before other creatures",
+    "This creature deals fighting damage before other creatures",
+    "Can confront and Turn on the Round it comes into play",
+    "This creature can confront and Turn on the Round it comes into play",
+    "Confronting does not cause this creature to Turn",
+    "Can respond to Airborne creatures",
+    "This creature can respond to Airborne creatures",
+    "Extra fighting damage beyond a responder's defense hits the responding player",
+    "Any damage this deals to a creature sends it to the Pit",
+    "Damage this deals also gains you that much Aura",
+    "Must be responded to by two or more creatures",
+    "Can be played any time you could play a Mudra",
+    "Cannot be targeted by opponents' Techniques or abilities",
+    "This creature cannot be targeted by opponents' Techniques or abilities",
+    "This creature deals fighting damage in both fighting damage phases",
+})
+
+
 def render_rules(raw: str) -> str:
     if not raw or not str(raw).strip():
         return ""
@@ -679,7 +709,7 @@ def render_rules(raw: str) -> str:
         if not line:
             continue
         escaped = html.escape(line)
-        if line in {"Airborne", "Airborne."}:
+        if line.removesuffix(".") in PRINTED_KEYWORDS:
             paragraphs.append(f'<p><span class="kw">{escaped}</span></p>')
             continue
         with_pips = render_pips(escaped)

@@ -1,6 +1,6 @@
 {
   "source_repository": "SanoSagara198/AuraMTG",
-  "source_commit": "e02bac2a9c2f5754637895bae9155d85a056c51b",
+  "source_commit": "ee235a08d171b3e3f6fae5caaf5059bd9dc534b9",
   "numbered_cards": 2100,
   "natural_landscape_variants": 65,
   "total": 2165,
@@ -16,10 +16,12 @@
   "collector_numbering": "All six sets: explicit collector_number separate from stable id; WUBRG then multicolor, colorless Artifact, Landscape; alphabetical within group.",
   "rare_review": "113 Rares revised across Chi, Psi, Omega; design only.",
   "creature_simplicity_review": {
-    "semantic_changes": 49,
-    "vanilla_added": 30,
-    "explicit_caps_removed": 29,
-    "additional_formatting_records": 112,
+    "semantic_changes": 154,
+    "vanilla_added": 68,
+    "explicit_caps_removed": 100,
+    "remaining_caps": 6,
+    "latest_wave_semantic_changes": 105,
+    "additional_formatting_records_wave2": 4,
     "design_only": true
   }
 }
