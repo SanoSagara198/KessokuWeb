@@ -4,12 +4,12 @@ Chi,Bastion of Borrowed Light,White,rare,{3}{W},Seal,,,"If damage would eliminat
 Chi,Bellmetal Custodian,White,common,{W},Creature — Human,1,2,"{1}, {TURN}: Prevent the next 1 damage that would be dealt to target creature you control with a Binding attached to it this Round.","The bell guards the bearer, not the bellrope.",CHI218,3
 Chi,Crown of Unbroken Links,White,rare,{3}{W},Seal,,,"{W}, Sacrifice this Seal: Return any number of Equipment you control to their owners' hands. Gain 1 Aura for each Equipment returned this way, up to 4.",,CHI329,4
 Chi,Dawnfield Recruit,White,common,{1}{W},Creature — Warrior,2,2,"Whenever this creature confronts with exactly one other creature you control, it gets +0/+1 until end of Round.",A companion is a shield.,CHI029,5
-Chi,Dawnforge Pilgrim,White,common,{1}{W},Creature — Warrior,2,1,{R}: This creature gets +1/+0 until end of Round. Activate only if another creature you control is confronting and only once each Round.,The second footstep sets the pace.,CHI069,6
+Chi,Dawnforge Pilgrim,White,common,{1}{W},Creature — Warrior,2,2,,The second footstep sets the pace.,CHI069,6
 Chi,Dawnplate Mediator,White,common,{2}{W},Creature — Warrior,2,3,"When this creature comes into play, you may remove an Aura Stack from target creature an opponent controls if that creature is equipped.",Even a decorated blade must answer to the court.,CHI212,7
 Chi,Dawnridge Escort,White,common,{W},Creature — Warrior,1,2,"When this creature comes into play, target creature you control gets +0/+1 until end of Round.",A steady step is a shield.,CHI238,8
 Chi,Dawnskein Sentry,White,common,{W},Creature — Warrior,1,2,"When this creature comes into play, you may prevent the next 1 damage that would be dealt to another target creature you control this Round.",,CHI258,9
 Chi,Dawnward Oathgate,White,rare,{2}{W},Seal,,,"{U}, Sacrifice this Seal: Turn up to two target creatures. They cannot be straightened by Techniques or abilities this Round.",The gate opens for a single banner.,CHI077,10
-Chi,Duelist of the Red Gate,White,uncommon,{1}{W},Creature — Warrior,2,1,{R}{W}: This creature deals fighting damage in both fighting damage phases this Round. Activate only once each Round.,His second stroke echoes the first.,CHI021,11
+Chi,Duelist of the Red Gate,White,uncommon,{1}{W},Creature — Warrior,2,1,{R}{W}: This creature deals fighting damage in both fighting damage phases this Round.,His second stroke echoes the first.,CHI021,11
 Chi,Field of Shelter,White,uncommon,{1}{W},Seal,,,"Whenever a creature you control with an Aura Stack is dealt damage, you may remove an Aura Stack from it. If you do, Gain 2 Aura.",The wounded carry the harvest home.,CHI060,12
 Chi,Gatewatch Envoy,White,uncommon,{1}{W},Creature — Warrior,2,2,"{U}, {TURN}: Turn target creature an opponent controls.",A shield may open a door as easily as a sword.,CHI001,13
 Chi,Gather the Fallen,White,common,{2}{W},Mantra,,,"Create a 1/1 White Spirit creature token for each creature you controlled that was put into the Pit from play this Round, up to three.",The empty ranks filled with light.,CHI023,14
@@ -24,11 +24,13 @@ Chi,Ivory Dismantler,White,common,{2}{W},Creature — Warrior,2,3,"When this cre
 Chi,Ivory Forge Accord,White,common,{1}{W},Mantra,,,"Create a 1/1 White Warrior creature token. If you control an unattached Equipment, Gain 2 Aura.",A spare blade awaits a new hand.,CHI189,23
 Chi,Ivoryhook Lancer,White,uncommon,{2}{W},Creature — Warrior,2,3,"Whenever this creature confronts while equipped, it deals fighting damage before other creatures this Round.",The lance teaches the shield to move.,CHI087,24
 Chi,Ivory Orchardhand,White,common,{W},Creature — Human,1,2,"{G}, {TURN}: Target creature you control with an Aura Stack gains the ability to respond to Airborne creatures until end of Round.",The orchard trains its branches to catch the sky.,CHI055,25
-Chi,Ivory Spindle,White,common,{1}{W},Artifact — Equipment,,,Equipped creature gets +0/+2. {1}{W}: Attach this Equipment to target creature you control.,Threaded silver steadies the hand.,CHI219,26
-Chi,Ivory Stitch,White,common,{W},Seal — Binding,,,"Bind to target creature. Bound creature gets +0/+1. When bound creature becomes equipped, Gain 1 Aura. This ability triggers only once each Round.",The thread shines beneath the iron.,CHI163,27
+Chi,Ivory Spindle,White,common,{1}{W},Artifact — Equipment,,,"Equipped creature gets +0/+2.
+{1}{W}: Attach this Equipment to target creature you control.",Threaded silver steadies the hand.,CHI219,26
+Chi,Ivory Stitch,White,common,{W},Seal — Binding,,,"Bind to target creature.
+Bound creature gets +0/+1. When bound creature becomes equipped, Gain 1 Aura. This ability triggers only once each Round.",The thread shines beneath the iron.,CHI163,27
 Chi,Lacquered Quartermaster,White,common,{1}{W},Creature — Human,2,2,"When this creature comes into play, you may return an Equipment card with Energy cost 1 or less from your Pit to your hand.",Even a broken clasp deserves another campaign.,CHI206,28
-Chi,Lanternfield Escort,White,common,{1}{W},Creature — Warrior,1,3,{G}: Target creature you control gets +0/+2 until end of Round. Activate only once each Round.,The path is safer beneath a borrowed branch.,CHI052,29
-Chi,Lanternfield Jackal,White,common,{1}{W},Creature — Canine,2,2,"Once each Round, when this creature responds, you may Gain 1 Aura if it is equipped.",The lantern follows a familiar stride.,CHI239,30
+Chi,Lanternfield Escort,White,common,{1}{W},Creature — Warrior,1,3,"{G}, {TURN}: Target creature you control gets +0/+2 until end of Round.",The path is safer beneath a borrowed branch.,CHI052,29
+Chi,Lanternfield Jackal,White,common,{1}{W},Creature — Canine,2,2,This creature gets +0/+1 while equipped.,The lantern follows a familiar stride.,CHI239,30
 Chi,Lantern in the Clearing,White,common,{W},Mudra,,,"Target creature gets +0/+2 until end of Round. If it is equipped, Gain 1 Aura.",Even a stranger may stand beneath the lamp.,CHI134,31
 Chi,Lanternroot Gardener,White,common,{1}{W},Creature — Human,1,2,"{G}, {TURN}: Put an Aura Stack on target 1/1 creature token you control.",Small hands tend the strongest roots.,CHI109,32
 Chi,Lantern Squire,White,common,{W},Creature — Warrior,1,1,"Whenever this creature confronts alone, it gets +1/+1 until end of Round.",One lantern begins the march.,CHI013,33
@@ -38,7 +40,7 @@ Chi,Ossuary Cantor,White,uncommon,{1}{W},Creature — Spirit,2,2,"{B}, Sacrifice
 Chi,Paleanvil Squire,White,common,{W},Creature — Human,1,2,"When this creature comes into play, you may show an Equipment card from your hand. If you do, Gain 1 Aura.",A blade has a name before it has a bearer.,CHI170,37
 Chi,Paleclaw Lynx,White,common,{W},Creature — Feline,1,2,"When this creature comes into play, you may attach an unattached Equipment you control to target Warrior or Feline you control.",The watchcat knows the weight of a blade.,CHI194,38
 Chi,Pearlcrest Ibex,White,common,{1}{W},Creature — Beast,2,2,This creature gets +0/+1 while responding to a creature with an Aura Stack.,,CHI293,39
-Chi,Pearl Oathkeeper,White,common,{2}{W},Creature — Spirit,2,3,"When this creature responds, you may Turn an unattached Straightened Equipment you control. If you do, prevent the next 1 damage that would be dealt to this creature this Round.",,CHI260,40
+Chi,Pearl Oathkeeper,White,common,{2}{W},Creature — Spirit,2,4,,,CHI260,40
 Chi,Sever the Silver Knot,White,common,{W},Mudra,,,Return target Binding you control to its owner's hand. Prevent the next 1 damage that would be dealt to the creature it was attached to this Round.,,CHI327,41
 Chi,Shieldline Compact,White,uncommon,{2}{W},Mantra,,,You may Turn creatures you control to help pay this Mantra's Energy cost. Put an Aura Stack on each of up to two target creatures you control.,Every shoulder carries the wall.,CHI041,42
 Chi,Silvercoil Smith,White,uncommon,{2}{W},Creature — Human,2,3,"When this creature comes into play, you may attach target Equipment you control to target creature you control.",The hammer knows whose hand will hold the blade.,CHI072,43
@@ -51,26 +53,31 @@ Chi,Sunspoke Porter,White,common,{W},Creature — Human,1,2,"When this creature 
 Chi,Unfasten the Oath,White,common,{W},Mudra,,,Eliminate target Binding attached to a creature you control.,A promise is not a chain.,CHI182,50
 Chi,Vellum Unweaver,White,common,{1}{W},Mantra,,,"Destroy target Binding attached to a creature you control. If it is put into a Pit this way, Gain 1 Aura.",A torn vow leaves room for a new one.,CHI220,51
 Chi,Vigil of the Unshorn,White,uncommon,{2}{W},Mudra,,,"Prevent the next 3 damage that would be dealt to target creature this Round. If that creature is equipped, you may straighten it.",,CHI294,52
-Chi,Warden of the Threshold,White,uncommon,{2}{W},Creature — Warrior,2,3,{U}: This creature gains Airborne until end of Round. Activate only once each Round.,The gatekeeper walks the wind.,CHI036,53
+Chi,Warden of the Threshold,White,uncommon,{2}{W},Creature — Warrior,2,3,{U}: This creature gains Airborne until end of Round.,The gatekeeper walks the wind.,CHI036,53
 Chi,Ward of the Ivory Gate,White,common,{1}{W},Mudra,,,Target creature you control gains protection from Black until end of Round.,No shadow crosses the gate.,CHI034,54
 Chi,Baffling Resonance,Blue,common,{1}{U},Mudra,,,"You may pay an extra {R} when manifesting this Mudra. Target creature gets -2/-0 until end of Round. If you paid the extra {R}, this Mudra deals 1 damage to that creature.",,CHI299,55
 Chi,Brasswater Scribe,Blue,common,{1}{U},Creature — Wizard,1,2,"{R}, {TURN}: You may return an Artifact you control with Energy cost 1 or less to its owner's hand. If you do, look at the top card of your deck. You may put it on the bottom.",Ink runs where the metal cools.,CHI221,56
 Chi,Brinehook Crab,Blue,common,{U},Creature — Aquatic,1,2,"When this creature comes into play, you may return an unattached Equipment you control to its owner's hand.",,CHI263,57
 Chi,Brineveil Duelist,Blue,common,{1}{U},Creature — Human,2,1,"{1}{G}, {TURN}: Target creature you control with an Aura Stack gets +0/+2 until end of Round.",Let the current carry the blade.,CHI242,58
-Chi,Copperglass Minnow,Blue,common,{U},Creature — Aquatic,1,1,{R}: This creature gets +1/+0 until end of Round. Activate only once each Round.,The smallest fish carries a spark.,CHI093,59
+Chi,Copperglass Minnow,Blue,common,{U},Creature — Aquatic,1,1,,The smallest fish carries a spark.,CHI093,59
 Chi,Emberglass Scholar,Blue,uncommon,{1}{U},Creature — Wizard,1,2,"{R}, {TURN}: This creature deals 1 damage to target creature.",Lessons written in sparks.,CHI019,60
 Chi,Estuary Counterseal,Blue,uncommon,{2}{U},Mudra,,,Cancel target triggered ability of a Seal. Its controller may look at the top card of their deck.,,CHI266,61
 Chi,Estuary Glasswright,Blue,uncommon,{2}{U},Creature — Wizard,2,3,"{1}{R}, {TURN}: Return target Equipment you control to its owner's hand. If you do, this creature deals 2 damage to target creature.",The glass remembers the fire.,CHI207,62
 Chi,Fracture of Consciousness,Blue,uncommon,{U},Mudra,,,Cancel target activated or triggered ability.,An intention interrupted is a future erased.,CHI007,63
 Chi,Frostline Artificer,Blue,uncommon,{2}{U},Creature — Wizard,2,3,"When this creature comes into play, you may move an Equipment attached to target creature you control onto another target creature you control.",,CHI300,64
-Chi,Frostquill Flockmaster,Blue,uncommon,{2}{U},Creature — Avian,2,2,Airborne. Other Avian creatures you control get +0/+1.,A single wingbeat becomes a weather system.,CHI050,65
-Chi,Glasscourt Messenger,Blue,common,{1}{U},Creature — Avian,1,2,"Airborne. {W}, {TURN}: Gain 1 Aura for each equipped creature you control, up to 2 Aura.",Its wings carry the smith's tally.,CHI110,66
+Chi,Frostquill Flockmaster,Blue,uncommon,{2}{U},Creature — Avian,2,2,"Airborne.
+Other Avian creatures you control get +0/+1.",A single wingbeat becomes a weather system.,CHI050,65
+Chi,Glasscourt Messenger,Blue,common,{1}{U},Creature — Avian,1,2,"Airborne.
+{W}, {TURN}: Gain 1 Aura for each equipped creature you control, up to 2 Aura.",Its wings carry the smith's tally.,CHI110,66
 Chi,Glassfin Artificer,Blue,common,{1}{U},Creature — Human,1,3,"When this creature comes into play, you may look at the top card of your deck if you control an Equipment.",,CHI331,67
 Chi,Glassneedle Familiar,Blue,uncommon,{1}{U},Creature — Insect,1,2,"{R}, {TURN}: Target creature cannot be responded to by creatures with attack 1 or less this Round.",The smallest wings can summon the sharpest wind.,CHI061,68
 Chi,Glassreef Leviathan,Blue,common,{4}{U},Creature — Aquatic,4,5,,A reef rises and begins to swim.,CHI147,69
-Chi,Glasswing Tether,Blue,common,{1}{U},Seal — Binding,,,"Bind to target creature. Bound creature gets +0/+1 and gains Airborne. {W}, Sacrifice this Seal: Gain 2 Aura.",A thread can lift a wing or release it.,CHI097,70
+Chi,Glasswing Tether,Blue,common,{1}{U},Seal — Binding,,,"Bind to target creature.
+Bound creature gets +0/+1 and gains Airborne.
+{W}, Sacrifice this Seal: Gain 2 Aura.",A thread can lift a wing or release it.,CHI097,70
 Chi,Inkstone Apprentice,Blue,common,{1}{U},Creature — Wizard,1,3,"{B}, {TURN}: Look at the top card of your deck. You may put it into your Pit.",,CHI264,71
-Chi,Lanternwing Courier,Blue,common,{2}{U},Creature — Avian,2,1,"Airborne. When this creature comes into play, you may show a Seal card from your hand. If you do, look at the top two cards of your deck, then put them back in any order.",The wind carries more than feathers.,CHI056,72
+Chi,Lanternwing Courier,Blue,common,{2}{U},Creature — Avian,2,1,"Airborne.
+When this creature comes into play, you may show a Seal card from your hand. If you do, look at the top two cards of your deck, then put them back in any order.",The wind carries more than feathers.,CHI056,72
 Chi,Mireglass Adept,Blue,uncommon,{1}{U},Creature — Wizard,1,3,"{B}, {TURN}: Target opponent puts a card from their hand into the Pit. Activate only during your Main Phase.",Every reflection conceals an omission.,CHI014,73
 Chi,Mirestream Herald,Blue,uncommon,{1}{U},Creature — Spirit,1,3,"{B}, {TURN}: Target creature an opponent controls gets -1/-1 until end of Round if its controller has a creature card in their Pit.",The river carries the weight of the dead.,CHI088,74
 Chi,Mirror of Rivets,Blue,rare,{3}{U},Artifact,,,"You may manifest Equipment cards whenever you could manifest a Mudra. When an Equipment you control comes into play, you may return another Artifact you control to its owner's hand.",,CHI267,75
@@ -80,21 +87,25 @@ Chi,Mistgear Nautilus,Blue,common,{U},Creature — Aquatic,1,2,"{1}, {TURN}: You
 Chi,Mistrail Otter,Blue,common,{1}{U},Creature — Beast,1,2,"When this creature comes into play, you may return a Binding you control attached to another creature to its owner's hand.",It loosens the knot without cutting the cord.,CHI171,79
 Chi,Nest of Returning Wings,Blue,rare,{2}{U},Seal,,,"Avian creatures you control get +1/+0. Whenever an Avian creature you control is returned to your hand from play, you may put the top card of your deck on the bottom.",Every migration leaves a story behind.,CHI073,80
 Chi,Quayside Gull,Blue,common,{1}{U},Creature — Avian,1,2,Airborne.,The harbor has its own horizon.,CHI030,81
-Chi,Reedglass Moth,Blue,common,{U},Creature — Insect,1,1,"Airborne. When this creature is returned to your hand from play, look at the top card of your deck. You may put it on the bottom.",It reads the wind on the way home.,CHI083,82
+Chi,Reedglass Moth,Blue,common,{U},Creature — Insect,1,1,"Airborne.
+When this creature is returned to your hand from play, look at the top card of your deck. You may put it on the bottom.",It reads the wind on the way home.,CHI083,82
 Chi,Reedglass Skate,Blue,common,{1}{U},Creature — Aquatic,1,3,"{R}, {TURN}: Target creature gets +1/+0 until end of Round.",Its fin cuts the current like copper.,CHI120,83
 Chi,Reedveil Passage,Blue,common,{1}{U},Mudra,,,Target creature cannot respond this Round. You may return a Seal attached to that creature to its owner's hand.,The current loosens what the shore binds.,CHI135,84
-Chi,Reefglass Nautilus,Blue,common,{2}{U},Creature — Aquatic,2,3,"When this creature comes into play, you may return a Binding attached to a creature you control to its owner's hand.",The shell will not keep a borrowed knot.,CHI195,85
+Chi,Reefglass Nautilus,Blue,common,{2}{U},Creature — Aquatic,2,4,,The shell will not keep a borrowed knot.,CHI195,85
 Chi,Seam of the Sunken Vault,Blue,rare,{3}{U},Seal,,,"Artifact cards you manifest cost {1} less for each Artifact card in your Pit, up to {3}.",,CHI301,86
 Chi,Siltweaver Artisan,Blue,uncommon,{1}{U},Creature — Wizard,1,2,"{G}, {TURN}: Put an Aura Stack on target creature you control with Airborne.",A wing can carry a seed.,CHI046,87
-Chi,Siltwing Diver,Blue,common,{U},Creature — Avian,1,1,"Airborne. {1}, {TURN}: Look at the top card of an opponent's deck.",,CHI297,88
+Chi,Siltwing Diver,Blue,common,{U},Creature — Avian,1,1,"Airborne.
+{1}, {TURN}: Look at the top card of an opponent's deck.",,CHI297,88
 Chi,Slip the Hinge,Blue,common,{U},Mudra,,,Return target Equipment attached to a creature to its owner's hand if the equipped creature is Turned.,,CHI265,89
 Chi,Sunder the Signal,Blue,common,{1}{U},Mudra,,,Cancel target triggered ability of a creature unless its controller pays {2}.,The message breaks before shore.,CHI243,90
-Chi,Thread of the Returning Wing,Blue,common,{1}{U},Seal — Binding,,,"Bind to target creature. Bound creature can respond to Airborne creatures. When bound creature returns to its owner's hand from play, you may return this Seal to your hand if it is in your Pit.",The thread remembers its last knot.,CHI156,91
+Chi,Thread of the Returning Wing,Blue,common,{1}{U},Seal — Binding,,,"Bind to target creature.
+Bound creature can respond to Airborne creatures. When bound creature returns to its owner's hand from play, you may return this Seal to your hand if it is in your Pit.",The thread remembers its last knot.,CHI156,91
 Chi,Threads of the Tidelands,Blue,common,{1}{U},Mantra,,,Look at the top three cards of your deck. You may show an Equipment or Binding card from among them and put it into your hand. Put the rest on the bottom in any order.,"The tide returns a tool, not a treasure.",CHI183,92
 Chi,Tideforge Adept,Blue,uncommon,{1}{U},Creature — Wizard,1,3,"{G}, {TURN}: Move an Aura Stack from target creature you control onto another target creature you control.",Water teaches iron where to bend.,CHI213,93
 Chi,Tideglass Exchange,Blue,common,{1}{U},Mantra,,,"Put an Artifact card from your hand on the bottom of your deck. If you do, Pick a card.",,CHI332,94
 Chi,Tideglass Mediation,Blue,common,{U},Mudra,,,Return target creature you control to its owner's hand.,The current carries a friend home.,CHI035,95
-Chi,Tideglass Moth,Blue,common,{U},Creature — Insect,1,1,"Airborne. When this creature comes into play, you may look at the top card of your deck.",One wing reflects the tide.,CHI241,96
+Chi,Tideglass Moth,Blue,common,{U},Creature — Insect,1,1,"Airborne.
+When this creature comes into play, you may look at the top card of your deck.",One wing reflects the tide.,CHI241,96
 Chi,Tidemark Oathgate,Blue,rare,{2}{U},Seal,,,"{B}, Put a card from your hand into your Pit: Target opponent loses 1 Aura. Activate only while a Technique an opponent controls is on the Stack.",A broken invocation leaves a debt.,CHI078,97
 Chi,Tidepool Astrolabe,Blue,common,{1}{U},Artifact,,,"{1}, {TURN}: You may put an Equipment card from your hand into your Pit. If you do, Pick a card.",,CHI298,98
 Chi,Unthread the Vessel,Blue,uncommon,{2}{U},Mudra,,,"Return target Artifact to its owner's hand. If it was attached to a creature and returned this way, Turn that creature.",The knot remembers its last owner.,CHI222,99
@@ -103,7 +114,8 @@ Chi,Ashbloom Forager,Black,uncommon,{2}{B},Creature — Beast,2,2,"{G}, {TURN}, 
 Chi,Ashen Rivetbearer,Black,common,{1}{B},Creature — Undead,2,2,"When this creature comes into play, you may sacrifice an unattached Equipment you control. If you do, Gain 2 Aura.",,CHI303,102
 Chi,Ash for the Smith,Black,common,{1}{B},Mantra,,,"You may sacrifice an Artifact. If you do, return target creature card with Energy cost 2 or less from your Pit to your hand.",The smith trades iron for a remembered hand.,CHI136,103
 Chi,Ashthread Adept,Black,common,{1}{B},Creature — Spirit,2,1,"When this creature comes into play, you may sacrifice a Binding you control. If you do, Gain 2 Aura.",,CHI335,104
-Chi,Bogseed Familiar,Black,common,{B},Creature — Beast,1,1,{TURN}: Add {B} to your Energy pool. Activate only if this creature has an Aura Stack. {G}: Put an Aura Stack on this creature. Activate only once each Round.,Rot feeds new abundance.,CHI020,105
+Chi,Bogseed Familiar,Black,common,{B},Creature — Beast,1,1,"{TURN}: Add {B} to your Energy pool. Activate only if this creature has an Aura Stack.
+{G}: Put an Aura Stack on this creature. Activate only once each Round.",Rot feeds new abundance.,CHI020,105
 Chi,Cairnback Scorpion,Black,common,{3}{B},Creature — Insect,3,3,"When this creature comes into play, you may Extinguish a creature card from your Pit. If you do, put an Aura Stack on this creature.",Its tail carries a borrowed shadow.,CHI148,106
 Chi,Cairnthread Mite,Black,common,{B},Creature — Insect,1,1,"When this creature is put into a Pit from play, you may put the top card of your deck into your Pit if you control a Binding.",,CHI302,107
 Chi,Cinderbone Hound,Black,common,{1}{B},Creature — Canine,2,1,{R}: This creature gets +1/+0 until end of Round.,Its teeth glow in the ashes.,CHI015,108
@@ -119,7 +131,7 @@ Chi,Gravecoal Oathgate,Black,rare,{2}{B},Seal,,,"When this Seal is put into a Pi
 Chi,Gravecoil Serpent,Black,common,{2}{B},Creature — Reptile,2,2,"When this creature comes into play, you may put a card from your hand into the Pit. If you do, this creature gets +1/+1 until end of Round.",It wears a borrowed skin for a moment.,CHI121,118
 Chi,Graveglass Threadcut,Black,uncommon,{1}{B},Mudra,,,"You may pay an additional {U} when manifesting this Mudra. Target creature gets -2/-2 until end of Round. If you paid the extra {U}, you may return a Binding attached to that creature to its owner's hand.",The thread is cut before the shadow settles.,CHI190,119
 Chi,Gravetallow Beetle,Black,common,{B},Creature — Insect,1,2,"When this creature is put into a Pit from play, you may remove an Aura Stack from a creature you control. If you do, target opponent loses 1 Aura.",The beetle carries a final debt.,CHI244,120
-Chi,Griefweft Acolyte,Black,common,{2}{B},Creature — Spirit,2,3,"When a Binding you control is put into a Pit from play, this creature gets +1/+0 until end of Round. This ability triggers only once each Round.",The broken thread becomes a blade.,CHI225,121
+Chi,Griefweft Acolyte,Black,common,{2}{B},Creature — Spirit,3,2,,The broken thread becomes a blade.,CHI225,121
 Chi,Hollow Forge Collector,Black,uncommon,{2}{B},Creature — Human,3,2,"Once each Round, when you sacrifice an Artifact, you may Extinguish a card from your Pit. If you do, target opponent loses 1 Aura.",,CHI337,122
 Chi,Mirebone Sentinel,Black,common,{2}{B},Creature — Undead,2,3,"When this creature is put into a Pit from play, you may remove an Aura Stack from a creature you control. If you do, Gain 2 Aura.",The dead borrow strength from the living.,CHI196,123
 Chi,Mireborne Offering,Black,common,{B},Mantra,,,"As an additional cost to manifest this Mantra, sacrifice a creature. Pick two cards.",The price is laid before the altar.,CHI039,124
@@ -137,15 +149,16 @@ Chi,Sable Reliquary,Black,common,{1}{B},Artifact,,,"{1}, Sacrifice this Artifact
 Chi,Shatter the Reliquary,Black,common,{1}{B},Mantra,,,"As an additional cost to manifest this Mantra, put an Artifact card from your hand into your Pit. Target opponent puts a card from their hand into their Pit.",,CHI304,136
 Chi,Siltbone Bargain,Black,common,{B},Mantra,,,"You may put a creature card from your hand into your Pit. If you do, return an Artifact card with Energy cost 1 or less from your Pit to your hand.",A name buys a piece of iron.,CHI185,137
 Chi,Sootveil Passage,Black,common,{1}{B},Mudra,,,Target creature cannot be responded to this Round.,The shadow passed before the gate could close.,CHI009,138
-Chi,Sootvein Jackal,Black,common,{1}{B},Creature — Canine,2,1,This creature gets +0/+1 while you have an Equipment card in your Pit.,,CHI269,139
+Chi,Sootvein Jackal,Black,common,{1}{B},Creature — Canine,2,2,,,CHI269,139
 Chi,Threadbare Tribute,Black,common,{B},Mantra,,,"As an additional cost to manifest this Mantra, sacrifice a Seal. Gain 3 Aura.",,CHI270,140
 Chi,Violet Mending,Black,common,{B},Mudra,,,Regenerate target creature you control.,The wound closes; its shadow remains.,CHI024,141
 Chi,Vow-Eater of the Mire,Black,rare,{3}{B}{B},Creature — Fiend,4,4,"{B}, Extinguish a creature card from your Pit: Target opponent loses 2 Aura. Activate only during your Main Phase.",,CHI272,142
 Chi,Ashen Herald,Red,uncommon,{R},Creature — Warrior,2,1,"{W}, {TURN}: Prevent the next 2 damage that would be dealt to target creature you control this Round.",A spark held carefully becomes a lantern.,CHI003,143
 Chi,Borrowed Torch,Red,common,{1}{R},Mudra,,,Create a 2/1 Red Elemental creature token that can confront and Turn on the Round it comes into play. Sacrifice it at end of Round.,It lasts as long as the question.,CHI038,144
-Chi,Bramblefire Hound,Red,common,{1}{R},Creature — Canine,2,2,{G}: This creature gains the ability to deal excess fighting damage to the responding player until end of Round. Activate only once each Round.,Its stride breaks through the hedge.,CHI112,145
+Chi,Bramblefire Hound,Red,common,{1}{R},Creature — Canine,2,2,{G}: This creature gains the ability to deal excess fighting damage to the responding player until end of Round.,Its stride breaks through the hedge.,CHI112,145
 Chi,Brazen Footsoldier,Red,common,{R},Creature — Warrior,1,1,Can confront and Turn on the Round it comes into play.,He hears the charge before the horn.,CHI032,146
-Chi,Cinderbrand Thread,Red,common,{1}{R},Seal — Binding,,,Bind to target creature. Bound creature gets +2/+0 while confronting alone.,A solitary flame burns brighter.,CHI167,147
+Chi,Cinderbrand Thread,Red,common,{1}{R},Seal — Binding,,,"Bind to target creature.
+Bound creature gets +2/+0 while confronting alone.",A solitary flame burns brighter.,CHI167,147
 Chi,Cinderplate Gecko,Red,common,{R},Creature — Reptile,2,1,This creature gets +0/+1 while confronting if it is equipped.,,CHI338,148
 Chi,Cinderstep Hound,Red,common,{R},Creature — Canine,2,1,"When this creature comes into play, you may Turn a Straightened Artifact you control. If you do, this creature can confront and Turn on the Round it comes into play.",,CHI273,149
 Chi,Copperback Ram,Red,common,{2}{R},Creature — Beast,2,3,"When this creature confronts, it gets +1/+0 until end of Round if it is equipped.",The ram learns the weight of iron.,CHI107,150
@@ -160,20 +173,23 @@ Chi,Copperwind Parry,Red,uncommon,{R},Mudra,,,"You may pay an additional {U} whe
 Chi,Cragwind Sprinter,Red,common,{1}{R},Creature — Beast,2,2,"When this creature comes into play, target creature you control gets +1/+0 until end of Round if it came into play this Round.",The wind catches the newest runner.,CHI248,159
 Chi,Crown of the Searing Forge,Red,rare,{3}{R}{R},Seal,,,Damage dealt by your Techniques cannot be prevented if you sacrificed an Artifact as an additional cost to manifest them.,,CHI277,160
 Chi,Crucible Spark,Red,common,{1}{R},Mudra,,,"This Mudra deals 2 damage to target creature if its controller controls an Artifact. Otherwise, it deals 1 damage to that creature.",The furnace senses nearby iron.,CHI228,161
-Chi,Emberbough Oathgate,Red,rare,{2}{R},Seal,,,"Creatures you control with Aura Stacks deal excess fighting damage to the responding player. {G}, Sacrifice this Seal: Put an Aura Stack on target creature you control.",The flame roots itself in victory.,CHI080,162
+Chi,Emberbough Oathgate,Red,rare,{2}{R},Seal,,,"Creatures you control with Aura Stacks deal excess fighting damage to the responding player.
+{G}, Sacrifice this Seal: Put an Aura Stack on target creature you control.",The flame roots itself in victory.,CHI080,162
 Chi,Emberbridge Forgemaster,Red,uncommon,{2}{R},Creature — Warrior,3,2,"{W}, {TURN}: Target creature you control gets +1/+0 until end of Round. You may attach an unattached Equipment you control to it.",,CHI276,163
 Chi,Emberclasp Courier,Red,common,{R},Creature — Human,1,2,"{W}, {TURN}: Prevent the next 1 damage that would be dealt to target equipped creature this Round.",A clasp held fast is a promise kept.,CHI209,164
 Chi,Emberhook Smith,Red,common,{R},Creature — Human,1,2,"{1}{W}, {TURN}: Attach an unattached Equipment you control to target creature you control.",A hook becomes a helping hand.,CHI227,165
 Chi,Emberloom Adept,Red,common,{1}{R},Creature — Wizard,2,1,"{U}, {TURN}: Look at the top card of your deck. You may put it on the bottom.",,CHI339,166
 Chi,Flintjaw Pup,Red,common,{R},Creature — Canine,2,1,This creature cannot respond to creatures with defense 3 or greater.,"It bites the ankle, never the mountain.",CHI085,167
-Chi,Forgecoil Wyvern,Red,uncommon,{3}{R},Creature — Dragon,3,3,"Airborne. When this creature confronts, you may sacrifice an Artifact. If you do, this creature deals 1 damage to target creature.",,CHI310,168
+Chi,Forgecoil Wyvern,Red,uncommon,{3}{R},Creature — Dragon,3,3,"Airborne.
+When this creature confronts, you may sacrifice an Artifact. If you do, this creature deals 1 damage to target creature.",,CHI310,168
 Chi,Forgeyard Recruit,Red,common,{1}{R},Creature — Warrior,2,1,"When this creature comes into play, if you control an Equipment, it can confront and Turn on the Round it comes into play.",He arrives when the hammer falls.,CHI095,169
 Chi,Hammerfall Muster,Red,common,{1}{R},Mantra,,,Target creature you control gets +2/+0 until end of Round. You may attach an unattached Equipment you control to that creature.,The hammer falls before the banner rises.,CHI186,170
 Chi,Hammerstep,Red,common,{R},Mudra,,,Target equipped creature gets +2/+0 until end of Round.,,CHI309,171
-Chi,Ironcrest Finch,Red,common,{R},Creature — Avian,1,1,Airborne. This creature cannot respond.,Its flight is always forward.,CHI122,172
+Chi,Ironcrest Finch,Red,common,{R},Creature — Avian,1,1,"Airborne.
+This creature cannot respond.",Its flight is always forward.,CHI122,172
 Chi,Kilnblade Runner,Red,common,{1}{R},Creature — Human,2,2,"When this creature confronts, you may return an Equipment attached to it to its owner's hand. If you do, this creature gets +2/+0 until end of Round.",,CHI274,173
-Chi,Kilnclaw Lynx,Red,common,{1}{R},Creature — Feline,2,1,This creature gets +1/+0 while confronting if another Feline or Warrior you control is confronting.,Two sets of claws strike as one.,CHI197,174
-Chi,Kilnfield Ram,Red,common,{R},Creature — Beast,2,1,"When this creature confronts, it gets +1/+0 until end of Round if you control an unattached Equipment.",,CHI307,175
+Chi,Kilnclaw Lynx,Red,common,{1}{R},Creature — Feline,2,2,,Two sets of claws strike as one.,CHI197,174
+Chi,Kilnfield Ram,Red,common,{R},Creature — Beast,1,1,,,CHI307,175
 Chi,Kilnheart Golem,Red,uncommon,{3}{R},Artifact Creature — Construct,4,3,"When this creature confronts, you may Turn a Straightened Artifact you control other than this creature. If you do, it gets +1/+0 until end of Round.",,CHI341,176
 Chi,Kilnstep Lizard,Red,common,{R},Creature — Reptile,2,1,This creature gets +0/+1 while confronting if another creature you control is confronting.,The kiln warms two trails.,CHI247,177
 Chi,Mirefire Dispatch,Red,common,{R},Mudra,,,"You may pay an additional {B} when playing this Mudra. If you do, target creature cannot be regenerated this Round and this Mudra deals 3 damage to it. Otherwise, this Mudra deals 1 damage to that creature.",Smoke remembers the shape of the wound.,CHI053,178
@@ -194,7 +210,7 @@ Chi,Briar Verdict,Green,common,{1}{G},Mudra,,,Eliminate target creature with Air
 Chi,Briarwind Lookout,Green,common,{1}{G},Creature — Human,2,1,"{U}, {TURN}: Look at the top two cards of your deck. You may show a creature card from among them and put it into your hand. Put the rest on the bottom in any order.",Leaves turn toward a distant voice.,CHI068,193
 Chi,Canopy Sentinel,Green,common,{2}{G},Creature — Warrior,3,2,"{W}, {TURN}: Prevent the next 3 damage that would be dealt to another target creature you control this Round.",The forest shelters its guardians.,CHI017,194
 Chi,Crown of the Burrow,Green,common,{1}{G},Seal,,,"When this Seal comes into play, create a 1/1 Green Rodent creature token. If you control a creature with an Aura Stack, Gain 1 Aura.",Even the smallest den has a crown.,CHI203,195
-Chi,Emberleaf Wayfarer,Green,common,{1}{G},Creature — Beast,2,2,{R}: This creature can confront and Turn on the Round it comes into play. Activate only once each Round.,The path is warm before the rain.,CHI071,196
+Chi,Emberleaf Wayfarer,Green,common,{1}{G},Creature — Beast,2,2,{R}: This creature can confront and Turn on the Round it comes into play.,The path is warm before the rain.,CHI071,196
 Chi,Fernback Tortoise,Green,common,{1}{G},Creature — Reptile,1,3,This creature gets +0/+1 while responding to a creature with greater attack than this creature.,A shell makes no boast.,CHI250,197
 Chi,Fernsolder Sprout,Green,common,{G},Creature — Flora,1,2,"When this creature comes into play, you may show an Artifact card from your hand. If you do, put an Aura Stack on another target creature you control with attack 1 or less.",,CHI342,198
 Chi,Fernsuture Hare,Green,common,{G},Creature — Beast,1,2,"When this creature comes into play, you may move an Aura Stack from another target creature you control onto this creature.",,CHI278,199
@@ -202,7 +218,8 @@ Chi,Forgeleaf Provision,Green,common,{1}{G},Mantra,,,"Search your deck for a Nat
 Chi,Gravebloom Tender,Green,uncommon,{1}{G},Creature — Flora,1,3,"{B}, Sacrifice another creature: Put an Aura Stack on target creature you control.",The roots ask no questions of the soil.,CHI002,201
 Chi,Grovebridge Courier,Green,common,{2}{G},Creature — Beast,2,3,"When this creature comes into play, if you control an Archipelago, put an Aura Stack on another target creature you control.",The river delivers what the forest cannot carry.,CHI054,202
 Chi,Groveforge Adept,Green,uncommon,{2}{G},Creature — Human,2,3,"{U}, {TURN}: You may move an Aura Stack from this creature onto another target creature you control. If you do, look at the top card of your deck.",,CHI345,203
-Chi,Groveheart Charm,Green,common,{G},Seal — Binding,,,"Bind to target creature. Bound creature gets +1/+0. When this Seal comes into play, you may move an Aura Stack from another creature you control onto bound creature if you control it.",The root borrows the strength of a neighbor.,CHI162,204
+Chi,Groveheart Charm,Green,common,{G},Seal — Binding,,,"Bind to target creature.
+Bound creature gets +1/+0. When this Seal comes into play, you may move an Aura Stack from another creature you control onto bound creature if you control it.",The root borrows the strength of a neighbor.,CHI162,204
 Chi,Grovepath Scout,Green,common,{2}{G},Creature — Human,2,3,"When this creature comes into play, you may show a Natural Landscape card from your hand. If you do, put an Aura Stack on target creature you control with attack 1 or less.",The scout carries a map of seeds.,CHI251,205
 Chi,Ivoryroot Elk,Green,common,{2}{G},Creature — Beast,3,2,{W}: Target creature you control gains the ability to respond to Airborne creatures until end of Round. Activate only once each Round.,Its antlers make a shelter for the flock.,CHI096,206
 Chi,Marshbark Sapling,Green,common,{1}{G},Creature — Flora,1,2,"{B}, {TURN}: Extinguish target creature card from a Pit. If you do, put an Aura Stack on this creature.",Its roots grow through forgotten names.,CHI059,207
@@ -212,11 +229,13 @@ Chi,Mossback Weaver,Green,common,{G},Creature — Flora,1,2,"{1}, {TURN}: Target
 Chi,Mossback Yearling,Green,common,{1}{G},Creature — Beast,2,2,Can respond to Airborne creatures.,Young branches reach high.,CHI033,211
 Chi,Mossfield Aurochs,Green,common,{2}{G},Creature — Beast,4,1,,A sudden rush shakes the meadow.,CHI123,212
 Chi,Mossweld,Green,common,{G},Mantra,,,Destroy target Artifact with Energy cost 2 or less if it is not a creature.,Green shoots split the rivet.,CHI231,213
-Chi,Oldgrowth Mastodon,Green,common,{4}{G}{G},Creature — Beast,6,5,"When this creature comes into play, you may put an Aura Stack on another target creature you control with attack 2 or less.",The ancient trunk shelters a younger branch.,CHI150,214
+Chi,Oldgrowth Mastodon,Green,common,{4}{G}{G},Creature — Beast,6,6,,The ancient trunk shelters a younger branch.,CHI150,214
 Chi,Pact of the Briars,Green,common,{2}{G},Mantra,,,Create two 1/1 Green Beast creature tokens.,The path answers with paws.,CHI037,215
 Chi,Rainbark Elkling,Green,common,{1}{G},Creature — Beast,2,2,"{W}, {TURN}: Move an Aura Stack from this creature onto another target creature you control.",A young branch leans toward another.,CHI174,216
-Chi,Rainroot Scout,Green,common,{1}{G},Creature — Beast,2,2,"When this creature comes into play, you may show a Natural Landscape card from your hand. If you do, Gain 1 Aura.",The trail begins in a pocket.,CHI086,217
-Chi,Rainweft Mantle,Green,common,{G},Seal — Binding,,,"Bind to target creature. Bound creature gets +0/+2. {U}, Sacrifice this Seal: Return bound creature to its owner's hand.",The leaf becomes a sail when the river rises.,CHI064,218
+Chi,Rainroot Scout,Green,common,{1}{G},Creature — Beast,2,2,,The trail begins in a pocket.,CHI086,217
+Chi,Rainweft Mantle,Green,common,{G},Seal — Binding,,,"Bind to target creature.
+Bound creature gets +0/+2.
+{U}, Sacrifice this Seal: Return bound creature to its owner's hand.",The leaf becomes a sail when the river rises.,CHI064,218
 Chi,Rainwood Bison,Green,common,{3}{G},Creature — Beast,3,5,,The forest moves at its own pace.,CHI108,219
 Chi,Reclaim the Bronze,Green,common,{1}{G},Mantra,,,Return target Equipment card from your Pit to your hand if its Energy cost is 2 or less.,,CHI344,220
 Chi,Riverroot Courier,Green,uncommon,{G},Creature — Beast,1,1,"{U}, {TURN}: Move an Aura Stack from target creature you control onto another target creature you control.",The stream carries what roots cannot hold.,CHI022,221
@@ -231,7 +250,8 @@ Chi,Thornfield Stag,Green,common,{1}{G},Creature — Beast,2,2,"When this creatu
 Chi,Thornweave Mentor,Green,uncommon,{2}{G},Creature — Human,2,3,"{W}, {TURN}: Put an Aura Stack on target creature you control if it has no Aura Stacks.",,CHI281,230
 Chi,Thornwell Sentinel,Green,uncommon,{2}{G},Creature — Flora,2,4,"{U}, {TURN}: Return target Equipment attached to this creature to its owner's hand. Pick a card.",The vine sheds its armor to grow.,CHI091,231
 Chi,Verdant Provocation,Green,common,{G},Mudra,,,Target creature an opponent controls must respond this Round if able.,The forest issues its challenge.,CHI040,232
-Chi,Verdigris Harrier,Green,uncommon,{2}{G},Creature — Avian,2,3,"This creature can respond to Airborne creatures. When it responds to an Airborne creature, you may move an Aura Stack from another creature you control onto this creature.",,CHI315,233
+Chi,Verdigris Harrier,Green,uncommon,{2}{G},Creature — Avian,2,3,"This creature can respond to Airborne creatures.
+When it responds to an Airborne creature, you may move an Aura Stack from another creature you control onto this creature.",,CHI315,233
 Chi,Wildheart Stampede,Green,uncommon,{3}{G},Creature — Beast,4,3,This Invocation cannot be canceled. Walk Down.,The earth has chosen its direction.,CHI025,234
 Chi,"Aeluin, Weaver of the Canopy",Multicolor,rare,{2}{G}{W}{U},Legendary Creature — Spirit,3,5,"{1}{U}, Return an Equipment attached to a creature you control to its owner's hand: Move up to two Aura Stacks from that creature onto another target creature you control. If you moved at least one, prevent the next 2 damage that would be dealt to the recipient this Round.","The armor dissolves, and the grove inherits its strength.",CHI180,235
 Chi,Armory of the Living Grove,Multicolor,rare,{2}{G}{W},Artifact,,,"{1}, {TURN}: Move an Aura Stack from target creature you control onto another target creature you control. If you do, you may attach an Equipment attached to the first creature to the second.",The armory makes a bearer as well as a blade.,CHI168,236
@@ -254,7 +274,8 @@ Chi,Crucible of Lost Oaths,Multicolor,rare,{3}{B}{R},Artifact,,,"{1}, Sacrifice 
 Chi,Dawnforge Relay,Multicolor,uncommon,{1}{R}{W},Mudra,,,"Choose target creature you control and another target creature you control. You may move an Equipment attached to the first creature onto the second. If you do, the first creature gets +2/+0 until end of Round and the second gets +0/+2 until end of Round.",Two warriors carry one purpose.,CHI192,253
 Chi,Dawnmire Acolyte,Multicolor,common,{W}{B},Creature — Spirit,2,2,"When this creature is put into a Pit from play, you may sacrifice a Seal. If you do, Gain 2 Aura.",,CHI318,254
 Chi,Duskfen Broodkeeper,Multicolor,uncommon,{2}{B}{G},Creature — Beast,3,3,"As this creature comes into play, you may sacrifice another creature. If you do, it comes into play with two Aura Stacks.",The fen grows around what it is given.,CHI049,255
-Chi,Emberglass Harness,Multicolor,uncommon,{U}{R},Artifact — Equipment,,,"Equipped creature gets +1/+0. {1}: Attach this Equipment to target creature you control. Once each Round, when equipped creature deals positive fighting damage to a player, you may look at the top card of your deck.",,CHI347,256
+Chi,Emberglass Harness,Multicolor,uncommon,{U}{R},Artifact — Equipment,,,"Equipped creature gets +1/+0.
+{1}: Attach this Equipment to target creature you control. Once each Round, when equipped creature deals positive fighting damage to a player, you may look at the top card of your deck.",,CHI347,256
 Chi,Emberroot Calf,Multicolor,common,{R}{G},Creature — Beast,2,2,"When this creature comes into play, if you control a creature with attack 4 or greater, it can confront and Turn on the Round it comes into play.",The calf follows the thunder.,CHI124,257
 Chi,Flintroot Juggernaut,Multicolor,rare,{3}{R}{G},Creature — Construct,5,4,"When this creature confronts, you may sacrifice an Artifact. If you do, put an Aura Stack on this creature. Until end of Round, extra fighting damage it deals beyond a responder's defense hits the responding player's Aura.",,CHI290,258
 Chi,Forgeclaw Denmaster,Multicolor,rare,{3}{R}{G},Creature — Feline,4,4,"Whenever another Feline or Construct you control confronts, you may sacrifice an Artifact. If you do, that creature gets +2/+0 until end of Round and deals excess fighting damage to the responding player this Round.",The denmaster turns broken iron into momentum.,CHI205,259
@@ -268,19 +289,22 @@ Chi,Glassmire Salvage,Multicolor,uncommon,{1}{U}{B},Mantra,,,"Extinguish target 
 Chi,Gloamroot Loom,Multicolor,uncommon,{1}{B}{G},Creature — Flora,2,3,"When this creature comes into play, you may Extinguish an Artifact card from your Pit. If you do, Gain 2 Aura.",The loom winds its thread from forgotten metal.,CHI234,267
 Chi,Gloamseed Bargain,Multicolor,uncommon,{1}{B}{G},Mantra,,,"As an additional cost to manifest this Mantra, sacrifice a creature. Return target creature card with lower Energy cost than the sacrificed creature from your Pit to your hand. If you do, Gain 1 Aura.",The soil shelters another life.,CHI255,268
 Chi,Gravegarden Pact,Multicolor,rare,{B}{G},Seal,,,"{B}{G}, Extinguish a creature card from your Pit: Move an Aura Stack from target creature onto another target creature its controller controls. Activate only during your Main Phase.",The grave is a door with roots for hinges.,CHI062,269
-Chi,Grovebound Mantle,Multicolor,uncommon,{G}{W},Seal — Binding,,,Bind to target creature. Bound creature gets +0/+1 for each Aura Stack on it.,,CHI323,270
+Chi,Grovebound Mantle,Multicolor,uncommon,{G}{W},Seal — Binding,,,"Bind to target creature.
+Bound creature gets +0/+1 for each Aura Stack on it.",,CHI323,270
 Chi,Hallowbark Sanctuary,Multicolor,rare,{1}{G}{W},Seal,,,"If an Aura Stack would be removed from a creature you control by an opponent's effect, you may move that stack onto another creature you control instead.",Roots speak beneath the shield wall.,CHI076,271
 Chi,Hearthmire Familiar,Multicolor,uncommon,{1}{R}{G},Creature — Beast,2,3,"Whenever this creature confronts, you may sacrifice an Artifact. If you do, this creature gets +2/+0 and gains the ability to deal excess fighting damage to the responding player until end of Round.",It eats the anvil before the charge.,CHI102,272
 Chi,Hearth of Many Hands,Multicolor,rare,{2}{G}{W},Seal,,,"At the beginning of your Maintenance Phase, you may remove an Aura Stack from a creature you control. If you do, create a 1/1 Green and White Warrior creature token and put an Aura Stack on a creature you control other than the creature you removed the stack from, if able.",No harvest belongs to one pair of hands.,CHI066,273
 Chi,Hollowbark Nursery,Multicolor,uncommon,{1}{B}{G},Seal,,,"Once each Round, when you Extinguish a creature card from your Pit, you may create a 1/1 Green Beast creature token if you control a creature with an Aura Stack.",The nursery grows from a forgotten name.,CHI166,274
-Chi,Hollow Sun Bond,Multicolor,uncommon,{1}{W}{B},Seal — Binding,,,"Bind to target creature. When bound creature is put into a Pit from play, you may Gain 2 Aura if it had an Aura Stack.",,CHI285,275
+Chi,Hollow Sun Bond,Multicolor,uncommon,{1}{W}{B},Seal — Binding,,,"Bind to target creature.
+When bound creature is put into a Pit from play, you may Gain 2 Aura if it had an Aura Stack.",,CHI285,275
 Chi,"Ilyra, Keeper of the Grove",Multicolor,mythic,{2}{G}{W}{U},Legendary Creature — Spirit,3,5,"Whenever a creature with an Aura Stack you control confronts alone, Turn up to one target creature an opponent controls. When the confronting creature deals fighting damage to a player this Fight Stage, Pick a card.",A single branch can command the wind.,CHI012,276
 Chi,Ironwake Toll,Multicolor,uncommon,{1}{B}{R},Mantra,,,"As an additional cost to manifest this Mantra, sacrifice an Artifact. Target creature gets -2/-2 until end of Round. If the sacrificed Artifact was Equipment, this Mantra deals 1 damage to that creature's controller.",Even a ruined sword can exact a toll.,CHI226,277
 Chi,Ivorybloom Pair,Multicolor,common,{G}{W},Mantra,,,Create a 1/1 Green and White Warrior creature token. You may move an Aura Stack from a creature you control onto that token.,Two seeds share one dawn.,CHI141,278
 Chi,Ivoryclaw Vanguard,Multicolor,uncommon,{1}{R}{W},Creature — Feline,3,2,"When this creature confronts, another target confronting creature you control gets +1/+0 until end of Round. If that creature is a Warrior, it also gets +0/+1 until end of Round.",The vanguard opens a path for the guard.,CHI201,279
 Chi,Ivoryroot Artificer,Multicolor,rare,{2}{G}{W},Creature — Warrior,3,4,"Whenever you attach an Equipment to a creature you control that has no Aura Stacks, put an Aura Stack on that creature. Equipment cards you manifest cost {1} less to manifest.",,CHI349,280
 Chi,Kiln of Bone and Thorn,Multicolor,rare,{2}{B}{G},Artifact,,,"{1}, {TURN}, Sacrifice a nontoken creature: Put a number of Aura Stacks equal to that creature's attack, up to three, on target other creature you control.",The furnace gives the forest a second skeleton.,CHI074,281
-Chi,Knot of the Hearth,Multicolor,uncommon,{W}{G},Seal — Binding,,,"Bind to target creature. Bound creature gets +0/+1. When this Binding is put into a Pit from play, you may put an Aura Stack on target creature you control.",The hearth keeps a strand for every traveler.,CHI236,282
+Chi,Knot of the Hearth,Multicolor,uncommon,{W}{G},Seal — Binding,,,"Bind to target creature.
+Bound creature gets +0/+1. When this Binding is put into a Pit from play, you may put an Aura Stack on target creature you control.",The hearth keeps a strand for every traveler.,CHI236,282
 Chi,Lanternfen Shepherd,Multicolor,uncommon,{2}{W}{B},Creature — Spirit,3,3,"Once each Round, when another equipped creature you control is put into a Pit from play, you may return an Equipment card from your Pit to your hand.",He gathers the blades that the fallen leave behind.,CHI151,283
 Chi,Lantern of the Reedbed,Multicolor,uncommon,{G}{W},Seal,,,"Once each Round, when an Equipment becomes attached to a creature you control, you may Gain 1 Aura if that creature has an Aura Stack.",,CHI287,284
 Chi,Lanternsteel Recruit,Multicolor,common,{R}{W},Creature — Warrior,2,2,"When this creature confronts while equipped, you may Gain 1 Aura. This ability triggers only once each Round.",A borrowed blade can earn its own dawn.,CHI176,285
@@ -322,30 +346,56 @@ Chi,"Varkesh, Keeper of the Ember Den",Multicolor,rare,{2}{B}{R}{G},Legendary Cr
 Chi,Veil of the Shared Shield,Multicolor,uncommon,{1}{W}{U},Mudra,,,"Straighten target responding creature. You may return an Equipment attached to it to its owner's hand. If you do, prevent the next 3 damage that would be dealt to that creature this Round.",The shield leaves its bearer to meet the blow.,CHI129,321
 Chi,Verdant Requisition,Multicolor,rare,{2}{R}{G},Mantra,,,"Destroy target Artifact. If it is put into a Pit this way, put an Aura Stack on each of up to two target creatures you control.",The wild reclaims the workshop.,CHI217,322
 Chi,Verdigris Weaver,Multicolor,uncommon,{2}{G}{W},Creature — Flora,3,4,"When this creature comes into play, you may return a Binding card from your Pit to your hand. If you do, put an Aura Stack on this creature.",The vine remembers how to bind.,CHI232,323
-Chi,Brassroot Harness,Artifact,common,{2},Artifact — Equipment,,,Equipped creature gets +0/+1. {G}: Attach this Equipment to target creature you control.,,CHI283,324
+Chi,Brassroot Harness,Artifact,common,{2},Artifact — Equipment,,,"Equipped creature gets +0/+1.
+{G}: Attach this Equipment to target creature you control.",,CHI283,324
 Chi,Concordant Refuge,Artifact,uncommon,{2},Artifact,,,{TURN}: Add one Energy of any color to your Energy pool. Activate only if you control two or more Special Landscapes.,Every road leaves a trace of its sky.,CHI010,325
-Chi,Copperhook Blade,Artifact,common,{1},Artifact — Equipment,,,Equipped creature gets +1/+0. {R}: Attach this Equipment to target creature you control. Activate only during your Main Phase.,The hook catches the morning light.,CHI159,326
-Chi,Coppershard Harness,Artifact,common,{2},Artifact — Equipment,,,Equipped creature gets +1/+0. {R}: Attach this Equipment to target creature you control.,A small plate is enough to turn a blow.,CHI229,327
-Chi,Forge of the Compact,Artifact,uncommon,{3},Artifact — Equipment,,,Equipped creature gets +2/+0. {1}{R}: Attach this Equipment to target creature you control. Activate only during your Main Phase.,"The forge asks for fire, not allegiance.",CHI028,328
-Chi,Goldwire Sabre,Artifact,common,{2},Artifact — Equipment,,,Equipped creature gets +1/+0 while confronting. {1}: Attach this Equipment to target creature you control.,,CHI317,329
-Chi,Groveward Harness,Artifact,uncommon,{2},Artifact — Equipment,,,Equipped creature gets +0/+2 and can respond to Airborne creatures. {1}{G}: Attach this Equipment to target creature you control. Activate only during your Main Phase.,A green cord binds the metal to the sky.,CHI099,330
-Chi,Lanternveil Sash,Artifact,uncommon,{2},Artifact — Equipment,,,"Equipped creature gets +1/+1. {1}{U}: Attach this Equipment to target creature you control. Activate only during your Main Phase. {W}, Sacrifice this Equipment: Prevent the next 2 damage that would be dealt to target creature this Round.",A garment becomes a promise.,CHI165,331
+Chi,Copperhook Blade,Artifact,common,{1},Artifact — Equipment,,,"Equipped creature gets +1/+0.
+{R}: Attach this Equipment to target creature you control. Activate only during your Main Phase.",The hook catches the morning light.,CHI159,326
+Chi,Coppershard Harness,Artifact,common,{2},Artifact — Equipment,,,"Equipped creature gets +1/+0.
+{R}: Attach this Equipment to target creature you control.",A small plate is enough to turn a blow.,CHI229,327
+Chi,Forge of the Compact,Artifact,uncommon,{3},Artifact — Equipment,,,"Equipped creature gets +2/+0.
+{1}{R}: Attach this Equipment to target creature you control. Activate only during your Main Phase.","The forge asks for fire, not allegiance.",CHI028,328
+Chi,Goldwire Sabre,Artifact,common,{2},Artifact — Equipment,,,"Equipped creature gets +1/+0 while confronting.
+{1}: Attach this Equipment to target creature you control.",,CHI317,329
+Chi,Groveward Harness,Artifact,uncommon,{2},Artifact — Equipment,,,"Equipped creature gets +0/+2 and can respond to Airborne creatures.
+{1}{G}: Attach this Equipment to target creature you control. Activate only during your Main Phase.",A green cord binds the metal to the sky.,CHI099,330
+Chi,Lanternveil Sash,Artifact,uncommon,{2},Artifact — Equipment,,,"Equipped creature gets +1/+1.
+{1}{U}: Attach this Equipment to target creature you control. Activate only during your Main Phase.
+{W}, Sacrifice this Equipment: Prevent the next 2 damage that would be dealt to target creature this Round.",A garment becomes a promise.,CHI165,331
 Chi,Mirebone Vessel,Artifact,common,{1},Artifact,,,"{B}, Sacrifice this Artifact: Target creature gets -1/-1 until end of Round.",A small vessel holds a long shadow.,CHI160,332
 Chi,Mirewood Compass,Artifact,uncommon,{2},Artifact,,,{TURN}: Add one Energy of any color to your Energy pool. Activate only if you control a creature with an Aura Stack.,The needle points toward living strength.,CHI177,333
-Chi,Oathsteel Harness,Artifact,uncommon,{2},Artifact — Equipment,,,Equipped creature gets +1/+2. {1}: Attach this Equipment to target creature you control. Activate only during your Main Phase.,Forged to outlast the hand that wears it.,CHI008,334
-Chi,Pilgrim's Buckler,Artifact,common,{1},Artifact — Equipment,,,Equipped creature gets +0/+1. {1}: Attach this Equipment to target creature you control. Activate only during your Main Phase.,A modest shield outlasts a boast.,CHI158,335
+Chi,Oathsteel Harness,Artifact,uncommon,{2},Artifact — Equipment,,,"Equipped creature gets +1/+2.
+{1}: Attach this Equipment to target creature you control. Activate only during your Main Phase.",Forged to outlast the hand that wears it.,CHI008,334
+Chi,Pilgrim's Buckler,Artifact,common,{1},Artifact — Equipment,,,"Equipped creature gets +0/+1.
+{1}: Attach this Equipment to target creature you control. Activate only during your Main Phase.",A modest shield outlasts a boast.,CHI158,335
 Chi,Reedglass Spindle,Artifact,common,{2},Artifact,,,"{U}, {TURN}: Look at the top card of your deck. You may put it on the bottom. Activate only if you control an equipped creature.",The thread follows the bearer.,CHI161,336
 Chi,Rivetclaw Familiar,Artifact,common,{2},Artifact Creature — Construct,1,3,"When this creature comes into play, you may move an Equipment attached to a creature you control onto this creature.",It wakes when the last rivet clicks.,CHI199,337
 Chi,Saltglass Reservoir,Artifact,uncommon,{2},Artifact,,,"{U}, {TURN}: Look at the top two cards of your deck. Put one on top and the other on the bottom. Activate only if you control a Seal.",Every vessel holds a small horizon.,CHI223,338
 Chi,Sootbound Foundry,Artifact,uncommon,{5},Artifact Creature — Construct,3,3,This Invocation costs {1} less to play for each Artifact you control.,One forge builds the next.,CHI042,339
-Chi,Steelbloom Aegis,Artifact,uncommon,{2},Artifact — Equipment,,,"Equipped creature gets +1/+1. {1}{W}: Attach this Equipment to target creature you control. Activate only during your Main Phase. When this Equipment becomes unattached from a creature, Gain 1 Aura. This ability triggers only once each Round.",The shield leaves a little light behind.,CHI114,340
-Chi,Twinforged Vassal,Artifact,uncommon,{3},Artifact Creature — Construct,2,3,"Whenever you attach an Equipment to this creature, Gain 1 Aura. {1}{W}{R}: Attach target Equipment you control to this creature. Activate only during your Main Phase.","Two metals, one oath.",CHI065,341
-Chi,Cinderhall Verge,Land,common,,Special Landscape,,,This Landscape comes into play Turned. {TURN}: Add {R} or {W} to your Energy pool.,The gate glows red at dawn.,CHI045,342
-Chi,Embermoss Outpost,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {R} or {G} to your Energy pool. {2}, {TURN}: Target creature you control gets +1/+1 until end of Round. Activate this ability only during your Main Phase.",The road is warm beneath living moss.,CHI133,343
-Chi,Gloamroot Conservatory,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {B} or {G} to your Energy pool. {2}, {TURN}: Move an Aura Stack from target creature you control onto another target creature you control.","Beneath the glass, every root has a neighbor.",CHI145,344
-Chi,Kilnroot Causeway,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {B} or {R} to your Energy pool. {2}, {TURN}, Sacrifice an Artifact: Target creature gets +2/+0 until end of Round.",The bridge eats the last coal before dawn.,CHI157,345
-Chi,Lanternwater Terrace,Land,common,,Special Landscape,,,This Landscape comes into play Turned. {TURN}: Add {W} or {U} to your Energy pool.,Lanterns float between sky and tide.,CHI044,346
-Chi,Moonlit Canopy Gate,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {G} or {U} to your Energy pool. {2}, {TURN}: Look at the top card of your deck. You may put it into your Pit.",A path where leaves write on water.,CHI103,347
-Chi,Mosslight Confluence,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {R}, {G} or {W} to your Energy pool.",Three roads meet beneath the living banner.,CHI181,348
-Chi,Sunken Forge Terrace,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {W} or {R} to your Energy pool. {2}, {TURN}: Attach target Equipment you control to target creature you control. Activate this ability only during your Main Phase.",The road ends at a quiet anvil.,CHI118,349
-Chi,Twilight Marshway,Land,common,,Special Landscape,,,This Landscape comes into play Turned. {TURN}: Add {B} or {G} to your Energy pool.,Two roots drink from the same dark water.,CHI043,350
+Chi,Steelbloom Aegis,Artifact,uncommon,{2},Artifact — Equipment,,,"Equipped creature gets +1/+1.
+{1}{W}: Attach this Equipment to target creature you control. Activate only during your Main Phase. When this Equipment becomes unattached from a creature, Gain 1 Aura. This ability triggers only once each Round.",The shield leaves a little light behind.,CHI114,340
+Chi,Twinforged Vassal,Artifact,uncommon,{3},Artifact Creature — Construct,2,3,"Whenever you attach an Equipment to this creature, Gain 1 Aura.
+{1}{W}{R}: Attach target Equipment you control to this creature. Activate only during your Main Phase.","Two metals, one oath.",CHI065,341
+Chi,Cinderhall Verge,Land,common,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {R} or {W} to your Energy pool.",The gate glows red at dawn.,CHI045,342
+Chi,Embermoss Outpost,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {R} or {G} to your Energy pool.
+{2}, {TURN}: Target creature you control gets +1/+1 until end of Round. Activate this ability only during your Main Phase.",The road is warm beneath living moss.,CHI133,343
+Chi,Gloamroot Conservatory,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {B} or {G} to your Energy pool.
+{2}, {TURN}: Move an Aura Stack from target creature you control onto another target creature you control.","Beneath the glass, every root has a neighbor.",CHI145,344
+Chi,Kilnroot Causeway,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {B} or {R} to your Energy pool.
+{2}, {TURN}, Sacrifice an Artifact: Target creature gets +2/+0 until end of Round.",The bridge eats the last coal before dawn.,CHI157,345
+Chi,Lanternwater Terrace,Land,common,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {W} or {U} to your Energy pool.",Lanterns float between sky and tide.,CHI044,346
+Chi,Moonlit Canopy Gate,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {G} or {U} to your Energy pool.
+{2}, {TURN}: Look at the top card of your deck. You may put it into your Pit.",A path where leaves write on water.,CHI103,347
+Chi,Mosslight Confluence,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {R}, {G} or {W} to your Energy pool.",Three roads meet beneath the living banner.,CHI181,348
+Chi,Sunken Forge Terrace,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {W} or {R} to your Energy pool.
+{2}, {TURN}: Attach target Equipment you control to target creature you control. Activate this ability only during your Main Phase.",The road ends at a quiet anvil.,CHI118,349
+Chi,Twilight Marshway,Land,common,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {B} or {G} to your Energy pool.",Two roots drink from the same dark water.,CHI043,350

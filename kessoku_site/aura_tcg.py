@@ -669,13 +669,16 @@ def render_pips(text: str) -> str:
 
 def render_rules(raw: str) -> str:
     if not raw or not str(raw).strip():
-        return "&nbsp;"
+        return ""
     paragraphs: list[str] = []
     for line in str(raw).splitlines():
         line = line.strip()
         if not line:
             continue
         escaped = html.escape(line)
+        if line in {"Airborne", "Airborne."}:
+            paragraphs.append(f'<p><span class="kw">{escaped}</span></p>')
+            continue
         with_pips = render_pips(escaped)
         styled = re.sub(
             r'^([A-Za-z][A-Za-z0-9 \-]+?(?:\s+<span class="pip[^"]*">[^<]+</span>)*)\s+(\([^)]+\)\.?)',
@@ -797,9 +800,10 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
     name_size = max(25, min(62, int((name_w - 80) / max(len(str(row["name"])) * .51, 1)))) / 750 * 100
     raw = str(row["rules_text"])
     flavor = str(row["flavor_text"]).strip()
-    n = len(raw) + (0 if is_land else len(flavor) * .7)
+    n = len(raw) + (0 if is_land else len(flavor) * .7) + raw.count("\n") * 24
     body_px, flavor_px = next((body, fl) for limit, body, fl in [(110,43,25), (190,38,23), (280,32,21), (380,28,19), (float("inf"),23,16)] if n < limit)
-    flavor_html = f'<div class="aura-divider"></div><div class="aura-flavor" style="font-size:{flavor_px / 750 * 100:.2f}cqw">“{html.escape(flavor)}”</div>' if flavor and not is_land else ""
+    flavor_divider = '<div class="aura-divider"></div>' if raw.strip() else ""
+    flavor_html = f'{flavor_divider}<div class="aura-flavor" style="font-size:{flavor_px / 750 * 100:.2f}cqw">“{html.escape(flavor)}”</div>' if flavor and not is_land else ""
     power = str(row["power"]).strip()
     stats = f'<div class="aura-stats"><span>{html.escape(power)}/{html.escape(str(row["toughness"]))}</span></div>' if power else ""
     number = f'{int(row["set_number"]):03d}/350' if not basic else ""
@@ -878,7 +882,7 @@ def render_card_html(row: pd.Series, flip_all: bool, uid: str, in_deck_qty: int 
         body = next(body for limit, body in [(110,43), (190,38), (280,32), (380,28), (float("inf"),23)] if length < limit)
         text_size = (body + (2 if inspect else 0)) / 750 * 100
         # Account for both flavor and explicit line breaks, which character counts alone miss.
-        text_load = len(rules) + len(flavor) * .7 + max(0, rules.count("\n") - 1) * 35
+        text_load = len(rules) + len(flavor) * .7 + rules.count("\n") * 35
         text_size *= min(1.0, (220 / max(text_load, 220)) ** 0.35)
         type_size = max(15, min(32, int(540 / max(len(card_type_str) * .63, 1)))) / 750 * 100
         rules_width = (532 if power else 612) / 710 * 100

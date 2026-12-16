@@ -3,10 +3,12 @@ Psi,Afterlight Muster,White,common,{1}{W},Mantra,,,"At the beginning of your nex
 Psi,Archive of Returning Light,White,rare,{3}{W}{W},Seal,,,"{2}{W}, Sacrifice this Seal: At the beginning of your next Main Phase, return up to two target creature cards with Energy cost 2 or less from your Pit to your hand.",,PSI328,2
 Psi,Archive of the Last Watch,White,rare,{3}{W},Seal,,,"When this Seal comes into play, create two 1/1 White Warrior creature tokens. At the beginning of your Maintenance Phase, sacrifice this Seal if you control no Warrior creatures.",,PSI295,3
 Psi,Before the Last Bell,White,common,{W},Mudra,,,"Prevent the next 2 damage that would be dealt to you this Round. At the beginning of your next Main Phase, if damage was prevented this way, Gain 1 Aura.",A quiet hour earns a little dawn.,PSI109,4
-Psi,Bellhour Sparrow,White,common,{W},Creature — Avian,1,1,"Airborne. When this creature is put into a Pit from play, at the beginning of your next Maintenance Phase, Gain 1 Aura.",,PSI258,5
+Psi,Bellhour Sparrow,White,common,{W},Creature — Avian,1,1,"Airborne.
+When this creature is put into a Pit from play, at the beginning of your next Maintenance Phase, Gain 1 Aura.",,PSI258,5
 Psi,Bell of the Small Hours,White,common,{1}{W},Mantra,,,"Create a 1/1 White Spirit creature token. At the beginning of your next Main Phase, if you control a Spirit other than that token, Gain 1 Aura.",One bell calls a second voice.,PSI203,6
 Psi,Chronicle of the Last Shield,White,rare,{3}{W}{W},Seal,,,"Creatures you control that are responding have ""{W}: Regenerate this creature.""",,PSI262,7
-Psi,Dawnclock Linnet,White,common,{W},Creature — Avian,1,1,"Airborne. At the beginning of your Maintenance Phase, Gain 1 Aura if this creature is Turned.",,PSI291,8
+Psi,Dawnclock Linnet,White,common,{W},Creature — Avian,1,1,"Airborne.
+At the beginning of your Maintenance Phase, Gain 1 Aura if this creature is Turned.",,PSI291,8
 Psi,Dawnclock Scribe,White,common,{W},Creature — Human,1,1,"When this creature comes into play, Gain 1 Aura at the beginning of your next End of Round Phase.",The day keeps a note for dusk.,PSI077,9
 Psi,Dawnfold Archive,White,uncommon,{2}{W},Seal,,,"Once each Round, when a Binding you control is put into a Pit from play, at the beginning of your next Maintenance Phase, Gain 2 Aura.",The archive records what no longer binds.,PSI220,10
 Psi,Dawn Held in Reserve,White,common,{1}{W},Mantra,,,"Gain 2 Aura. At the beginning of your next Main Phase, if an opponent dealt damage to you since this Mantra resolved, create a 1/1 White Warrior creature token.",A second guard waits behind the first.,PSI182,11
@@ -26,27 +28,31 @@ Psi,Lastlight Shelter,White,common,{W},Mudra,,,"Prevent the next 1 damage that w
 Psi,Last Light's Receipt,White,common,{1}{W},Mudra,,,"Prevent the next 2 damage that would be dealt to target creature this Round. If this prevents damage, at the beginning of your next Maintenance Phase, you may show a creature card from your hand. If you do, Gain 1 Aura.",,PSI293,25
 Psi,Meridian Bellbearer,White,uncommon,{2}{W},Creature — Human,2,3,"When this creature comes into play, at the beginning of your next Main Phase, you may straighten target Turned Artifact you control.",,PSI327,26
 Psi,Meridian Sentinel,White,uncommon,{2}{W},Creature — Warrior,2,3,"Once each Round, when this creature responds, at the beginning of your next Main Phase, you may straighten another target creature you control if this creature survived that Fight.",,PSI294,27
-Psi,Moonclock Plover,White,common,{1}{W},Creature — Avian,1,2,"Airborne. When this creature is put into a Pit from play, at the beginning of your next End of Round Phase, Gain 1 Aura.",Its final feather follows the dusk.,PSI097,28
+Psi,Moonclock Plover,White,common,{1}{W},Creature — Avian,1,2,"Airborne.
+When this creature is put into a Pit from play, at the beginning of your next End of Round Phase, Gain 1 Aura.",Its final feather follows the dusk.,PSI097,28
 Psi,Paleclock Gatekeeper,White,common,{1}{W},Creature — Human,1,3,"{TURN}: At the beginning of your next End of Round Phase, Gain 1 Aura.",One watch ends where another begins.,PSI139,29
 Psi,Pale Horizon Recorder,White,common,{1}{W},Creature — Human,1,3,"When this creature comes into play, at the beginning of your next Maintenance Phase, Gain 1 Aura if you control a Seal.",The horizon records a promise in light.,PSI218,30
-Psi,Pale Hourglass Fox,White,common,{2}{W},Creature — Canine,2,3,"When this creature comes into play, at the beginning of your next End of Round Phase, Gain 1 Aura if you control this creature.",It follows the shadow of the bell.,PSI119,31
+Psi,Pale Hourglass Fox,White,common,{2}{W},Creature — Canine,2,4,,It follows the shadow of the bell.,PSI119,31
 Psi,Palehour Heron,White,common,{3}{W},Creature — Avian,2,4,Airborne.,It crosses the dusk without haste.,PSI104,32
-Psi,Palehour Sentinel,White,common,{1}{W},Creature — Human,2,2,"Once each Round, when this creature responds, at the beginning of your next Main Phase, Gain 1 Aura if you still control it.",The watch ends only when dawn arrives.,PSI212,33
+Psi,Palehour Sentinel,White,common,{1}{W},Creature — Human,2,2,,The watch ends only when dawn arrives.,PSI212,33
 Psi,Palehour Shelter,White,common,{1}{W},Mudra,,,Prevent the next 2 damage that would be dealt to target responding creature this Round.,,PSI259,34
-Psi,Palehour Thread,White,common,{1}{W},Seal — Binding,,,"Bind to target creature. When bound creature responds, at the beginning of your next Main Phase, you may Gain 1 Aura if it is still bound by this Seal. This ability triggers only once each Round.",,PSI292,35
+Psi,Palehour Thread,White,common,{1}{W},Seal — Binding,,,"Bind to target creature.
+When bound creature responds, at the beginning of your next Main Phase, you may Gain 1 Aura if it is still bound by this Seal. This ability triggers only once each Round.",,PSI292,35
 Psi,Pale Meridian Guard,White,common,{W},Creature — Human,1,2,"When this creature is put into a Pit from play, at the beginning of your next Main Phase, Gain 1 Aura.",The watch is not forgotten.,PSI238,36
 Psi,Rest Before Dawn,White,common,{1}{W},Mudra,,,"Target creature you control gets +0/+2 until end of Round. At the beginning of your next Straighten Phase, if that creature is still in play under your control, Gain 1 Aura.",A quiet night keeps a little strength.,PSI082,37
 Psi,Second Bell,White,common,{W},Mudra,,,"Prevent the next 1 damage that would be dealt to target creature this Round. At the beginning of your next Main Phase, Gain 1 Aura if this effect prevented damage.",The echo is worth more than the bell.,PSI219,38
 Psi,Shelter for Tomorrow's Guard,White,common,{2}{W},Mantra,,,"Put an Aura Stack on target creature you control. At the beginning of your next Maintenance Phase, if you still control that creature and it has an Aura Stack, Gain 2 Aura.",The guard carries dawn on its shield.,PSI189,39
-Psi,Sunclock Crane,White,common,{1}{W},Creature — Avian,1,2,"Airborne. When this creature comes into play, at the beginning of your next Main Phase, you may straighten another target creature you control.",The crane marks the hour.,PSI239,40
-Psi,Sunhour Swift,White,common,{W},Creature — Avian,1,1,"Airborne. When this creature responds, at the beginning of your next Maintenance Phase, Gain 1 Aura if you still control it. This ability triggers only once each Round.",,PSI325,41
+Psi,Sunclock Crane,White,common,{1}{W},Creature — Avian,1,2,"Airborne.
+When this creature comes into play, at the beginning of your next Main Phase, you may straighten another target creature you control.",The crane marks the hour.,PSI239,40
+Psi,Sunhour Swift,White,common,{W},Creature — Avian,1,1,Airborne.,,PSI325,41
 Psi,Vesper Bellkeeper,White,common,{W},Creature — Spirit,1,1,"{1}, {TURN}: At the beginning of your next Maintenance Phase, Gain 2 Aura.",The bell speaks to tomorrow.,PSI055,42
 Psi,Aether Receipt,Blue,common,{1}{U},Mudra,,,Return target Seal to its owner's hand if it has Energy cost 2 or less.,The receipt is the last thing the tide returns.,PSI222,43
 Psi,Annals of the Drowned Hour,Blue,rare,{3}{U}{U},Seal,,,"During your Round, opponents cannot manifest Mudra while a Mudra you control is on the Stack.",,PSI300,44
 Psi,Chronal Rebuttal,Blue,rare,{1}{U}{U},Mudra,,,"Cancel target Technique. If canceled this way, at the beginning of your next Main Phase, add {U}{U} to your Energy pool.",Time repays its debt in blue.,PSI039,45
 Psi,Clockfall,Blue,rare,{2}{U}{U},Mantra,,,Target opponent skips their next Straighten Phase.,"The hour falls, its hands remain.",PSI014,46
 Psi,Clockwater Pause,Blue,common,{1}{U},Mudra,,,"Turn target creature with Energy cost 1 or less. At the beginning of your next Main Phase, you may look at the top card of your deck if that creature was Turned by this Mudra.",,PSI330,47
-Psi,Clockwater Tether,Blue,common,{1}{U},Seal — Binding,,,"Bind to target creature. When this Seal comes into play, at the beginning of your next Main Phase, you may Turn bound creature if it is still bound by this Seal.",,PSI265,48
+Psi,Clockwater Tether,Blue,common,{1}{U},Seal — Binding,,,"Bind to target creature.
+When this Seal comes into play, at the beginning of your next Main Phase, you may Turn bound creature if it is still bound by this Seal.",,PSI265,48
 Psi,Drowned Recollection,Blue,common,{2}{U},Mudra,,,"Pick two cards, then put a card from your hand into the Pit. You may manifest this from your Pit for {3}{U}. If you do, Extinguish it when it leaves the Stack.",What sank was never forgotten.,PSI004,49
 Psi,Drowned Schedule,Blue,common,{1}{U},Mantra,,,Look at the top two cards of your deck. Put one into your Pit and the other on top.,,PSI264,50
 Psi,Horizonback Whale,Blue,common,{4}{U},Creature — Aquatic,3,5,"When this creature comes into play, at the beginning of your next Main Phase, you may put the top card of your deck into your Pit.",Its song sinks beneath a future tide.,PSI147,51
@@ -55,7 +61,7 @@ Psi,Hourglass Rebuke,Blue,uncommon,{2}{U},Mudra,,,"Cancel target Mantra unless i
 Psi,Ink Beneath the Bell,Blue,common,{U},Mantra,,,"Look at the top two cards of your deck. Put one into your Pit and the other on top of your deck. If you put a Mudra card into your Pit this way, at the beginning of your next Main Phase, you may put the top card of your deck on the bottom.",A word is buried to keep another afloat.,PSI184,54
 Psi,Inkclock Reliquary,Blue,uncommon,{2}{U},Artifact,,,"{1}, {TURN}: Put a charge counter on this Artifact. Remove two charge counters from this Artifact: At the beginning of your next Main Phase, you may return target creature you control to its owner's hand.",,PSI299,55
 Psi,Ink of the Second Tide,Blue,common,{1}{U},Mantra,,,"Look at the top two cards of your deck. Put one on top and the other on the bottom. You may manifest this Mantra from your Pit for {2}{U}. If you do, Extinguish it when it leaves the Stack.",,PSI331,56
-Psi,Inkroot Diviner,Blue,common,{2}{U},Creature — Wizard,2,2,"Once each Round, when you manifest a Mantra, look at the top card of your deck. You may put it on the bottom.",The page remembers the shape of a thought.,PSI098,57
+Psi,Inkroot Diviner,Blue,common,{2}{U},Creature — Wizard,2,2,"When this creature comes into play, look at the top two cards of your deck. Put one on top and the other on the bottom.",The page remembers the shape of a thought.,PSI098,57
 Psi,Inkstream Reader,Blue,common,{1}{U},Creature — Wizard,1,2,"When this creature comes into play, you may put a card from your hand on top of your deck. If you do, Pick a card at the beginning of your next Maintenance Phase.",Tomorrow begins with a page already written.,PSI068,58
 Psi,Mirrorhour Scholar,Blue,common,{2}{U},Creature — Wizard,2,3,"When this creature comes into play, at the beginning of your next Main Phase, you may put a card from your hand on the bottom of your deck. If you do, Pick a card.",The scholar trades a memory.,PSI242,59
 Psi,Misplaced Moment,Blue,common,{1}{U},Mudra,,,Cancel target activated ability unless its controller pays {2}.,One hesitation is enough.,PSI035,60
@@ -70,20 +76,22 @@ Psi,Rippleclock Shrimp,Blue,common,{U},Creature — Aquatic,1,2,"When this creat
 Psi,River of Unread Pages,Blue,common,{1}{U},Mantra,,,Look at the top three cards of your deck. Put one of them into your Pit and the rest back on top in any order.,One page sinks so two may float.,PSI110,69
 Psi,Second's Reflection,Blue,common,{1}{U},Mudra,,,"Target creature gets -1/-0 until end of Round. At the beginning of your next Main Phase, you may look at the top card of your deck if that creature dealt no fighting damage after this Mudra resolved this Round.",,PSI298,70
 Psi,Siltbank Serpent,Blue,common,{3}{U},Creature — Aquatic,3,4,,It coils beneath the slow river.,PSI105,71
-Psi,Siltclock Moth,Blue,common,{1}{U},Creature — Insect,1,2,"Airborne. When this creature comes into play, at the beginning of your next Main Phase, look at the top card of your deck. You may put it into your Pit.",The moth carries a minute beneath its wing.,PSI195,72
+Psi,Siltclock Moth,Blue,common,{1}{U},Creature — Insect,1,2,"Airborne.
+When this creature comes into play, at the beginning of your next Main Phase, look at the top card of your deck. You may put it into your Pit.",The moth carries a minute beneath its wing.,PSI195,72
 Psi,Siltglass Apprentice,Blue,common,{1}{U},Creature — Wizard,1,2,"When this creature comes into play, look at the top card of your deck. You may put it into your Pit.",Some lessons belong beneath the water.,PSI078,73
 Psi,Spiral of the Returning Tide,Blue,rare,{2}{U}{U},Mudra,,,"Return target non-Landscape permanent to its owner's hand. You may pay an extra {2} when manifesting this Mudra. If you do, return this Manifestation to your hand as it resolves.",The tide leaves only the promise of its return.,PSI065,74
-Psi,Stillwater Hourcord,Blue,common,{1}{U},Seal — Binding,,,"Bind to target creature. When bound creature is Turned by an opponent's Technique, at the beginning of your next End of Round Phase, you may return this Seal to its owner's hand if it is still bound to that creature.",The cord slips free at the last bell.,PSI163,75
+Psi,Stillwater Hourcord,Blue,common,{1}{U},Seal — Binding,,,"Bind to target creature.
+When bound creature is Turned by an opponent's Technique, at the beginning of your next End of Round Phase, you may return this Seal to its owner's hand if it is still bound to that creature.",The cord slips free at the last bell.,PSI163,75
 Psi,Temporal Sovereignty,Blue,rare,{3}{U}{U},Mantra,,,Take an extra Round after this one.,Time does not obey. It negotiates.,PSI001,76
-Psi,Tidal Hourling,Blue,common,{1}{U},Creature — Spirit,1,2,"When this creature comes into play, at the beginning of your next Main Phase, look at the top two cards of your deck. Put one on top and the other on the bottom.",It arrives before its own reflection.,PSI137,77
+Psi,Tidal Hourling,Blue,common,{1}{U},Creature — Spirit,1,3,,It arrives before its own reflection.,PSI137,77
 Psi,Tidal Hourmark,Blue,common,{1}{U},Mantra,,,"At the beginning of your next Main Phase, look at the top card of your deck. You may put it on the bottom. Pick a card.",The tide reads its own arrival.,PSI093,78
 Psi,Tidebound Tadpole,Blue,common,{U},Creature — Aquatic,0,2,"{1}, {TURN}: Look at the top card of your deck. You may put it into your Pit.",The smallest ripple remembers the bottom.,PSI120,79
 Psi,Tidecall Bargain,Blue,uncommon,{2}{U},Mudra,,,"Cancel target Technique unless its controller pays {3}. Rather than pay this Mudra's Energy cost, Extinguish another Blue card from your hand.",The sea accepts memories as coin.,PSI020,80
 Psi,Tideglass Survey,Blue,common,{1}{U},Mantra,,,Look at the top three cards of your deck. You may show a Landscape card from among them and put it into your hand. Put the rest on the bottom of your deck in any order.,The chart begins where the water ends.,PSI056,81
 Psi,Tideglass Wisp,Blue,common,{U},Creature — Spirit,1,1,"When this creature comes into play, look at the top card of your deck; you may put it on the bottom.",A small ripple reveals the current.,PSI029,82
 Psi,Tidehour Adept,Blue,common,{U},Creature — Wizard,1,2,"When this creature comes into play, look at the top card of your deck.",,PSI263,83
-Psi,Tidehour Heron,Blue,common,{U},Creature — Avian,1,1,"Airborne. Once each Round, when this creature responds, at the beginning of your next Main Phase, you may look at the top card of your deck.",The heron remembers the pause.,PSI241,84
-Psi,Tidehour Minnow,Blue,common,{U},Creature — Aquatic,1,1,"When this creature comes into play, look at the top card of your deck. You may put it on the bottom.",,PSI329,85
+Psi,Tidehour Heron,Blue,common,{U},Creature — Avian,1,1,Airborne.,The heron remembers the pause.,PSI241,84
+Psi,Tidehour Minnow,Blue,common,{U},Creature — Aquatic,1,1,,,PSI329,85
 Psi,Tidemark Clerk,Blue,common,{U},Creature — Wizard,1,1,"{1}, {TURN}: At the beginning of your next Main Phase, look at the top card of your deck. You may put it into your Pit.",A single mark divides two tides.,PSI221,86
 Psi,Tidemark Rehearsal,Blue,common,{1}{U},Mantra,,,"Pick a card. You may manifest this Mantra from your Pit for {3}{U}. If you do, Extinguish it when it leaves the Stack.",,PSI297,87
 Psi,Tides of Revision,Blue,common,{2}{U},Mantra,,,"Pick a card. You may put a card from your hand on the bottom of your deck. If you do, Pick a card.",The second draft begins at the end.,PSI083,88
@@ -106,16 +114,19 @@ Psi,Duskclock Wraith,Black,common,{1}{B},Creature — Undead,2,1,"When this crea
 Psi,Duskgrain Scarab,Black,common,{B},Creature — Insect,1,1,"When this creature is put into a Pit from play, at the beginning of your next Main Phase, target opponent loses 1 Aura if you still have a creature card in your Pit.",,PSI268,105
 Psi,Duskthread Rat,Black,common,{B},Creature — Rodent,1,1,"When this creature is put into the Pit from play, target opponent loses 1 Aura.",The last thread still pulls.,PSI031,106
 Psi,Echo of the Mire,Black,uncommon,{1}{B},Creature — Undead,2,1,{1}{B}: Return this card from your Pit to play. It can confront immediately. Extinguish it at end of Round or if it would leave play. Activate only during your Main Phase.,The grave lends its voice once.,PSI016,107
-Psi,Gloamhour Bat,Black,common,{B},Creature — Beast,1,1,"Airborne. When this creature is put into a Pit from play, you lose 1 Aura.",,PSI301,108
+Psi,Gloamhour Bat,Black,common,{B},Creature — Beast,1,1,"Airborne.
+When this creature is put into a Pit from play, you lose 1 Aura.",,PSI301,108
 Psi,Gloaming Passage,Black,common,{2}{B},Mantra,,,Target opponent puts two cards from their hand into the Pit.,The road asks for two memories.,PSI040,109
-Psi,Gravebell Pigeon,Black,common,{1}{B},Creature — Avian,1,1,"Airborne. When this creature is put into a Pit from play, you may lose 1 Aura. If you do, at the beginning of your next Main Phase, Pick a card.",The bell asks a breath for a word.,PSI138,110
-Psi,Graveglass Titan,Black,common,{4}{B},Creature — Giant,4,4,"When this creature is put into a Pit from play, at the beginning of your next Main Phase, you may return a creature card with Energy cost 1 or less from your Pit to your hand.",A giant's fall leaves a smaller footstep.,PSI148,111
+Psi,Gravebell Pigeon,Black,common,{1}{B},Creature — Avian,1,1,"Airborne.
+When this creature is put into a Pit from play, you may lose 1 Aura. If you do, at the beginning of your next Main Phase, Pick a card.",The bell asks a breath for a word.,PSI138,110
+Psi,Graveglass Titan,Black,common,{4}{B},Creature — Giant,5,4,,A giant's fall leaves a smaller footstep.,PSI148,111
 Psi,Gravehour Beetle,Black,common,{1}{B},Creature — Insect,2,1,"When this creature is put into a Pit from play, at the beginning of your next Main Phase, you may Extinguish a card from your Pit. If you do, Gain 1 Aura.",The clock feeds on a forgotten page.,PSI172,112
-Psi,Gravehour Binding,Black,common,{2}{B},Seal — Binding,,,"Bind to target creature. Bound creature gets -1/-1. When bound creature is put into a Pit from play, at the beginning of your next Maintenance Phase, Gain 1 Aura.",The knot loosens after the final breath.,PSI166,113
+Psi,Gravehour Binding,Black,common,{2}{B},Seal — Binding,,,"Bind to target creature.
+Bound creature gets -1/-1. When bound creature is put into a Pit from play, at the beginning of your next Maintenance Phase, Gain 1 Aura.",The knot loosens after the final breath.,PSI166,113
 Psi,Gravehour Collector,Black,uncommon,{2}{B},Creature — Human,2,3,"Once each Round, when you Extinguish a creature card from your Pit, at the beginning of your next Main Phase, target opponent loses 1 Aura.",,PSI304,114
 Psi,Gravehour Colossus,Black,common,{4}{B},Creature — Giant,5,3,,A silent century takes a step.,PSI106,115
 Psi,Gravehour Jackal,Black,common,{2}{B},Creature — Undead,3,2,"When this creature is put into a Pit from play, at the beginning of your next Main Phase, you may return an Undead creature card with Energy cost 1 or less from your Pit to your hand.",The jackal calls a smaller shadow home.,PSI196,116
-Psi,Gravehour Viper,Black,common,{B},Creature — Reptile,1,2,"When this creature is put into a Pit from play, at the beginning of your next Main Phase, you may Extinguish a card from your Pit.",,PSI333,117
+Psi,Gravehour Viper,Black,common,{B},Creature — Reptile,1,1,,,PSI333,117
 Psi,Grave Lantern,Black,common,{1}{B},Mantra,,,"Return target creature card from your Pit to your hand. You lose 1 Aura. You may manifest this from your Pit for {2}{B}. If you do, Extinguish it when it leaves the Stack.",The lantern remembers the road.,PSI036,118
 Psi,Gravesand Courier,Black,common,{2}{B},Creature — Undead,2,2,"When this creature is put into the Pit from play, you may put the top card of your deck into the Pit. If it is a Landscape card, Gain 2 Aura.",Even sand remembers its road.,PSI069,119
 Psi,Grave's Borrowed Hour,Black,common,{1}{B},Mudra,,,"Choose target creature card in your Pit and target creature. Extinguish the chosen card. If you do, the chosen creature gets -X/+0 until end of Round, where X is the Energy cost of the Extinguished card, up to 3.",One forgotten life weighs on another.,PSI186,120
@@ -146,10 +157,12 @@ Psi,Cinderclock Hare,Red,common,{R},Creature — Beast,2,1,"When this creature c
 Psi,Cinderhour Imp,Red,common,{R},Creature — Fiend,1,1,"When this creature comes into play, it deals 1 damage to you. At the beginning of your next Main Phase, Gain 1 Aura.",,PSI272,145
 Psi,Cinder Hourmark,Red,common,{1}{R},Mantra,,,"At the beginning of your next Main Phase, this Mantra deals 3 damage to target creature.",The coal keeps its heat for a later hour.,PSI095,146
 Psi,Cinderhour Pulse,Red,common,{R},Mantra,,,"This Mantra deals 1 damage to target creature. If that creature is put into a Pit from play this Round after this Mantra resolves, at the beginning of your next Main Phase, you may look at the top card of your deck and put it into your Pit.",A spark leaves a future trail.,PSI248,147
-Psi,Cinderhour Roc,Red,uncommon,{3}{R}{R},Creature — Avian,4,3,"Airborne. Once each Round, when this creature confronts, at the end of this Round, if it dealt fighting damage to an opponent after this ability resolved, this creature deals 1 damage to one such opponent.",The second flame follows the shadow of its wing.,PSI149,148
+Psi,Cinderhour Roc,Red,uncommon,{3}{R}{R},Creature — Avian,4,3,"Airborne.
+Whenever this creature deals fighting damage to an opponent, this creature deals 1 damage to that opponent.",The second flame follows the shadow of its wing.,PSI149,148
 Psi,Cinderhour Salamander,Red,common,{R},Creature — Reptile,2,1,"When this creature is put into a Pit from play, at the beginning of your next Maintenance Phase, you may put a card from your hand into your Pit.",,PSI336,149
 Psi,Cinder in the Ledger,Red,common,{R},Mantra,,,"You may put a card from your hand into your Pit. If you do, this Mantra deals 1 damage to target creature and at the beginning of your next Main Phase add {R} to your Energy pool.",The ledger carries a hot debt.,PSI187,150
-Psi,Clockwork Cinderwing,Red,uncommon,{2}{R},Creature — Avian,2,2,"Airborne. When this creature comes into play, it can confront and Turn on the Round it comes into play if you manifested a Mantra this Round.",The wing beats in time with the furnace.,PSI089,151
+Psi,Clockwork Cinderwing,Red,uncommon,{2}{R},Creature — Avian,2,2,"Airborne.
+When this creature comes into play, it can confront and Turn on the Round it comes into play if you manifested a Mantra this Round.",The wing beats in time with the furnace.,PSI089,151
 Psi,Dawn of the Searing Hour,Red,rare,{3}{R}{R},Seal,,,"You may manifest Red Mantra cards from your Pit by paying their Energy cost plus {R}. Extinguish them when they leave the Stack if manifested this way. Whenever you manifest a Mantra this way, this Seal deals 1 damage to each opponent.",,PSI339,152
 Psi,Emberclock Lynx,Red,common,{2}{R},Creature — Feline,3,2,"When this creature comes into play, at the beginning of your next Main Phase, target creature you control gets +1/+0 until end of that Round.",Its first leap arrives with the next bell.,PSI197,153
 Psi,Emberclock Runner,Red,common,{R},Creature — Human,2,1,"When this creature is put into a Pit from play, at the beginning of your next Main Phase, add {R} to your Energy pool.",The runner leaves a spark for tomorrow.,PSI227,154
@@ -166,12 +179,13 @@ Psi,Emberwheel Reprise,Red,rare,{2}{R}{R},Mantra,,,"Straighten all creatures you
 Psi,Flame in the Ledger,Red,common,{1}{R},Mantra,,,This Mantra deals 1 damage to each of up to two target creatures.,,PSI308,165
 Psi,Flame in the Margins,Red,common,{1}{R},Mudra,,,"This Mudra deals 2 damage to target creature. You may manifest this from your Pit for {3}{R}. If you do, Extinguish it when it leaves the Stack.",The margin burns twice.,PSI112,166
 Psi,Flamewake Courier,Red,common,{1}{R},Creature — Warrior,2,1,"When this creature is put into the Pit from play, you may put a card from your hand into the Pit. If you do, Pick a card.",Its last message is a spark.,PSI080,167
-Psi,Furnace Afterimage,Red,common,{2}{R},Creature — Elemental,3,1,"When this creature is put into the Pit from play, at the beginning of your next Main Phase, add {R} to your Energy pool.",The ember waits for the hand to return.,PSI058,168
+Psi,Furnace Afterimage,Red,common,{2}{R},Creature — Elemental,4,1,,The ember waits for the hand to return.,PSI058,168
 Psi,Furnace Bellows,Red,common,{1}{R},Artifact,,,"{TURN}, Put a card from your hand into your Pit: At the beginning of your next Main Phase, add {R}{R} to your Energy pool.",One lost page feeds two sparks.,PSI161,169
 Psi,Furnace Calendar,Red,uncommon,{1}{R},Artifact,,,"{1}, Sacrifice this Artifact: At the beginning of your next Main Phase, add {R}{R} to your Energy pool.",The calendar burns one day at a time.,PSI229,170
 Psi,Furnace Echo,Red,uncommon,{2}{R},Creature — Spirit,2,2,"{U}, {TURN}: Copy target activated ability you control that deals damage. You may choose new targets for the copy.",The flame learns its reflection.,PSI048,171
-Psi,Furnacehour Drake,Red,uncommon,{3}{R},Creature — Dragon,3,2,"Airborne. When this creature is put into a Pit from play, at the beginning of your next Main Phase, add {R} to your Energy pool.",,PSI309,172
-Psi,Furnace Pendulum,Red,uncommon,{2}{R},Creature — Elemental,3,2,"Once each Round, when you manifest a Mudra from your Pit, this creature deals 1 damage to target creature or player.",The pendulum strikes a forgotten ember.,PSI100,173
+Psi,Furnacehour Drake,Red,uncommon,{3}{R},Creature — Dragon,3,2,"Airborne.
+When this creature is put into a Pit from play, at the beginning of your next Main Phase, add {R} to your Energy pool.",,PSI309,172
+Psi,Furnace Pendulum,Red,uncommon,{2}{R},Creature — Elemental,3,2,"When this creature comes into play, you may Extinguish a Mudra card from your Pit. If you do, this creature deals 2 damage to target creature.",The pendulum strikes a forgotten ember.,PSI100,173
 Psi,Heat After Silence,Red,common,{1}{R},Mudra,,,"This Mudra deals 1 damage to target creature. If that creature was Turned when this Mudra resolved, at the beginning of your next Main Phase, Gain 1 Aura.",The forge stays warm after the hammer stops.,PSI228,174
 Psi,Measured Cataclysm,Red,uncommon,{X}{R},Mantra,,,This Mantra deals X damage to target creature or player.,The horizon measures the fire.,PSI003,175
 Psi,Molten Appointment,Red,uncommon,{2}{R},Mudra,,,"This Mudra deals 2 damage to target creature. If that creature is Straightened when it takes this damage, at the beginning of your next Main Phase, add {R} to your Energy pool.",,PSI274,176
@@ -180,7 +194,7 @@ Psi,Rekindled Spark,Red,common,{R},Mantra,,,"This Mantra deals 2 damage to targe
 Psi,Second-Sun Rehearsal,Red,uncommon,{1}{R},Mantra,,,"This Mantra deals 2 damage to target creature. You may manifest this Mantra from your Pit for {2}{R}. If you do, Extinguish it when it leaves the Stack. When it resolves after being manifested from your Pit, at the beginning of your next Main Phase, Gain 1 Aura.",The rehearsal ends with the last ember.,PSI191,179
 Psi,Shattered Memory,Red,common,{2}{R},Mudra,,,"This Mudra deals 3 damage to target creature. When you discard this card, you may manifest it for {R}.",The forgotten spark burns hottest.,PSI017,180
 Psi,Spark in the Hourglass,Red,common,{R},Mudra,,,This Mudra deals 1 damage to target creature that is Turned.,,PSI337,181
-Psi,Sundial Fox,Red,common,{1}{R},Creature — Canine,2,2,"Once each Round, when this creature confronts, at the beginning of your next Main Phase, Gain 1 Aura if you still control it.",The fox outruns the sun.,PSI247,182
+Psi,Sundial Fox,Red,common,{1}{R},Creature — Canine,2,2,,The fox outruns the sun.,PSI247,182
 Psi,Tomorrow's Flint,Red,common,{1}{R},Creature — Human,2,1,"When this creature is put into a Pit from play, at the beginning of your next Main Phase, you may have it deal 1 damage to target creature.",The spark outlives its bearer.,PSI209,183
 Psi,Volcanic Testament,Red,uncommon,{2}{R},Mudra,,,"Put a card from your hand into the Pit. If you do, Pick a card and this Mudra deals 1 damage to each confronting creature.",The testimony burns the front line.,PSI061,184
 Psi,Ancient Seedback,Green,common,{5}{G},Creature — Reptile,5,6,,It carries a forest older than the road.,PSI108,185
@@ -204,9 +218,11 @@ Psi,Roads Between Seasons,Green,common,{2}{G},Mantra,,,"Put a Natural Landscape 
 Psi,Rootclock Behemoth,Green,common,{4}{G},Creature — Beast,5,4,"When this creature comes into play, at the beginning of your next Maintenance Phase, you may put an Aura Stack on another creature you control.",The giant plants a season behind its stride.,PSI101,203
 Psi,Rootclock Hare,Green,common,{G},Creature — Beast,1,2,"When this creature comes into play, at the beginning of your next Maintenance Phase, Gain 1 Aura if you control this creature.",It hides a morning beneath its paw.,PSI135,204
 Psi,Rootclock Scarab,Green,common,{G},Creature — Insect,1,2,"When this creature comes into play, at the beginning of your next Maintenance Phase, you may show a Natural Landscape card from your hand. If you do, you may put the top card of your deck into your Pit.",,PSI275,205
-Psi,Rootclock Sprout,Green,common,{G},Creature — Flora,0,2,"{TURN}: Put a charge counter on this creature. {TURN}, Remove two charge counters from this creature: Add {G}{G} to your Energy pool.",The youngest oak has already learned patience.,PSI053,206
+Psi,Rootclock Sprout,Green,common,{G},Creature — Flora,0,2,"{TURN}: Put a charge counter on this creature.
+{TURN}, Remove two charge counters from this creature: Add {G}{G} to your Energy pool.",The youngest oak has already learned patience.,PSI053,206
 Psi,Rootclock Vole,Green,common,{G},Creature — Beast,1,2,"When this creature comes into play, at the beginning of your next Maintenance Phase, you may put the top card of your deck on the bottom if you control a Natural Landscape.",,PSI311,207
-Psi,Rootclock Wren,Green,common,{G},Creature — Avian,1,2,"This creature can respond to Airborne creatures. When it responds, at the beginning of your next Main Phase, you may look at the top card of your deck. This ability triggers only once each Round.",,PSI340,208
+Psi,Rootclock Wren,Green,common,{G},Creature — Avian,1,2,"This creature can respond to Airborne creatures.
+When it responds, at the beginning of your next Main Phase, you may look at the top card of your deck. This ability triggers only once each Round.",,PSI340,208
 Psi,Root of the Next Season,Green,common,{1}{G},Mantra,,,"Search your deck for a Natural Landscape card, show it, put it into your hand, then shuffle. At the beginning of your next Maintenance Phase, if you have established a Landscape since this Mantra resolved, Gain 1 Aura.",The seed waits for a different season.,PSI113,209
 Psi,Root of the Waiting Road,Green,common,{1}{G},Mudra,,,"Target creature gets +1/+2 until end of Round. If that creature responds after this Mudra resolves this Round, at the beginning of your next Main Phase, you may return a Natural Landscape card from your Pit to your hand if you still control that creature.",The root shelters the road that will return.,PSI188,210
 Psi,Rootseason Listener,Green,common,{1}{G},Creature — Flora,1,3,"When this creature comes into play, at the beginning of your next Main Phase, you may show a Seal card from your hand. If you do, Gain 1 Aura.",The roots listen for the next season.,PSI230,211
@@ -216,8 +232,8 @@ Psi,Secondroot Elk,Green,common,{3}{G},Creature — Beast,3,4,"When this creatur
 Psi,Seedbank Badger,Green,common,{1}{G},Creature — Beast,2,2,"When this creature is put into a Pit from play, you may put a Natural Landscape card from your Pit on the bottom of your deck.",The burrow keeps a road for later.,PSI136,215
 Psi,Seed Beneath Stone,Green,common,{1}{G},Mantra,,,"Search your deck for a Natural Landscape card, show it, put it on top of your deck, then shuffle the rest of your deck.",The root knows the road before the traveler.,PSI086,216
 Psi,Seedclock Reliquary,Green,common,{2}{G},Artifact,,,"{1}, {TURN}: At the beginning of your next Main Phase, you may put an Aura Stack on target creature you control if you established a Landscape this Round before this ability was activated.",The seed measures time by roots.,PSI231,217
-Psi,Seedclock Treant,Green,common,{2}{G},Creature — Flora,2,4,"When this creature comes into play, at the beginning of your next Maintenance Phase, you may show a Natural Landscape card from your hand. If you do, Gain 1 Aura.",Its leaves turn with the calendar.,PSI198,218
-Psi,Seedhour Hare,Green,common,{G},Creature — Beast,1,2,"Once each Round, when this creature responds, at the beginning of your next Main Phase, you may show a Natural Landscape card from your hand. If you do, Gain 1 Aura.",The hare counts seasons.,PSI250,219
+Psi,Seedclock Treant,Green,common,{2}{G},Creature — Flora,3,3,,Its leaves turn with the calendar.,PSI198,218
+Psi,Seedhour Hare,Green,common,{G},Creature — Beast,1,2,,The hare counts seasons.,PSI250,219
 Psi,Seedhour Renewal,Green,uncommon,{2}{G},Creature — Flora,2,3,"When this creature is put into a Pit from play, at the beginning of your next Main Phase, you may put an Aura Stack on target creature you control with no Aura Stacks.",,PSI278,220
 Psi,Seed of the Low Sun,Green,common,{1}{G},Mantra,,,"Target creature gets +1/+1 until end of Round. At the beginning of your next Main Phase, Gain 1 Aura if you still control that creature and it has an Aura Stack.",,PSI312,221
 Psi,Seed of the Second Hour,Green,common,{2}{G},Mantra,,,"At the beginning of your next Main Phase, you may return a Natural Landscape card from your Pit to your hand. If you do, Gain 1 Aura.",The next season begins in the old soil.,PSI216,222
@@ -294,9 +310,11 @@ Psi,Pale Hour,Multicolor,uncommon,{1}{W}{U},Mudra,,,Extinguish target creature y
 Psi,Palehour Archivist,Multicolor,uncommon,{1}{W}{B},Creature — Spirit,2,3,"Once each Round, when another Spirit or Undead you control is put into a Pit from play, at the beginning of your next Main Phase, you may Gain 1 Aura.",The archive remembers the departed twice.,PSI200,293
 Psi,Palehour Restorer,Multicolor,rare,{3}{W}{B},Creature — Spirit,3,5,"When this creature is put into a Pit from play, you may Extinguish another creature card from your Pit. If you do, at the beginning of your next Maintenance Phase, return this card to play under its owner's control if it is still in your Pit.",The bell keeps the names it can restore.,PSI152,294
 Psi,Pendulum Gatekeeper,Multicolor,uncommon,{2}{W}{U},Creature — Spirit,2,4,"When this creature comes into play, you may Turn target creature. At the beginning of that creature's controller's next End of Round Phase, if that creature is still in play and Turned, its controller may pay {1} to straighten it.",The gate opens on the next swing.,PSI087,295
-Psi,Pendulum of Unwritten Names,Multicolor,uncommon,{2}{U}{B},Artifact,,,"{TURN}: Put a charge counter on this Artifact if a creature card was put into your Pit this Round. {1}, {TURN}, Remove two charge counters from this Artifact: At the beginning of your next Main Phase, Pick two cards, then put a card from your hand into the Pit.",The pendulum strikes only when a name has fallen.,PSI156,296
+Psi,Pendulum of Unwritten Names,Multicolor,uncommon,{2}{U}{B},Artifact,,,"{TURN}: Put a charge counter on this Artifact if a creature card was put into your Pit this Round.
+{1}, {TURN}, Remove two charge counters from this Artifact: At the beginning of your next Main Phase, Pick two cards, then put a card from your hand into the Pit.",The pendulum strikes only when a name has fallen.,PSI156,296
 Psi,Prism of Ashen Memory,Multicolor,rare,{2}{B}{R},Artifact,,,"{1}, {TURN}, Put a card from your hand into your Pit: Put a charge counter on this Artifact. Remove three charge counters from this Artifact: This Artifact deals 3 damage to target creature.",The prism stores the heat of a discarded thought.,PSI130,297
-Psi,Prism of Tomorrow's Debt,Multicolor,rare,{2}{G}{U},Artifact,,,"{TURN}: Put a charge counter on this Artifact. {TURN}, Remove two charge counters from this Artifact: Add three Energy in any combination of colors to your Energy pool.",A road built today pays tomorrow.,PSI117,298
+Psi,Prism of Tomorrow's Debt,Multicolor,rare,{2}{G}{U},Artifact,,,"{TURN}: Put a charge counter on this Artifact.
+{TURN}, Remove two charge counters from this Artifact: Add three Energy in any combination of colors to your Energy pool.",A road built today pays tomorrow.,PSI117,298
 Psi,Radiant Appointment,Multicolor,uncommon,{1}{W}{U},Mantra,,,"At the beginning of your next Main Phase, you may return target Binding to its owner's hand. If you do, straighten the creature it was attached to if you control that creature.",A promise is released when the bell rings.,PSI235,299
 Psi,Rainmire Historian,Multicolor,uncommon,{1}{B}{G},Creature — Human,2,3,"Once each Round, when a creature you control is put into a Pit from play, at the beginning of your next Main Phase, you may return a Natural Landscape card from your Pit to your hand.",,PSI320,300
 Psi,Rainskein Observatory,Multicolor,uncommon,{2}{G}{U},Seal,,,"Once each Round, when you return a Landscape card from your Pit to your hand, at the beginning of your next Main Phase, look at the top two cards of your deck. You may put one into your Pit.",,PSI280,301
@@ -304,7 +322,8 @@ Psi,Reverberant Mandala,Multicolor,rare,{1}{U}{R},Mudra,,,Copy target activated 
 Psi,Riftclaw Adept,Multicolor,uncommon,{1}{U}{R},Creature — Feline,2,3,"Once each Round, when you manifest a Mudra, if you control a Wizard, at the beginning of your next Main Phase, you may put the top card of your deck into your Pit.",The familiar buries the word its master left behind.,PSI201,303
 Psi,Riftfire Courier,Multicolor,common,{U}{R},Creature — Spirit,2,1,"When this creature comes into play, you may put a card from your hand into your Pit. If you do, at the beginning of your next Main Phase, Pick a card.",It carries a message through smoke.,PSI124,304
 Psi,Riftglass Archivist,Multicolor,uncommon,{1}{U}{B},Creature — Wizard,2,2,"When this creature comes into play, you may Extinguish a Mantra card from your Pit. If you do, Pick a card at the beginning of your next Main Phase.",The book is read after it is burned.,PSI115,305
-Psi,Riftglass Flywheel,Multicolor,uncommon,{2}{U}{R},Artifact,,,"Once each Round, when you manifest a Mudra during an opponent's Round, you may put a charge counter on this Artifact. {TURN}, Remove two charge counters from this Artifact: At the beginning of your next Main Phase, Pick a card.",The wheel stores a borrowed interruption.,PSI165,306
+Psi,Riftglass Flywheel,Multicolor,uncommon,{2}{U}{R},Artifact,,,"Once each Round, when you manifest a Mudra during an opponent's Round, you may put a charge counter on this Artifact.
+{TURN}, Remove two charge counters from this Artifact: At the beginning of your next Main Phase, Pick a card.",The wheel stores a borrowed interruption.,PSI165,306
 Psi,Riverroot Reckoning,Multicolor,uncommon,{1}{G}{U},Mudra,,,"Look at the top two cards of your deck. You may show a Natural Landscape card from among them and put it into your hand. Put the rest into your Pit. If you established a Landscape this Round, Gain 1 Aura.",The river keeps the road and buries the rest.,PSI131,307
 Psi,Rootglass Epoch Warden,Multicolor,rare,{3}{G}{U},Creature — Wizard,4,4,"You may look at the top card of your deck. You may establish Natural Landscape cards from the top of your deck. Whenever you establish a Natural Landscape, you may put the top card of your deck into your Pit.",He exchanges one season for the possibility of another.,PSI153,308
 Psi,Rootscript Lens,Multicolor,rare,{1}{G}{U},Seal,,,You may look at the top card of your deck and establish Landscape cards from there.,The next path lies under this one.,PSI019,309
@@ -325,27 +344,47 @@ Psi,"Veyr, the Unwritten Spark",Multicolor,rare,{2}{U}{B}{R},Legendary Creature 
 Psi,Warmth of the Second Dawn,Multicolor,uncommon,{2}{R}{W},Mudra,,,"Straighten target creature you control. At the end of this Round, if that creature dealt fighting damage to an opponent after this Mudra resolved, Gain 3 Aura.",The second dawn remembers the first battle.,PSI116,324
 Psi,Whitefen Remembrance,Multicolor,uncommon,{1}{W}{B},Mantra,,,"Return target creature card with Energy cost 2 or less from your Pit to your hand. At the beginning of your next Main Phase, if you invoked that card since this Mantra resolved, Gain 3 Aura.",The name returns before the light.,PSI127,325
 Psi,Ashen Memory Box,Artifact,common,{2},Artifact,,,"{1}, {TURN}: At the beginning of your next Maintenance Phase, you may put a creature card from your Pit on the bottom of your deck.",The box holds what the grave cannot keep.,PSI160,326
-Psi,Chronal Reliquary,Artifact,uncommon,{3},Artifact,,,"{TURN}: Put a charge counter on this Artifact. {TURN}, Remove three charge counters from this Artifact: Pick two cards.",Hours accumulate like dust on gold.,PSI008,327
+Psi,Chronal Reliquary,Artifact,uncommon,{3},Artifact,,,"{TURN}: Put a charge counter on this Artifact.
+{TURN}, Remove three charge counters from this Artifact: Pick two cards.",Hours accumulate like dust on gold.,PSI008,327
 Psi,Clockglass Ledger,Artifact,uncommon,{2},Artifact,,,"{U}, {TURN}: Put a charge counter on this Artifact. Remove two charge counters from this Artifact: At the beginning of your next Main Phase, Pick a card.",The glass measures what the mind forgets.,PSI223,328
-Psi,Clockwork Lanternkeeper,Artifact,uncommon,{2},Artifact Creature — Construct,1,3,"{TURN}: Put a charge counter on this creature. {1}, {TURN}, Remove two charge counters from this creature: Target player Gains 3 Aura.",A lantern can light a stranger's road.,PSI102,329
-Psi,Clockwork Seedvault,Artifact,uncommon,{2},Artifact,,,"{TURN}: Put a charge counter on this Artifact. {1}, {TURN}, Remove two charge counters from this Artifact: Search your deck for a Natural Landscape card, show it, put it into your hand, then shuffle.",The clock preserves the season inside a seed.,PSI066,330
+Psi,Clockwork Lanternkeeper,Artifact,uncommon,{2},Artifact Creature — Construct,1,3,"{TURN}: Put a charge counter on this creature.
+{1}, {TURN}, Remove two charge counters from this creature: Target player Gains 3 Aura.",A lantern can light a stranger's road.,PSI102,329
+Psi,Clockwork Seedvault,Artifact,uncommon,{2},Artifact,,,"{TURN}: Put a charge counter on this Artifact.
+{1}, {TURN}, Remove two charge counters from this Artifact: Search your deck for a Natural Landscape card, show it, put it into your hand, then shuffle.",The clock preserves the season inside a seed.,PSI066,330
 Psi,Clockwork Wayfarer,Artifact,common,{2},Artifact Creature — Construct,2,2,"When this creature comes into play, at the beginning of your next Main Phase, you may put the top card of your deck into your Pit.",,PSI316,331
-Psi,Dawnclock Bracers,Artifact,uncommon,{2},Artifact — Equipment,,,"Equipped creature gets +0/+2. {1}{W}: Attach this Equipment to target creature you control. Activate only during your Main Phase. Once each Round, when equipped creature responds, at the beginning of your next End of Round Phase, Gain 1 Aura if you control that creature.",A shield keeps time with the heart.,PSI164,332
-Psi,Horizon Bellwheel,Artifact,uncommon,{3},Artifact,,,"{TURN}: Put a charge counter on this Artifact. {TURN}, Remove two charge counters from this Artifact: Straighten target Landscape you control.",The wheel releases a forgotten afternoon.,PSI114,333
+Psi,Dawnclock Bracers,Artifact,uncommon,{2},Artifact — Equipment,,,"Equipped creature gets +0/+2.
+{1}{W}: Attach this Equipment to target creature you control. Activate only during your Main Phase. Once each Round, when equipped creature responds, at the beginning of your next End of Round Phase, Gain 1 Aura if you control that creature.",A shield keeps time with the heart.,PSI164,332
+Psi,Horizon Bellwheel,Artifact,uncommon,{3},Artifact,,,"{TURN}: Put a charge counter on this Artifact.
+{TURN}, Remove two charge counters from this Artifact: Straighten target Landscape you control.",The wheel releases a forgotten afternoon.,PSI114,333
 Psi,Hourglass Wayfarer's Prism,Artifact,uncommon,{2},Artifact,,,"{1}, {TURN}: At the beginning of your next Main Phase, add one Energy of any color to your Energy pool.",Time carries a color that the road has not yet chosen.,PSI177,334
 Psi,Minutehand Automaton,Artifact,common,{3},Artifact Creature — Construct,2,3,"{TURN}: At the beginning of your next Main Phase, look at the top card of your deck. You may put it on the bottom.",The clock walks when the hour stands still.,PSI199,335
 Psi,Minute Lantern,Artifact,common,{1},Artifact,,,"{TURN}, Sacrifice this Artifact: At the beginning of your next Main Phase, add {W} to your Energy pool.",The last light waits for a new hour.,PSI158,336
 Psi,Prism of the Second Road,Artifact,uncommon,{3},Artifact,,,{TURN}: Add one Energy of any color to your Energy pool. Activate only if you established a Landscape this Round.,The prism remembers the first footstep.,PSI167,337
 Psi,Prism of the Unspent,Artifact,rare,{3},Artifact,,,Unspent Energy in your pool does not empty as phases end during your Round. Empty it at the end of your Cleanup Phase.,The prism holds unfinished color.,PSI023,338
-Psi,Quiet Hourglass,Artifact,common,{2},Artifact,,,"{TURN}: Put a charge counter on this Artifact. {TURN}, Remove two charge counters from this Artifact: Gain 3 Aura.",Every grain remembers the dawn.,PSI042,339
+Psi,Quiet Hourglass,Artifact,common,{2},Artifact,,,"{TURN}: Put a charge counter on this Artifact.
+{TURN}, Remove two charge counters from this Artifact: Gain 3 Aura.",Every grain remembers the dawn.,PSI042,339
 Psi,River of Echoes,Artifact,rare,{3},Artifact,,,You may have this Artifact come into play as a copy of any noncreature Artifact in play.,"It borrows the shape, never the soul.",PSI025,340
 Psi,Siltglass Dial,Artifact,common,{2},Artifact,,,"{TURN}: At the beginning of your next Main Phase, look at the top card of your deck. You may put it into your Pit.",Its hands point beneath the surface.,PSI159,341
-Psi,Spindle of the Drowned Hour,Artifact,uncommon,{3},Artifact,,,"Whenever you manifest a Mantra from your Pit, put a charge counter on this Artifact. {TURN}, Remove two charge counters from this Artifact: Return target Mudra card from your Pit to your hand.",The spindle turns beneath forgotten water.,PSI072,342
-Psi,Ashglass Causeway,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {U} or {R} to your Energy pool. {2}, {TURN}: At the beginning of your next Main Phase, look at the top card of your deck. You may put it on the bottom.",The road bends into a future tide.,PSI133,343
-Psi,Duskclock Viaduct,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {B} or {U} to your Energy pool. {2}, {TURN}: At the beginning of your next Maintenance Phase, Gain 2 Aura.",The river carries its toll into tomorrow.,PSI118,344
-Psi,Emberroot Crossing,Land,common,,Special Landscape,,,This Landscape comes into play Turned. {TURN}: Add {R} or {G} to your Energy pool.,Roots emerge through warm stone.,PSI044,345
-Psi,Hollowclock Ford,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {U} or {B} to your Energy pool. {2}, {TURN}: Look at the top card of your deck; you may put it on the bottom.",The river runs beneath the clock.,PSI043,346
-Psi,Mossfire Turnpike,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {R} or {G} to your Energy pool. {2}, {TURN}: At the beginning of your next Main Phase, target creature you control gets +2/+0 until end of Round.",The road stores the heat of a passing hoof.,PSI145,347
-Psi,Obsidian Tide Meridian,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {U}, {B} or {G} to your Energy pool.",The river runs through three buried seasons.,PSI181,348
-Psi,Paleglass Meridian,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned. {TURN}: Add {W} or {B} to your Energy pool. {2}, {TURN}: At the beginning of your next Main Phase, target player Gains 1 Aura.",The road joins two bells that have never rung together.,PSI157,349
-Psi,Sableflame Road,Land,common,,Special Landscape,,,This Landscape comes into play Turned. {TURN}: Add {B} or {R} to your Energy pool.,Dead embers mark the way.,PSI045,350
+Psi,Spindle of the Drowned Hour,Artifact,uncommon,{3},Artifact,,,"Whenever you manifest a Mantra from your Pit, put a charge counter on this Artifact.
+{TURN}, Remove two charge counters from this Artifact: Return target Mudra card from your Pit to your hand.",The spindle turns beneath forgotten water.,PSI072,342
+Psi,Ashglass Causeway,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {U} or {R} to your Energy pool.
+{2}, {TURN}: At the beginning of your next Main Phase, look at the top card of your deck. You may put it on the bottom.",The road bends into a future tide.,PSI133,343
+Psi,Duskclock Viaduct,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {B} or {U} to your Energy pool.
+{2}, {TURN}: At the beginning of your next Maintenance Phase, Gain 2 Aura.",The river carries its toll into tomorrow.,PSI118,344
+Psi,Emberroot Crossing,Land,common,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {R} or {G} to your Energy pool.",Roots emerge through warm stone.,PSI044,345
+Psi,Hollowclock Ford,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {U} or {B} to your Energy pool.
+{2}, {TURN}: Look at the top card of your deck; you may put it on the bottom.",The river runs beneath the clock.,PSI043,346
+Psi,Mossfire Turnpike,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {R} or {G} to your Energy pool.
+{2}, {TURN}: At the beginning of your next Main Phase, target creature you control gets +2/+0 until end of Round.",The road stores the heat of a passing hoof.,PSI145,347
+Psi,Obsidian Tide Meridian,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {U}, {B} or {G} to your Energy pool.",The river runs through three buried seasons.,PSI181,348
+Psi,Paleglass Meridian,Land,uncommon,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {W} or {B} to your Energy pool.
+{2}, {TURN}: At the beginning of your next Main Phase, target player Gains 1 Aura.",The road joins two bells that have never rung together.,PSI157,349
+Psi,Sableflame Road,Land,common,,Special Landscape,,,"This Landscape comes into play Turned.
+{TURN}: Add {B} or {R} to your Energy pool.",Dead embers mark the way.,PSI045,350
