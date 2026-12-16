@@ -646,7 +646,7 @@ def home_page() -> None:
                 </div>
                 <h3 class="k-game-title">AURA! TCG</h3>
                 <div class="k-game-tag">Every draw shifts momentum.</div>
-                <p class="k-game-copy">Build 40–200 card decks across {aura['total']:,} cards across Alpha, Beta, Delta, Chi, Psi, and Omega with Energy curves, opening-hand testing, and Roblox Luau export.</p>
+                <p class="k-game-copy">Build 40–200 card decks across {aura['total']:,} cards across Alpha, Beta, and Delta with Energy curves, opening-hand testing, and Roblox Luau export.</p>
               </div>
               {land_art}
               <div class="k-game-metrics">
@@ -1206,7 +1206,7 @@ def aura_tcg_page() -> None:
             <div class="k-hero-bar">AURA! TCG &bull; KESSOKU GAMES</div>
             <h1 class="k-display">AURA! TCG</h1>
             <p class="k-lede">
-              Every draw shifts the momentum. A bold comic-styled trading card game with {stats['total']:,} cards across Alpha, Beta, Delta, Chi, Psi, and Omega, five Energy colors, and deck-list export.
+              Every draw shifts the momentum. A bold comic-styled trading card game with {stats['total']:,} cards across Alpha, Beta, and Delta, five Energy colors, and deck-list export.
             </p>
             <div class="k-hero-badges">
               <span class="k-badge"><strong>{stats['total']:,}</strong> FULL-ART CARDS</span>

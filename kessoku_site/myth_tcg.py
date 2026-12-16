@@ -823,11 +823,14 @@ def render_myth_tcg_viewer(preview: bool = False) -> None:
 
             mp1, mp2, mp3 = st.columns([1.3, 1.0, 1.0], gap="medium")
             with mp1:
-                pack_civ = st.segmented_control(
-                    "Choose Civilization Booster",
-                    pack_civs,
-                    key=scope + "ml_pack_civ",
-                ) or pack_civs[0]
+                if preview:
+                    pack_civ = st.selectbox("Choose Civilization Booster", pack_civs, key=scope + "ml_pack_civ")
+                else:
+                    pack_civ = st.segmented_control(
+                        "Choose Civilization Booster",
+                        pack_civs,
+                        key=scope + "ml_pack_civ",
+                    ) or pack_civs[0]
             if st.session_state.get(scope + "myth_revealed_civ") != pack_civ:
                 st.session_state[scope + "myth_pack_ids"] = []
                 st.session_state[scope + "myth_revealed_civ"] = pack_civ
@@ -875,7 +878,7 @@ def render_myth_tcg_viewer(preview: bool = False) -> None:
                         <div style="font-size:11px;font-weight:900;letter-spacing:.16em;color:{civ_accent};">CIVILIZACIONES &bull; SOBRE · 5 CARTAS</div>
                         <h3 style="margin:6px 0 8px;font-size:28px;font-weight:950;color:#F5F3EE;">Test-Open a {pack_civ} Booster Pack</h3>
                         <p style="margin:0;font-size:13.5px;color:#C8D0DC;line-height:1.55;">
-                          Rip open a 5-card <strong>{pack_civ}</strong> booster featuring authentic card frames, custom mythology artwork, attack-type badges, and a guaranteed high-tier centerpiece in slot #5.
+                          Rip open a 5-card <strong>{pack_civ}</strong> booster featuring authentic card frames, available mythology artwork, attack-type badges, and a guaranteed high-tier centerpiece in slot #5.
                         </p>
                       </div>
                     </div>

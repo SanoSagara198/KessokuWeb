@@ -1489,11 +1489,14 @@ def render_aura_tcg(preview: bool = False) -> None:
             if scope + "aura_pack_nonce" not in st.session_state:
                 st.session_state[scope + "aura_pack_nonce"] = 0
 
+            pack_options = [name for name in set_options if name != "Core"]
+            if st.session_state.get(scope + "aura_pack_set") not in pack_options:
+                st.session_state[scope + "aura_pack_set"] = pack_options[0]
             pk_c1, pk_c2, pk_c3 = st.columns([1.2, 1.0, 1.0], gap="medium")
             with pk_c1:
                 pack_set = st.selectbox(
                     "Choose Booster Set",
-                    [name for name in set_options if name != "Core"],
+                    pack_options,
                     index=0,
                     key=scope + "aura_pack_set",
                 ) or set_options[0]
@@ -1545,7 +1548,7 @@ def render_aura_tcg(preview: bool = False) -> None:
                         <div style="font-size:11px;font-weight:900;letter-spacing:.16em;color:#F43F5E;">AURA! TCG BOOSTER SIMULATOR</div>
                         <h3 style="margin:6px 0 8px;font-size:28px;font-weight:950;color:#F5F3EE;">Test-Open a {pack_set} Booster Pack</h3>
                         <p style="margin:0;font-size:13.5px;color:#C8D0DC;line-height:1.55;">
-                          Every 7-card booster contains <strong>4 Commons</strong>, <strong>2 Uncommons</strong>, and <strong>1 Guaranteed Rare Centerpiece</strong> — rendered live with full comic card frames, energy sigils, and artwork.
+                          Every 7-card booster contains <strong>4 Commons</strong>, <strong>2 Uncommons</strong>, and <strong>1 Guaranteed Rare Centerpiece</strong> — rendered live with comic card frames, energy sigils, and available artwork.
                         </p>
                       </div>
                     </div>"""
@@ -1878,8 +1881,8 @@ def render_aura_tcg(preview: bool = False) -> None:
                 with g4:
                     gen_sets = st.multiselect(
                         "Pool Sets",
-                        ["Alpha", "Beta", "Delta", "Chi", "Psi", "Omega"],
-                        default=[s for s in selected_sets if s != "Core"] or ["Alpha", "Beta", "Delta", "Chi", "Psi", "Omega"],
+                        pack_options,
+                        default=[s for s in selected_sets if s in pack_options] or pack_options,
                         key="gen_sets",
                     )
 
