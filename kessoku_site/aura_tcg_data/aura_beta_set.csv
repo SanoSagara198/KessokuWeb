@@ -12,7 +12,7 @@ Beta,Bright Aegis,White,common,{W},Mudra,,,"Target creature you control gains ca
 Beta,Bright Pact,White,uncommon,{1}{W},Seal,,,"When this Seal comes into play, Turn target creature an opponent controls.
 Whenever you gain Aura, target creature you control gets +0/+1 until end of Round.",A seal like Bright Pact outlasts the one who set it in the temple court.,B052,6
 Beta,Bright Reckoning,White,rare,{3}{W}{W},Mantra,,,Eliminate all creatures. Gain 1 Aura for each creature you controlled eliminated this way.,"After Bright Reckoning, the survivors in the Sunfield walls count each other twice.",B042,7
-Beta,Bright Respite,White,common,{2}{W},Mantra,,,"Put three Aura Stacks on target creature you control.
+Beta,Bright Respite,White,common,{2}{W}{W},Mantra,,,"Put three Aura Stacks on target creature you control.
 You may pay an extra {2} when playing this. If you do, Gain 2 Aura.","After Bright Respite, even the Sunfield stairs breathes easier.",B045,8
 Beta,Bright Rite,White,rare,{3}{W}{W},Mantra,,,"Creatures you control get +2/+2 until end of Round. Gain 2 Aura.
 Extinguish this card from your Pit and pay {3}: put an Aura Stack on target creature you control. Play only during your Main phase.",Bright Rite closes a chapter. It does not write the next one.,B047,9
@@ -84,7 +84,7 @@ Beta,Radiant Tempest,White,rare,{2}{W}{W},Mantra,,,"You may pay an extra {2} whe
 Put two Aura Stacks (+1/+1) on each of up to two target creatures you control. Gain 3 Aura. If you paid the extra {2}, Gain 2 Aura.","When Radiant Tempest is spoken, the bellwing tower holds its breath.",B041,46
 Beta,Silver Hound,White,common,{3}{W},Creature — Canine,4,4,,The Silver Hound drinks the light from the wound it makes.,B009,47
 Beta,Silver Shieldbearer,White,common,{3}{W},Creature — Warrior,3,4,"When this creature is put into the Pit from play, target creature you control gets +2/+2 until end of Round.",The Silver Shieldbearer is done before the thought is finished.,B021,48
-Beta,Solstice Templar,White,common,{W},Creature — Warrior,1,1,,"In the harbor lanterns, the Solstice Templar swells when it is pressed.",B026,49
+Beta,Solstice Templar,White,common,{W},Creature — Warrior,1,2,,"In the harbor lanterns, the Solstice Templar swells when it is pressed.",B026,49
 Beta,Sovereign Lion,White,uncommon,{3}{W},Creature — Feline,2,2,"Damage this deals also gains you that much Aura.
 {2}{W}: target creature you control gets +0/+2 until end of Round.",The Sovereign Lion heals with every blow.,B007,50
 Beta,Sovereign Owl,White,rare,{W}{W},Creature — Avian,2,1,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
@@ -112,7 +112,7 @@ Beta,Azure Decree,Blue,uncommon,{2}{U},Seal,,,"Once your End of Round phase begi
 Beta,Azure Insight,Blue,uncommon,{3}{U}{U},Mantra,,,"Pick two cards. Straighten up to two Landscapes you control.
 You may pay an extra {2} when playing this. If you do, Pick a card.",Azure Insight is a door that the glasshouse forgot to lock.,B100,63
 Beta,Azure Mirage,Blue,common,{1}{U},Creature — Spirit,1,3,"{1}{U}, {TURN}: Return another target creature you control to its owner's hand.",The Azure Mirage watches before it wades.,B060,64
-Beta,Azure Serpent,Blue,common,{1}{U},Creature — Reptile,1,2,,The Azure Serpent crosses the snow cove without landing.,B058,65
+Beta,Azure Serpent,Blue,common,{1}{U},Creature — Reptile,1,3,,The Azure Serpent crosses the snow cove without landing.,B058,65
 Beta,Cerulean Leviathan,Blue,common,{1}{U},Creature — Aquatic,2,1,,The Cerulean Leviathan crosses the glasshouse without landing.,B057,66
 Beta,Cerulean Mirage,Blue,uncommon,{U},Creature — Spirit,1,1,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 Whenever this creature deals fighting damage to a player, look at the top card of your deck; you may put it on the bottom.
@@ -126,9 +126,8 @@ Extinguish this card from your Pit and pay {1}{U}: Return target creature to its
 Beta,Crystal Hush,Blue,uncommon,{1}{U},Mudra,,,Return target Seal or Artifact to its owner's hand. Pick a card.,Crystal Hush opens a page nobody had read in the mist lake.,B090,71
 Beta,Crystal Leviathan,Blue,common,{2}{U},Creature — Aquatic,1,5,,The Crystal Leviathan rides the wind above the snow cove.,B075,72
 Beta,Deep Omen,Blue,common,{1}{U},Mudra,,,"Cancel target Technique unless its controller pays {2}.
-During even Rounds, they must pay {4} instead.
 {2}, Put this card from your hand into the Pit: Pick a card.",Deep Omen opens a page nobody had read in the mist lake.,B086,73
-Beta,Drifting Ebb,Blue,common,{3}{U},Mantra,,,"Pick two cards, then put a card from your hand into the Pit unless you manifested no other Manifestations this Round.
+Beta,Drifting Ebb,Blue,common,{2}{U},Mantra,,,"Pick two cards, then put a card from your hand into the Pit unless you manifested no other Manifestations this Round.
 You may pay an extra {2} when playing this. If you do, Pick a card.",Drifting Ebb sends them home. the drowned stairs keeps the door shut behind.,B096,74
 Beta,Echoing Decree,Blue,rare,{4}{U},Mantra,,,"Pick three cards.
 You may pay an extra {2} when playing this. If you do, Pick a card.",Echoing Decree is a door that the drowned stairs forgot to lock.,B099,75
@@ -171,7 +170,7 @@ Beta,Mist Drake,Blue,common,{5}{U},Creature — Reptile,4,6,Airborne (can only b
 Beta,Mist Scholar,Blue,common,{2}{U},Creature — Wizard,2,4,,The Mist Scholar watches before it wades.,B073,96
 Beta,Mist Tideweaver,Blue,uncommon,{1}{U}{U},Creature — Wizard,1,3,"Can be played any time you could manifest a Mudra.
 Whenever this creature deals fighting damage to a player, Pick a card.",The Mist Tideweaver brings back what the others forgot.,B071,97
-Beta,Ripple Hush,Blue,uncommon,{1}{U},Mudra,,,Cancel target Technique unless its controller pays {2}.,Say Ripple Hush in the Tidepool shallows and the other chant simply stops.,B094,98
+Beta,Ripple Hush,Blue,uncommon,{U},Mudra,,,Cancel target Manifestation unless its controller pays {1}.,Say Ripple Hush in the Tidepool shallows and the other chant simply stops.,B094,98
 Beta,Ripple Serpent,Blue,common,{4}{U},Creature — Reptile,3,5,This creature cannot be responded to unless the responding player pays {1}.,The Ripple Serpent passes where a toll is owed.,B076,99
 Beta,Skyward Presence,Blue,uncommon,{1}{U}{U},Seal — Binding,,,"Bind to target creature. Bound creature gets +1/+2 and gains Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 {2}, Put this card from your hand into the Pit: Pick a card.",Skyward Presence is a promise made in the drowned stairs that the body agrees to keep.,B105,100
@@ -218,7 +217,7 @@ Whenever this creature deals fighting damage to an opponent, that player puts a 
 Beta,Cindered Locust,Black,common,{6}{B},Creature — Insect,7,6,,"Where it lands, the leaves forget they were ever green.",B134,121
 Beta,Cindered Snare,Black,common,{3}{B},Mantra,,,"Eliminate target creature. Target opponent loses 2 Aura.
 You may pay an extra {1} when playing this. If you do, Look at the top 2 cards of your deck; put any on the bottom in any order.",The names it takes are never spoken in the mill pond again.,B158,122
-Beta,Crypt Verdict,Black,common,{B},Mudra,,,Eliminate target creature with attack 2 or less.,The names it takes are never spoken in the marsh tower again.,B150,123
+Beta,Crypt Verdict,Black,common,{1}{B},Mudra,,,Eliminate target creature with attack 2 or less.,The names it takes are never spoken in the marsh tower again.,B150,123
 Beta,Cursed Blessing,Black,rare,{2}{B},Seal,,,"Whenever a creature an opponent controls is put into the Pit from play, each opponent loses 1 Aura. Gain 1 Aura.
 You may pay an extra {1} when playing this. If you do, Look at the top 2 cards of your deck; put any on the bottom in any order.","No one in the violet mire remembers who cut Cursed Blessing, only that it holds.",B162,124
 Beta,Cursed Rupture,Black,common,{2}{B},Mudra,,,"Target creature gets -4/-4 until end of Round. You lose 1 Aura.
@@ -268,7 +267,7 @@ Beta,Night Widow,Black,common,{4}{B},Creature — Insect,5,4,"When this creature
 Beta,Nocturne Hexer,Black,common,{B},Creature — Wizard,1,1,Must be responded to by two or more creatures.,The Nocturne Hexer hunts in the gap between two guards.,B112,146
 Beta,Nocturne Snuff,Black,uncommon,{B}{B},Mudra,,,"Target creature gets -1/-1 until end of Round. Target opponent Fumbles two cards unless they pay 2 Aura.
 You may pay an extra {2} when playing this. If you do, Pick a card.",The names it takes are never spoken in the fen graves again.,B144,147
-Beta,Obsidian Caracal,Black,common,{1}{B},Creature — Feline,1,2,,The Obsidian Caracal drinks the light from the wound it makes.,B115,148
+Beta,Obsidian Caracal,Black,common,{1}{B},Creature — Feline,2,2,,The Obsidian Caracal drinks the light from the wound it makes.,B115,148
 Beta,Obsidian Raven,Black,common,{2}{B},Creature — Avian,2,2,"When this creature comes into play, target creature gets -2/-2 until end of Round.",The Obsidian Raven rides the wind above the marsh tower.,B116,149
 Beta,Sable Crow,Black,uncommon,{2}{B},Creature — Avian,1,1,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 Whenever a creature an opponent controls is put into the Pit from play, Gain 1 Aura.
@@ -422,12 +421,12 @@ When this creature comes into play, Gain 2 Aura and straighten target Landscape.
 
 You may pay an extra {2}{G} when playing this. If you do, Search your deck for a Landscape card, put it into play Turned, then shuffle.","In the root gate, the Blooming Tortoise never sleeps on watch.",B227,229
 Beta,Bramble Grizzly,Green,uncommon,{G}{G},Creature — Beast,2,2,"Confronting does not cause this creature to Turn.
-When this creature comes into play, Gain 2 Aura and straighten target Landscape.",The Bramble Grizzly crosses the moss shrine without landing.,B248,230
+When this creature comes into play, Gain 3 Aura.",The Bramble Grizzly crosses the moss shrine without landing.,B248,230
 Beta,Bramble Insight,Green,uncommon,{G},Mudra,,,"Target creature you control gets +1/+1 and gains cannot be targeted by opponents' Techniques or abilities until end of Round.
 You may pay an extra {2} when playing this. If you do, Pick a card.",Bramble Insight is a door that the Wildgrove forgot to lock.,B254,231
 Beta,Briar Inquiry,Green,common,{2}{G},Mudra,,,"Target creature gets +5/+5 until end of Round.
 {2}, Put this card from your hand into the Pit: Pick a card.",Briar Inquiry is a door that the moss shrine forgot to lock.,B259,232
-Beta,Canopy Insight,Green,common,{2}{G},Mantra,,,"Return target creature card from your Pit to your hand. Gain 2 Aura.
+Beta,Canopy Insight,Green,common,{1}{G},Mantra,,,"Return target creature card from your Pit to your hand. Gain 2 Aura.
 {2}, Put this card from your hand into the Pit: Pick a card.",Canopy Insight sends them home. the moss shrine keeps the door shut behind.,B266,233
 Beta,Canopy Snuff,Green,common,{2}{G},Mantra,,,"Put three Aura Stacks on target creature you control.
 Extinguish this card from your Pit and pay {3}: Pick a card. Play only during your Main phase.",Canopy Snuff closes a chapter. It does not write the next one.,B263,234
@@ -448,7 +447,7 @@ Beta,Emerald Verdict,Green,uncommon,{1}{G},Mudra,,,"Eliminate target Artifact or
 {2}, Put this card from your hand into the Pit: Pick a card.",The names it takes are never spoken in the moss shrine again.,B255,241
 Beta,Fern Mantis,Green,common,{1}{G},Creature — Insect,2,3,"When this creature is put into the Pit from play, Search your deck for a Natural Landscape card, show it, put it into your hand, then shuffle.","In the root gate, the Fern Mantis always finds what it came for.",B223,242
 Beta,Grove Mantis,Green,uncommon,{G}{G},Creature — Insect,2,2,"Extra fighting damage beyond a responder's defense hits the responding player.
-When this creature comes into play, Gain 2 Aura and straighten target Landscape.","In the old canopy, the Grove Mantis arrives before the warning does.",B224,243
+When this creature comes into play, straighten target Landscape you control.","In the old canopy, the Grove Mantis arrives before the warning does.",B224,243
 Beta,Grove Rebuke,Green,common,{2}{G},Mudra,,,"Eliminate target Artifact or Seal. Gain 4 Aura.
 You may pay an extra {1} when playing this. If you do, Look at the top 2 cards of your deck; put any on the bottom in any order.",Grove Rebuke closes a chapter. It does not write the next one.,B253,244
 Beta,Heartwood Tracker,Green,common,{3}{G},Creature — Warrior,4,3,"When this creature is put into the Pit from play, Return target creature card from your Pit to your hand.","In the root gate, the Heartwood Tracker is there before the horn is blown.",B241,245

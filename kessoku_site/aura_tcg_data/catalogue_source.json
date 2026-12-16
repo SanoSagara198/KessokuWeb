@@ -1,6 +1,6 @@
 {
   "source_repository": "SanoSagara198/AuraMTG",
-  "source_commit": "bbbf18e89f3a7c1314de74a5db948544e64c27b0",
+  "source_commit": "fb2f036fa466f283547319df1c38fd98b6f0a3fb",
   "numbered_cards": 2100,
   "natural_landscape_variants": 65,
   "total": 2165,
@@ -35,5 +35,13 @@
     "wave4_uncommon": 74,
     "wave4_rare": 33,
     "cumulative_substantive_revisions": 394
+  },
+  "energy_balance_review": {
+    "wave5_revisions": 90,
+    "cost_adjustments": 28,
+    "rules_adjustments": 54,
+    "stat_adjustments": 23,
+    "cumulative_revision_events": 484,
+    "design_only": true
   }
 }

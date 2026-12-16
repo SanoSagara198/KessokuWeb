@@ -8,7 +8,7 @@ When this creature responds, the confronting creature's controller may Gain 1 Au
 Omega,Court's Reed Crane,White,common,{1}{W},Creature — Avian,1,2,"Airborne.
 When this creature responds, the confronting creature's controller may straighten another Turned creature they control. If they do, this creature gets +0/+1 until end of Round.",,OME292,5
 Omega,Dawnwall Calf,White,common,{1}{W},Creature — Beast,2,2,This creature gets +0/+1 while an opponent controls more creatures than you.,The small herd closes its ranks.,OME138,6
-Omega,Equal Footing,White,common,{1}{W},Mudra,,,Target creature gets +0/+2 until end of Round if its controller controls fewer creatures than each other player.,The smaller house receives a wall.,OME240,7
+Omega,Equal Footing,White,common,{W},Mudra,,,"Target creature you control gets +0/+3 until end of Round if an opponent controls more creatures than you. Otherwise, it gets +0/+2 until end of Round.",The smaller house receives a wall.,OME240,7
 Omega,Gate of Quiet Iron,White,common,{1}{W},Seal — Binding,,,"Bind to target creature.
 Bound creature gets +0/+2. Its activated abilities that are not Energy abilities cost {1} more to activate.",A stronger wall demands a heavier key.,OME162,8
 Omega,Gateward Petition,White,common,{W},Mudra,,,"Prevent the next 2 damage that would be dealt to target creature this Round. If that creature is controlled by an opponent, Gain 2 Aura.",Mercy does not ask whose banner flies.,OME067,9
@@ -47,7 +47,7 @@ Omega,Petition of the White Shield,White,common,{1}{W},Mudra,,,"Target creature'
 Omega,Quiet Tribunal Acolyte,White,common,{1}{W},Creature — Human,2,2,"Whenever an opponent invokes a creature during your Round, Gain 1 Aura.",Every interruption pays a small tithe.,OME055,38
 Omega,Shared Shield Hearing,White,common,{W},Mudra,,,"Choose target creature. Its controller may Turn another Straightened creature they control. If they do, prevent the next 3 damage that would be dealt to the chosen creature this Round. Otherwise, prevent the next 1 damage that would be dealt to it this Round.",A second hand can strengthen the wall.,OME187,39
 Omega,Shelter for the Stranger,White,common,{W},Mudra,,,Target responding creature gets +0/+3 until end of Round.,The wall shelters whoever stands beneath it.,OME109,40
-Omega,Shelter of the Open Court,White,common,{1}{W},Mudra,,,Target creature's controller may prevent the next 2 damage that would be dealt to it this Round if they have less Aura than each other player.,,OME293,41
+Omega,Shelter of the Open Court,White,common,{W},Mudra,,,"Prevent the next 2 damage that would be dealt to target creature you control this Round. If you have less Aura than an opponent, prevent the next 4 damage instead.",,OME293,41
 Omega,Tithe of Shelter,White,common,{1}{W},Mudra,,,Target creature gets +0/+2 until end of Round. Its controller may straighten a Landscape they control if that creature is responding.,The shelter makes room for a second duty.,OME082,42
 Omega,Tribunal of the Narrow Bridge,White,rare,{3}{W}{W},Seal,,,Players who control more creatures than each other player may not straighten more than three creatures during their Straighten Phase.,,OME295,43
 Omega,Veil of Mercy,White,common,{1}{W},Mudra,,,Choose a source. Prevent all damage that source would deal to target creature you control this Round.,Mercy sees the blade.,OME034,44
@@ -75,7 +75,7 @@ Omega,Harbor of Shared Instruments,Blue,uncommon,{2}{U},Seal,,,"{1}, Sacrifice t
 Omega,Mirrorcourt Envoy,Blue,uncommon,{2}{U},Creature — Wizard,2,3,"When this creature comes into play, you may return target creature an opponent controls to its owner's hand.",,OME299,64
 Omega,Mirror of Unborn Forms,Blue,rare,{2}{U}{U},Mudra,,,Copy target non-Legendary creature Invocation. You may choose new targets for the copy. The copy becomes a creature token when it resolves.,The reflection learns to breathe before the body.,OME050,65
 Omega,Mistbank Observer,Blue,common,{2}{U},Creature — Wizard,1,4,,"The court asks for a map, not a confession.",OME120,66
-Omega,Mistbank Wisp,Blue,common,{U},Creature — Spirit,1,1,,A departing whisper leaves a small light.,OME134,67
+Omega,Mistbank Wisp,Blue,common,{U},Creature — Spirit,1,2,,A departing whisper leaves a small light.,OME134,67
 Omega,Mistcourt Ray,Blue,common,{2}{U},Creature — Aquatic,2,3,,It glides beneath the silent court.,OME105,68
 Omega,Mistgate Witness,Blue,common,{1}{U},Creature — Spirit,1,3,,The empty gate leaves a louder echo.,OME098,69
 Omega,Motion of Equal Silence,Blue,uncommon,{2}{U},Mudra,,,"Cancel target triggered ability unless its controller pays {1} for each creature they control with an Aura Stack, up to {3}.",,OME266,70
@@ -128,8 +128,8 @@ Omega,Hollowcourt Wraith,Black,common,{2}{B},Creature — Undead,2,3,,The wraith
 Omega,Hollow Fenling,Black,common,{1}{B},Creature — Undead,2,2,This creature cannot gain Aura Stacks.,No root can claim this ground.,OME031,114
 Omega,Hollowgate Hound,Black,common,{2}{B},Creature — Canine,3,2,,It will not stand against a marked foe.,OME106,115
 Omega,Hollowgate Scribe,Black,common,{1}{B},Creature — Human,1,3,,The court asks for a living name.,OME137,116
-Omega,Hollowgate Vulture,Black,common,{3}{B},Creature — Avian,3,2,"Airborne.
-When this creature comes into play, target opponent may Extinguish two cards from their Pit. If they do not, that player loses 2 Aura.",It waits above the court's forgotten names.,OME148,117
+Omega,Hollowgate Vulture,Black,common,{3}{B},Creature — Avian,3,3,"Airborne.
+When this creature comes into play, you may Extinguish up to two target cards from an opponent's Pit.",It waits above the court's forgotten names.,OME148,117
 Omega,Hollowroot Exactor,Black,common,{1}{B},Creature — Undead,2,1,"When this creature comes into play, each player may Extinguish a card from their own Pit. Each player who does not loses 1 Aura.",Every traveler pays the ferryman.,OME057,118
 Omega,Hollow Seat Jackal,Black,common,{B},Creature — Canine,1,2,,The seat remembers its guest.,OME244,119
 Omega,Mirebound Toll,Black,common,{1}{B},Mantra,,,"Each player loses 1 Aura for each creature card in their Pit, up to 3 Aura per player.",The dead keep an account of the living.,OME069,120
@@ -162,13 +162,13 @@ Omega,Cindercourt Witness,Red,common,{1}{R},Creature — Human,2,2,,The witness 
 Omega,Cinderhall Finch,Red,common,{R},Creature — Avian,1,1,"Airborne.
 When this creature confronts, the defending player may lose 1 Aura. If they do not, this creature gets +1/+0 until end of Round.",,OME306,147
 Omega,Cinderhall Hound,Red,common,{R},Creature — Canine,2,1,"When this creature confronts, the defending player may Gain 1 Aura. If they do, this creature gets +1/+0 until end of Round.",The hound accepts an offered step.,OME247,148
-Omega,Cinderhall Lookout,Red,common,{R},Creature — Human,1,1,,,OME272,149
+Omega,Cinderhall Lookout,Red,common,{R},Creature — Human,2,1,,,OME272,149
 Omega,Cinderhall Sparrow,Red,common,{R},Creature — Avian,1,1,"Airborne.
 When this creature confronts, the defending player may put the top card of their deck into their Pit. If they do not, this creature gets +1/+0 until end of Round.",,OME336,150
 Omega,Cinder's Due,Red,common,{1}{R},Mudra,,,Target creature cannot be regenerated this Round. This Mudra deals 2 damage to it.,Ash remembers no second life.,OME014,151
 Omega,Cinderwall Kestrel,Red,common,{1}{R},Creature — Avian,1,2,"Airborne.
 This creature gets +1/+0 while confronting if the defending player controls more Artifacts than you.",Its wing catches the heat of a crowded forge.,OME173,152
-Omega,Cinderwing Scout,Red,common,{2}{R},Creature — Avian,2,1,"Airborne.
+Omega,Cinderwing Scout,Red,common,{2}{R},Creature — Avian,2,2,"Airborne.
 Can confront and Turn on the Round it comes into play.",The message flies faster than smoke.,OME032,153
 Omega,Coalwing Protester,Red,common,{2}{R},Creature — Avian,2,2,Airborne.,The second movement raises a cry.,OME080,154
 Omega,Copperbriar Monitor,Red,common,{1}{R},Creature — Reptile,2,2,"When this creature comes into play, if an opponent controls an Artifact, this creature deals 1 damage to target creature controlled by an opponent who controls an Artifact.",The lizard follows the clatter of gears.,OME140,155
@@ -180,9 +180,9 @@ Omega,Court of the Returning Flame,Red,uncommon,{2}{R},Seal,,,Opponents cannot g
 Omega,Embercourt Rejoinder,Red,common,{R},Mudra,,,"This Mudra deals 1 damage to target creature. If that creature's controller has manifested two or more Techniques this Round, it deals 3 damage to that creature instead.",The second word feeds the fire.,OME189,160
 Omega,Embercourt Verdict,Red,common,{1}{R},Mudra,,,This Mudra deals 2 damage to target creature with an activated ability.,The lever marks the hand that pulls it.,OME112,161
 Omega,Ember's Witness,Red,common,{R},Mudra,,,This Mudra deals 2 damage to target creature that was given an Aura Stack this Round.,The mark glows before it cools.,OME085,162
-Omega,Injunction of the Furnace,Red,common,{1}{R},Mudra,,,"Target Artifact's controller may sacrifice it. If they do not, this Mudra deals 1 damage to that player.",The furnace offers a choice before it burns.,OME228,163
+Omega,Injunction of the Furnace,Red,common,{1}{R},Mudra,,,"Eliminate target Artifact. If it is eliminated this way, this Mudra deals 1 damage to its last controller.",The furnace offers a choice before it burns.,OME228,163
 Omega,Kilnwall Raptor,Red,common,{3}{R},Creature — Avian,3,3,Airborne.,Its wings are the color of fired clay.,OME107,164
-Omega,Petition of the Red Gate,Red,common,{1}{R},Mudra,,,"Target creature's controller may Turn a different Straightened creature they control. If they do not, this Mudra deals 1 damage to the target creature.",,OME274,165
+Omega,Petition of the Red Gate,Red,common,{1}{R},Mudra,,,"This Mudra deals 2 damage to target creature. If its controller controls a Straightened creature other than it, this Mudra deals 3 damage instead.",,OME274,165
 Omega,Scorched Relic,Red,common,{R},Mudra,,,Eliminate target Artifact with Energy cost 2 or less.,Even little fire breaks little idols.,OME037,166
 Omega,Sootwing Arbiter,Red,common,{2}{R},Creature — Avian,2,2,"Airborne.
 This creature deals 1 additional damage whenever it deals fighting damage to a player who gained Aura this Round.",The wingbeat pursues the light it cannot keep.,OME058,167
@@ -192,7 +192,7 @@ Omega,Throne of Cinders,Red,rare,{2}{R}{R},Seal,,,Opponents cannot gain Aura.,No
 Omega,Trial by the Smaller Flame,Red,common,{1}{R},Mantra,,,"Choose target creature. If its controller controls more creatures than you, you may have this Mantra deal 1 damage to that player. This Mantra deals 2 damage to the chosen creature.",A larger army casts a longer shadow.,OME185,171
 Omega,Tribunal of the Ember Crown,Red,rare,{3}{R}{R},Seal,,,"When this Seal comes into play, each player may sacrifice a noncreature Artifact. This Seal deals 3 damage to each player who does not.",,OME310,172
 Omega,Writ of the Ember Shield,Red,common,{1}{R},Mudra,,,"Target creature's controller may remove an Aura Stack from a different creature they control. If they do not, this Mudra deals 1 damage to target creature.",,OME338,173
-Omega,Writ of the Warm Hearth,Red,common,{1}{R},Mudra,,,"Target creature's controller may have this Mudra deal 1 damage to them. If they do not choose that option, this Mudra deals 2 damage to that creature.",,OME308,174
+Omega,Writ of the Warm Hearth,Red,common,{1}{R},Mudra,,,This Mudra deals 3 damage to target creature. Its controller may Gain 1 Aura.,,OME308,174
 Omega,Atlas of Returning Names,Green,rare,{2}{G}{G},Seal,,,You may establish Landscapes from your Pit.,The earth remembers every road.,OME022,175
 Omega,Briar Court Attendant,Green,common,{1}{G},Creature — Flora,1,3,"When this creature comes into play, target player may put an Aura Stack on a creature they control if they control no Artifacts.",The court waters the field with no tools.,OME230,176
 Omega,Briarfen Armadillo,Green,common,{1}{G},Creature — Beast,2,3,,The shell remembers the weight of the blow.,OME174,177
@@ -215,7 +215,7 @@ Omega,Mosscourt Envoy,Green,common,{1}{G},Creature — Flora,1,3,"{U}, {TURN}: T
 Omega,Mosscourt Protector,Green,common,{2}{G},Creature — Flora,2,4,This creature can respond to Airborne creatures while an opponent controls a Special Landscape.,Its branches watch the border roads.,OME123,194
 Omega,Mossgate Compact,Green,uncommon,{2}{G},Seal,,,"At the beginning of your Maintenance Phase, if an opponent controls more Landscapes than you, you may put a Natural Landscape card from your hand into play Turned.",The gate opens toward the smaller field.,OME210,195
 Omega,Mosswall Titan,Green,common,{4}{G}{G},Creature — Giant,6,6,This creature can respond to Airborne creatures while an opponent controls more Landscapes than you.,The wall grows where the road ends.,OME150,196
-Omega,Open Canopy,Green,common,{1}{G},Mudra,,,Eliminate target creature with Airborne if its controller controls more creatures than you.,The crowded sky must make space.,OME086,197
+Omega,Open Canopy,Green,common,{G},Mudra,,,Eliminate target creature with Airborne if its controller controls more creatures than you.,The crowded sky must make space.,OME086,197
 Omega,Petition of the Living Root,Green,common,{1}{G},Mantra,,,Target player may move an Aura Stack from a creature they control onto another creature they control.,,OME313,198
 Omega,Petition of the Quiet Grove,Green,common,{1}{G},Mantra,,,"Target player may sacrifice an Artifact they control. If they do, that player may put an Aura Stack on a creature they control.",,OME342,199
 Omega,Reedcourt Hare,Green,common,{G},Creature — Beast,1,2,,The smaller field has shelter.,OME250,200
@@ -224,7 +224,7 @@ Omega,Reedhall Caretaker,Green,common,{1}{G},Creature — Flora,1,3,"When this c
 Omega,Renew the Soil,Green,common,{2}{G},Mantra,,,Target player shuffles their Pit into their deck.,What falls returns to seed.,OME017,203
 Omega,Right of Reclamation,Green,common,{G},Mantra,,,Target player may return a Natural Landscape card from their Pit to their hand if they control fewer Landscapes than each other player.,The smaller field is granted a seed.,OME231,204
 Omega,Road for the Dispossessed,Green,common,{1}{G},Mantra,,,Target player may return a Natural Landscape card from their Pit to their hand if they control fewer Landscapes than each other player. Gain 1 Aura if that player returned a card this way.,The lost road is worth a small thanks.,OME186,205
-Omega,Root Against the Current,Green,common,{1}{G},Mudra,,,"Target creature you control gets +2/+2 until end of Round if an opponent controls more Landscapes than you. Otherwise, it gets +1/+1 until end of Round.",A smaller field grows stubborn roots.,OME113,206
+Omega,Root Against the Current,Green,common,{1}{G},Mudra,,,"Target creature you control gets +3/+3 until end of Round if an opponent controls more Landscapes than you. Otherwise, it gets +2/+2 until end of Round.",A smaller field grows stubborn roots.,OME113,206
 Omega,Rootbound Guardian,Green,common,{2}{G},Creature — Beast,3,3,,The hill has grown a watchman.,OME033,207
 Omega,Rootcourt Scribe,Green,common,{1}{G},Creature — Human,2,2,"When this creature responds, the confronting creature's controller may show a Natural Landscape card from their hand. If they do, that player may look at the top card of their deck. Otherwise, you Gain 1 Aura.",,OME312,208
 Omega,Root of Resistance,Green,common,{1}{G},Creature — Flora,1,3,"Whenever an opponent eliminates a Landscape you control, put an Aura Stack on this creature.",A severed road feeds a deeper root.,OME071,209
@@ -263,7 +263,7 @@ Omega,Court of the Smaller Flame,Multicolor,common,{R}{G},Creature — Beast,2,2
 Omega,Covenant of the Equal Sky,Multicolor,rare,{2}{W}{U},Seal,,,Players may play only one Technique each Round.,The law weighs every voice equally.,OME018,241
 Omega,Covenant of the Last Grove,Multicolor,rare,{3}{G}{W},Seal,,,"At the beginning of your Maintenance Phase, if you control no creatures, create two 1/1 Green Flora creature tokens. Creatures you control with no Aura Stacks get +0/+1.",,OME350,242
 Omega,Covenant of the Unlit Hearth,Multicolor,rare,{2}{W}{B},Mantra,,,Each player may Extinguish a Binding card from their Pit. Each player who does Gains 2 Aura. Each player who does not may put a creature card with Energy cost 1 or less from their Pit into their hand.,Every hearth has a place for the forgotten.,OME234,243
-Omega,Crimson Injunction,Multicolor,uncommon,{1}{R}{W},Mudra,,,"This Mudra deals 3 damage to target confronting or responding creature. If that creature is equipped, Gain 2 Aura.",The law gives steel one chance to retreat.,OME215,244
+Omega,Crimson Injunction,Multicolor,uncommon,{R}{W},Mudra,,,"This Mudra deals 3 damage to target confronting or responding creature. If that creature is equipped, Gain 2 Aura.",The law gives steel one chance to retreat.,OME215,244
 Omega,Crown of the Narrow Gate,Multicolor,uncommon,{2}{W}{U},Seal,,,Each player cannot establish more than one additional Landscape each Round beyond their normal allowance.,Even the widest road must pass through a gate.,OME076,245
 Omega,Custodian of the Shared Grave,Multicolor,rare,{3}{W}{B},Creature — Spirit,3,5,Creature cards in all Pits cannot be returned to play. Players may still return them to their hands.,The same bell tolls at every grave.,OME153,246
 Omega,Dawnfire Counterclaim,Multicolor,uncommon,{1}{R}{W},Mudra,,,"Choose target confronting creature. Its controller may pay {2}. If they do not, prevent all fighting damage that creature would deal to players this Round and this Mudra deals 2 damage to it.",A claim may be answered with coin or fire.,OME090,247
@@ -281,14 +281,14 @@ Omega,Glasscourt Bailiff,Multicolor,common,{U}{B},Creature — Human,2,1,"When t
 Omega,Glasscourt Informant,Multicolor,uncommon,{1}{U}{B},Creature — Human,2,2,"When this creature comes into play, target opponent shows their hand. Choose a non-Landscape card from it. That player puts that card into their Pit.",The court hears every extra page turn.,OME088,259
 Omega,Gloamcourt Arbiter,Multicolor,uncommon,{2}{B}{G},Creature — Human,3,3,"Whenever another creature you control is put into a Pit from play, put an Aura Stack on this creature.",The arbiter weighs the return against the living.,OME236,260
 Omega,Gloamfield Mediator,Multicolor,uncommon,{1}{B}{G},Creature — Human,2,3,"When this creature comes into play, you may sacrifice another creature. If you do, return target creature card with Energy cost 2 or less from your Pit to your hand.",The field remembers its gifts.,OME255,261
-Omega,Gravefire Tax,Multicolor,common,{B}{R},Mudra,,,"Target creature cannot be regenerated this Round. Its controller may sacrifice it. If they do not, this Mudra deals 2 damage to it.",The flame offers one final choice.,OME124,262
+Omega,Gravefire Tax,Multicolor,common,{B}{R},Mudra,,,Target creature cannot be regenerated this Round. This Mudra deals 3 damage to it.,The flame offers one final choice.,OME124,262
 Omega,Gravemoss Reprieve,Multicolor,uncommon,{1}{G}{B},Mudra,,,"Choose target creature card in any Pit. Its owner may pay 2 Aura. If they do, return that card to their hand. Otherwise, Extinguish it.",The soil offers one last bargain.,OME074,263
 Omega,Gravethorn Exchange,Multicolor,uncommon,{2}{B}{G},Mantra,,,Each player may sacrifice a nontoken creature. Each player who does may return a Natural Landscape card from their Pit to their hand and Gain 2 Aura.,The earth asks each traveler for a toll.,OME089,264
 Omega,Grovefire Arbiter,Multicolor,rare,{3}{R}{G},Creature — Beast,4,5,"When this creature comes into play, it deals damage to target creature an opponent controls equal to the number of Aura Stacks on that creature, up to 4.",The forest tests the strength of every new branch.,OME152,265
 Omega,Hall of Unbound Witnesses,Multicolor,rare,{3}{W}{U},Seal,,,"Players cannot manifest Binding cards if they control two or more Bindings. At the beginning of each player's Cleanup Phase, if they control more than two Bindings, they choose two and sacrifice the rest.","The hall hears every promise, but keeps none.",OME237,266
 Omega,Hollowroot Guardian,Multicolor,uncommon,{2}{G}{B},Creature — Spirit,3,3,"When this creature comes into play, you may remove an Aura Stack from target creature. If you do, put an Aura Stack on this creature.","What the grave loses, the roots retain.",OME051,267
 Omega,Hourglass Magistrate,Multicolor,rare,{2}{W}{U},Creature — Wizard,2,4,Each player cannot activate more than two abilities that are not Energy abilities each Round.,Justice has a finite number of words.,OME049,268
-Omega,Inquest of the Wildfire,Multicolor,uncommon,{1}{R}{G},Mudra,,,"Target confronting creature's controller may remove an Aura Stack from a creature they control. If they do not, this Mudra deals 2 damage to target creature responding to that confronting creature.",Which root should burn?,OME249,269
+Omega,Inquest of the Wildfire,Multicolor,uncommon,{1}{R}{G},Mudra,,,Target confronting creature you control gets +2/+2 until end of Round. It deals damage equal to its attack to target responding creature.,Which root should burn?,OME249,269
 Omega,Iron and Ivory Hearing,Multicolor,uncommon,{1}{R}{W},Mudra,,,"Choose target equipped creature. Its controller may sacrifice an Equipment attached to it. If they do, that creature gets +0/+2 until end of Round. Otherwise, this Mudra deals 3 damage to that creature.",The court accepts iron instead of blood.,OME192,270
 Omega,"Istrava, Voice of the Commons",Multicolor,rare,{2}{W}{B}{G},Legendary Creature — Spirit,3,5,Creatures with Aura Stacks cannot be sacrificed to pay costs unless their controller pays 1 Aura for each such creature.,The commons flourish when the largest house refuses its duty.,OME179,271
 Omega,Ivory Grove Petition,Multicolor,common,{G}{W},Mantra,,,"Target player may straighten a Turned creature they control with an Aura Stack. If they do, that player Gains 1 Aura.",,OME320,272
@@ -327,7 +327,7 @@ Omega,Solar Debtkeeper,Multicolor,uncommon,{1}{W}{B},Creature — Spirit,2,2,"Wh
 Omega,Sovereign of the Silent Court,Multicolor,mythic,{2}{W}{U}{B},Legendary Creature — Sovereign,3,5,"Whenever an opponent plays their second Technique each Round, cancel that Technique unless they sacrifice a non-Landscape permanent. If they sacrifice a permanent this way, you may lose 1 Aura. If you do, Pick a card.",Every freedom has its price. He determines it.,OME001,303
 Omega,Sunfall Pact,Multicolor,uncommon,{2}{B}{R},Mantra,,,"Choose one — target opponent sacrifices a creature; or this Mantra deals 3 damage to that opponent. During odd Rounds, you may choose both.",Night bargains in fire.,OME041,304
 Omega,Sunskein Advocate,Multicolor,common,{R}{W},Creature — Warrior,2,2,"When this creature responds, the confronting creature's controller may Turn a Straightened Artifact they control. If they do not, you Gain 1 Aura.",,OME284,305
-Omega,Terms of the Burning Tide,Multicolor,uncommon,{1}{U}{R},Mantra,,,Each player may put the top card of their deck into their Pit. Each player who does may have this Mantra deal 1 damage to a creature they choose. Each player who does not may Gain 1 Aura.,A spark or a shelter.,OME254,306
+Omega,Terms of the Burning Tide,Multicolor,uncommon,{1}{U}{R},Mantra,,,"Pick two cards, then put a card from your hand into your Pit. This Mantra deals 2 damage to target creature.",A spark or a shelter.,OME254,306
 Omega,The Measure of All Roads,Multicolor,rare,{2}{G}{U},Mantra,,,"Each player may put a Landscape card from their hand on the bottom of their deck. Each player who does looks at the top three cards of their deck. They may show a non-Landscape card from among them and put it into their hand, then put the rest on the bottom in any order. Each player who controls more Landscapes than each other player and did not put a card from their hand on the bottom this way Turns a Straightened Landscape they control, if able.",The longest road bears the greater obligation.,OME193,307
 Omega,"Theryn, Arbiter of the Wild Current",Multicolor,rare,{2}{G}{U}{R},Legendary Creature — Wizard,4,4,Players who established a Landscape from their Pit this Round cannot establish another Landscape that Round.,The river returns a flood to the hands that summoned it.,OME180,308
 Omega,The Verdigris Covenant,Multicolor,rare,{3}{W}{B}{G},Seal,,,"If a creature you control with an Aura Stack would be put into your Pit from play, you may sacrifice this Seal. If you do, return that creature to its owner's hand instead and Gain 2 Aura.",The fallen become the foundation of a living covenant.,OME066,309
@@ -347,7 +347,7 @@ Omega,Verdant Mirror Petition,Multicolor,uncommon,{1}{G}{U},Mudra,,,"Return targ
 Omega,Verdant Tribunal,Multicolor,uncommon,{2}{G}{W},Seal,,,"Whenever an opponent establishes their second Landscape each Round, put an Aura Stack on target creature you control.",The forest grows where ambition overreaches.,OME028,323
 Omega,Verdict of the Burning Grove,Multicolor,rare,{3}{R}{G},Mantra,,,Each player may sacrifice a creature with attack 3 or greater. Each player who does may put an Aura Stack on each of up to two creatures they control. Each player who does not loses 2 Aura.,,OME289,324
 Omega,Whitefire Injunction,Multicolor,uncommon,{1}{R}{W},Mudra,,,"Choose target confronting creature. Its controller may Turn another Straightened creature they control that is not confronting. If they do not, this Mudra deals 3 damage to the confronting creature.",The court demands either a witness or a wound.,OME075,325
-Omega,Writ of Molten Terms,Multicolor,uncommon,{1}{U}{R},Mudra,,,Turn target creature. This Mudra deals 2 damage to that creature.,The writ offers a way out before the fire.,OME235,326
+Omega,Writ of Molten Terms,Multicolor,uncommon,{U}{R},Mudra,,,Turn target creature. This Mudra deals 2 damage to that creature.,The writ offers a way out before the fire.,OME235,326
 Omega,Writ of Shared Currents,Multicolor,uncommon,{1}{G}{U},Mudra,,,"Target creature's controller may move an Aura Stack from it onto another creature they control. If they do not, return that creature to its owner's hand.",,OME282,327
 Omega,Writ of the Borrowed Blade,Multicolor,uncommon,{1}{R}{W},Seal,,,"{1}{R}, Sacrifice this Seal: Eliminate target Artifact. Gain 2 Aura.",The blade's arrival carries a small debt.,OME144,328
 Omega,Writ of the Unbroken Root,Multicolor,uncommon,{2}{G}{W},Seal,,,"Whenever a nontoken creature you control with an Aura Stack is put into a Pit from play, create a 1/1 White Spirit creature token.",A broken branch leaves a living promise.,OME091,329
