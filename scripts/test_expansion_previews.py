@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from streamlit.testing.v1 import AppTest
-from kessoku_site.aura_tcg import PREVIEW_SETS, RELEASED_SETS, load_cards, load_released_aura_cards
+from kessoku_site.aura_tcg import PREVIEW_SETS, RELEASED_SETS, load_cards, load_released_aura_cards, public_aura_text, card_category, CATEGORY_LABEL
 from kessoku_site.expansion_preview import RELEASE_UTC, countdown_parts
 from kessoku_site.myth_tcg import CIV_THEME, VISIBLE_CIVS, load_myth_cards
 
@@ -35,6 +35,20 @@ def test_catalogues():
     assert {card["civ"] for card in preview_myth} == set(CIV_THEME) - set(VISIBLE_CIVS)
     assert len(preview_myth) == 3240
     assert {card["id"] for card in released_myth}.isdisjoint(card["id"] for card in preview_myth)
+
+
+def test_aura_terminology():
+    assert public_aura_text("Whenever you manifest a Mantra, Pick a card.") == "Whenever you make a Wish, Pick a card."
+    assert public_aura_text("Cancel target Mudra.") == "Cancel target Interruption."
+    assert public_aura_text("As an additional cost to manifest this Mantra, sacrifice a creature.") == "As an additional cost to make this Wish, sacrifice a creature."
+    assert card_category("Interruption") == card_category("Mudra")
+    assert card_category("Wish") == card_category("Mantra")
+    assert CATEGORY_LABEL[card_category("Interruption")] == "Interruption"
+    assert CATEGORY_LABEL[card_category("Wish")] == "Wish"
+    df = load_cards()
+    assert not df["card_type"].str.contains(r"\b(?:Mudra|Mantra)\b", regex=True).any()
+    assert not df["rules_text"].str.contains(r"\b(?:Mudras?|Mantras?)\b", regex=True).any()
+    assert {"Interruption", "Wish"} <= set(df["base_type"])
 
 
 def test_countdown():
@@ -72,6 +86,7 @@ def test_preview_routes():
 
 if __name__ == "__main__":
     test_catalogues()
+    test_aura_terminology()
     test_countdown()
     test_preview_routes()
     print("Expansion preview checks passed.")
