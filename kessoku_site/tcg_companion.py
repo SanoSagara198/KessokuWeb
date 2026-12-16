@@ -137,9 +137,9 @@ class Game:
 def _aura_game() -> Game:
     import re
 
-    from kessoku_site.aura_tcg import load_cards
+    from kessoku_site.aura_tcg import load_released_aura_cards
 
-    df = load_cards()
+    df = load_released_aura_cards()
     cards: dict[str, Card] = {}
     for row in df.to_dict("records"):
         cid = str(row["id"])
@@ -155,7 +155,7 @@ def _aura_game() -> Game:
         art = next((AURA_STATIC / c for c in candidates if (AURA_STATIC / c).is_file()), None)
         cards[cid] = Card(cid, str(row["name"]), str(row.get("set") or ""), str(row.get("rarity") or "common"), art)
     return Game("aura_tcg", "AURA! TCG", "#F43F5E",
-                {"Alpha": "#F43F5E", "Beta": "#38BDF8", "Delta": "#A78BFA", "Chi": "#D7A663", "Psi": "#77C5C7", "Omega": "#C784A9", "Core": "#AEB7C2"}, cards)
+                {"Alpha": "#F43F5E", "Beta": "#38BDF8", "Delta": "#A78BFA", "Core": "#AEB7C2"}, cards)
 
 
 @st.cache_resource(show_spinner=False)
@@ -166,7 +166,7 @@ def _myth_game() -> Game:
     for c in load_myth_cards():
         art = MYTH_STATIC / "card-art" / c["art_file"] if c.get("art_file") else None
         cards[str(c["id"])] = Card(str(c["id"]), str(c.get("name") or c["id"]), str(c.get("civ") or ""), str(c.get("cat") or ""), art)
-    groups = {civ: theme["accent"] for civ, theme in CIV_THEME.items()}
+    groups = {civ: theme["accent"] for civ, theme in CIV_THEME.items() if any(card.group == civ for card in cards.values())}
     return Game("myth_tcg", "MYTHS & LEGENDS TCG", "#F59E0B", groups, cards)
 
 

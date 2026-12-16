@@ -387,8 +387,9 @@ def _load_myth_cards_cached(stamp: tuple[int, int]) -> list[dict[str, Any]]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def load_myth_cards() -> list[dict[str, Any]]:
-    return [c for c in _load_myth_cards_cached(_file_stamp(ROOT / "cards.json")) if c.get("civ") in VISIBLE_CIVS]
+def load_myth_cards(preview: bool = False) -> list[dict[str, Any]]:
+    cards = _load_myth_cards_cached(_file_stamp(ROOT / "cards.json"))
+    return [c for c in cards if c.get("civ") in CIV_THEME and (c.get("civ") not in VISIBLE_CIVS if preview else c.get("civ") in VISIBLE_CIVS)]
 
 
 @cache_art
@@ -721,35 +722,38 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
             details.append(f'<p>📜 Historical Source: {esc(card["lore"])}</p>')
         _html('<div class="myth-details">' + ''.join(details) + '</div>')
 
-        st.divider()
-        deck = st.session_state.setdefault("myth_deck", {})
-        cur_qty = deck.get(card["id"], 0)
-        total = sum(deck.values())
-        b1, b2 = st.columns(2, gap="small")
-        with b1:
-            if st.button(f"+ ADD TO 20-CARD DECK ({cur_qty}/{MAX_COPIES})", key=f"dlg_add_{card['id']}", width="stretch"):
-                if cur_qty < MAX_COPIES and total < DECK_SIZE:
-                    deck[card["id"]] = cur_qty + 1
+        if civ in VISIBLE_CIVS:
+            st.divider()
+            deck = st.session_state.setdefault("myth_deck", {})
+            cur_qty = deck.get(card["id"], 0)
+            total = sum(deck.values())
+            b1, b2 = st.columns(2, gap="small")
+            with b1:
+                if st.button(f"+ ADD TO 20-CARD DECK ({cur_qty}/{MAX_COPIES})", key=f"dlg_add_{card['id']}", width="stretch"):
+                    if cur_qty < MAX_COPIES and total < DECK_SIZE:
+                        deck[card["id"]] = cur_qty + 1
+                        st.rerun()
+                    else:
+                        st.warning(f"Deck limit reached (max {MAX_COPIES} copies / {DECK_SIZE} total).")
+            with b2:
+                if cur_qty > 0 and st.button("− REMOVE FROM DECK", key=f"dlg_rem_{card['id']}", width="stretch"):
+                    if cur_qty <= 1:
+                        deck.pop(card["id"], None)
+                    else:
+                        deck[card["id"]] = cur_qty - 1
                     st.rerun()
-                else:
-                    st.warning(f"Deck limit reached (max {MAX_COPIES} copies / {DECK_SIZE} total).")
-        with b2:
-            if cur_qty > 0 and st.button("− REMOVE FROM DECK", key=f"dlg_rem_{card['id']}", width="stretch"):
-                if cur_qty <= 1:
-                    deck.pop(card["id"], None)
-                else:
-                    deck[card["id"]] = cur_qty - 1
-                st.rerun()
 
     if st.button("Show card" if art_only else "Show art", key="myth_art_toggle", disabled=not bool(art)):
         st.session_state[f"myth_inspector_art_{card['id']}"] = not art_only
         st.rerun(scope="fragment")
 
 
-def render_myth_tcg_viewer() -> None:
+def render_myth_tcg_viewer(preview: bool = False) -> None:
     """Interactive Card Previewer & 20-Card Deck Builder matching Roblox Studio CardRenderer."""
     st.markdown(MYTH_CSS, unsafe_allow_html=True)
-    cards = load_myth_cards()
+    scope = "preview_" if preview else ""
+    cards = load_myth_cards(preview=preview)
+    civ_options = tuple(civ for civ in (("Inca",) + tuple(c for c in CIV_THEME if c != "Inca") if preview else VISIBLE_CIVS) if any(card.get("civ") == civ for card in cards))
     if not cards:
         st.info("Myths & Legends TCG card catalog not loaded.")
         return
@@ -760,11 +764,9 @@ def render_myth_tcg_viewer() -> None:
         st.session_state.myth_hand = []
 
     id_map = {c["id"]: c for c in cards}
-    # Drop now-hidden cards from this browser session's temporary deck and reveals.
-    st.session_state.myth_deck = {cid: qty for cid, qty in st.session_state.myth_deck.items() if cid in id_map}
-    st.session_state.myth_hand = [cid for cid in st.session_state.myth_hand if cid in id_map]
-    if "myth_pack_ids" in st.session_state:
-        st.session_state.myth_pack_ids = [cid for cid in st.session_state.myth_pack_ids if cid in id_map]
+    if not preview:
+        st.session_state.myth_deck = {cid: qty for cid, qty in st.session_state.myth_deck.items() if cid in id_map}
+        st.session_state.myth_hand = [cid for cid in st.session_state.myth_hand if cid in id_map]
 
     # ==================== SECTION 1: BOOSTER PACK OPENING TRIAL ====================
     with section('myth_booster_pack_trial', '01 • BOOSTER PACK TRIAL', 'Open a 5-Card Civilization Booster', 'Pick an ancient empire and rip open a foil booster to preview live pulls with authentic Roblox card frames & artwork.'):
@@ -810,29 +812,35 @@ def render_myth_tcg_viewer() -> None:
                 """
             )
 
-            if "myth_pack_ids" not in st.session_state:
-                st.session_state.myth_pack_ids = []
-            if "myth_pack_nonce" not in st.session_state:
-                st.session_state.myth_pack_nonce = 0
+            if scope + "myth_pack_ids" not in st.session_state:
+                st.session_state[scope + "myth_pack_ids"] = []
+            if scope + "myth_pack_nonce" not in st.session_state:
+                st.session_state[scope + "myth_pack_nonce"] = 0
 
-            pack_civs = [civ for civ in VISIBLE_CIVS if any(card.get("civ") == civ for card in cards)]
-            if st.session_state.get("ml_pack_civ") not in pack_civs:
-                st.session_state.ml_pack_civ = pack_civs[0]
+            pack_civs = list(civ_options)
+            if st.session_state.get(scope + "ml_pack_civ") not in pack_civs:
+                st.session_state[scope + "ml_pack_civ"] = pack_civs[0]
 
             mp1, mp2, mp3 = st.columns([1.3, 1.0, 1.0], gap="medium")
             with mp1:
-                pack_civ = st.segmented_control(
-                    "Choose Civilization Booster",
-                    pack_civs,
-                    key="ml_pack_civ",
-                ) or pack_civs[0]
+                if preview:
+                    pack_civ = st.selectbox("Choose Civilization Booster", pack_civs, key=scope + "ml_pack_civ")
+                else:
+                    pack_civ = st.segmented_control(
+                        "Choose Civilization Booster",
+                        pack_civs,
+                        key=scope + "ml_pack_civ",
+                    ) or pack_civs[0]
+            if st.session_state.get(scope + "myth_revealed_civ") != pack_civ:
+                st.session_state[scope + "myth_pack_ids"] = []
+                st.session_state[scope + "myth_revealed_civ"] = pack_civ
             with mp2:
                 st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-                rip_myth = st.button(f"✨ OPEN {pack_civ.upper()} BOOSTER (5 CARDS)", key="ml_rip_btn", width="stretch")
+                rip_myth = st.button(f"✨ OPEN {pack_civ.upper()} BOOSTER (5 CARDS)", key=scope + "ml_rip_btn", width="stretch")
             with mp3:
                 st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-                if st.session_state.myth_pack_ids and st.button("➕ ADD PULLED CARDS TO DECK", key="ml_add_pack_btn", width="stretch"):
-                    for cid in st.session_state.myth_pack_ids:
+                if not preview and st.session_state[scope + "myth_pack_ids"] and st.button("➕ ADD PULLED CARDS TO DECK", key=scope + "ml_add_pack_btn", width="stretch"):
+                    for cid in st.session_state[scope + "myth_pack_ids"]:
                         cur = st.session_state.myth_deck.get(cid, 0)
                         if cur < MAX_COPIES and sum(st.session_state.myth_deck.values()) < DECK_SIZE:
                             st.session_state.myth_deck[cid] = cur + 1
@@ -842,7 +850,7 @@ def render_myth_tcg_viewer() -> None:
             pack_uri = get_civ_pack_uri(pack_civ)
             civ_accent = CIV_COLORS.get(pack_civ, "#F59E0B")
 
-            if rip_myth or st.session_state.pop("myth_open_requested", False):
+            if rip_myth or (not preview and st.session_state.pop("myth_open_requested", False)):
                 pool = [c for c in cards if c.get("civ") == pack_civ]
                 hits = [c for c in pool if c.get("max") or c.get("hab") or (c.get("hp") or 0) >= 130]
                 normal = [c for c in pool if c not in hits]
@@ -854,11 +862,14 @@ def render_myth_tcg_viewer() -> None:
                 hit_candidates = [c for c in hits if c not in picks] or [c for c in pool if c not in picks]
                 if hit_candidates:
                     picks.append(random.choice(hit_candidates))
-                st.session_state.myth_pack_ids = [c["id"] for c in picks]
-                st.session_state.myth_pack_nonce += 1
+                st.session_state[scope + "myth_pack_ids"] = [c["id"] for c in picks]
+                st.session_state[scope + "myth_pack_nonce"] += 1
 
-            if not st.session_state.myth_pack_ids:
+            if not st.session_state[scope + "myth_pack_ids"]:
                 pack_img = f'<img src="{pack_uri}" class="ml-pack-img" alt="{pack_civ} Booster"/>' if pack_uri else ""
+                if preview and not pack_uri:
+                    from kessoku_site.expansion_preview import placeholder_pack
+                    pack_img = placeholder_pack(pack_civ, civ_accent, "MYTHS & LEGENDS")
                 _html(
                     f"""
                     <div class="ml-pack-stage">
@@ -867,14 +878,14 @@ def render_myth_tcg_viewer() -> None:
                         <div style="font-size:11px;font-weight:900;letter-spacing:.16em;color:{civ_accent};">CIVILIZACIONES &bull; SOBRE · 5 CARTAS</div>
                         <h3 style="margin:6px 0 8px;font-size:28px;font-weight:950;color:#F5F3EE;">Test-Open a {pack_civ} Booster Pack</h3>
                         <p style="margin:0;font-size:13.5px;color:#C8D0DC;line-height:1.55;">
-                          Rip open a 5-card <strong>{pack_civ}</strong> booster featuring authentic card frames, custom mythology artwork, attack-type badges, and a guaranteed high-tier centerpiece in slot #5.
+                          Rip open a 5-card <strong>{pack_civ}</strong> booster featuring authentic card frames, available mythology artwork, attack-type badges, and a guaranteed high-tier centerpiece in slot #5.
                         </p>
                       </div>
                     </div>
                     """
                 )
             else:
-                nonce = st.session_state.myth_pack_nonce
+                nonce = st.session_state[scope + "myth_pack_nonce"]
                 mini_pack = f'<img src="{pack_uri}" style="width:86px;border-radius:10px;box-shadow:0 12px 26px rgba(0,0,0,.6);" alt="{pack_civ}"/>' if pack_uri else ""
                 _html(
                     f"""
@@ -894,7 +905,7 @@ def render_myth_tcg_viewer() -> None:
                     </div>
                     """
                 )
-                pulled = [id_map[cid] for cid in st.session_state.myth_pack_ids if cid in id_map]
+                pulled = [id_map[cid] for cid in st.session_state[scope + "myth_pack_ids"] if cid in id_map]
                 pcols = st.columns(min(5, len(pulled)), gap="small")
                 for idx, c in enumerate(pulled):
                     is_hit = (idx == len(pulled) - 1)
@@ -909,7 +920,7 @@ def render_myth_tcg_viewer() -> None:
                             f'</div>'
                         )
                         st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
-                        if st.button("🔍 INSPECT", key=f"ml_pk_in_{nonce}_{idx}_{c['id']}", width="stretch"):
+                        if st.button("🔍 INSPECT", key=f"{scope}ml_pk_in_{nonce}_{idx}_{c['id']}", width="stretch"):
                             _inspect_myth_dialog(c)
 
 
@@ -917,16 +928,16 @@ def render_myth_tcg_viewer() -> None:
     with section('myth_card_gallery', '02 • CARD GALLERY', f'Explore All {len(cards):,} Cards', 'Filter by civilization, category, attack type, or rarity — click INSPECT on any card for full attacks, matchups & lore.'):
         with st.container():
             _html(
-                """
+                f"""
                 <div class="ml-control-deck">
                   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                     <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F59E0B;">🏛️ CIVILIZACIONES CARD BROWSER &bull; HOVER FOR HOLO FOIL &bull; CLICK INSPECT FOR FULL DETAILS</span>
-                    <span style="font-size:11px;color:#9AA4B2;font-weight:700;">GRECIA &middot; ROMA &middot; PERSIA &middot; MESOPOTAMIA</span>
+                    <span style="font-size:11px;color:#9AA4B2;font-weight:700;">{" &middot; ".join(html.escape(civ.upper()) for civ in civ_options)}</span>
                   </div>
                 </div>
                 """
             )
-            q = st.text_input("Search Cards", placeholder="Leónidas, Hércules, Tritón, Escipión, Fuego...", key="ml_search")
+            q = st.text_input("Search Cards", placeholder="Leónidas, Hércules, Tritón, Escipión, Fuego...", key=scope + "ml_search")
             # Multi-select icon filters: any number on at once, none on = no filter.
             civ_counts = Counter(str(c.get("civ") or "") for c in cards)
             cat_counts = Counter(str(c.get("cat") or "") for c in cards)
@@ -938,9 +949,9 @@ def render_myth_tcg_viewer() -> None:
                     "Civilization",
                     [
                         {"id": cv, "title": cv, "image": filter_icon_url("myth", f"civ-{cv.lower()}"), "count": civ_counts.get(cv, 0)}
-                        for cv in VISIBLE_CIVS
+                        for cv in civ_options
                     ],
-                    key="ml_civ_icons",
+                    key=scope + "ml_civ_icons",
                     accent=accent_f,
                 )
             with f3:
@@ -952,7 +963,7 @@ def render_myth_tcg_viewer() -> None:
                         {"id": ct, "title": ct, "icon": cat_glyph.get(ct, "◆"), "color": CIV_COLORS.get(ct, "#7C2D12"), "count": cat_counts.get(ct, 0)}
                         for ct in all_cats
                     ],
-                    key="ml_cat_icons",
+                    key=scope + "ml_cat_icons",
                     accent=accent_f,
                 )
             all_secs = sorted(k for k in sec_counts if k)
@@ -968,7 +979,7 @@ def render_myth_tcg_viewer() -> None:
                     }
                     for sc in all_secs
                 ],
-                key="ml_sec_icons",
+                key=scope + "ml_sec_icons",
                 accent=accent_f,
                 size=44,
             )
@@ -984,15 +995,15 @@ def render_myth_tcg_viewer() -> None:
                     {"id": tier, "title": tier, "icon": glyph, "color": color, "count": rarity_counts[tier]}
                     for tier, glyph, color in [("Standard", "◆", "#94A3B8"), ("MAX", "★", accent_f)]
                 ],
-                key="ml_rarity_icons",
+                key=scope + "ml_rarity_icons",
                 accent=accent_f,
             )
 
             o1, o2 = st.columns(2, gap="small")
             with o1:
-                sort_by = st.selectbox("Sort By", ["ID", "HP (High → Low)", "Name (A–Z)"], key="ml_sort")
+                sort_by = st.selectbox("Sort By", ["ID", "HP (High → Low)", "Name (A–Z)"], key=scope + "ml_sort")
             with o2:
-                page_size = st.select_slider("Cards Per Page", options=[8, 12, 16, 24], value=12, key="ml_psize")
+                page_size = st.select_slider("Cards Per Page", options=[8, 12, 16, 24], value=12, key=scope + "ml_psize")
 
             filt = list(cards)
             if sel_civs:
@@ -1029,7 +1040,7 @@ def render_myth_tcg_viewer() -> None:
                 with p1:
                     st.caption(f"Showing {len(filt):,} cards · Click **INSPECT** on any card to open the full-size Card Inspector modal.")
                 with p2:
-                    page = st.pills("Choose a page", options=list(range(1, total_pages + 1)), default=1, key="ml_gallery_page") or 1
+                    page = st.pills("Choose a page", options=list(range(1, total_pages + 1)), default=1, key=scope + "ml_gallery_page") or 1
 
                 start = (page - 1) * page_size
                 chunk = filt[start : start + page_size]
@@ -1039,18 +1050,25 @@ def render_myth_tcg_viewer() -> None:
                     with cols[idx % 4]:
                         _html(_render_card_html(c, large=False, delay_s=(idx % 8) * 0.05))
                         st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
+                        if preview:
+                            if st.button("🔍 INSPECT", key=f"{scope}inspect_myth_{c['id']}", width="stretch"):
+                                _inspect_myth_dialog(c)
+                            continue
                         b1, b2 = st.columns([1.15, 0.85], gap="small")
                         with b1:
-                            if st.button("🔍 INSPECT", key=f"card_inspect_myth_{c['id']}", width="stretch"):
+                            if st.button("🔍 INSPECT", key=f"{scope}card_inspect_myth_{c['id']}", width="stretch"):
                                 _inspect_myth_dialog(c)
                         with b2:
                             qty = st.session_state.myth_deck.get(c["id"], 0)
                             lbl = f"＋ Add ({qty})" if qty else "＋ Add"
-                            if st.button(lbl, key=f"card_add_myth_{c['id']}", width="stretch"):
+                            if st.button(lbl, key=f"{scope}card_add_myth_{c['id']}", width="stretch"):
                                 if qty < MAX_COPIES and sum(st.session_state.myth_deck.values()) < DECK_SIZE:
                                     st.session_state.myth_deck[c["id"]] = qty + 1
                                     st.rerun()
 
+
+    if preview:
+        return
 
     # ==================== SECTION 3: 20-CARD DECK EDITOR ====================
     with section('myth_deck_editor', '03 • DECK EDITOR', f'20-Card Deck Builder ({sum(st.session_state.myth_deck.values())}/{DECK_SIZE})', 'Auto-build a civilization starter, fine-tune up to 2 copies per card, and test your 5-card opening hand.'):
