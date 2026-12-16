@@ -543,7 +543,31 @@ def safe_int(val: str) -> int:
 
 # Display names for internal category keys. Keys stay "Land" so filters, CSS and
 # deck logic keep working; players see the game's current term.
-CATEGORY_LABEL = {"Land": "Landscape"}
+CATEGORY_LABEL = {"Land": "Landscape", "Mudra": "Interruption", "Mantra": "Wish"}
+
+
+def public_aura_text(value: str) -> str:
+    """Display current AURA terminology while accepting legacy catalogue rows."""
+    text = str(value)
+    for old, new in (("Mudras", "Interruptions"), ("Mudra", "Interruption"),
+                     ("Mantras", "Wishes"), ("Mantra", "Wish")):
+        text = re.sub(r"\b" + old + r"\b", new, text)
+    for old, new in (
+        ("a Interruption", "an Interruption"),
+        ("manifest a Wish", "make a Wish"),
+        ("manifests a Wish", "makes a Wish"),
+        ("manifested a Wish", "made a Wish"),
+        ("manifesting this Wish", "making this Wish"),
+        ("manifest this Wish", "make this Wish"),
+        ("manifest target Wish card", "make target Wish card"),
+        ("manifest Wish cards", "make Wish cards"),
+        ("manifest Red Wish cards", "make Red Wish cards"),
+        ("Wish manifested", "Wish made"),
+        ("Whenever you play a Wish", "Whenever you make a Wish"),
+        ("Whenever an opponent plays a Wish", "Whenever an opponent makes a Wish"),
+    ):
+        text = text.replace(old, new)
+    return text
 
 
 def card_category(card_type: str) -> str:
@@ -552,9 +576,9 @@ def card_category(card_type: str) -> str:
         return "Land"
     if "Creature" in t or "Casting" in t:
         return "Creature"
-    if "Mudra" in t:
+    if "Mudra" in t or "Interruption" in t:
         return "Mudra"
-    if "Mantra" in t:
+    if "Mantra" in t or "Wish" in t:
         return "Mantra"
     if "Seal" in t:
         return "Seal"
@@ -618,6 +642,8 @@ def _load_cards(signature: tuple) -> pd.DataFrame:
     all_df["collector_label"] = [f"{prefixes.get(sn, sn)} #{int(n):03d}" if not basic else "" for sn, n, basic in zip(all_df["set"], all_df["set_number"], all_df["basic"])]
     all_df["energy_value"] = all_df["energy_cost"].map(energy_value)
     all_df["atk_num"] = all_df["power"].map(safe_int)
+    for column in ("card_type", "rules_text"):
+        all_df[column] = all_df[column].map(public_aura_text)
     all_df["base_type"] = all_df["card_type"].map(lambda t: str(t).split("—")[0].strip())
     all_df["category"] = all_df["card_type"].map(card_category)
     all_df["color_list"] = [
@@ -693,7 +719,7 @@ PRINTED_KEYWORDS = frozenset({
     "Any damage this deals to a creature sends it to the Pit",
     "Damage this deals also gains you that much Aura",
     "Must be responded to by two or more creatures",
-    "Can be played any time you could play a Mudra",
+    "Can be played any time you could play an Interruption",
     "Cannot be targeted by opponents' Techniques or abilities",
     "This creature cannot be targeted by opponents' Techniques or abilities",
     "This creature deals fighting damage in both fighting damage phases",
@@ -1001,7 +1027,7 @@ def auto_generate_deck(
     # Split ratios by archetype
     if archetype == "Aggro (Low Curve)":
         land_ratio, creature_ratio, max_mv = 0.35, 0.45, 4
-    elif archetype == "Control (Mudra / Mantra / Seal)":
+    elif archetype == "Control (Interruption / Wish / Seal)":
         land_ratio, creature_ratio, max_mv = 0.42, 0.22, 6
     elif archetype == "Midrange":
         land_ratio, creature_ratio, max_mv = 0.40, 0.38, 6
@@ -1023,7 +1049,7 @@ def auto_generate_deck(
     # Authentic multi-cost energy curve buckets (1-drop through 5+ drop)
     if archetype == "Aggro (Low Curve)":
         curve_weights = {1: 0.34, 2: 0.36, 3: 0.22, 4: 0.08}
-    elif archetype == "Control (Mudra / Mantra / Seal)":
+    elif archetype == "Control (Interruption / Wish / Seal)":
         curve_weights = {1: 0.14, 2: 0.28, 3: 0.26, 4: 0.18, 5: 0.14}
     elif archetype == "Midrange":
         curve_weights = {1: 0.14, 2: 0.26, 3: 0.26, 4: 0.20, 5: 0.14}
@@ -1760,7 +1786,7 @@ def render_aura_tcg(preview: bool = False) -> None:
             key=scope + "aura_f_colors_icons",
             accent=accent_f,
         )
-        type_glyph = {"Creature": "🐉", "Mudra": "🙏", "Mantra": "🕉️", "Seal": "📜", "Artifact": "⚱️", "Land": "⛰️"}
+        type_glyph = {"Creature": "🐉", "Mudra": "⚡", "Mantra": "✨", "Seal": "📜", "Artifact": "⚱️", "Land": "⛰️"}
         type_color = {"Creature": "#7C2D12", "Mudra": "#1E3A8A", "Mantra": "#4C1D95", "Seal": "#713F12", "Artifact": "#334155", "Land": "#14532D"}
         selected_types = icon_filter(
             "Card Types",
@@ -1903,7 +1929,7 @@ def render_aura_tcg(preview: bool = False) -> None:
                 with g2:
                     gen_archetype = st.selectbox(
                         "Archetype",
-                        ["Balanced", "Aggro (Low Curve)", "Midrange", "Control (Mudra / Mantra / Seal)"],
+                        ["Balanced", "Aggro (Low Curve)", "Midrange", "Control (Interruption / Wish / Seal)"],
                         key="gen_arch",
                     )
                 with g3:
@@ -1998,7 +2024,7 @@ def render_aura_tcg(preview: bool = False) -> None:
                     # Render chosen cards grouped cleanly by role in full Comic Edition gallery!
                     groups = [
                         ("⚔️ Creatures", deck_cards_df[deck_cards_df["category"] == "Creature"]),
-                        ("⚡ Manifestations, Seals & Artifacts (Mudra · Mantra · Seal · Artifact)", deck_cards_df[deck_cards_df["category"].isin(["Mudra", "Mantra", "Seal", "Artifact"])]),
+                        ("⚡ Manifestations, Seals & Artifacts (Interruption · Wish · Seal · Artifact)", deck_cards_df[deck_cards_df["category"].isin(["Mudra", "Mantra", "Seal", "Artifact"])]),
                         ("🌿 Landscapes", deck_cards_df[deck_cards_df["category"] == "Land"]),
                     ]
                     for grp_title, grp_df in groups:
