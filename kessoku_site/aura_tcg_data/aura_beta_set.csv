@@ -1,7 +1,6 @@
 set,name,color,rarity,energy_cost,card_type,power,toughness,rules_text,flavor_text,id,collector_number
-Beta,Aegis Panther,White,uncommon,{1}{W},Creature — Feline,1,1,"Deals fighting damage before other creatures.
-Whenever you gain Aura, this creature gets +1/+0 until end of Round.
-Extinguish this card from your Pit and pay {2}{W}: Put two Aura Stacks (+1/+1) on target creature you control. Play only during your Main phase.",The Aegis Panther strikes before the echo of the bell.,B013,1
+Beta,Aegis Panther,White,uncommon,{1}{W},Creature — Feline,2,1,"Deals fighting damage before other creatures.
+Extinguish this card from your Pit and pay {2}{W}: Put two Aura Stacks on target creature you control. Play only during your Main phase.",The Aegis Panther strikes before the echo of the bell.,B013,1
 Beta,Aegis Sigil,White,uncommon,{2}{W},Seal,,,"Once your Maintenance phase begins: if an opponent controls more Landscapes than you, Search your deck for a Landscape, put it into your hand, then shuffle.
 You may pay an extra {2} when playing this. If you do, put an Aura Stack on target creature you control.",Aegis Sigil was laid into the temple court long ago and has not asked to leave.,B053,2
 Beta,Aegis Ward,White,common,{1}{W},Seal — Binding,,,"Bind to target creature. Bound creature cannot confront or respond, and its controller gains 1 Aura during their Maintenance phase.
@@ -12,8 +11,7 @@ Beta,Bright Aegis,White,common,{W},Mudra,,,"Target creature you control gains ca
 {2}, Put this card from your hand into the Pit: Gain 3 Aura.",Bright Aegis warms the temple court for one more Round.,B039,5
 Beta,Bright Pact,White,uncommon,{1}{W},Seal,,,"When this Seal comes into play, Turn target creature an opponent controls.
 Whenever you gain Aura, target creature you control gets +0/+1 until end of Round.",A seal like Bright Pact outlasts the one who set it in the temple court.,B052,6
-Beta,Bright Reckoning,White,rare,{3}{W}{W},Mantra,,,"Eliminate all creatures. Gain 5 Aura.
-{2}, Put this card from your hand into the Pit: Gain 3 Aura.","After Bright Reckoning, the survivors in the Sunfield walls count each other twice.",B042,7
+Beta,Bright Reckoning,White,rare,{3}{W}{W},Mantra,,,Eliminate all creatures. Gain 1 Aura for each creature you controlled eliminated this way.,"After Bright Reckoning, the survivors in the Sunfield walls count each other twice.",B042,7
 Beta,Bright Respite,White,common,{2}{W},Mantra,,,"Put three Aura Stacks on target creature you control.
 You may pay an extra {2} when playing this. If you do, Gain 2 Aura.","After Bright Respite, even the Sunfield stairs breathes easier.",B045,8
 Beta,Bright Rite,White,rare,{3}{W}{W},Mantra,,,"Creatures you control get +2/+2 until end of Round. Gain 2 Aura.
@@ -27,8 +25,7 @@ Beta,Crowned Crane,White,uncommon,{W}{W},Creature — Avian,1,1,"Airborne (can o
 When this creature leaves play, straighten target Landscape you control.
 
 You may pay an extra {2} when playing this. If you do, it comes into play with an Aura Stack (+1/+1) on it.",The Crowned Crane crosses the Sunfield stairs without landing.,B016,13
-Beta,Crowned Pulse,White,rare,{1}{W}{W},Mudra,,,"Extinguish target creature an opponent controls with attack 3 or greater. Gain 3 Aura.
-{2}, Put this card from your hand into the Pit: Gain 3 Aura.",Crowned Pulse closes a chapter. It does not write the next one.,B035,14
+Beta,Crowned Pulse,White,rare,{1}{W}{W},Mudra,,,Extinguish target creature an opponent controls with attack 3 or greater. Its controller Gains 3 Aura.,Crowned Pulse closes a chapter. It does not write the next one.,B035,14
 Beta,Crowned Verdict,White,uncommon,{1}{W},Mudra,,,"Extinguish target creature with attack 2 or less. Gain 2 Aura.
 {2}, Put this card from your hand into the Pit: Gain 3 Aura.",Crowned Verdict: the shortest sentence in the temple court.,B031,15
 Beta,Crowned Vow,White,common,{2}{W},Seal — Binding,,,"Bind to target creature. Bound creature gets +0/+4 and gains Confronting does not cause this creature to Turn.
@@ -37,9 +34,7 @@ Beta,Dawn Dominion,White,rare,{2}{W}{W},Seal,,,"Whenever another creature comes 
 Extinguish this card from your Pit and pay {3}: put an Aura Stack on target creature you control. Play only during your Main phase.",A seal like Dawn Dominion outlasts the one who set it in the harbor lanterns.,B055,17
 Beta,Dawn Stag,White,common,{1}{W},Creature — Beast,2,2,,The Dawn Stag stands the watch and stays standing.,B005,18
 Beta,Gilded Eagle,White,uncommon,{3}{W},Creature — Avian,3,2,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
-Once your Maintenance phase begins: if you control 3 or more creatures, Gain 1 Aura.
-
-You may pay an extra {2} when playing this. If you do, it comes into play with an Aura Stack (+1/+1) on it.","It dives out of a pillar of light, and the sky bows around its shadow.",B008,19
+You may pay an extra {2} when playing this. If you do, it comes into play with two Aura Stacks.","It dives out of a pillar of light, and the sky bows around its shadow.",B008,19
 Beta,Gilded Roar,White,uncommon,{2}{W},Mudra,,,"Target creature you control gains cannot be targeted by opponents' Techniques or abilities until end of Round.
 You may pay an extra {1} when playing this. If you do, Look at the top 2 cards of your deck; put any on the bottom in any order.","Gilded Roar belongs to the bellwing tower, whether or not the bellwing tower agrees.",B037,20
 Beta,Gilded Rupture,White,common,{W},Mudra,,,"You may pay an extra {2} when manifesting this Mudra.
@@ -76,8 +71,7 @@ Whenever a creature comes into play under your control, Gain 1 Aura.
 Extinguish this card from your Pit and pay {3}: put an Aura Stack on target creature you control. Play only during your Main phase.",Oathbound Shroud was laid into the Sunfield stairs long ago and has not asked to leave.,B051,38
 Beta,Oathbound Yaguareté,White,common,{2}{W},Creature — Feline,3,2,Damage this deals also gains you that much Aura.,The Oathbound Yaguareté heals with every blow.,B006,39
 Beta,Pure Falcon,White,rare,{W}{W},Creature — Avian,1,1,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
-When this creature comes into play, another target creature you control gets +1/+1 until end of Round.
-{2}, Put this card from your hand into the Pit: Gain 3 Aura.",The Pure Falcon crosses the Sunfield stairs without landing.,B004,40
+When this creature comes into play, put an Aura Stack on another target creature you control.",The Pure Falcon crosses the Sunfield stairs without landing.,B004,40
 Beta,Pure Rupture,White,common,{2}{W},Mudra,,,Eliminate target Artifact or Seal. Gain 2 Aura.,The names it takes are never spoken in the harbor lanterns again.,B036,41
 Beta,Pure Scarab,White,uncommon,{W}{W},Creature — Insect,2,1,"Damage this deals also gains you that much Aura.
 You may pay an extra {2} when playing this. If you do, it comes into play with an Aura Stack (+1/+1) on it.","In the Sunfield stairs, the Pure Scarab heals with every blow.",B028,42
@@ -108,8 +102,8 @@ Beta,Aether Manta,Blue,uncommon,{1}{U},Creature — Aquatic,1,2,"This creature c
 When this creature comes into play, target creature gets -1/-1 until your next Round.",The Aether Manta walks through any gate that has a price.,B080,57
 Beta,Aether Rebuke,Blue,common,{2}{U},Mantra,,,"Look at the top four cards of your deck. Put a Manifestation from among them into your hand and the rest on the bottom.
 Extinguish this card from your Pit and pay {3}: Pick a card. Play only during your Main phase.",The names it takes are never spoken in the mist lake again.,B098,58
-Beta,Arcane Tideweaver,Blue,uncommon,{2}{U},Creature — Wizard,1,3,"Cannot be targeted by opponents' Techniques or abilities.
-{2}, Put this card from your hand into the Pit: Pick a card.","In the snow cove, the Arcane Tideweaver is never where the spell lands.",B070,59
+Beta,Arcane Tideweaver,Blue,uncommon,{2}{U},Creature — Wizard,2,3,"Cannot be targeted by opponents' Techniques or abilities.
+{2}{U}: This creature gains Airborne until end of Round.","In the snow cove, the Arcane Tideweaver is never where the spell lands.",B070,59
 Beta,Astral Rupture,Blue,uncommon,{3}{U}{U},Mantra,,,"Pick four cards, then put three cards from your hand into the Pit.
 Extinguish this card from your Pit and pay {3}: Pick a card. Play only during your Main phase.",Astral Rupture closes a chapter. It does not write the next one.,B102,60
 Beta,Astral Wisp,Blue,common,{2}{U},Creature — Spirit,2,4,,"They say the Astral Wisp watches before it wades. In the mist lake, they are right.",B061,61
@@ -125,14 +119,11 @@ Whenever this creature deals fighting damage to a player, look at the top card o
 
 You may pay an extra {1}{U} when playing this. If you do, Pick a card when it comes into play.",A wave without a sea. A moon without a night.,B056,67
 Beta,Chrono Echo,Blue,common,{4}{U},Creature — Spirit,4,4,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,"Under a hood of blue light, the hour repeats itself.",B066,68
-Beta,Chrono Leviathan,Blue,rare,{1}{U}{U},Creature — Aquatic,1,3,"This creature cannot be responded to unless the responding player pays {1}.
-Whenever you manifest a Mudra, this creature gets +1/+0 until end of Round.
-
-You may pay an extra {1}{U} when playing this. If you do, Pick a card when it comes into play.",The Chrono Leviathan crosses the Tidepool shallows without landing.,B059,69
+Beta,Chrono Leviathan,Blue,rare,{1}{U}{U},Creature — Aquatic,2,3,"This creature cannot be responded to unless the responding player pays {1}.
+You may pay an extra {1}{U} when playing this. If you do, Pick two cards when it comes into play.",The Chrono Leviathan crosses the Tidepool shallows without landing.,B059,69
 Beta,Chrono Mirage,Blue,common,{1}{U},Creature — Spirit,1,2,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 Extinguish this card from your Pit and pay {1}{U}: Return target creature to its owner's hand. Play only during your Main phase.",The Chrono Mirage rides the wind above the Tidepool shallows.,B082,70
-Beta,Crystal Hush,Blue,uncommon,{1}{U},Mudra,,,"Return target Seal to its owner's hand. Pick a card.
-{2}, Put this card from your hand into the Pit: Pick a card.",Crystal Hush opens a page nobody had read in the mist lake.,B090,71
+Beta,Crystal Hush,Blue,uncommon,{1}{U},Mudra,,,Return target Seal or Artifact to its owner's hand. Pick a card.,Crystal Hush opens a page nobody had read in the mist lake.,B090,71
 Beta,Crystal Leviathan,Blue,common,{2}{U},Creature — Aquatic,1,5,,The Crystal Leviathan rides the wind above the snow cove.,B075,72
 Beta,Deep Omen,Blue,common,{1}{U},Mudra,,,"Cancel target Technique unless its controller pays {2}.
 During even Rounds, they must pay {4} instead.
@@ -142,15 +133,14 @@ You may pay an extra {2} when playing this. If you do, Pick a card.",Drifting Eb
 Beta,Echoing Decree,Blue,rare,{4}{U},Mantra,,,"Pick three cards.
 You may pay an extra {2} when playing this. If you do, Pick a card.",Echoing Decree is a door that the drowned stairs forgot to lock.,B099,75
 Beta,Echoing Leviathan,Blue,common,{2}{U},Creature — Aquatic,1,4,"When this creature comes into play, Turn target creature an opponent controls.",The Echoing Leviathan crosses the glasshouse without landing.,B062,76
-Beta,Echoing Tideweaver,Blue,uncommon,{3}{U},Creature — Wizard,3,2,"When this creature comes into play, target creature gets -2/-0 until your next Round.
-{2}, Put this card from your hand into the Pit: Pick a card.","He sings the tide and the tide answers, half a beat late.",B063,77
+Beta,Echoing Tideweaver,Blue,uncommon,{3}{U},Creature — Wizard,3,2,"When this creature comes into play, target creature gets -3/-0 until your next Round.","He sings the tide and the tide answers, half a beat late.",B063,77
 Beta,Echoing Vision,Blue,common,{2}{U},Mantra,,,"Return target creature card from your Pit to your hand. Pick a card.
 {2}, Put this card from your hand into the Pit: Pick a card.",Echoing Vision gives each of them one chance to rethink.,B101,78
 Beta,Frost Fox,Blue,rare,{2}{U},Creature — Canine,1,3,"Can be played any time you could manifest a Mudra.
 During even Rounds, this creature cannot be responded to unless the responding player pays {2}.
 {2}, Put this card from your hand into the Pit: Pick a card.","They say the Frost Fox passes where a toll is owed. In the mist lake, they are right.",B084,79
 Beta,Glass Coyote,Blue,uncommon,{3}{U}{U},Creature — Canine,3,4,"Whenever you manifest a Mudra, this creature gets +1/+0 until end of Round.
-{2}, Put this card from your hand into the Pit: Pick a card.","In the mist lake, the Glass Coyote walks through any gate that has a price.",B077,80
+Whenever this creature deals fighting damage to an opponent, you may Pick a card, then put a card from your hand into the Pit.","In the mist lake, the Glass Coyote walks through any gate that has a price.",B077,80
 Beta,Glass Decree,Blue,uncommon,{2}{U},Seal,,,"During even Rounds, Mudras cost {1} less for all players to play.
 You may pay an extra {1} when playing this. If you do, Look at the top 2 cards of your deck; put any on the bottom in any order.",Glass Decree was laid into the mist lake long ago and has not asked to leave.,B107,81
 Beta,Glass Edict,Blue,uncommon,{1}{U},Mudra,,,"Straighten target creature you control. Pick a card.
@@ -171,8 +161,7 @@ Beta,Lucid Verdict,Blue,common,{2}{U},Mudra,,,"Change the target of target Techn
 Extinguish this card from your Pit and pay {3}: Pick a card. Play only during your Main phase.",Lucid Verdict: the shortest sentence in the glasshouse.,B091,89
 Beta,Mirror Crab,Blue,common,{6}{U},Creature — Aquatic,6,8,"During even Rounds, this creature cannot be responded to unless the responding player pays {2}.","In the drowned stairs, the Mirror Crab passes where a toll is owed.",B067,90
 Beta,Mirror Mirage,Blue,uncommon,{1}{U},Creature — Spirit,1,1,"Can be played any time you could manifest a Mudra.
-{U}, {TURN}: Turn or straighten target creature.
-{2}, Put this card from your hand into the Pit: Pick a card.","In the glasshouse, the Mirror Mirage finds a page nobody had read.",B081,91
+{U}, {TURN}: Turn or straighten target creature.","In the glasshouse, the Mirror Mirage finds a page nobody had read.",B081,91
 Beta,Mirror Pact,Blue,common,{2}{U},Seal — Binding,,,"Bind to target creature. Bound creature gets +0/+3 and gains cannot be targeted by opponents' Techniques or abilities.
 You may pay an extra {2} when playing this. If you do, Pick a card.","The mirror shows a moon and a pool, and asks for nothing yet.",B108,92
 Beta,Mirror Recall,Blue,uncommon,{2}{U},Mudra,,,"You may pay an extra {2} when manifesting this Mudra.
@@ -182,8 +171,7 @@ Beta,Mist Drake,Blue,common,{5}{U},Creature — Reptile,4,6,Airborne (can only b
 Beta,Mist Scholar,Blue,common,{2}{U},Creature — Wizard,2,4,,The Mist Scholar watches before it wades.,B073,96
 Beta,Mist Tideweaver,Blue,uncommon,{1}{U}{U},Creature — Wizard,1,3,"Can be played any time you could manifest a Mudra.
 Whenever this creature deals fighting damage to a player, Pick a card.",The Mist Tideweaver brings back what the others forgot.,B071,97
-Beta,Ripple Hush,Blue,uncommon,{1}{U},Mudra,,,"Cancel target Technique unless its controller pays {2}.
-{2}, Put this card from your hand into the Pit: Pick a card.",Say Ripple Hush in the Tidepool shallows and the other chant simply stops.,B094,98
+Beta,Ripple Hush,Blue,uncommon,{1}{U},Mudra,,,Cancel target Technique unless its controller pays {2}.,Say Ripple Hush in the Tidepool shallows and the other chant simply stops.,B094,98
 Beta,Ripple Serpent,Blue,common,{4}{U},Creature — Reptile,3,5,This creature cannot be responded to unless the responding player pays {1}.,The Ripple Serpent passes where a toll is owed.,B076,99
 Beta,Skyward Presence,Blue,uncommon,{1}{U}{U},Seal — Binding,,,"Bind to target creature. Bound creature gets +1/+2 and gains Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 {2}, Put this card from your hand into the Pit: Pick a card.",Skyward Presence is a promise made in the drowned stairs that the body agrees to keep.,B105,100
@@ -208,17 +196,14 @@ Beta,Whispering Decree,Blue,rare,{2}{U},Seal,,,"{1}{U}, {TURN}: Pick a card, the
 Extinguish this card from your Pit and pay {3}: Pick a card. Play only during your Main phase.",A seal like Whispering Decree outlasts the one who set it in the drowned stairs.,B106,108
 Beta,Whispering Fox,Blue,uncommon,{U}{U},Creature — Canine,1,3,"This creature cannot be responded to unless the responding player pays {1}.
 When this creature comes into play, Pick a card, then put a card from your hand into the Pit.","In the drowned stairs, the Whispering Fox passes where a toll is owed.",B083,109
-Beta,Whispering Reckoning,Blue,rare,{3}{U}{U},Mantra,,,"Return all Turned creatures to their owners' hands. Straighten up to two Landscapes you control.
-{2}, Put this card from your hand into the Pit: Pick a card.","Nothing is lost to Whispering Reckoning, only misplaced.",B097,110
+Beta,Whispering Reckoning,Blue,rare,{3}{U}{U},Mantra,,,"Return all Turned creatures to their owners' hands. Pick a card for each creature an opponent controlled returned this way, up to three.","Nothing is lost to Whispering Reckoning, only misplaced.",B097,110
 Beta,Ash Caracal,Black,uncommon,{B},Creature — Feline,1,1,"Deals fighting damage before other creatures.
 When this creature is put into the Pit from play, target creature gets -2/-2 until end of Round.",The Ash Caracal is done before the thought is finished.,B136,111
 Beta,Ash Collapse,Black,rare,{2}{B}{B},Mantra,,,"Return target creature card with Energy cost 3 or less from your Pit to play Turned.
 {3}, Extinguish this card from your Pit: Pick a card. Activate this ability only from your Pit during your Main Phase.",Ash Collapse: the shortest sentence in the mill pond.,B153,112
 Beta,Ash Raven,Black,common,{4}{B},Creature — Avian,4,4,Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).,"A moon, a branch, and a raven that has seen every ending.",B121,113
-Beta,Ash Wave,Black,rare,{1}{B}{B},Mudra,,,"Eliminate target nonblack creature. Pick a card and lose 3 Aura.
-{2}, Put this card from your hand into the Pit: Pick a card.",Ash Wave closes a chapter. It does not write the next one.,B145,114
-Beta,Bleak Leech,Black,uncommon,{3}{B},Mantra,,,"Target player puts the top 8 cards of their deck into the Pit.
-{2}, Put this card from your hand into the Pit: Pick a card.",Ask Bleak Leech one question and it hands back three.,B156,115
+Beta,Ash Wave,Black,rare,{1}{B}{B},Mudra,,,Eliminate target nonblack creature. Pick a card and lose 2 Aura.,Ash Wave closes a chapter. It does not write the next one.,B145,114
+Beta,Bleak Leech,Black,uncommon,{3}{B},Mantra,,,Target opponent puts the top six cards of their deck into their Pit. Pick a card if at least two creature cards were put into their Pit this way.,Ask Bleak Leech one question and it hands back three.,B156,115
 Beta,Bleak Rupture,Black,common,{1}{B},Mudra,,,"Target creature gets -2/-2 until your next Round. Target opponent loses 1 Aura.
 You may pay an extra {1} when playing this. If you do, Look at the top 2 cards of your deck; put any on the bottom in any order.",The names it takes are never spoken in the Gloomfen again.,B147,116
 Beta,Bleak Summons,Black,common,{2}{B},Mantra,,,"Search your deck for a creature card, put it into your hand, then shuffle. You lose 2 Aura.
@@ -229,7 +214,7 @@ You may pay an extra {1}{B} when playing this. If you do, target opponent puts a
 Beta,Blight Banner,Black,common,{2}{B},Seal — Binding,,,"Bind to target creature. Bound creature gets +2/+0 and gains Must be responded to by two or more creatures.
 Extinguish this card from your Pit and pay {3}: Pick a card. Play only during your Main phase.",Wear Blight Banner and the mill pond will make room.,B165,119
 Beta,Cindered Caracal,Black,uncommon,{B}{B},Creature — Feline,2,1,"Deals fighting damage before other creatures.
-Once your Maintenance phase begins: each opponent loses 1 Aura.","In the marsh tower, the Cindered Caracal is done before the thought is finished.",B126,120
+Whenever this creature deals fighting damage to an opponent, that player puts a card from their hand into their Pit.","In the marsh tower, the Cindered Caracal is done before the thought is finished.",B126,120
 Beta,Cindered Locust,Black,common,{6}{B},Creature — Insect,7,6,,"Where it lands, the leaves forget they were ever green.",B134,121
 Beta,Cindered Snare,Black,common,{3}{B},Mantra,,,"Eliminate target creature. Target opponent loses 2 Aura.
 You may pay an extra {1} when playing this. If you do, Look at the top 2 cards of your deck; put any on the bottom in any order.",The names it takes are never spoken in the mill pond again.,B158,122
@@ -252,8 +237,7 @@ Bind to target creature. Bound creature gets -2/-2 and cannot be regenerated. If
 Beta,Fading Decree,Black,rare,{2}{B}{B},Mantra,,,"All creatures get -2/-2 until end of Round.
 You may pay an extra {2} when playing this. If you do, Pick a card.","When Fading Decree is spoken, the mill pond holds its breath.",B155,132
 Beta,Fading Panther,Black,uncommon,{3}{B},Creature — Feline,3,2,"Any damage this deals to a creature sends it to the Pit.
-Whenever this creature deals fighting damage to a player, that player loses 1 additional Aura.
-{2}, Put this card from your hand into the Pit: Pick a card and lose 1 Aura.","They say the Fading Panther needs only one touch. In the fen graves, they are right.",B129,133
+Whenever this creature eliminates a creature by damage, Gain 2 Aura.","They say the Fading Panther needs only one touch. In the fen graves, they are right.",B129,133
 Beta,Fading Viper,Black,rare,{3}{B},Creature — Reptile,3,2,"Must be responded to by two or more creatures.
 Whenever another creature is put into the Pit from play, Gain 1 Aura.
 
@@ -340,7 +324,7 @@ Beta,Crackling Cinderwisp,Red,common,{5}{R},Creature — Spirit,6,4,Airborne (ca
 Beta,Crackling Flare,Red,common,{2}{R},Mantra,,,"This Mantra deals 4 damage to target player. You lose 2 Aura.
 {2}, Put this card from your hand into the Pit: Pick a card.",Crackling Flare lands where the Cinderpeak ridge is thinnest.,B211,177
 Beta,Crackling Puma,Red,common,{2}{R},Creature — Feline,3,2,Extra fighting damage beyond a responder's defense hits the responding player.,The Crackling Puma leaves the wall behind and keeps going.,B172,178
-Beta,Crackling Strike,Red,uncommon,{3}{R},Mantra,,,This Mantra deals 5 damage to target creature or 3 damage to target player.,Crackling Strike lands where the storm ledge is thinnest.,B206,179
+Beta,Crackling Strike,Red,uncommon,{3}{R},Mantra,,,This Mantra deals 4 damage to target creature or player.,Crackling Strike lands where the storm ledge is thinnest.,B206,179
 Beta,Crimson Boar,Red,uncommon,{2}{R},Creature — Beast,3,1,"Extra fighting damage beyond a responder's defense hits the responding player.
 Whenever another creature comes into play under your control, this creature gets +1/+0 until end of Round.
 {2}, Put this card from your hand into the Pit: Pick a card.",The Crimson Boar leaves the wall behind and keeps going.,B192,180
@@ -372,13 +356,13 @@ When this creature is put into the Pit from play, it deals 1 damage to target cr
 You may pay an extra {1}{R} when playing this. If you do, it deals 2 damage to target creature when it comes into play.","In the storm ledge, the Ignited Hornet can only be met by a pair.",B180,195
 Beta,Ignited Wyvern,Red,common,{1}{R},Creature — Reptile,2,1,"Deals fighting damage before other creatures.
 {R}, {TURN}: This creature deals 1 damage to target creature or player.",The Ignited Wyvern strikes before the echo of the bell.,B191,196
-Beta,Magma Ascent,Red,rare,{4}{R}{R},Mantra,,,This Mantra deals 6 damage to target creature or 6 damage to target player.,Magma Ascent lands where the Cinderpeak ridge is thinnest.,B213,197
+Beta,Magma Ascent,Red,rare,{4}{R}{R},Mantra,,,This Mantra deals 6 damage to target creature and 4 damage to that creature's controller.,Magma Ascent lands where the Cinderpeak ridge is thinnest.,B213,197
 Beta,Magma Spark,Red,uncommon,{5}{R},Creature — Spirit,5,4,"Extra fighting damage beyond a responder's defense hits the responding player.
 When this creature confronts, target creature gets -2/-0 until end of Round.
 You may pay an extra {1}{R} when playing this. If you do, it deals 2 damage to target creature when it comes into play.","In the lava flow, the Magma Spark does not go around.",B188,198
 Beta,Molten Lance,Red,common,{3}{R},Mudra,,,Choose one — This Mudra deals 4 damage to target creature. That creature cannot respond this Round; or this Mudra deals 3 damage to target player.,"the Cinderpeak ridge does not warn twice, and Molten Lance is the second time.",B201,199
 Beta,Molten Pyromancer,Red,common,{1}{R},Creature — Wizard,3,1,,The Molten Pyromancer leaves the wall behind and keeps going.,B190,200
-Beta,Pyre Flare,Red,uncommon,{4}{R},Mantra,,,This Mantra deals 6 damage to target creature or 3 damage to target player.,"the forge stair does not warn twice, and Pyre Flare is the second time.",B212,201
+Beta,Pyre Flare,Red,uncommon,{4}{R},Mantra,,,This Mantra deals 3 damage to each creature an opponent controls.,"the forge stair does not warn twice, and Pyre Flare is the second time.",B212,201
 Beta,Pyre Reckoning,Red,common,{R},Mudra,,,Target creature gets +4/+0 until end of Round.,Pyre Reckoning does not choose. the storm ledge remembers the quiet after it.,B205,202
 Beta,Pyre Sear,Red,uncommon,{1}{R},Mudra,,,"Target creature you control gets +3/+0 until end of Round, then deals damage equal to its attack to target creature an opponent controls.
 {2}, Put this card from your hand into the Pit: Pick a card.",Pyre Sear opens a page nobody had read in the storm ledge.,B196,203
@@ -404,15 +388,15 @@ Beta,Spark Hawk,Red,uncommon,{R}{R},Creature — Avian,2,1,"Airborne (can only b
 {1}{R}, {TURN}: This creature deals 1 damage to target creature or player.
 Extinguish this card from your Pit and pay {1}{R}: Deal 2 damage to target player. Play only during your Main phase.",The Spark Hawk crosses the Cinderpeak ridge without landing.,B193,213
 Beta,Spark Lynx,Red,common,{4}{R},Creature — Feline,5,4,,"In the forge stair, the Spark Lynx can only be met by a pair.",B176,214
-Beta,Spark Sigil,Red,rare,{2}{R},Seal,,,"Whenever you play a Manifestation, deal 1 damage to each opponent.
-{2}, Put this card from your hand into the Pit: Pick a card.",Spark Sigil was laid into the lava flow long ago and has not asked to leave.,B215,215
+Beta,Spark Sigil,Red,rare,{2}{R},Seal,,,"Whenever you manifest a Mudra, this Seal deals 1 damage to target opponent.
+{2}, Sacrifice this Seal: This Seal deals 3 damage to target creature or player.",Spark Sigil was laid into the lava flow long ago and has not asked to leave.,B215,215
 Beta,Spark Strike,Red,common,{3}{R},Mantra,,,"Eliminate target Special Landscape. Its controller takes 1 damage.
 {2}, Put this card from your hand into the Pit: Pick a card.","the storm ledge does not warn twice, and Spark Strike is the second time.",B207,216
 Beta,Storm Dingo,Red,rare,{2}{R},Creature — Canine,3,2,"Extra fighting damage beyond a responder's defense hits the responding player.
 When this creature comes into play, it deals 2 damage to target creature.
 Extinguish this card from your Pit and pay {1}{R}: Deal 2 damage to target player. Play only during your Main phase.",The Storm Dingo leaves the wall behind and keeps going.,B184,217
 Beta,Storm Field,Red,rare,{2}{R}{R},Seal,,,"Creatures you control get +1/+0.
-Whenever you manifest a Mudra, this Seal deals 1 damage to each opponent.","No one in the ash slope remembers who cut Storm Field, only that it holds.",B217,218
+Whenever two or more creatures you control confront together, this Seal deals 2 damage to the defending player.","No one in the ash slope remembers who cut Storm Field, only that it holds.",B217,218
 Beta,Storm Firebird,Red,rare,{R}{R},Creature — Avian,2,1,"Airborne (can only be responded to by Airborne creatures or creatures that can respond to Airborne creatures).
 When this creature comes into play, it deals 1 damage to target opponent.
 Extinguish this card from your Pit and pay {1}{R}: Deal 2 damage to target player. Play only during your Main phase.",The Storm Firebird rides the wind above the storm ledge.,B181,219
@@ -523,8 +507,7 @@ Beta,Verdant Oath,Green,rare,{2}{G}{G},Seal,,,"Whenever another creature comes i
 Extinguish this card from your Pit and pay {3}: Pick a card. Play only during your Main phase.",A seal like Verdant Oath outlasts the one who set it in the fern hollow.,B271,270
 Beta,Vine Grizzly,Green,common,{4}{G}{G},Creature — Beast,5,7,Extra fighting damage beyond a responder's defense hits the responding player.,"In the root gate, the Vine Grizzly is there before the horn is blown.",B244,271
 Beta,Vine Treant,Green,uncommon,{4}{G},Creature — Flora,4,3,"Can respond to Airborne creatures.
-{2}{G}: This creature gets +2/+2 until end of Round. Play this ability only once each Round.
-{2}, Put this card from your hand into the Pit: Pick a card.",The Vine Treant crosses the Wildgrove without landing.,B229,272
+{2}{G}: This creature gets +2/+2 until end of Round.",The Vine Treant crosses the Wildgrove without landing.,B229,272
 Beta,Wild Omen,Green,common,{1}{G},Mudra,,,"You may pay an extra {2} when manifesting this Mudra.
 Straighten up to two target Landscapes you control. Gain 2 Aura. If you paid the extra {2}, Pick a card.",Ask Wild Omen one question and it hands back three.,B250,273
 Beta,Wild Snuff,Green,common,{1}{G},Mudra,,,"Prevent all fighting damage creatures you do not control would deal this Round. Gain 1 Aura.
