@@ -1,6 +1,6 @@
 {
   "source_repository": "SanoSagara198/AuraMTG",
-  "source_commit": "ee235a08d171b3e3f6fae5caaf5059bd9dc534b9",
+  "source_commit": "17c316251ee8497386c35fa48217dce587d419e6",
   "numbered_cards": 2100,
   "natural_landscape_variants": 65,
   "total": 2165,
@@ -22,6 +22,14 @@
     "remaining_caps": 6,
     "latest_wave_semantic_changes": 105,
     "additional_formatting_records_wave2": 4,
+    "design_only": true
+  },
+  "strategic_role_review": {
+    "launch_common_creatures_revised": 133,
+    "vanilla_added": 29,
+    "keyword_only_revisions": 68,
+    "single_ability_revisions": 36,
+    "remaining_multi_paragraph_commons": 30,
     "design_only": true
   }
 }
