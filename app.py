@@ -12,6 +12,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from kessoku_site.aura_tcg import get_aura_stats, render_aura_tcg
+from kessoku_site.expansion_preview import render_preview_teaser, render_preview_page
 from kessoku_site.auth import (
     get_roblox_auth_url,
     handle_oauth_flow,
@@ -141,6 +142,7 @@ ACCOUNT_MENU_CSS = """
 def _open_companion(route: str) -> None:
     """Go to a game's Companion without a page reload, which would drop the sign-in."""
     st.query_params["view"] = route
+    st.query_params.pop("preview", None)
     st.session_state["_jump_companion"] = True
     st.session_state[ACCOUNT_MENU_KEY] = False
 
@@ -331,6 +333,7 @@ def route_from_query() -> str:
 
 def set_route(route: str) -> None:
     st.query_params["view"] = route
+    st.query_params.pop("preview", None)
     st.session_state["_nav_sync_target"] = route
     st.rerun()
 
@@ -1062,11 +1065,11 @@ def _choose_page_art(view: str, candidates: list[str]) -> str:
 # ==================== PAGE: AURA! TCG ====================
 
 def aura_tcg_page() -> None:
-    from kessoku_site.aura_tcg import card_art, inject_aura_styles, load_cards, render_card_html
+    from kessoku_site.aura_tcg import card_art, inject_aura_styles, load_released_aura_cards, render_card_html
 
     inject_aura_styles()
     stats = get_aura_stats()
-    df_aura = load_cards()
+    df_aura = load_released_aura_cards()
     aura_static = ROOT / "kessoku_site" / "aura_tcg_data" / "static"
     def has_aura_art(row):
         card_id = str(row["id"])
@@ -1269,6 +1272,8 @@ def aura_tcg_page() -> None:
     with section('your_first_duel', "LEARN TO PLAY", "Your First Duel", "Six short lessons, from winning a duel to reading a fight."):
         render_learn_to_play("aura", "#F43F5E", _aura_example)
 
+    render_preview_teaser('aura')
+
     with section('three_collectible_sets', "EXPANSION BOOSTERS", "Three Collectible Sets", "Each expansion brings distinct color identities, mechanics, and full-art collectibles."):
         ap1, ap2, ap3 = st.columns(3, gap="medium")
         aura_packs = [
@@ -1426,6 +1431,8 @@ def myth_tcg_page() -> None:
         ]
     )
 
+    render_preview_teaser("myths")
+
     # Civilization boosters
     civ_blurbs = [
         ("Grecia", "Mythic deities, naval titans, and philosophical supports shaped by Olympus."),
@@ -1536,9 +1543,10 @@ inject_seo_head(page_seo)
 _render_topbar(current_view)
 _render_breadcrumbs(current_view, page_seo.breadcrumb_label)
 previous_view = st.session_state.get("_scroll_route")
-st.session_state["_scroll_route"] = current_view
+scroll_route = (current_view, st.query_params.get("preview"))
+st.session_state["_scroll_route"] = scroll_route
 jump_companion = st.session_state.pop("_jump_companion", False)
-if previous_view is not None and previous_view != current_view and not jump_companion:
+if previous_view is not None and previous_view != scroll_route and not jump_companion:
     # Change the HTML on every transition so Streamlit executes the script again.
     st.session_state["_scroll_reset_sequence"] = st.session_state.get("_scroll_reset_sequence", 0) + 1
     scroll_reset_sequence = st.session_state["_scroll_reset_sequence"]
@@ -1573,9 +1581,15 @@ else:
     elif view == "Heist City":
         heist_city_page()
     elif view == "Aura TCG":
-        aura_tcg_page()
+        if st.query_params.get("preview") == "aura":
+            render_preview_page("aura")
+        else:
+            aura_tcg_page()
     elif view == "Myths & Legends":
-        myth_tcg_page()
+        if st.query_params.get("preview") == "myths":
+            render_preview_page("myths")
+        else:
+            myth_tcg_page()
     else:
         home_page()
 

@@ -23,6 +23,9 @@ ROOT = Path(__file__).parent / 'aura_tcg_data'
 # Streamlit Cloud can keep a running server with static serving disabled after a deploy.
 # Use the versioned public repository assets so the hosted and local views agree.
 ASSET_BASE = "https://raw.githubusercontent.com/SanoSagara198/aura-tcg-viewer/9e8ca434c22fed899acc0385468d15639e8a91bb/static/"
+RELEASED_SETS = ("Alpha", "Beta", "Delta", "Core")
+PREVIEW_SETS = ("Chi", "Psi", "Omega")
+
 CSV_FILES = [
     ("Alpha", "A", ROOT / "aura_alpha_set.csv"),
     ("Beta", "B", ROOT / "aura_beta_set.csv"),
@@ -761,8 +764,13 @@ def card_art(row: pd.Series) -> str:
     return ""
 
 
-def get_aura_stats() -> dict[str, int]:
+def load_released_aura_cards() -> pd.DataFrame:
     df = load_cards()
+    return df[df["set"].isin(RELEASED_SETS)].copy()
+
+
+def get_aura_stats() -> dict[str, int]:
+    df = load_released_aura_cards()
     sets = df["set"].value_counts().to_dict() if not df.empty else {}
     return {
         "total": int(len(df)),
@@ -1404,13 +1412,16 @@ def inspect_card_dialog(card_id: str) -> None:
 
 
 
-def render_aura_tcg() -> None:
+def render_aura_tcg(preview: bool = False) -> None:
     # ==================== INIT STATE & LOAD DATA ====================
     inject_aura_styles()
-    df = load_cards()
+    scope = "preview_" if preview else ""
+    set_options = PREVIEW_SETS if preview else RELEASED_SETS
+    df = load_cards() if preview else load_released_aura_cards()
+    df = df[df["set"].isin(set_options)].copy()
     id_map = {row["id"]: row for _, row in df.iterrows()}
 
-    st.caption("All six sets use the updated card catalogue. Web packs and decks are simulations; revised card behaviors are not yet certified for live Roblox matches.")
+    st.caption("Upcoming cards are work in progress; artwork and balance may change. Preview packs are simulations only." if preview else "Web packs and decks are simulations; revised card behaviors are not yet certified for live Roblox matches.")
 
     if "deck_name" not in st.session_state:
         st.session_state.deck_name = "My Aura Deck"
@@ -1419,8 +1430,12 @@ def render_aura_tcg() -> None:
     if "test_hand" not in st.session_state:
         st.session_state.test_hand = []
 
+    if not preview:
+        st.session_state.deck_cards = {cid: qty for cid, qty in st.session_state.deck_cards.items() if cid in id_map}
+        st.session_state.test_hand = [cid for cid in st.session_state.test_hand if cid in id_map]
+
     # ==================== SECTION 1: BOOSTER PACK OPENING TRIAL ====================
-    with section('aura_booster_pack_trial', '01 • BOOSTER PACK TRIAL', 'Open a 7-Card Aura! Booster Pack', 'Choose any of the six expansions and simulate opening a pack — 4 Commons, 2 Uncommons, and 1 Guaranteed Rare Foil.'):
+    with section('aura_booster_pack_trial', '01 • BOOSTER PACK TRIAL', 'Open a 7-Card Aura! Booster Pack', 'Choose an expansion and simulate opening a pack — 4 Commons, 2 Uncommons, and 1 Guaranteed Rare Foil.'):
         with st.container():
             st.html(
                 """<style>
@@ -1469,26 +1484,29 @@ def render_aura_tcg() -> None:
                 </style>"""
             )
 
-            if "aura_pack_cards" not in st.session_state:
-                st.session_state.aura_pack_cards = []
-            if "aura_pack_nonce" not in st.session_state:
-                st.session_state.aura_pack_nonce = 0
+            if scope + "aura_pack_cards" not in st.session_state:
+                st.session_state[scope + "aura_pack_cards"] = []
+            if scope + "aura_pack_nonce" not in st.session_state:
+                st.session_state[scope + "aura_pack_nonce"] = 0
 
             pk_c1, pk_c2, pk_c3 = st.columns([1.2, 1.0, 1.0], gap="medium")
             with pk_c1:
                 pack_set = st.selectbox(
                     "Choose Booster Set",
-                    ["Alpha", "Beta", "Delta", "Chi", "Psi", "Omega"],
+                    [name for name in set_options if name != "Core"],
                     index=0,
-                    key="aura_pack_set",
-                ) or "Alpha"
+                    key=scope + "aura_pack_set",
+                ) or set_options[0]
+            if st.session_state.get(scope + "aura_revealed_set") != pack_set:
+                st.session_state[scope + "aura_pack_cards"] = []
+                st.session_state[scope + "aura_revealed_set"] = pack_set
             with pk_c2:
                 st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-                rip_pack = st.button(f"⚡ RIP {pack_set.upper()} BOOSTER PACK (7 CARDS)", key="aura_rip_pack_btn", width="stretch")
+                rip_pack = st.button(f"⚡ RIP {pack_set.upper()} BOOSTER PACK (7 CARDS)", key=scope + "aura_rip_pack_btn", width="stretch")
             with pk_c3:
                 st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-                if st.session_state.aura_pack_cards and st.button("➕ ADD ALL 7 PULLED CARDS TO DECK", key="aura_add_all_pack", width="stretch"):
-                    for cid in st.session_state.aura_pack_cards:
+                if not preview and st.session_state[scope + "aura_pack_cards"] and st.button("➕ ADD ALL 7 PULLED CARDS TO DECK", key=scope + "aura_add_all_pack", width="stretch"):
+                    for cid in st.session_state[scope + "aura_pack_cards"]:
                         cur = st.session_state.deck_cards.get(cid, 0)
                         if cur < MAX_COPIES and sum(st.session_state.deck_cards.values()) < MAX_DECK:
                             st.session_state.deck_cards[cid] = cur + 1
@@ -1498,7 +1516,11 @@ def render_aura_tcg() -> None:
             pack_img_uri = local_art_data(f"packs/pack_{pack_set.lower()}.png")
             pack_img_tag = f'<img src="{pack_img_uri}" class="aura-pack-foil" alt="{pack_set} Booster Pack"/>' if pack_img_uri else ""
 
-            if rip_pack or st.session_state.pop("aura_open_requested", False):
+            if preview and not pack_img_uri:
+                from kessoku_site.expansion_preview import placeholder_pack
+                pack_img_tag = placeholder_pack(pack_set, "#F43F5E", "AURA!")
+
+            if rip_pack or (not preview and st.session_state.pop("aura_open_requested", False)):
                 set_df = df[(df["set"] == pack_set) & (~df["basic"])]
                 commons = set_df[set_df["rarity"].str.lower() == "common"]["id"].tolist()
                 uncommons = set_df[set_df["rarity"].str.lower() == "uncommon"]["id"].tolist()
@@ -1512,10 +1534,10 @@ def render_aura_tcg() -> None:
                     pulls.append(random.choice(rares))
                 elif len(set_df) > 0:
                     pulls.append(random.choice(set_df["id"].tolist()))
-                st.session_state.aura_pack_cards = pulls
-                st.session_state.aura_pack_nonce += 1
+                st.session_state[scope + "aura_pack_cards"] = pulls
+                st.session_state[scope + "aura_pack_nonce"] += 1
 
-            if not st.session_state.aura_pack_cards:
+            if not st.session_state[scope + "aura_pack_cards"]:
                 st.html(
                     f"""<div class="aura-pack-stage">
                       {pack_img_tag}
@@ -1529,7 +1551,7 @@ def render_aura_tcg() -> None:
                     </div>"""
                 )
             else:
-                nonce = st.session_state.aura_pack_nonce
+                nonce = st.session_state[scope + "aura_pack_nonce"]
                 mini_pack_tag = f'<img src="{pack_img_uri}" style="width:92px;border-radius:10px;box-shadow:0 12px 26px rgba(0,0,0,.6);" alt="{pack_set} Pack"/>' if pack_img_uri else ""
                 st.html(
                     f"""<div class="aura-pack-stage" style="padding:14px 20px;">
@@ -1540,18 +1562,18 @@ def render_aura_tcg() -> None:
                       </div>
                     </div>"""
                 )
-                pulled_rows = [id_map[cid] for cid in st.session_state.aura_pack_cards if cid in id_map]
+                pulled_rows = [id_map[cid] for cid in st.session_state[scope + "aura_pack_cards"] if cid in id_map]
                 row1 = st.columns(4, gap="medium")
                 for idx, r in enumerate(pulled_rows[:4]):
                     with row1[idx]:
                         uid = f"pk_{nonce}_{idx}_{r['id']}"
-                        card_markup = render_card_html(r, False, uid, in_deck_qty=st.session_state.deck_cards.get(r["id"], 0), show_inspect=False)
+                        card_markup = render_card_html(r, False, uid, in_deck_qty=0 if preview else st.session_state.deck_cards.get(r["id"], 0), show_inspect=False)
                         st.html(
                             f'<div class="aura-pull-slot" style="--delay:{idx * 0.12:.2f}s;">'
                             f'<div style="text-align:center;"><span class="aura-pull-tag" style="background:rgba(148,163,184,.2);color:#E2E8F0;">COMMON #{idx+1}</span></div>'
                             f'{card_markup}</div>'
                         )
-                        if st.button(f"🔍 Inspect · {r['name'][:16]}", key=f"pk_insp_{nonce}_{idx}", width="stretch"):
+                        if st.button(f"🔍 Inspect · {r['name'][:16]}", key=f"{scope}pk_insp_{nonce}_{idx}", width="stretch"):
                             inspect_card_dialog(r["id"])
 
                 if len(pulled_rows) > 4:
@@ -1565,13 +1587,13 @@ def render_aura_tcg() -> None:
                         badge_lbl = f"★ GUARANTEED {str(r['rarity']).upper()} ★" if is_rare else f"UNCOMMON #{j+1}"
                         with row2[j]:
                             uid = f"pk_{nonce}_{idx}_{r['id']}"
-                            card_markup = render_card_html(r, False, uid, in_deck_qty=st.session_state.deck_cards.get(r["id"], 0), show_inspect=False)
+                            card_markup = render_card_html(r, False, uid, in_deck_qty=0 if preview else st.session_state.deck_cards.get(r["id"], 0), show_inspect=False)
                             st.html(
                                 f'<div class="aura-pull-slot{rar_cls}" style="--delay:{idx * 0.14:.2f}s;">'
                                 f'<div style="text-align:center;"><span class="aura-pull-tag" style="{badge_style}">{badge_lbl}</span></div>'
                                 f'{card_markup}</div>'
                             )
-                            if st.button(f"🔍 Inspect · {r['name'][:18]}", key=f"pk_insp_{nonce}_{idx}", width="stretch"):
+                            if st.button(f"🔍 Inspect · {r['name'][:18]}", key=f"{scope}pk_insp_{nonce}_{idx}", width="stretch"):
                                 inspect_card_dialog(r["id"])
 
 
@@ -1600,7 +1622,7 @@ def render_aura_tcg() -> None:
                     cid = str(row["id"])
                     is_basic = bool(row["basic"])
                     cap = MAX_DECK if is_basic else MAX_COPIES
-                    qty = st.session_state.deck_cards.get(cid, 0)
+                    qty = 0 if preview else st.session_state.deck_cards.get(cid, 0)
                     with cols[col_idx]:
                         st.html(
                             render_card_html(
@@ -1613,14 +1635,18 @@ def render_aura_tcg() -> None:
                                 color_glow=True,
                             )
                         )
+                        if preview:
+                            if st.button("🔍 Inspect", key=f"{scope}inspect_{key_prefix}_{cid}_{row_start + col_idx}", width="stretch"):
+                                inspect_card_dialog(cid)
+                            continue
                         inspect_col, add_col = st.columns(2, gap="small")
                         with inspect_col:
-                            if st.button("🔍 Inspect", key=f"card_inspect_{key_prefix}_{cid}_{row_start + col_idx}", width="stretch"):
+                            if st.button("🔍 Inspect", key=f"{scope}card_inspect_{key_prefix}_{cid}_{row_start + col_idx}", width="stretch"):
                                 inspect_card_dialog(cid)
                         with add_col:
                             st.button(
                                 f"＋ Add ({qty})" if qty else "＋ Add",
-                                key=f"card_add_{key_prefix}_{cid}_{row_start + col_idx}",
+                                key=f"{scope}card_add_{key_prefix}_{cid}_{row_start + col_idx}",
                                 on_click=adjust_deck_card,
                                 args=(cid, 1),
                                 disabled=(qty >= cap),
@@ -1631,7 +1657,7 @@ def render_aura_tcg() -> None:
                             limit_txt = "∞" if is_basic else str(cap)
                             st.button(
                                 f"− Remove · {qty} / {limit_txt}",
-                                key=f"card_remove_{key_prefix}_{cid}_{row_start + col_idx}",
+                                key=f"{scope}card_remove_{key_prefix}_{cid}_{row_start + col_idx}",
                                 on_click=adjust_deck_card,
                                 args=(cid, -1),
                                 width="stretch",
@@ -1642,28 +1668,28 @@ def render_aura_tcg() -> None:
     with section('aura_card_gallery', '02 • CARD GALLERY', f'Browse All {len(df):,} Cards', 'Filter by set, Energy color, type, or rarity — click any card to flip or inspect enlarged artwork.'):
         # ==================== INLINE KESSOKU GLASS CONTROL DECK ====================
         st.html(
-            """<div class="aura-control-deck">
+            f"""<div class="aura-control-deck">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
                 <span style="font-size:11px;font-weight:900;letter-spacing:.15em;color:#F43F5E;">⚡ CARD BROWSER CONTROLS &bull; CLICK ANY CARD TO FLIP &bull; HOVER FOR HOLO FOIL</span>
-                <span style="font-size:11px;color:#9AA4B2;font-weight:700;">ALPHA &middot; BETA &middot; DELTA &middot; CHI &middot; PSI &middot; OMEGA &middot; CORE NATURAL LANDSCAPES</span>
+                <span style="font-size:11px;color:#9AA4B2;font-weight:700;">{" &middot; ".join(name.upper() for name in set_options)}</span>
               </div>
             </div>"""
         )
         color_options = ["White", "Blue", "Black", "Red", "Green", "Multicolor", "Artifact", "Land"]
         fc1, fc6, fc7, fc8 = st.columns([1.6, 1.25, 0.9, 0.7], gap="small")
         with fc1:
-            search = st.text_input("Search Cards", placeholder="Name, ID, collector number (CHI #001), type, rules...", key="aura_f_search")
+            search = st.text_input("Search Cards", placeholder="Name, ID, collector number, type, rules...", key=scope + "aura_f_search")
         with fc6:
             sort_choice = st.selectbox(
                 "Sort By",
                 ["Set Order (Sequential)", "Set Order (Color Mix)", "Energy: Low → High", "Energy: High → Low", "Name: A → Z", "ATK: High → Low"],
-                key="aura_f_sort",
+                key=scope + "aura_f_sort",
             )
         with fc7:
-            page_size = st.select_slider("Cards / Page", options=[16, 24, 48, 96], value=24, key="aura_f_psize")
+            page_size = st.select_slider("Cards / Page", options=[16, 24, 48, 96], value=24, key=scope + "aura_f_psize")
         with fc8:
             st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
-            flip_all = st.toggle("Card Backs", value=False, key="aura_f_flip")
+            flip_all = st.toggle("Card Backs", value=False, key=scope + "aura_f_flip")
 
         # Multi-select icon filters: any number on at once, none on = no filter.
         set_counts = df["set"].value_counts().to_dict()
@@ -1677,9 +1703,9 @@ def render_aura_tcg() -> None:
                 "Sets",
                 [
                     {"id": sn, "title": sn, "count": set_counts.get(sn, 0), **({"icon": sn[:3].upper(), "color": "#654A76"} if sn in {"Chi", "Psi", "Omega"} else {"image": filter_icon_url("aura", f"set-{sn.lower()}")})}
-                    for sn in ["Alpha", "Beta", "Delta", "Chi", "Psi", "Omega", "Core"]
+                    for sn in set_options
                 ],
-                key="aura_f_sets_icons",
+                key=scope + "aura_f_sets_icons",
                 accent=accent_f,
             )
         with fr2:
@@ -1689,7 +1715,7 @@ def render_aura_tcg() -> None:
                     {"id": r, "title": r.title(), "count": rarity_counts.get(r, 0), **({"icon": "M", "color": "#A65C32"} if r == "mythic" else {"image": filter_icon_url("aura", f"rarity-{r}")})}
                     for r in ["common", "uncommon", "rare", "mythic"]
                 ],
-                key="aura_f_rarities_icons",
+                key=scope + "aura_f_rarities_icons",
                 accent=accent_f,
             )
         selected_colors = icon_filter(
@@ -1698,7 +1724,7 @@ def render_aura_tcg() -> None:
                 {"id": c, "title": CATEGORY_LABEL.get(c, c), "image": filter_icon_url("aura", f"color-{c.lower()}"), "count": color_counts.get(c, 0)}
                 for c in color_options
             ],
-            key="aura_f_colors_icons",
+            key=scope + "aura_f_colors_icons",
             accent=accent_f,
         )
         type_glyph = {"Creature": "🐉", "Mudra": "🙏", "Mantra": "🕉️", "Seal": "📜", "Artifact": "⚱️", "Land": "⛰️"}
@@ -1709,7 +1735,7 @@ def render_aura_tcg() -> None:
                 {"id": t, "title": CATEGORY_LABEL.get(t, t), "icon": type_glyph[t], "color": type_color[t], "count": type_counts.get(t, 0)}
                 for t in ["Creature", "Mudra", "Mantra", "Seal", "Artifact", "Land"]
             ],
-            key="aura_f_types_icons",
+            key=scope + "aura_f_types_icons",
             accent=accent_f,
         )
 
@@ -1763,7 +1789,7 @@ def render_aura_tcg() -> None:
             "card_type", "power", "toughness", "rules_text", "flavor_text",
         ]
 
-        st.caption(f"Showing **{total_shown:,}** of **{len(df):,}** cards · Current Deck: **{deck_total}** cards")
+        st.caption(f"Showing **{total_shown:,}** of **{len(df):,}** cards" + ("" if preview else f" · Current Deck: **{deck_total}** cards"))
 
         with st.container():
             if total_shown == 0:
@@ -1789,7 +1815,7 @@ def render_aura_tcg() -> None:
                 total_pages = max(1, math.ceil(total_shown / page_size))
                 col_info, col_page = st.container(), st.container()
                 with col_page:
-                    page_num = st.pills("Choose a page", options=list(range(1, total_pages + 1)), default=1, key="aura_gallery_page") or 1
+                    page_num = st.pills("Choose a page", options=list(range(1, total_pages + 1)), default=1, key=scope + "aura_gallery_page") or 1
                 start = (page_num - 1) * page_size
                 end = min(start + page_size, total_shown)
                 with col_info:
@@ -1805,6 +1831,9 @@ def render_aura_tcg() -> None:
                     cols_per_row=4,
                     flip_cards=flip_all,
                 )
+
+    if preview:
+        return
 
     # ==================== SECTION 3: DECK EDITOR & ANALYTICS ====================
     with section('aura_deck_editor', '03 • DECK EDITOR', 'Deck Builder, Hand Simulator & Analytics', 'Construct 40–200 card decks, test 7-card opening hands, inspect curves, and export deck lists.'):

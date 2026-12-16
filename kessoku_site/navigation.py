@@ -146,6 +146,7 @@ def _key(surface: str, page: str) -> str:
 
 def _choose(page: str) -> None:
     st.query_params["view"] = page
+    st.query_params.pop("preview", None)
 
 
 def header_css(current: str, logo_uri: str) -> str:
