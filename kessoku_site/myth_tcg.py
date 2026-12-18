@@ -722,7 +722,6 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
         f'{frame_html}'
         f'<div class="cr-header">'
         f'<div class="cr-pill">{html.escape(str(card.get("category_label") or cat).upper())}</div>'
-        f'{evo_html}'
         f'<div class="cr-name-row">{phase_badge_html}<span class="cr-name">{name_esc}</span>{max_badge_html}</div>'
         f'{hp_html}'
         f'</div>'
