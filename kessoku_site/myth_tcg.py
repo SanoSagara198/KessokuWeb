@@ -265,6 +265,9 @@ MYTH_CSS = """
   font-size: 3.6cqw; font-weight: 950; font-style: italic; flex-shrink: 0;
 }
 .cr-max-badge > span { transform: skewX(18deg); }
+.cr-phase-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 0.5cqw; flex-shrink: 0;
+}
 .cr-phase-badge {
   background: var(--cr-pill-bg); color: #FFFFFF; border: 0.25cqw solid rgba(255,255,255,0.45);
   border-radius: 0.6cqw; padding: 0 1.8cqw; height: 8.5cqw;
@@ -272,11 +275,13 @@ MYTH_CSS = """
   display: flex; align-items: center; justify-content: center;
   font-size: 2.6cqw; font-weight: 800; flex-shrink: 0;
 }
+.cr-phase-badge.cr-phase-top { height: 4.5cqw; font-size: 2.2cqw; min-width: 14cqw; }
 .cr-phase-badge > span { transform: skewX(18deg); }
 .cr-phase-num {
-  background: #FFFFFF; color: #2A2118; border-radius: 0.4cqw;
-  padding: 0.15cqw 1.0cqw; margin-left: 0.8cqw; font-weight: 950;
-  display: inline-flex; align-items: center; justify-content: center;
+  background: #FFFFFF; color: #2A2118; border-radius: 0.5cqw;
+  height: 3.6cqw; min-width: 14cqw; font-weight: 950; font-size: 2.4cqw;
+  transform: skewX(-18deg); border: 0.2cqw solid rgba(0,0,0,0.25);
+  display: flex; align-items: center; justify-content: center;
 }
 .cr-phase-num > i { font-style: normal; transform: skewX(18deg); }
 .cr-hp-wrap {
@@ -678,7 +683,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
     phase_txt = STAGE_LABEL.get(card.get("stage"), "BÁSICO")
     _pm = re.match(r"^(.*?)\s+(\d+)$", phase_txt)
     if _pm:
-        phase_badge_html = f'<span class="cr-phase-badge"><span>{html.escape(_pm.group(1))}</span><span class="cr-phase-num"><i>{html.escape(_pm.group(2))}</i></span></span>' if is_creature else ""
+        phase_badge_html = f'<span class="cr-phase-wrap"><span class="cr-phase-badge cr-phase-top"><span>{html.escape(_pm.group(1))}</span></span><span class="cr-phase-num"><i>{html.escape(_pm.group(2))}</i></span></span>' if is_creature else ""
     else:
         phase_badge_html = f'<span class="cr-phase-badge"><span>{html.escape(phase_txt)}</span></span>' if is_creature else ""
     stars_html = "★" * int(card.get("rarity") or 1)
