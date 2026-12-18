@@ -512,8 +512,20 @@ def _static_url(kind: str, filename: str) -> str:
     return f"app/static/myths/{kind}/{filename}?v={version}" if version is not None else ""
 
 
+_ART_PREFIX_FALLBACK = {"GRE-": "GRC-", "ROM-": "C02-", "MES-": "C19-", "PER-": "C14-"}
+
+
 def _art_url(art_file: str) -> str:
-    return _static_url("art", f"{Path(art_file).stem}.jpg")
+    stem = Path(art_file).stem
+    url = _static_url("art", f"{stem}.jpg")
+    if url:
+        return url
+    for new_p, old_p in _ART_PREFIX_FALLBACK.items():
+        if stem.startswith(new_p):
+            url = _static_url("art", f"{old_p}{stem[len(new_p):]}.jpg")
+            if url:
+                return url
+    return ""
 
 
 def _myth_thumbnail(rel_path: str, max_size: int = 512) -> str:
