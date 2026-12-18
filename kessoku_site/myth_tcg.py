@@ -780,15 +780,17 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
     with right:
         esc = lambda value: html.escape(str(value))
         facs = ", ".join(card.get("fac") or [])
-        chips = [esc(card.get("stage") or card.get("cat") or "")]
+        lang = card.get("lang", "en")
+        stage_labels = {"Basico": "Basic", "Fase 1": "Stage 1", "Fase 2": "Stage 2"} if lang == "en" else {"Basico": "Básico", "Fase 1": "Fase 1", "Fase 2": "Fase 2"}
+        chips = [esc(stage_labels.get(card.get("stage"), card.get("category_label") or ""))] if card.get("cat") == "Criatura" else [esc(card.get("category_label") or "")]
         if card.get("hp"):
-            chips.append(f'HP: {int(card["hp"])} PS')
+            chips.append(f'{"HP" if lang == "en" else "PS"}: {int(card["hp"])}')
         if facs:
             chips.append(f'FACTION: {esc(facs)}')
         if card.get("evo"):
-            chips.append(f'EVOLVES FROM: {esc(card["evo"])}')
+            chips.append(f'{"EVOLVES FROM" if lang == "en" else "EVOLUCIONA DE"}: {esc(card["evo"])}')
         if card.get("pts"):
-            chips.append(f'KO POINTS: {int(card["pts"])}')
+            chips.append(f'{"KO POINTS" if lang == "en" else "PUNTOS POR DERROTA"}: {int(card["pts"])}')
         details = [f'<div class="myth-kicker">{esc(card.get("id", ""))} &bull; {esc(str(card.get("civ_label") or civ).upper())} &bull; {esc(str(card.get("category_label") or card.get("cat") or "").upper())}</div>', f'<h2>{esc(card.get("name") or "")}</h2><p>{esc(card.get("episode") or "")}</p>', '<div class="myth-chips">' + ''.join(f'<span class="k-chip">{chip}</span>' for chip in chips) + '</div>']
         hab = card.get("hab")
         if isinstance(hab, dict) and (hab.get("Nombre") or hab.get("Efecto")):
@@ -796,10 +798,10 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
         for attack in card.get("atks") or []:
             costs = ''.join(_energy_disc(cost) for cost in _cost_order(attack.get("cost")))
             atype = _energy_disc(attack.get("t")) if attack.get("t") else ""
-            damage = f'<strong>{int(attack["d"])} DMG</strong>' if isinstance(attack.get("d"), (int, float)) and attack["d"] > 0 else ""
+            damage = f'<strong>{int(attack["d"])} {"DMG" if lang == "en" else "DAÑO"}</strong>' if isinstance(attack.get("d"), (int, float)) and attack["d"] > 0 else ""
             details.append(f'<div class="myth-section"><div class="myth-attack-head">{costs} <strong>{esc(attack.get("n") or "Attack")}</strong> {atype} {damage}</div>{esc(attack.get("e") or "Direct strike.")}</div>')
         if card.get("eff") and card.get("cat") != "Criatura":
-            details.append(f'<div class="myth-section"><strong>Card Effect</strong><br>{esc(card["eff"])}</div>')
+            details.append(f'<div class="myth-section"><strong>{"Card Effect" if lang == "en" else "Efecto"}</strong><br>{esc(card["eff"])}</div>')
         if card.get("cat") in {"Criatura", "Fosil"} and not card.get("redesigned"):
             boxes = []
             for label, key in (("WEAK (+20)", "weak"), ("RESIST (−20)", "res"), ("IMMUNE", "imm")):
@@ -807,7 +809,7 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
                 boxes.append(f'<div class="myth-matchup"><div class="myth-matchup-label">{label}</div><div class="myth-icons">{icons}</div></div>')
             details.append('<div class="myth-matchups">' + ''.join(boxes) + '</div>')
         if card.get("lore"):
-            details.append(f'<p>📜 Historical Source: {esc(card["lore"])}</p>')
+            details.append(f'<p>📜 {"History" if lang == "en" else "Historia"}: {esc(card["lore"])}</p>')
         _html('<div class="myth-details">' + ''.join(details) + '</div>')
 
         if civ in VISIBLE_CIVS:
@@ -840,7 +842,8 @@ def render_myth_tcg_viewer(preview: bool = False) -> None:
     """Interactive Card Previewer & 20-Card Deck Builder matching Roblox Studio CardRenderer."""
     st.markdown(MYTH_CSS, unsafe_allow_html=True)
     scope = "preview_" if preview else ""
-    language = st.radio("Card language", ["English", "Español"], horizontal=True, key=scope + "myth_card_language")
+    language = (st.radio("Card language", ["English", "Español"], horizontal=True, key=scope + "myth_card_language")
+                if preview else st.session_state.get("myth_card_language", "English"))
     cards = load_myth_cards(preview=preview, language="es" if language == "Español" else "en")
     civ_options = tuple(civ for civ in (("Inca",) + tuple(c for c in CIV_THEME if c != "Inca") if preview else VISIBLE_CIVS) if any(card.get("civ") == civ for card in cards))
     if not cards:

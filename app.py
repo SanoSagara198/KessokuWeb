@@ -1337,7 +1337,8 @@ def myth_tcg_page() -> None:
     from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html, _myth_thumbnail, STATIC_DIR
     # getattr: Streamlit Cloud can rerun a new app.py against a not-yet-reloaded module.
     _art_url = getattr(_myth_mod, "_art_url", lambda _name: "")
-    cards = load_myth_cards()
+    language = st.radio("Card language", ["English", "Español"], horizontal=True, key="myth_card_language")
+    cards = load_myth_cards(language="es" if language == "Español" else "en")
     by_civ = {c: sum(1 for x in cards if x.get("civ") == c) for c in CIV_THEME}
     n_art = sum(1 for x in cards if x.get("art_file"))
     myth_candidates = [str(card["art_file"]) for card in cards
@@ -1345,7 +1346,7 @@ def myth_tcg_page() -> None:
     myth_art_file = _choose_page_art("Myths & Legends", myth_candidates)
     myth_background = (_art_url(myth_art_file) or _myth_thumbnail(f"card-art/{myth_art_file}", 1440)) if myth_art_file else ""
 
-    high_pool = [c for c in cards if str(c.get("rarity", "")).lower() in {"mythic", "legend", "legendary", "rare", "epic"} and c.get("art_file")]
+    high_pool = [c for c in cards if c.get("max")]
     if len(high_pool) < 5:
         high_pool = [c for c in cards if c.get("art_file")] or cards
     hero_cards = _rand.sample(high_pool, min(5, len(high_pool)))
@@ -1504,7 +1505,7 @@ def myth_tcg_page() -> None:
     with section('mythic_rare_highlights', "FEATURED HIGH-RARITY CARDS", "Mythic & Rare Highlights", "Four high-rarity cards sampled from across the collection."):
         import random as _rand
         from kessoku_site.myth_tcg import _render_card_html as _render_myth_card_html
-        high_pool = [c for c in cards if str(c.get("rarity", "")).lower() in {"mythic", "legend", "legendary", "rare", "epic"} and c.get("art_file")]
+        high_pool = [c for c in cards if c.get("max")]
         if len(high_pool) < 4:
             high_pool = [c for c in cards if c.get("art_file")] or cards
         featured_myth = _rand.sample(high_pool, min(4, len(high_pool)))
