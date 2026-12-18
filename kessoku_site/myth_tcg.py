@@ -275,7 +275,7 @@ MYTH_CSS = """
   display: flex; align-items: center; justify-content: center;
   font-size: 2.6cqw; font-weight: 800; flex-shrink: 0;
 }
-.cr-phase-badge.cr-phase-top { padding: 0 1.2cqw; font-size: 2.0cqw; background: var(--cr-dark); }
+.cr-phase-badge.cr-phase-top { padding: 0 1.4cqw; font-size: 2.0cqw; background: var(--cr-dark); }
 .cr-phase-badge > span { transform: skewX(18deg); }
 .cr-phase-num {
   background: #FFFFFF; color: #2A2118; border-radius: 0.5cqw;
