@@ -93,6 +93,7 @@ ELEMENTS = {
     "Sagrado": {"color": "#F7C6DD", "dark": True},
     "Veneno": {"color": "#8E3FB0", "dark": False},
     "Psíquico": {"color": "#9B6BD6", "dark": False},
+    "Físico": {"color": "#B3243E", "dark": False},
     "Viento": {"color": "#A9D8B8", "dark": True},
 }
 
@@ -444,7 +445,7 @@ def load_myth_cards(preview: bool = False, language: str = "en") -> list[dict[st
                 "category_label": source.get("categoria_en") if language == "en" else source.get("categoria"),
                 "civ_label": text.get("civilizacion", civ), "eff": text.get("efecto", "")}
         if creature:
-            type_keys = {"Fire": "Fuego", "Ice": "Hielo", "Leaf": "Flora", "Lightning": "Rayo", "Metal": "Metal", "Psychic": "Psíquico", "Rock": "Roca", "Shadow": "Sombra", "Water": "Agua", "Wind": "Viento"}
+            type_keys = {"Fire": "Fuego", "Ice": "Hielo", "Leaf": "Flora", "Lightning": "Rayo", "Metal": "Metal", "Psychic": "Psíquico", "Physical": "Físico", "Rock": "Roca", "Shadow": "Sombra", "Water": "Agua", "Wind": "Viento"}
             if source["id"] in matchups:
                 card.update({key: [type_keys.get(t, t) for t in values] for key, values in matchups[source["id"]].items()})
                 card["matchups_available"] = True
@@ -462,7 +463,7 @@ def _myth_asset_b64_cached(rel_path: str, stamp: tuple[int, int]) -> str:
     p = (STATIC_DIR / rel_path).resolve()
     if not p.is_file():
         return ""
-    mime = "image/jpeg" if p.suffix.lower() in {".jpg", ".jpeg"} else "image/png"
+    mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml"}.get(p.suffix.lower(), "image/png")
     return f"data:{mime};base64,{base64.b64encode(p.read_bytes()).decode('ascii')}"
 
 
@@ -531,7 +532,7 @@ def _energy_disc(el_name: str | None, size_cqw: float = 4.8) -> str:
     info = ELEMENTS.get(key, ELEMENTS["Incoloro"])
     col = info["color"]
     col_dk = _lerp_hex(col, "#000000", 0.22)
-    src = _myth_asset_b64(f"element-icons/png/{key}.png")
+    src = _myth_asset_b64(f"element-icons/svg/{key}.svg") or _myth_asset_b64(f"element-icons/png/{key}.png")
     dark_cls = " dark-glyph" if info["dark"] else ""
     img_tag = f'<img src="{src}" alt="{html.escape(key)}"/>' if src else html.escape(key[:2])
     return (
@@ -1035,6 +1036,7 @@ def render_myth_tcg_viewer(preview: bool = False) -> None:
 
     # ==================== SECTION 2: CARD GALLERY ====================
     with section('myth_card_gallery', '02 • CARD GALLERY', f'Explore All {len(cards):,} Cards', 'Filter by civilization, category, attack type, or rarity — click INSPECT on any card for full attacks, matchups & lore.'):
+        st.caption("A ? on a card means its matchup data has not been specified yet. A dash means the corresponding matchup is explicitly empty.")
         with st.container():
             _html(
                 f"""
