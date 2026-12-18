@@ -220,10 +220,10 @@ MYTH_CSS = """
 .cr-civ-logo {
   position: absolute; left: 2.86%; top: 49.5%; width: 94.28%; height: 48.4%;
   display: flex; align-items: center; justify-content: center;
-  opacity: 0.14; pointer-events: none; z-index: 2;
+  opacity: 0.16; mix-blend-mode: multiply; pointer-events: none; z-index: 2;
 }
 .cr-civ-logo img {
-  width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply;
+  width: 100%; height: 100%; object-fit: contain;
 }
 .cr-header {
   position: absolute;
