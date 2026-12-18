@@ -32,8 +32,11 @@ def test_catalogues():
     released_myth = load_myth_cards()
     preview_myth = load_myth_cards(preview=True)
     assert {card["civ"] for card in released_myth} == set(VISIBLE_CIVS)
-    assert {card["civ"] for card in preview_myth} == set(CIV_THEME) - set(VISIBLE_CIVS)
-    assert len(preview_myth) == 3240
+    assert {card["civ"] for card in preview_myth} == {"Inca", "Maya", "China", "Nordicos", "Cartago", "Japon", "Egipto"}
+    assert len(preview_myth) == 1890
+    spanish = load_myth_cards(language="es")
+    assert [c["id"] for c in spanish] == [c["id"] for c in released_myth]
+    assert any(a["name"] != b["name"] for a, b in zip(released_myth, spanish))
     assert {card["id"] for card in released_myth}.isdisjoint(card["id"] for card in preview_myth)
 
 
