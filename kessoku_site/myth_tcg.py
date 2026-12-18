@@ -248,12 +248,12 @@ MYTH_CSS = """
 }
 .cr-name-row {
   position: absolute; left: 0; top: 0.3cqw;
-  width: 72%; height: 96%; display: flex; align-items: center; gap: 1.2cqw;
+  width: 72%; height: 96%; display: flex; align-items: center; gap: 0.8cqw;
 }
 .cr-name {
   font-size: 5.6cqw; font-weight: 900; color: #FFFFFF; line-height: 1.02;
   text-shadow: 0 0.3cqw 0.8cqw rgba(0,0,0,.55);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  display: block; max-height: 11.8cqw;
   overflow: hidden;
   width: fit-content; max-width: 100%; flex: 0 1 auto;
 }
