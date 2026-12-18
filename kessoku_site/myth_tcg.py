@@ -217,40 +217,61 @@ MYTH_CSS = """
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: fill !important; pointer-events: none; z-index: 4;
 }
+.cr-civ-logo {
+  position: absolute; left: 2.86%; top: 49.5%; width: 94.28%; height: 48.4%;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0.14; pointer-events: none; z-index: 2;
+}
+.cr-civ-logo img {
+  width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply;
+}
 .cr-header {
   position: absolute;
-  left: 3.17%; top: 1.82%; width: 93.65%; height: 9.2%;
+  left: 4.44%; top: 2.5%; width: 91.12%; height: 8.6%;
   z-index: 5;
 }
 .cr-pill {
+  position: absolute; right: 0; top: 0;
   display: inline-block;
   background: var(--cr-pill-bg);
   color: #FFFFFF;
-  font-size: 2.38cqw; font-weight: 800; letter-spacing: .04em;
-  padding: 0.55cqw 1.6cqw;
+  font-size: 2.1cqw; font-weight: 800; letter-spacing: .04em;
+  padding: 0.45cqw 1.4cqw;
   border-radius: 99px;
   line-height: 1.15;
-  white-space: nowrap; max-width: 72%; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; max-width: 45%; overflow: hidden; text-overflow: ellipsis;
 }
 .cr-evo {
-  font-size: 2.2cqw; color: #FFFFFF; margin-top: 0.3cqw;
+  font-size: 2.0cqw; color: #FFFFFF; margin-top: 0.2cqw;
   text-shadow: 0 0.2cqw 0.5cqw rgba(0,0,0,.45);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 68%;
 }
 .cr-name-row {
-  position: absolute; left: 0; bottom: 0;
-  width: 72%; display: flex; align-items: center; gap: 1.2cqw;
+  position: absolute; left: 0; top: 0.3cqw;
+  width: 72%; height: 96%; display: flex; align-items: center; gap: 1.2cqw;
 }
 .cr-name {
-  font-size: 5.0cqw; font-weight: 900; color: #FFFFFF; line-height: 1.02;
+  font-size: 7.4cqw; font-weight: 900; color: #FFFFFF; line-height: 1.04;
   text-shadow: 0 0.3cqw 0.8cqw rgba(0,0,0,.55);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .cr-max-badge {
   background: #E6C35C; color: #2A2118; border: 0.32cqw solid #2A2118;
-  border-radius: 0.95cqw; padding: 0.2cqw 1.1cqw;
-  font-size: 2.4cqw; font-weight: 950; flex-shrink: 0;
+  border-radius: 0.6cqw; padding: 0 1.6cqw; height: 8.5cqw;
+  transform: skewX(-18deg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3.6cqw; font-weight: 950; font-style: italic; flex-shrink: 0;
 }
+.cr-max-badge > span { transform: skewX(18deg); }
+.cr-phase-badge {
+  background: var(--cr-pill-bg); color: #FFFFFF; border: 0.25cqw solid rgba(255,255,255,0.45);
+  border-radius: 0.6cqw; padding: 0 1.8cqw; height: 8.5cqw;
+  transform: skewX(-18deg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.6cqw; font-weight: 800; flex-shrink: 0;
+}
+.cr-phase-badge > span { transform: skewX(18deg); }
 .cr-hp-wrap {
   position: absolute; right: 0; bottom: 0;
   display: flex; align-items: baseline; gap: 0.7cqw;
@@ -514,6 +535,16 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
     # Frame overlay (full opacity 1.0 just like CardRenderer.CivFrames)
     theme = CIV_THEME.get(civ, CIV_THEME["Grecia"])
     frame_src = _static_url("frames", theme["frame"]) or (_myth_asset_b64 if large else _myth_thumbnail)(f"card-frames/png/{theme['frame']}")
+    logo_map = {
+        "Grecia": "greece_emblem.jpg", "Roma": "rome_emblem.jpg", "Mesopotamia": "mesopotamia_emblem.jpg",
+        "Persia": "persia_emblem.jpg", "Egipto": "egypt_emblem.jpg", "Maya": "maya_emblem.jpg",
+        "China": "china_emblem.jpg", "Nordicos": "norse_emblem.jpg", "Inca": "inca_emblem.jpg",
+        "Japon": "japan_emblem.jpg", "Aksum": "aksum_emblem.jpg", "Zimbabwe": "zimbabwe_emblem.jpg",
+    }
+    logo_file = logo_map.get(civ, "")
+    logo_src = (_myth_asset_b64 if large else _myth_thumbnail)(f"civ-logos/{logo_file}") if logo_file else ""
+    logo_scale = ' style="transform:scale(1.28)"' if civ == "Persia" else ""
+    logo_html = f'<div class="cr-civ-logo"><img src="{logo_src}" alt=""{logo_scale}></div>' if logo_src else ""
     frame_html = f'<img src="{frame_src}" class="cr-civ-frame" alt=""/>' if frame_src else ""
 
     # Header: stage/faction pill + evolvesFrom + name + MAX badge + PS HP
@@ -630,11 +661,12 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
         f'--cr-art-h:{art_h};--cr-content-top:{content_top};--cr-content-h:{content_h};{extra_style}">'
         f'<div class="cr-body-panel"></div>'
         f'<div class="cr-art">{art_inner}</div>'
+        f'{logo_html}'
         f'{frame_html}'
         f'<div class="cr-header">'
         f'<div class="cr-pill">{html.escape(pill_txt)}</div>'
         f'{evo_html}'
-        f'<div class="cr-name-row"><span class="cr-name">{name}</span>{max_badge}</div>'
+        f'<div class="cr-name-row"><span class="cr-name">{name}</span>{f"<span class=\"cr-max-badge\"><span>MAX</span></span>" if max_badge else ""}{f"<span class=\"cr-phase-badge\"><span>{html.escape(pill_txt)}</span></span>" if is_creature else ""}</div>'
         f'{hp_html}'
         f'</div>'
         f'<div class="cr-content">{"".join(content_parts)}</div>'
