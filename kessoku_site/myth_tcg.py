@@ -654,6 +654,10 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
     extra_style = "max-width:570px;margin:0 auto 48px;" if large else ""
     max_cls = " is-max" if is_max else ""
 
+    max_badge_html = '<span class="cr-max-badge"><span>MAX</span></span>' if max_badge else ""
+    phase_txt = STAGE_LABEL.get(card.get("stage"), "BÁSICO")
+    phase_badge_html = f'<span class="cr-phase-badge"><span>{html.escape(phase_txt)}</span></span>' if is_creature else ""
+    stars_html = "★" * int(card.get("rarity") or 1)
     return (
         f'<div class="cr-card{max_cls}" style="--cr-base:{base_col};--cr-light:{light_col};--cr-dark:{dark_col};'
         f'--cr-parchment:{parchment};--cr-panel-stroke:{panel_stroke};--cr-pill-bg:{pill_bg};'
@@ -666,12 +670,12 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
         f'<div class="cr-header">'
         f'<div class="cr-pill">{html.escape(cat.upper())}</div>'
         f'{evo_html}'
-        f'<div class="cr-name-row"><span class="cr-name">{name}</span>{f"<span class=\"cr-max-badge\"><span>MAX</span></span>" if max_badge else ""}{f"<span class=\"cr-phase-badge\"><span>{html.escape(STAGE_LABEL.get(card.get(\"stage\"), \"BÁSICO\"))}</span></span>" if is_creature else ""}</div>'
+        f'<div class="cr-name-row"><span class="cr-name">{name}</span>{max_badge_html}{phase_badge_html}</div>'
         f'{hp_html}'
         f'</div>'
         f'<div class="cr-content">{"".join(content_parts)}</div>'
         f'<div class="cr-footer">{footer_inner}'
-        f'<div class="cr-foot-id"><span>{cid_esc} &nbsp;&middot;&nbsp; {civ_esc}</span><span>{"★" * int(card.get("rarity") or 1)}</span></div>'
+        f'<div class="cr-foot-id"><span>{cid_esc} &nbsp;&middot;&nbsp; {civ_esc}</span><span>{stars_html}</span></div>'
         f'</div>'
         f'</div>'
     )
