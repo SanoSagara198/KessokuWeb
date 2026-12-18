@@ -227,7 +227,7 @@ MYTH_CSS = """
 }
 .cr-header {
   position: absolute;
-  left: 4.44%; top: 2.5%; width: 91.12%; height: 8.6%;
+  left: 5.2%; top: 3.0%; width: 89.6%; height: 8.4%;
   z-index: 5;
 }
 .cr-pill {
@@ -664,14 +664,14 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
         f'{logo_html}'
         f'{frame_html}'
         f'<div class="cr-header">'
-        f'<div class="cr-pill">{html.escape(pill_txt)}</div>'
+        f'<div class="cr-pill">{html.escape(cat.upper())}</div>'
         f'{evo_html}'
-        f'<div class="cr-name-row"><span class="cr-name">{name}</span>{f"<span class=\"cr-max-badge\"><span>MAX</span></span>" if max_badge else ""}{f"<span class=\"cr-phase-badge\"><span>{html.escape(pill_txt)}</span></span>" if is_creature else ""}</div>'
+        f'<div class="cr-name-row"><span class="cr-name">{name}</span>{f"<span class=\"cr-max-badge\"><span>MAX</span></span>" if max_badge else ""}{f"<span class=\"cr-phase-badge\"><span>{html.escape(STAGE_LABEL.get(card.get(\"stage\"), \"BÁSICO\"))}</span></span>" if is_creature else ""}</div>'
         f'{hp_html}'
         f'</div>'
         f'<div class="cr-content">{"".join(content_parts)}</div>'
         f'<div class="cr-footer">{footer_inner}'
-        f'<div class="cr-foot-id"><span>{cid_esc} &nbsp;&middot;&nbsp; {civ_esc}</span><span>{html.escape(cat.upper())}</span></div>'
+        f'<div class="cr-foot-id"><span>{cid_esc} &nbsp;&middot;&nbsp; {civ_esc}</span><span>{"★" * int(card.get("rarity") or 1)}</span></div>'
         f'</div>'
         f'</div>'
     )
