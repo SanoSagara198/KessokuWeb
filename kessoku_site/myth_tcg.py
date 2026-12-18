@@ -258,11 +258,11 @@ MYTH_CSS = """
   width: fit-content; max-width: 100%; flex: 0 1 auto;
 }
 .cr-max-badge {
-  background: #E6C35C; color: #2A2118; border: 0.32cqw solid #2A2118;
-  border-radius: 0.6cqw; padding: 0 1.6cqw; height: 8.5cqw;
+  background: #E6C35C; color: #2A2118; border: 0.28cqw solid #2A2118;
+  border-radius: 0.5cqw; padding: 0 1.2cqw; height: 6.8cqw;
   transform: skewX(-18deg);
   display: flex; align-items: center; justify-content: center;
-  font-size: 3.6cqw; font-weight: 950; font-style: italic; flex-shrink: 0;
+  font-size: 2.9cqw; font-weight: 950; font-style: italic; flex-shrink: 0;
 }
 .cr-max-badge > span { transform: skewX(18deg); }
 .cr-phase-wrap {
@@ -415,15 +415,37 @@ def _file_stamp(p: Path) -> tuple[int, int]:
 
 @st.cache_data(show_spinner=False)
 def _load_myth_cards_cached(stamp: tuple[int, int]) -> list[dict[str, Any]]:
-    path = ROOT / "cards.json"
-    if not path.is_file():
-        return []
-    return json.loads(path.read_text(encoding="utf-8"))
+    path = ROOT / "redesigned.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
 
 
-def load_myth_cards(preview: bool = False) -> list[dict[str, Any]]:
-    cards = _load_myth_cards_cached(_file_stamp(ROOT / "cards.json"))
-    return [c for c in cards if c.get("civ") in CIV_THEME and (c.get("civ") not in VISIBLE_CIVS if preview else c.get("civ") in VISIBLE_CIVS)]
+def load_myth_cards(preview: bool = False, language: str = "en") -> list[dict[str, Any]]:
+    """Adapt the bilingual redesigned source without assigning legacy artwork to new IDs."""
+    language = language if language in {"en", "es"} else "en"
+    result = []
+    for source in _load_myth_cards_cached(_file_stamp(ROOT / "redesigned.json")):
+        civ = source.get("procedencia")
+        if civ not in CIV_THEME or ((civ in VISIBLE_CIVS) == preview):
+            continue
+        text = source.get(language) or {}
+        creature = source.get("categoria") == "Criatura"
+        stage = {"Básico": "Basico", "Fase 1": "Fase 1", "Fase 2": "Fase 2"}.get(source.get("etapa"), "Basico")
+        card = {"id": source["id"], "civ": civ, "cat": source.get("categoria"),
+                "name": text.get("nombre", ""), "lore": text.get("lore", ""),
+                "episode": text.get("episodio", ""), "sec": source.get("seccion") or "",
+                "stage": stage, "max": bool(source.get("EX")), "badge": "EX",
+                "hp": source.get("PS") or 0, "ret": source.get("retirada") or 0,
+                "pts": source.get("puntos") or 0, "lang": language, "redesigned": True,
+                "category_label": source.get("categoria_en") if language == "en" else source.get("categoria"),
+                "civ_label": text.get("civilizacion", civ), "eff": text.get("efecto", "")}
+        if creature:
+            card["atks"] = [{"n": text.get("accion", ""), "e": text.get("efecto", ""),
+                             "d": source.get("dano") or 0, "t": source.get("seccion"),
+                             "cost": {"Incoloro": source.get("energia") or 0}}]
+            if stage != "Basico":
+                card["evo"] = card["name"]
+        result.append(card)
+    return result
 
 
 @cache_art
@@ -549,6 +571,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
     panel_stroke = _lerp_hex(base_col, "#000000", 0.30)
     pill_bg = _lerp_hex(base_col, "#000000", 0.45)
 
+    lang = card.get("lang", "en")
     is_max = bool(card.get("max")) or ("MAX" in str(card.get("name", "")))
     stroke_col = "#E6C35C" if is_max else _lerp_hex(base_col, "#000000", 0.55)
     stroke_w = "4px" if is_max else "3px"
@@ -580,14 +603,14 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
         pill_txt = cat.upper()
 
     evo_html = (
-        f'<div class="cr-evo">Evoluciona de <b>{html.escape(str(card["evo"]))}</b></div>'
+        f'<div class="cr-evo">{"Evolves from" if lang == "en" else "Evoluciona de"} <b>{html.escape(str(card["evo"]))}</b></div>'
         if is_creature and card.get("evo")
         else ""
     )
     name = html.escape(str(card.get("name") or card.get("id")))
     max_badge = '<span class="cr-max-badge">MAX</span>' if is_max else ""
     hp_html = (
-        f'<div class="cr-hp-wrap"><span class="cr-hp-lbl">PS</span><span class="cr-hp-val">{int(card["hp"])}</span></div>'
+        f'<div class="cr-hp-wrap"><span class="cr-hp-lbl">{"HP" if lang == "en" else "PS"}</span><span class="cr-hp-val">{int(card["hp"])}</span></div>'
         if is_creature and card.get("hp")
         else ""
     )
@@ -650,7 +673,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
         content_parts.append(f'<div class="cr-trainer-eff">{eff_txt}</div>')
 
     # Footer: Exact 4-Box Civilizaciones Matchup Footer for Creatures
-    if is_creature:
+    if is_creature and not card.get("redesigned"):
         def _mbox(title: str, items: list[str]) -> str:
             if not items:
                 inner = '<span class="cr-mnone">—</span>'
@@ -662,17 +685,17 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
         ret_list = ["Incoloro"] * min(ret_n, 4)
         footer_inner = (
             f'<div class="cr-mgrid">'
-            f'{_mbox("DÉBIL +20", card.get("weak") or [])}'
-            f'{_mbox("RESISTE −20", card.get("res") or [])}'
-            f'{_mbox("INMUNE", card.get("imm") or [])}'
-            f'{_mbox("RETIRADA", ret_list)}'
+            f'{_mbox("WEAK +20" if lang == "en" else "DÉBIL +20", card.get("weak") or [])}'
+            f'{_mbox("RESIST −20" if lang == "en" else "RESISTE −20", card.get("res") or [])}'
+            f'{_mbox("IMMUNE" if lang == "en" else "INMUNE", card.get("imm") or [])}'
+            f'{_mbox("RETREAT" if lang == "en" else "RETIRADA", ret_list)}'
             f'</div>'
         )
     else:
         footer_inner = ""
 
     cid_esc = html.escape(str(card.get("id", "")))
-    civ_esc = html.escape(civ.upper())
+    civ_esc = html.escape(str(card.get("civ_label") or civ).upper())
     extra_style = "max-width:570px;margin:0 auto 48px;" if large else ""
     max_cls = " is-max" if is_max else ""
 
@@ -680,8 +703,8 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
     if max_badge:
         raw_name = re.sub(r"\s+(MAX|EX)$", "", raw_name, flags=re.IGNORECASE)
     name_esc = html.escape(raw_name)
-    max_badge_html = '<span class="cr-max-badge"><span>MAX</span></span>' if max_badge else ""
-    phase_txt = STAGE_LABEL.get(card.get("stage"), "BÁSICO")
+    max_badge_html = f'<span class="cr-max-badge"><span>{html.escape(card.get("badge", "MAX"))}</span></span>' if max_badge else ""
+    phase_txt = ({"Basico": "BASIC", "Fase 1": "STAGE 1", "Fase 2": "STAGE 2"} if lang == "en" else STAGE_LABEL).get(card.get("stage"), "BASIC" if lang == "en" else "BÁSICO")
     _pm = re.match(r"^(.*?)\s+(\d+)$", phase_txt)
     if _pm:
         phase_badge_html = f'<span class="cr-phase-wrap"><span class="cr-phase-badge cr-phase-top"><span>{html.escape(_pm.group(1))}</span></span><span class="cr-phase-num"><i>{html.escape(_pm.group(2))}</i></span></span>' if is_creature else ""
@@ -698,7 +721,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
         f'{logo_html}'
         f'{frame_html}'
         f'<div class="cr-header">'
-        f'<div class="cr-pill">{html.escape(cat.upper())}</div>'
+        f'<div class="cr-pill">{html.escape(str(card.get("category_label") or cat).upper())}</div>'
         f'{evo_html}'
         f'<div class="cr-name-row">{phase_badge_html}<span class="cr-name">{name_esc}</span>{max_badge_html}</div>'
         f'{hp_html}'
@@ -767,7 +790,7 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
             chips.append(f'EVOLVES FROM: {esc(card["evo"])}')
         if card.get("pts"):
             chips.append(f'KO POINTS: {int(card["pts"])}')
-        details = [f'<div class="myth-kicker">{esc(card.get("id", ""))} &bull; {esc(civ.upper())} &bull; {esc(str(card.get("cat") or "").upper())}</div>', f'<h2>{esc(card.get("name") or "")}</h2>', '<div class="myth-chips">' + ''.join(f'<span class="k-chip">{chip}</span>' for chip in chips) + '</div>']
+        details = [f'<div class="myth-kicker">{esc(card.get("id", ""))} &bull; {esc(str(card.get("civ_label") or civ).upper())} &bull; {esc(str(card.get("category_label") or card.get("cat") or "").upper())}</div>', f'<h2>{esc(card.get("name") or "")}</h2><p>{esc(card.get("episode") or "")}</p>', '<div class="myth-chips">' + ''.join(f'<span class="k-chip">{chip}</span>' for chip in chips) + '</div>']
         hab = card.get("hab")
         if isinstance(hab, dict) and (hab.get("Nombre") or hab.get("Efecto")):
             details.append(f'<div class="myth-section"><strong>Ability — {esc(hab.get("Nombre") or "")}</strong><br>{esc(hab.get("Efecto") or "")}</div>')
@@ -776,9 +799,9 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
             atype = _energy_disc(attack.get("t")) if attack.get("t") else ""
             damage = f'<strong>{int(attack["d"])} DMG</strong>' if isinstance(attack.get("d"), (int, float)) and attack["d"] > 0 else ""
             details.append(f'<div class="myth-section"><div class="myth-attack-head">{costs} <strong>{esc(attack.get("n") or "Attack")}</strong> {atype} {damage}</div>{esc(attack.get("e") or "Direct strike.")}</div>')
-        if card.get("eff"):
+        if card.get("eff") and card.get("cat") != "Criatura":
             details.append(f'<div class="myth-section"><strong>Card Effect</strong><br>{esc(card["eff"])}</div>')
-        if card.get("cat") in {"Criatura", "Fosil"}:
+        if card.get("cat") in {"Criatura", "Fosil"} and not card.get("redesigned"):
             boxes = []
             for label, key in (("WEAK (+20)", "weak"), ("RESIST (−20)", "res"), ("IMMUNE", "imm")):
                 icons = ''.join(_energy_disc(item) for item in card.get(key) or []) or '—'
@@ -818,7 +841,8 @@ def render_myth_tcg_viewer(preview: bool = False) -> None:
     """Interactive Card Previewer & 20-Card Deck Builder matching Roblox Studio CardRenderer."""
     st.markdown(MYTH_CSS, unsafe_allow_html=True)
     scope = "preview_" if preview else ""
-    cards = load_myth_cards(preview=preview)
+    language = st.radio("Card language", ["English", "Español"], horizontal=True, key=scope + "myth_card_language")
+    cards = load_myth_cards(preview=preview, language="es" if language == "Español" else "en")
     civ_options = tuple(civ for civ in (("Inca",) + tuple(c for c in CIV_THEME if c != "Inca") if preview else VISIBLE_CIVS) if any(card.get("civ") == civ for card in cards))
     if not cards:
         st.info("Myths & Legends TCG card catalog not loaded.")
@@ -1052,14 +1076,14 @@ def render_myth_tcg_viewer(preview: bool = False) -> None:
 
             # Civilizaciones packs distinguish standard and MAX cards.
             def card_rarity(card):
-                return "MAX" if card.get("max") else "Standard"
+                return "EX" if card.get("max") else "Standard"
 
             rarity_counts = Counter(map(card_rarity, cards))
             sel_rarities = icon_filter(
                 "Rarity",
                 [
                     {"id": tier, "title": tier, "icon": glyph, "color": color, "count": rarity_counts[tier]}
-                    for tier, glyph, color in [("Standard", "◆", "#94A3B8"), ("MAX", "★", accent_f)]
+                    for tier, glyph, color in [("Standard", "◆", "#94A3B8"), ("EX", "★", accent_f)]
                 ],
                 key=scope + "ml_rarity_icons",
                 accent=accent_f,
