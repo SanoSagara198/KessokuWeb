@@ -543,7 +543,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
         "Japon": "japan_emblem.jpg", "Aksum": "aksum_emblem.jpg", "Zimbabwe": "zimbabwe_emblem.jpg",
     }
     logo_file = logo_map.get(civ, "")
-    logo_src = (_myth_asset_b64 if large else _myth_thumbnail)(f"civ-logos/{logo_file}") if logo_file else ""
+    logo_src = (_static_url("civ-logos", logo_file) or (_myth_asset_b64 if large else _myth_thumbnail)(f"civ-logos/{logo_file}")) if logo_file else ""
     logo_scale = ' style="transform:scale(1.28)"' if civ == "Persia" else ""
     logo_html = f'<div class="cr-civ-logo"><img src="{logo_src}" alt=""{logo_scale}></div>' if logo_src else ""
     frame_html = f'<img src="{frame_src}" class="cr-civ-frame" alt=""/>' if frame_src else ""
