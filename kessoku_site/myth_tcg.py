@@ -848,8 +848,6 @@ def render_myth_tcg_viewer(preview: bool = False) -> None:
                   background: radial-gradient(circle at 25% 50%, rgba(245,158,11,.20), rgba(14,18,26,.92) 65%);
                   border: 1px solid rgba(255,255,255,.12);
                 }
-                .ml-pack-wrap {position:relative; display:inline-block; flex-shrink:0;}
-                .ml-pack-emblem {position:absolute; left:50%; top:52%; transform:translate(-50%,-50%); width:44%; height:44%; object-fit:contain; mix-blend-mode:multiply; opacity:0.78; pointer-events:none;}
                 .ml-pack-img {
                   width: min(340px, 65vw); border-radius: 14px;
                   box-shadow: 0 22px 48px rgba(0,0,0,.65), 0 0 28px rgba(245,158,11,.32);
@@ -928,15 +926,7 @@ def render_myth_tcg_viewer(preview: bool = False) -> None:
                 st.session_state[scope + "myth_pack_nonce"] += 1
 
             if not st.session_state[scope + "myth_pack_ids"]:
-                pack_logo_map = {
-                    "Grecia": "greece_emblem.jpg", "Roma": "rome_emblem.jpg", "Mesopotamia": "mesopotamia_emblem.jpg",
-                    "Persia": "persia_emblem.jpg", "Egipto": "egypt_emblem.jpg", "Maya": "maya_emblem.jpg",
-                    "China": "china_emblem.jpg", "Nordicos": "norse_emblem.jpg", "Inca": "inca_emblem.jpg",
-                    "Japon": "japan_emblem.jpg", "Aksum": "aksum_emblem.jpg", "Zimbabwe": "zimbabwe_emblem.jpg",
-                }
-                pack_logo_src = _civ_logo_b64(pack_logo_map.get(pack_civ, "")) if pack_logo_map.get(pack_civ) else ""
-                pack_emblem = f'<img src="{pack_logo_src}" class="ml-pack-emblem" alt=""/>' if pack_logo_src else ""
-                pack_img = f'<div class="ml-pack-wrap"><img src="{pack_uri}" class="ml-pack-img" alt="{pack_civ} Booster"/>{pack_emblem}</div>' if pack_uri else ""
+                pack_img = f'<img src="{pack_uri}" class="ml-pack-img" alt="{pack_civ} Booster"/>' if pack_uri else ""
                 if preview and not pack_uri:
                     from kessoku_site.expansion_preview import placeholder_pack
                     pack_img = placeholder_pack(pack_civ, civ_accent, "MYTHS & LEGENDS")
