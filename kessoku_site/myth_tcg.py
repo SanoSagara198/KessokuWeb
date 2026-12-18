@@ -516,6 +516,14 @@ def _cost_order(cost: dict[str, Any] | None) -> list[str]:
     return out
 
 
+@st.cache_data(show_spinner=False)
+def _civ_logo_b64(logo_file: str) -> str:
+    p = Path(__file__).resolve().parent.parent / "static" / "civ-logos" / logo_file
+    if not p.is_file():
+        return ""
+    return "data:image/jpeg;base64," + base64.b64encode(p.read_bytes()).decode("ascii")
+
+
 def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float = 0.0) -> str:
     civ = str(card.get("civ") or "Grecia")
     cat = str(card.get("cat") or "Criatura")
@@ -537,13 +545,14 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
     theme = CIV_THEME.get(civ, CIV_THEME["Grecia"])
     frame_src = _static_url("frames", theme["frame"]) or (_myth_asset_b64 if large else _myth_thumbnail)(f"card-frames/png/{theme['frame']}")
     logo_map = {
+
         "Grecia": "greece_emblem.jpg", "Roma": "rome_emblem.jpg", "Mesopotamia": "mesopotamia_emblem.jpg",
         "Persia": "persia_emblem.jpg", "Egipto": "egypt_emblem.jpg", "Maya": "maya_emblem.jpg",
         "China": "china_emblem.jpg", "Nordicos": "norse_emblem.jpg", "Inca": "inca_emblem.jpg",
         "Japon": "japan_emblem.jpg", "Aksum": "aksum_emblem.jpg", "Zimbabwe": "zimbabwe_emblem.jpg",
     }
     logo_file = logo_map.get(civ, "")
-    logo_src = (_static_url("civ-logos", logo_file) or (_myth_asset_b64 if large else _myth_thumbnail)(f"civ-logos/{logo_file}")) if logo_file else ""
+    logo_src = _civ_logo_b64(logo_file) if logo_file else ""
     logo_scale = ' style="transform:scale(1.28)"' if civ == "Persia" else ""
     logo_html = f'<div class="cr-civ-logo"><img src="{logo_src}" alt=""{logo_scale}></div>' if logo_src else ""
     frame_html = f'<img src="{frame_src}" class="cr-civ-frame" alt=""/>' if frame_src else ""
