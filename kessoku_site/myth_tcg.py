@@ -227,7 +227,7 @@ MYTH_CSS = """
 }
 .cr-header {
   position: absolute;
-  left: 5.2%; top: 3.0%; width: 89.6%; height: 8.4%;
+  left: 5.2%; top: 3.2%; width: 89.6%; height: 8.2%;
   z-index: 5;
 }
 .cr-pill {
@@ -251,10 +251,11 @@ MYTH_CSS = """
   width: 72%; height: 96%; display: flex; align-items: center; gap: 1.2cqw;
 }
 .cr-name {
-  font-size: 7.4cqw; font-weight: 900; color: #FFFFFF; line-height: 1.04;
+  font-size: 5.6cqw; font-weight: 900; color: #FFFFFF; line-height: 1.02;
   text-shadow: 0 0.3cqw 0.8cqw rgba(0,0,0,.55);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   overflow: hidden;
+  width: fit-content; max-width: 100%; flex: 0 1 auto;
 }
 .cr-max-badge {
   background: #E6C35C; color: #2A2118; border: 0.32cqw solid #2A2118;
@@ -654,6 +655,10 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
     extra_style = "max-width:570px;margin:0 auto 48px;" if large else ""
     max_cls = " is-max" if is_max else ""
 
+    raw_name = str(card.get("name") or "")
+    if max_badge:
+        raw_name = re.sub(r"\s+(MAX|EX)$", "", raw_name, flags=re.IGNORECASE)
+    name_esc = html.escape(raw_name)
     max_badge_html = '<span class="cr-max-badge"><span>MAX</span></span>' if max_badge else ""
     phase_txt = STAGE_LABEL.get(card.get("stage"), "BÁSICO")
     phase_badge_html = f'<span class="cr-phase-badge"><span>{html.escape(phase_txt)}</span></span>' if is_creature else ""
@@ -670,7 +675,7 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
         f'<div class="cr-header">'
         f'<div class="cr-pill">{html.escape(cat.upper())}</div>'
         f'{evo_html}'
-        f'<div class="cr-name-row"><span class="cr-name">{name}</span>{max_badge_html}{phase_badge_html}</div>'
+        f'<div class="cr-name-row"><span class="cr-name">{name_esc}</span>{max_badge_html}{phase_badge_html}</div>'
         f'{hp_html}'
         f'</div>'
         f'<div class="cr-content">{"".join(content_parts)}</div>'
