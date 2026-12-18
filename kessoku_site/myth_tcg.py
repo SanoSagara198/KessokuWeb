@@ -275,12 +275,12 @@ MYTH_CSS = """
   display: flex; align-items: center; justify-content: center;
   font-size: 2.6cqw; font-weight: 800; flex-shrink: 0;
 }
-.cr-phase-badge.cr-phase-top { padding: 0 1.4cqw; font-size: 2.4cqw; }
+.cr-phase-badge.cr-phase-top { padding: 0 1.2cqw; font-size: 2.0cqw; background: var(--cr-dark); }
 .cr-phase-badge > span { transform: skewX(18deg); }
 .cr-phase-num {
   background: #FFFFFF; color: #2A2118; border-radius: 0.5cqw;
-  height: 8.5cqw; padding: 0 1.2cqw 0 2.2cqw; margin-left: -1.6cqw;
-  font-weight: 950; font-size: 2.8cqw; position: relative; z-index: 1;
+  height: 8.5cqw; padding: 0 1.2cqw 0 2.4cqw; margin-left: -1.8cqw;
+  font-weight: 950; font-size: 3.6cqw; position: relative; z-index: 1;
   transform: skewX(-18deg); border: 0.2cqw solid rgba(0,0,0,0.25);
   display: flex; align-items: center; justify-content: center;
 }
