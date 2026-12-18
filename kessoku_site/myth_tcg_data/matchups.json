@@ -1,0 +1,1801 @@
+{
+  "GRE-005": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-034": {
+    "weak": [
+      "Fire",
+      "Ice",
+      "Wind"
+    ],
+    "res": [
+      "Water",
+      "Lightning",
+      "Leaf",
+      "Rock"
+    ],
+    "imm": []
+  },
+  "GRE-059": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-063": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "GRE-146": {
+    "weak": [
+      "Lightning",
+      "Ice"
+    ],
+    "res": [
+      "Leaf"
+    ],
+    "imm": [
+      "Rock"
+    ]
+  },
+  "GRE-007": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-016": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "GRE-029": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [],
+    "imm": []
+  },
+  "GRE-158": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [],
+    "imm": []
+  },
+  "GRE-002": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-001": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-003": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-004": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-006": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-120": {
+    "weak": [],
+    "res": [],
+    "imm": [
+      "Shadow"
+    ]
+  },
+  "GRE-115": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-186": {
+    "weak": [
+      "Water",
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Fire",
+      "Psychic",
+      "Ice",
+      "Leaf"
+    ],
+    "imm": []
+  },
+  "GRE-013": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "GRE-014": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "GRE-015": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "GRE-030": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [],
+    "imm": []
+  },
+  "GRE-031": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [],
+    "imm": []
+  },
+  "GRE-032": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [],
+    "imm": []
+  },
+  "GRE-062": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "GRE-064": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "GRE-151": {
+    "weak": [
+      "Water",
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Fire",
+      "Psychic",
+      "Ice",
+      "Leaf"
+    ],
+    "imm": []
+  },
+  "GRE-154": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [],
+    "imm": []
+  },
+  "GRE-033": {
+    "weak": [
+      "Fire",
+      "Ice",
+      "Wind"
+    ],
+    "res": [
+      "Water",
+      "Lightning",
+      "Leaf",
+      "Rock"
+    ],
+    "imm": []
+  },
+  "GRE-035": {
+    "weak": [
+      "Fire",
+      "Ice",
+      "Wind"
+    ],
+    "res": [
+      "Water",
+      "Lightning",
+      "Leaf",
+      "Rock"
+    ],
+    "imm": []
+  },
+  "GRE-036": {
+    "weak": [
+      "Fire",
+      "Ice",
+      "Wind"
+    ],
+    "res": [
+      "Water",
+      "Lightning",
+      "Leaf",
+      "Rock"
+    ],
+    "imm": []
+  },
+  "GRE-060": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-061": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-179": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "GRE-021": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "GRE-022": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "GRE-023": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "GRE-024": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "GRE-102": {
+    "weak": [
+      "Lightning",
+      "Ice"
+    ],
+    "res": [
+      "Leaf"
+    ],
+    "imm": [
+      "Rock"
+    ]
+  },
+  "MES-025": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-047": {
+    "weak": [
+      "Fire",
+      "Wind"
+    ],
+    "res": [
+      "Leaf"
+    ],
+    "imm": []
+  },
+  "MES-048": {
+    "weak": [
+      "Fire",
+      "Wind"
+    ],
+    "res": [
+      "Leaf"
+    ],
+    "imm": []
+  },
+  "MES-055": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-089": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-023": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-029": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-037": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-052": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-072": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-143": {
+    "weak": [
+      "Lightning",
+      "Leaf"
+    ],
+    "res": [
+      "Metal",
+      "Water",
+      "Fire",
+      "Ice"
+    ],
+    "imm": []
+  },
+  "MES-003": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-073": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-157": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-001": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-002": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-004": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-024": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-063": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-059": {
+    "weak": [
+      "Lightning",
+      "Leaf"
+    ],
+    "res": [
+      "Metal",
+      "Water",
+      "Fire",
+      "Ice"
+    ],
+    "imm": []
+  },
+  "MES-060": {
+    "weak": [
+      "Lightning",
+      "Leaf"
+    ],
+    "res": [
+      "Metal",
+      "Water",
+      "Fire",
+      "Ice"
+    ],
+    "imm": []
+  },
+  "MES-061": {
+    "weak": [
+      "Lightning",
+      "Leaf"
+    ],
+    "res": [
+      "Metal",
+      "Water",
+      "Fire",
+      "Ice"
+    ],
+    "imm": []
+  },
+  "MES-062": {
+    "weak": [
+      "Lightning",
+      "Leaf"
+    ],
+    "res": [
+      "Metal",
+      "Water",
+      "Fire",
+      "Ice"
+    ],
+    "imm": []
+  },
+  "MES-090": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-095": {
+    "weak": [
+      "Water",
+      "Ice",
+      "Leaf"
+    ],
+    "res": [
+      "Rock"
+    ],
+    "imm": [
+      "Lightning"
+    ]
+  },
+  "MES-096": {
+    "weak": [
+      "Water",
+      "Ice",
+      "Leaf"
+    ],
+    "res": [
+      "Rock"
+    ],
+    "imm": [
+      "Lightning"
+    ]
+  },
+  "MES-017": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-018": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-019": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-074": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-116": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-051": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-053": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-054": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-056": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "MES-079": {
+    "weak": [
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Lightning",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "MES-080": {
+    "weak": [
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Lightning",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "MES-069": {
+    "weak": [
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Lightning",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "MES-006": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-007": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-008": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-030": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-031": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "MES-177": {
+    "weak": [
+      "Fire"
+    ],
+    "res": [
+      "Metal",
+      "Psychic",
+      "Ice",
+      "Leaf",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "PER-014": {
+    "weak": [
+      "Fire"
+    ],
+    "res": [
+      "Metal",
+      "Psychic",
+      "Ice",
+      "Leaf",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "PER-034": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "PER-035": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "PER-049": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "PER-128": {
+    "weak": [
+      "Lightning",
+      "Ice"
+    ],
+    "res": [
+      "Leaf"
+    ],
+    "imm": [
+      "Rock"
+    ]
+  },
+  "PER-133": {
+    "weak": [
+      "Water",
+      "Ice",
+      "Leaf"
+    ],
+    "res": [
+      "Rock"
+    ],
+    "imm": [
+      "Lightning"
+    ]
+  },
+  "PER-037": {
+    "weak": [
+      "Fire"
+    ],
+    "res": [
+      "Metal",
+      "Psychic",
+      "Ice",
+      "Leaf",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "PER-052": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "PER-072": {
+    "weak": [
+      "Water",
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Fire",
+      "Psychic",
+      "Ice",
+      "Leaf"
+    ],
+    "imm": []
+  },
+  "PER-114": {
+    "weak": [
+      "Lightning",
+      "Ice"
+    ],
+    "res": [
+      "Leaf"
+    ],
+    "imm": [
+      "Rock"
+    ]
+  },
+  "PER-115": {
+    "weak": [
+      "Lightning",
+      "Ice"
+    ],
+    "res": [
+      "Leaf"
+    ],
+    "imm": [
+      "Rock"
+    ]
+  },
+  "PER-001": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "PER-002": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "PER-003": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "PER-004": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "PER-038": {
+    "weak": [
+      "Fire"
+    ],
+    "res": [
+      "Metal",
+      "Psychic",
+      "Ice",
+      "Leaf",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "PER-036": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "PER-093": {
+    "weak": [
+      "Fire",
+      "Ice",
+      "Wind"
+    ],
+    "res": [
+      "Water",
+      "Lightning",
+      "Leaf",
+      "Rock"
+    ],
+    "imm": []
+  },
+  "PER-094": {
+    "weak": [
+      "Fire",
+      "Ice",
+      "Wind"
+    ],
+    "res": [
+      "Water",
+      "Lightning",
+      "Leaf",
+      "Rock"
+    ],
+    "imm": []
+  },
+  "PER-119": {
+    "weak": [
+      "Lightning",
+      "Leaf"
+    ],
+    "res": [
+      "Metal",
+      "Water",
+      "Fire",
+      "Ice"
+    ],
+    "imm": []
+  },
+  "PER-122": {
+    "weak": [
+      "Water",
+      "Ice",
+      "Leaf"
+    ],
+    "res": [
+      "Rock"
+    ],
+    "imm": [
+      "Lightning"
+    ]
+  },
+  "PER-005": {
+    "weak": [
+      "Water",
+      "Ice",
+      "Leaf"
+    ],
+    "res": [
+      "Rock"
+    ],
+    "imm": [
+      "Lightning"
+    ]
+  },
+  "PER-006": {
+    "weak": [
+      "Water",
+      "Ice",
+      "Leaf"
+    ],
+    "res": [
+      "Rock"
+    ],
+    "imm": [
+      "Lightning"
+    ]
+  },
+  "PER-007": {
+    "weak": [
+      "Water",
+      "Ice",
+      "Leaf"
+    ],
+    "res": [
+      "Rock"
+    ],
+    "imm": [
+      "Lightning"
+    ]
+  },
+  "PER-008": {
+    "weak": [
+      "Water",
+      "Ice",
+      "Leaf"
+    ],
+    "res": [
+      "Rock"
+    ],
+    "imm": [
+      "Lightning"
+    ]
+  },
+  "PER-016": {
+    "weak": [
+      "Fire"
+    ],
+    "res": [
+      "Metal",
+      "Psychic",
+      "Ice",
+      "Leaf",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "PER-111": {
+    "weak": [
+      "Fire"
+    ],
+    "res": [
+      "Metal",
+      "Psychic",
+      "Ice",
+      "Leaf",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "PER-050": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "PER-051": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "PER-053": {
+    "weak": [
+      "Lightning",
+      "Ice"
+    ],
+    "res": [
+      "Leaf"
+    ],
+    "imm": [
+      "Rock"
+    ]
+  },
+  "PER-054": {
+    "weak": [
+      "Lightning",
+      "Ice"
+    ],
+    "res": [
+      "Leaf"
+    ],
+    "imm": [
+      "Rock"
+    ]
+  },
+  "PER-055": {
+    "weak": [
+      "Lightning",
+      "Ice"
+    ],
+    "res": [
+      "Leaf"
+    ],
+    "imm": [
+      "Rock"
+    ]
+  },
+  "PER-081": {
+    "weak": [
+      "Lightning",
+      "Ice"
+    ],
+    "res": [
+      "Leaf"
+    ],
+    "imm": [
+      "Rock"
+    ]
+  },
+  "PER-057": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "PER-058": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "PER-059": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "PER-060": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "PER-071": {
+    "weak": [
+      "Water",
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Fire",
+      "Psychic",
+      "Ice",
+      "Leaf"
+    ],
+    "imm": []
+  },
+  "PER-073": {
+    "weak": [
+      "Water",
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Fire",
+      "Psychic",
+      "Ice",
+      "Leaf"
+    ],
+    "imm": []
+  },
+  "PER-164": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "ROM-021": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-114": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "ROM-142": {
+    "weak": [
+      "Fire"
+    ],
+    "res": [
+      "Metal",
+      "Psychic",
+      "Ice",
+      "Leaf",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "ROM-006": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-013": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-039": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "ROM-093": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "ROM-128": {
+    "weak": [
+      "Lightning",
+      "Leaf"
+    ],
+    "res": [
+      "Metal",
+      "Water",
+      "Fire",
+      "Ice"
+    ],
+    "imm": []
+  },
+  "ROM-026": {
+    "weak": [
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Lightning",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "ROM-040": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "ROM-005": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-007": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-008": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-041": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "ROM-111": {
+    "weak": [
+      "Metal",
+      "Water",
+      "Leaf",
+      "Rock"
+    ],
+    "res": [
+      "Fire",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "ROM-014": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-015": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-016": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-085": {
+    "weak": [
+      "Metal",
+      "Water",
+      "Leaf",
+      "Rock"
+    ],
+    "res": [
+      "Fire",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "ROM-086": {
+    "weak": [
+      "Metal",
+      "Water",
+      "Leaf",
+      "Rock"
+    ],
+    "res": [
+      "Fire",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "ROM-025": {
+    "weak": [
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Lightning",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "ROM-027": {
+    "weak": [
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Lightning",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "ROM-028": {
+    "weak": [
+      "Rock"
+    ],
+    "res": [
+      "Metal",
+      "Lightning",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "ROM-095": {
+    "weak": [
+      "Fire"
+    ],
+    "res": [
+      "Metal",
+      "Psychic",
+      "Ice",
+      "Leaf",
+      "Wind"
+    ],
+    "imm": []
+  },
+  "ROM-018": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-019": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-020": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-051": {
+    "weak": [
+      "Fire",
+      "Ice",
+      "Wind"
+    ],
+    "res": [
+      "Water",
+      "Lightning",
+      "Leaf",
+      "Rock"
+    ],
+    "imm": []
+  },
+  "ROM-052": {
+    "weak": [
+      "Fire",
+      "Ice",
+      "Wind"
+    ],
+    "res": [
+      "Water",
+      "Lightning",
+      "Leaf",
+      "Rock"
+    ],
+    "imm": []
+  },
+  "ROM-053": {
+    "weak": [
+      "Fire",
+      "Ice",
+      "Wind"
+    ],
+    "res": [
+      "Water",
+      "Lightning",
+      "Leaf",
+      "Rock"
+    ],
+    "imm": []
+  },
+  "ROM-145": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-022": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-023": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-024": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-071": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-072": {
+    "weak": [
+      "Metal"
+    ],
+    "res": [
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-153": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "ROM-001": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "ROM-002": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "ROM-003": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "ROM-004": {
+    "weak": [
+      "Shadow"
+    ],
+    "res": [
+      "Psychic"
+    ],
+    "imm": []
+  },
+  "ROM-033": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-034": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-099": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-105": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  },
+  "ROM-104": {
+    "weak": [
+      "Psychic",
+      "Wind"
+    ],
+    "res": [
+      "Rock",
+      "Shadow"
+    ],
+    "imm": []
+  }
+}

@@ -92,6 +92,7 @@ ELEMENTS = {
     "Roca": {"color": "#7C7468", "dark": False},
     "Sagrado": {"color": "#F7C6DD", "dark": True},
     "Veneno": {"color": "#8E3FB0", "dark": False},
+    "Psíquico": {"color": "#9B6BD6", "dark": False},
     "Viento": {"color": "#A9D8B8", "dark": True},
 }
 
@@ -425,6 +426,8 @@ def load_myth_cards(preview: bool = False, language: str = "en") -> list[dict[st
     result = []
     assignments_path = ROOT / "art_assignments.json"
     assignments = json.loads(assignments_path.read_text(encoding="utf-8")) if assignments_path.is_file() else {}
+    matchups_path = ROOT / "matchups.json"
+    matchups = json.loads(matchups_path.read_text(encoding="utf-8")) if matchups_path.is_file() else {}
     for source in _load_myth_cards_cached(_file_stamp(ROOT / "redesigned.json")):
         civ = source.get("procedencia")
         if civ not in CIV_THEME or ((civ in VISIBLE_CIVS) == preview):
@@ -441,6 +444,10 @@ def load_myth_cards(preview: bool = False, language: str = "en") -> list[dict[st
                 "category_label": source.get("categoria_en") if language == "en" else source.get("categoria"),
                 "civ_label": text.get("civilizacion", civ), "eff": text.get("efecto", "")}
         if creature:
+            type_keys = {"Fire": "Fuego", "Ice": "Hielo", "Leaf": "Flora", "Lightning": "Rayo", "Metal": "Metal", "Psychic": "Psíquico", "Rock": "Roca", "Shadow": "Sombra", "Water": "Agua", "Wind": "Viento"}
+            if source["id"] in matchups:
+                card.update({key: [type_keys.get(t, t) for t in values] for key, values in matchups[source["id"]].items()})
+                card["matchups_available"] = True
             card["atks"] = [{"n": text.get("accion", ""), "e": text.get("efecto", ""),
                              "d": source.get("dano") or 0, "t": source.get("seccion"),
                              "cost": {"Incoloro": source.get("energia") or 0}}]
@@ -524,7 +531,7 @@ def _energy_disc(el_name: str | None, size_cqw: float = 4.8) -> str:
     info = ELEMENTS.get(key, ELEMENTS["Incoloro"])
     col = info["color"]
     col_dk = _lerp_hex(col, "#000000", 0.22)
-    src = _myth_asset_b64(f"element-icons/png/{key}.png") or _myth_asset_b64("element-icons/png/Incoloro.png")
+    src = _myth_asset_b64(f"element-icons/png/{key}.png")
     dark_cls = " dark-glyph" if info["dark"] else ""
     img_tag = f'<img src="{src}" alt="{html.escape(key)}"/>' if src else html.escape(key[:2])
     return (
@@ -675,21 +682,24 @@ def _render_card_html(card: dict[str, Any], large: bool = False, delay_s: float 
         content_parts.append(f'<div class="cr-trainer-eff">{eff_txt}</div>')
 
     # Footer: Exact 4-Box Civilizaciones Matchup Footer for Creatures
-    if is_creature and not card.get("redesigned"):
-        def _mbox(title: str, items: list[str]) -> str:
-            if not items:
+    if is_creature:
+        def _mbox(title: str, items: list[str], unknown: bool = False) -> str:
+            if unknown:
+                inner = '<span class="cr-mnone">?</span>'
+            elif not items:
                 inner = '<span class="cr-mnone">—</span>'
             else:
                 inner = "".join(_energy_disc(x, 3.35) for x in items[:6])
-            return f'<div class="cr-mbox"><span class="cr-mtab">{title}</span>{inner}</div>'
+            return f'<div class="cr-mbox" title="{html.escape(("Data unavailable" if lang == "en" else "Datos no disponibles") if unknown else title)}"><span class="cr-mtab">{title}</span>{inner}</div>'
 
+        unknown = bool(card.get("redesigned") and not card.get("matchups_available"))
         ret_n = int(card.get("ret") or 0)
         ret_list = ["Incoloro"] * min(ret_n, 4)
         footer_inner = (
             f'<div class="cr-mgrid">'
-            f'{_mbox("WEAK +20" if lang == "en" else "DÉBIL +20", card.get("weak") or [])}'
-            f'{_mbox("RESIST −20" if lang == "en" else "RESISTE −20", card.get("res") or [])}'
-            f'{_mbox("IMMUNE" if lang == "en" else "INMUNE", card.get("imm") or [])}'
+            f'{_mbox("WEAK +20" if lang == "en" else "DÉBIL +20", card.get("weak") or [], unknown)}'
+            f'{_mbox("RESIST −20" if lang == "en" else "RESISTE −20", card.get("res") or [], unknown)}'
+            f'{_mbox("IMMUNE" if lang == "en" else "INMUNE", card.get("imm") or [], unknown)}'
             f'{_mbox("RETREAT" if lang == "en" else "RETIRADA", ret_list)}'
             f'</div>'
         )
@@ -804,12 +814,17 @@ def _inspect_myth_dialog(card: dict[str, Any]) -> None:
             details.append(f'<div class="myth-section"><div class="myth-attack-head">{costs} <strong>{esc(attack.get("n") or "Attack")}</strong> {atype} {damage}</div>{esc(attack.get("e") or "Direct strike.")}</div>')
         if card.get("eff") and card.get("cat") != "Criatura":
             details.append(f'<div class="myth-section"><strong>{"Card Effect" if lang == "en" else "Efecto"}</strong><br>{esc(card["eff"])}</div>')
-        if card.get("cat") in {"Criatura", "Fosil"} and not card.get("redesigned"):
+        if card.get("cat") in {"Criatura", "Fosil"}:
             boxes = []
-            for label, key in (("WEAK (+20)", "weak"), ("RESIST (−20)", "res"), ("IMMUNE", "imm")):
-                icons = ''.join(_energy_disc(item) for item in card.get(key) or []) or '—'
+            matchup_labels = (("WEAK (+20)", "weak"), ("RESIST (−20)", "res"), ("IMMUNE", "imm")) if lang == "en" else (("DÉBIL (+20)", "weak"), ("RESISTE (−20)", "res"), ("INMUNE", "imm"))
+            for label, key in matchup_labels:
+                unknown = card.get("redesigned") and not card.get("matchups_available")
+                icons = ("?" if unknown else (''.join(_energy_disc(item) for item in card.get(key) or []) or '—'))
                 boxes.append(f'<div class="myth-matchup"><div class="myth-matchup-label">{label}</div><div class="myth-icons">{icons}</div></div>')
             details.append('<div class="myth-matchups">' + ''.join(boxes) + '</div>')
+            if unknown:
+                details.append('<p>' + ('Matchup data unavailable.' if lang == 'en' else 'Datos de enfrentamiento no disponibles.') + '</p>')
+            details.append(f'<p>{"Retreat cost" if lang == "en" else "Coste de retirada"}: {int(card.get("ret") or 0)}</p>')
         if card.get("lore"):
             details.append(f'<p>📜 {"History" if lang == "en" else "Historia"}: {esc(card["lore"])}</p>')
         _html('<div class="myth-details">' + ''.join(details) + '</div>')
