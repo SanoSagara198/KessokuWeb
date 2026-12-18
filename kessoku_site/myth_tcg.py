@@ -218,7 +218,7 @@ MYTH_CSS = """
   object-fit: fill !important; pointer-events: none; z-index: 4;
 }
 .cr-civ-logo {
-  position: absolute; left: 2.86%; top: 49.5%; width: 94.28%; height: 48.4%;
+  position: absolute; left: 2.86%; top: var(--cr-content-top, 50.68%); width: 94.28%; height: calc(97.9% - var(--cr-content-top, 50.68%));
   display: flex; align-items: center; justify-content: center;
   opacity: 0.16; mix-blend-mode: multiply; pointer-events: none; z-index: 2;
 }
@@ -288,7 +288,7 @@ MYTH_CSS = """
   overflow: hidden; z-index: 5;
 }
 .cr-hab {
-  background: #FFF6E0;
+  background: rgba(255, 246, 224, 0.80);
   border: 0.45cqw solid #C0392B;
   border-radius: 1.5cqw;
   padding: 1.1cqw 1.7cqw;
