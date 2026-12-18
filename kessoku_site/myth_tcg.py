@@ -423,6 +423,8 @@ def load_myth_cards(preview: bool = False, language: str = "en") -> list[dict[st
     """Adapt the bilingual redesigned source without assigning legacy artwork to new IDs."""
     language = language if language in {"en", "es"} else "en"
     result = []
+    assignments_path = ROOT / "art_assignments.json"
+    assignments = json.loads(assignments_path.read_text(encoding="utf-8")) if assignments_path.is_file() else {}
     for source in _load_myth_cards_cached(_file_stamp(ROOT / "redesigned.json")):
         civ = source.get("procedencia")
         if civ not in CIV_THEME or ((civ in VISIBLE_CIVS) == preview):
@@ -432,7 +434,7 @@ def load_myth_cards(preview: bool = False, language: str = "en") -> list[dict[st
         stage = {"Básico": "Basico", "Fase 1": "Fase 1", "Fase 2": "Fase 2"}.get(source.get("etapa"), "Basico")
         card = {"id": source["id"], "civ": civ, "cat": source.get("categoria"),
                 "name": text.get("nombre", ""), "lore": text.get("lore", ""),
-                "episode": text.get("episodio", ""), "sec": source.get("seccion") or "",
+                "episode": text.get("episodio", ""), "art_file": assignments.get(source["id"], ""), "sec": source.get("seccion") or "",
                 "stage": stage, "max": bool(source.get("EX")), "badge": "EX",
                 "hp": source.get("PS") or 0, "ret": source.get("retirada") or 0,
                 "pts": source.get("puntos") or 0, "lang": language, "redesigned": True,

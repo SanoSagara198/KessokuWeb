@@ -3,12 +3,14 @@
 Each chapter retells one myth or period and shows the cards that belong to it.
 Persian and Mesopotamian captions follow the ``lore`` notes on the cards themselves
 (cards.json), which cite their sources; Greek and Roman captions follow the
-classical sources named in each chapter. Only civilizations with finished card art
-are listed.
+classical sources named in each chapter. Historical figure IDs are mapped to
+matching redesigned cards where available; captions remain when no match exists.
 """
 from __future__ import annotations
 
 import html
+import json
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Any
 
@@ -20,7 +22,7 @@ from kessoku_site.myth_tcg import CIV_THEME, _render_card_html
 @dataclass(frozen=True)
 class Figure:
     card_id: str
-    name: str      # English name; the card itself is printed in Spanish
+    name: str      # English name for the surrounding history narrative
     caption: str
 
 
@@ -392,15 +394,13 @@ def _readable(accent: str) -> str:
     return f"color-mix(in srgb, {accent} 55%, #F5F3EE)"
 
 
-def _chapter_html(chapter: Chapter, by_id: dict[str, dict[str, Any]]) -> str:
+def _chapter_html(chapter: Chapter, by_id: dict[str, dict[str, Any]], links: dict[str, str]) -> str:
     figures = []
     for fig in chapter.figures:
-        card = by_id.get(fig.card_id)
-        if not card or not card.get("art_file"):
-            continue
+        card = by_id.get(links.get(fig.card_id, ""))
         figures.append(
             '<div class="mh-fig">'
-            f'{_render_card_html(card, large=False)}'
+            f'{_render_card_html(card, large=False) if card else ""}'
             f'<div class="mh-fig-name">{html.escape(fig.name)}</div>'
             f'<p class="mh-fig-cap">{html.escape(fig.caption)}</p>'
             '</div>'
@@ -421,7 +421,9 @@ def render_learn_history(cards: list[dict[str, Any]], pack_uri_for) -> None:
     """Civilization picker plus a chapter timeline. Runs as a fragment so switching
     civilizations reruns only this section, not the whole page."""
     by_id = {str(c.get("id")): c for c in cards}
-    civs = [civ for civ in CIVILIZATIONS if any(c.get("civ") == civ.key and c.get("art_file") for c in cards)]
+    links_path = Path(__file__).parent / "myth_tcg_data" / "history_card_links.json"
+    links = json.loads(links_path.read_text(encoding="utf-8"))
+    civs = [civ for civ in CIVILIZATIONS if any(c.get("civ") == civ.key for c in cards)]
     if not civs:
         return
     labels = [civ.label for civ in civs]
@@ -432,7 +434,7 @@ def render_learn_history(cards: list[dict[str, Any]], pack_uri_for) -> None:
     accent = CIV_THEME.get(civ.key, {}).get("accent", "#F59E0B")
     pack = pack_uri_for(civ.key)
     pack_html = f'<img src="{pack}" alt="{html.escape(civ.label)} booster pack">' if pack else "<span></span>"
-    chapters = "".join(_chapter_html(ch, by_id) for ch in civ.chapters)
+    chapters = "".join(_chapter_html(ch, by_id, links) for ch in civ.chapters)
     st.html(
         HISTORY_CSS
         + f'<div style="--mh-accent:{accent};--mh-accent-text:{_readable(accent)};">'
